@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { money } from '../lib/constants';
 import { exTaxOf } from '../lib/tax';
@@ -23,6 +23,53 @@ export default function ExpenseEditor({ initial = [], recurringInitial = [], cat
   const [rform, setRform] = useState({ category: categories[0] || 'Other', vendor: '', amount: '', cadence: 'monthly', dayOf: 1 });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+
+  // Date filter for the list. The page loads only the newest 100 rows, so
+  // anything older (e.g. August bank transactions) is reached through here.
+  const [range, setRange] = useState('recent'); // recent | 30d | month | lastmonth | pick | year | all
+  const [pickMonth, setPickMonth] = useState('');
+  const [pickYear, setPickYear] = useState(String(new Date().getFullYear()));
+  const [q, setQ] = useState('');
+  const [onlyUncat, setOnlyUncat] = useState(false);
+  const [total, setTotal] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const first = useRef(true);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function bounds() {
+    const now = new Date();
+    if (range === '30d') { const f = new Date(now); f.setDate(f.getDate() - 30); return { from: iso(f), to: iso(now) }; }
+    if (range === 'month') return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    if (range === 'lastmonth') return { from: iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: iso(new Date(now.getFullYear(), now.getMonth(), 0)) };
+    if (range === 'pick' && /^\d{4}-\d{2}$/.test(pickMonth)) {
+      const [y, m] = pickMonth.split('-').map(Number);
+      return { from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) };
+    }
+    if (range === 'year' && /^\d{4}$/.test(pickYear)) return { from: `${pickYear}-01-01`, to: `${pickYear}-12-31` };
+    return {};
+  }
+  async function load(offset = 0) {
+    setLoading(true); setErr('');
+    try {
+      const b = bounds();
+      const p = new URLSearchParams({ limit: '100', offset: String(offset) });
+      if (b.from) p.set('from', b.from);
+      if (b.to) p.set('to', b.to);
+      if (q.trim()) p.set('q', q.trim());
+      if (onlyUncat) p.set('uncategorized', '1');
+      const res = await fetch(`/api/admin/expenses?${p}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not load');
+      setRows((r) => (offset ? [...r, ...data.rows] : data.rows));
+      setTotal(data.total);
+    } catch (e) { setErr(e.message); } finally { setLoading(false); }
+  }
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (range === 'pick' && !pickMonth) return;
+    const t = setTimeout(() => load(0), q ? 300 : 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range, pickMonth, pickYear, q, onlyUncat]);
 
   // What actually gets stored, given which way the amount was typed. Entering a
   // receipt total is the common case, so it's supported rather than left as
@@ -125,6 +172,23 @@ export default function ExpenseEditor({ initial = [], recurringInitial = [], cat
           : 'Amount is the cost before tax. Put the HST beside it and it comes off your remittance.'}
       </p>
       {err && <div className="error-box" style={{ marginTop: 10 }}>{err}</div>}
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 16 }}>
+        {[['recent', 'Latest'], ['30d', 'Last 30 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['pick', 'Choose month'], ['year', 'Year'], ['all', 'All time']].map(([k, label]) => (
+          <button key={k} className={`dash-filter${range === k ? ' active' : ''}`} onClick={() => setRange(k)}>{label}</button>
+        ))}
+        {range === 'pick' && <input type="month" value={pickMonth} min="2026-08" onChange={(e) => setPickMonth(e.target.value)} style={{ ...inp, width: 'auto' }} />}
+        {range === 'year' && (
+          <select value={pickYear} onChange={(e) => setPickYear(e.target.value)} style={{ ...inp, width: 'auto' }}>
+            {Array.from({ length: 4 }, (_, i) => String(new Date().getFullYear() - i)).map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        )}
+        <input placeholder="Search vendor / note" value={q} onChange={(e) => setQ(e.target.value)} style={{ ...inp, width: 160 }} />
+        <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: 'var(--muted)' }}>
+          <input type="checkbox" checked={onlyUncat} onChange={(e) => setOnlyUncat(e.target.checked)} /> Uncategorized only
+        </label>
+      </div>
+      {total != null && <p className="hint" style={{ margin: '8px 0 0' }}>{loading ? 'Loading…' : `Showing ${rows.length} of ${total}`}</p>}
+      {rows.length === 0 && total === 0 && !loading && <p className="hint">Nothing in that range.</p>}
       {rows.length > 0 && (
         <div className="table-wrap" style={{ marginTop: 12 }}><table className="admin">
           <thead><tr><th>Date</th><th>Category</th><th>Vendor</th><th style={{ textAlign: 'right' }}>Amount</th><th style={{ textAlign: 'right' }}>HST</th><th /></tr></thead>
@@ -172,6 +236,11 @@ export default function ExpenseEditor({ initial = [], recurringInitial = [], cat
             )))}
           </tbody>
         </table></div>
+      )}
+      {total != null && rows.length < total && (
+        <button className="dash-filter" style={{ marginTop: 10 }} disabled={loading} onClick={() => load(rows.length)}>
+          {loading ? '…' : `Load more (${total - rows.length} left)`}
+        </button>
       )}
 
       <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line)' }}>

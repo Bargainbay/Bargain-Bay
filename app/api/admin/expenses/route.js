@@ -1,7 +1,7 @@
 // Operating expenses CRUD (one-off + recurring templates). Admin-only.
 import { NextResponse } from 'next/server';
 import { getSession, canKeepBooks } from '../../../../lib/auth';
-import { listExpenses, addExpense, updateExpense, deleteExpense, bulkSetExpenseTax,
+import { listExpenses, searchExpenses, addExpense, updateExpense, deleteExpense, bulkSetExpenseTax,
          listRecurringExpenses, addRecurringExpense, deleteRecurringExpense } from '../../../../lib/finance';
 
 export const dynamic = 'force-dynamic';
@@ -11,8 +11,15 @@ export const runtime = 'nodejs';
 // HST is exactly what an accountant is here to do.
 async function admin() { return canKeepBooks(await getSession()); }
 
-export async function GET() {
+export async function GET(req) {
   if (!(await admin())) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+  const sp = new URL(req.url).searchParams;
+  // Filtered view for the expense list: ?from=&to=&q=&uncategorized=1&limit=&offset=
+  if (['from', 'to', 'q', 'offset', 'limit', 'uncategorized'].some((k) => sp.get(k))) {
+    const r = await searchExpenses({ from: sp.get('from'), to: sp.get('to'), q: sp.get('q'),
+      uncategorized: sp.get('uncategorized') === '1', limit: sp.get('limit') || 100, offset: sp.get('offset') || 0 });
+    return NextResponse.json(r);
+  }
   const [expenses, recurring] = await Promise.all([listExpenses(), listRecurringExpenses()]);
   return NextResponse.json({ expenses, recurring });
 }
