@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { money } from '../lib/constants';
+import HoursPanel from './HoursPanel';
 
 const money0 = (v) => money(Number(v) || 0);
 
@@ -55,6 +56,8 @@ export default function PayrollManager() {
       </div>
 
       {err && <div className="error-box">{err}</div>}
+
+      <HoursPanel />
 
       <div className="panel">
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
