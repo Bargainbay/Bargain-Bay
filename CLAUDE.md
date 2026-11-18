@@ -2807,8 +2807,9 @@ and half a history in each.
   nulls the van and the reading for a passenger regardless of what was posted),
   and `mileageReport` counts only `driving = true` shifts — otherwise "2 of 5
   shifts have both readings" on a day when every driver gave both and three
-  people rode along. The **⛽ Add fuel** button is hidden from a passenger for
-  the same reason: they'd be filing a fill against a van they aren't running.
+  people rode along. The **⛽ Add fuel** button was hidden from a passenger, but since 2026-11-16 (owner:
+  the assistant often pays at the pump and the driver forgets) a rider CAN file a fill: it is stored against the van of the driver
+  they ride with (`/api/driver/fuel` reads that driver's open shift), and the odometer is neither asked of them nor stored.
 - **Fuel a driver adds on the road lands in `dispatch_expenses`, the SAME table
   the office types gas into.** No second code path, no two sets of fuel figures
   to reconcile, and the Profit tab picks it up with no changes. Deduped on `ref`
@@ -4465,6 +4466,21 @@ migration 0018 (`employees`, `staff_shifts`, `recurring_costs`), pages
   `profitReport`. An office "Fix times" on Team clock repairs a forgotten clock-out.
 - **Not built:** an xlsx/Sheet export of the daily table, service-line revenue
   (haul-aways etc.) in the daily income, and a clock-out reminder text for staff.
+### Everybody's hours, in one place (added 2026-11-16)
+`lib/hours.js`, `/admin/hours` (ADMIN; nav tab "Hours" and the Reports hub), `GET /api/admin/hours?range=last_week|from&to`,
+`test/hours.test.mjs`. Reads BOTH clocks — `staff_shifts` (`/clock`) and `driver_shifts` (driver app) — into one shape.
+- **Same rules as the Daily P&L and the Profit tab**: a shift still clocked in, or over `MAX_SHIFT_HOURS`, is LISTED but never
+  added into hours or money (counted and named as a warning). Staff cost = the rate snapshotted at clock-in; driver cost =
+  `users.hourly_rate`; `paid_as_owner` is hours only. A day is the Toronto day the shift STARTED. Weeks are Monday-Sunday.
+- **Payroll now includes clock hours** (`payrollReport`, columns "Clock hrs"): clock hours x the shift's rate are added to a
+  person's amount, matched to existing lines by name (case-insensitive). Two flags on the row: `doublePay` (clock pay AND
+  per-stop dispatch pay for the same person) and `doubleHours` (Telegram-logged hours AND clock hours at an hourly rate).
+  Someone on BOTH clocks (an employee row and a driver account with the same email) is warned about on the Hours page.
+- **NOT changed**: `laborCostBetween` (the Financial dashboard's Labor line) still excludes clock wages; the Daily P&L already
+  counts staff wages (`staffLabourByDay`) and driver labour (`profitReport`) separately.
+- **Known double-count in the Daily P&L cost**: dispatch `cost` = per-stop `driverPay` + shift `labour` (hours x hourly rate).
+  A driver paid per stop AND clocked in with an hourly rate is costed twice. Decide which one pays them.
+
 ### The Daily and Weekly report emails (added 2026-10-26)
 `lib/pnl-email.js`, `/api/cron/daily-report` (02:00 UTC, i.e. 9-10pm Toronto) and `/api/cron/weekly-report`
 (Sunday 9-10pm Toronto = Monday 02:00 UTC; covers the Mon-Sun week ending that night). They mail `SERVICE_EMAIL` the Daily P&L table from

@@ -55,6 +55,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Everyone who isn't driving clocks in on /clock; this is where they are
     // added, paid a rate, and where a forgotten clock-out is fixed.
     { key: 'team-clock', label: 'Team clock', href: '/admin/team-clock' },
+    // Every shift from both clocks (staff + drivers), any date range.
+    { key: 'hours', label: 'Hours', href: '/admin/hours' },
     { key: 'dispatch', label: 'Dispatch', href: '/admin/dispatch', sales: true },
     // ONE tab over every report. The P&L, the general ledger and the financial
     // dashboard were in the accountant's nav below and in nobody else's, so the
