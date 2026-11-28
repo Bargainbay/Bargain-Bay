@@ -83,7 +83,7 @@ export default function BfSlides({ slides, start = 0, ctaHref = '/deals', gone =
                   aria-label={`Deal ${k + 1}${s.sold ? ', sold out' : ''}`} aria-current={k === i} onClick={() => go(k)} />
               ))}
             </div>
-            <span className="bfs-tally">{gone > 0 ? <><b>{gone} of {n}</b> already gone</> : `${n} doorbusters, one unit each`}</span>
+            <span className="bfs-tally">{gone > 0 ? <><b>{gone} of {n}</b> already gone</> : `${n} doorbusters through Cyber Monday`}</span>
           </div>
         </>
       )}

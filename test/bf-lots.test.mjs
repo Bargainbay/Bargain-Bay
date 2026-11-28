@@ -70,3 +70,11 @@ test('a pinned unit regraded out of the sale is dropped, not shown and not stamp
   assert(slides.every((s) => !s.sold && s.id !== 'F1'));
   equal(slides[0].n, 1);
 });
+
+test('lots are frozen at the PUBLIC price even when a signed-in member renders first', () => {
+  const asMember = stock.map((x) => ({ ...x, clientPrice: x.price, price: Math.round(x.price / 2) }));
+  const lots = chooseLots(asMember, 4);
+  equal(lots, chooseLots(stock, 4));
+  const soldForPublic = lotsToSlides(lots, stock.filter((x) => x.id !== 'F1'))[0];
+  equal(soldForPublic.price, 712);
+});
