@@ -12,6 +12,7 @@ import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
 import SmsOptIn from '../../components/SmsOptIn';
 import { initiateCheckout, newEventId } from '../../lib/fpixel';
 import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
+import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
 export default function CheckoutClient({ catalog, session, prefill, addonOverrides = {} }) {
   const [skus, setSkus] = useState(null);
@@ -466,6 +467,11 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               </>
             )}
             {error && <div className="error-box">{error}</div>}
+            {items.some((u) => u.comingSoon) && (
+              <div className="soon-box">
+                <b>Pre-order:</b> {items.filter((u) => u.comingSoon).map((u) => `${u.make} ${u.model} (${u.comingSoon.label.toLowerCase()})`).join(', ')}. {PREORDER_TERMS}
+              </div>
+            )}
             {sellerShips.length > 0 && (
               <div className="hint" style={{ marginTop: 12, padding: 10, border: '1px solid var(--line, #ddd)', borderRadius: 8 }}>
                 <b>Shipped by the seller.</b> {sellerShips.join(' and ')} ship{sellerShips.length === 1 ? 's' : ''} {sellerShips.length === 1 ? 'a unit in your order' : 'units in your order'} directly.

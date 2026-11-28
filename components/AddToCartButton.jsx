@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { addToCart, inCart, onCartChange } from '../lib/cart';
 import { addToCart as addToCartPixel } from '../lib/fpixel';
 
-export default function AddToCartButton({ sku, available = true, small = false, price, name }) {
+export default function AddToCartButton({ sku, available = true, small = false, price, name, label = 'Add to cart' }) {
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function AddToCartButton({ sku, available = true, small = false, 
         setAdded(true);
       }}
     >
-      Add to cart
+      {label}
     </button>
   );
 }
