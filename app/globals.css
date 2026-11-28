@@ -2194,3 +2194,7 @@ a.pq-btn { text-decoration: none; }
 .drv-viewer-strip figure { flex: 0 0 100%; display: flex; flex-direction: column; min-height: 0; margin: 0; scroll-snap-align: center; }
 .drv-viewer-strip img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
 .drv-viewer-strip figcaption { padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 14px; font-weight: 700; }
+
+/* Stock listed before it arrives (lib/coming-soon.js). */
+.clearance-badge.soon-badge { background: #1d4ed8; color: #fff; }
+.soon-box { border: 1px solid #1d4ed8; background: #eff6ff; color: #1e3a8a; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }

@@ -46,12 +46,13 @@ export default function ProductBuyPanel({ units, initialId }) {
       <ProductGallery
         images={slides}
         alt={name}
-        badge={sel.onClearance ? (sel.bf ? <span className="clearance-badge bf-badge product-clearance-badge">Black Friday Deal</span> : <span className="clearance-badge product-clearance-badge">Clearance</span>) : null}
+        badge={sel.comingSoon ? <span className="clearance-badge soon-badge product-clearance-badge">Coming soon</span> : sel.onClearance ? (sel.bf ? <span className="clearance-badge bf-badge product-clearance-badge">Black Friday Deal</span> : <span className="clearance-badge product-clearance-badge">Clearance</span>) : null}
       />
       <div>
         <ConditionPill condition={sel.condition} />
         {sel.onClearance && <span className="pill clearance-pill" style={{ marginLeft: 8 }}>Clearance</span>}
         {sel.sold && <span className="pill sold" style={{ marginLeft: 8 }}>Sold / on hold</span>}
+        {sel.comingSoon && <span className="pill" style={{ marginLeft: 8, background: '#1d4ed8', color: '#fff' }}>Coming soon</span>}
         <h1 style={{ margin: '10px 0 4px' }}>{name}</h1>
         <div style={{ color: 'var(--muted)', fontSize: 14 }}>{sel.category} · {sel.make}</div>
         {sel.vendor && (
@@ -76,6 +77,13 @@ export default function ProductBuyPanel({ units, initialId }) {
           </div>
         )}
 
+        {sel.comingSoon && (
+          <div className="soon-box">
+            <b>{sel.comingSoon.label}.</b> Not available to order online yet. Each unit is tested after it arrives;
+            its condition, price and photos are confirmed then. <a href="/contact" style={{ textDecoration: 'underline' }}>Contact us</a> if you want this one.
+          </div>
+        )}
+
         <div className="cond-box"><b>{sel.condition}:</b> {sel.explainer}</div>
 
         <div className="meta-list">
@@ -86,7 +94,7 @@ export default function ProductBuyPanel({ units, initialId }) {
             : sel.vendor
             ? <div>⚡ <b style={{ color: 'var(--ink)' }}>One-of-a-kind unit</b> from our marketplace. When it&apos;s gone, it&apos;s gone.</div>
             : multi
-            ? <div>⚡ <b style={{ color: 'var(--ink)' }}>{units.length} of this model available</b> — each a separate, individually-tested unit. Pick yours below.</div>
+            ? <div>⚡ <b style={{ color: 'var(--ink)' }}>{units.length} of this model available</b> — each a separate{sel.comingSoon ? '' : ', individually-tested'} unit. Pick yours below.</div>
             : <div>⚡ <b style={{ color: 'var(--ink)' }}>One available</b> — every Bargain Bay unit is one-of-a-kind. When it&apos;s gone, it&apos;s gone.</div>}
         </div>
 
@@ -124,12 +132,14 @@ export default function ProductBuyPanel({ units, initialId }) {
         )}
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
-          {sel.vesta && !sel.inStock
+          {sel.comingSoon
+            ? <button className="btn block" disabled>{sel.comingSoon.label}</button>
+            : sel.vesta && !sel.inStock
             ? <button className="btn block" disabled>Out of stock</button>
             : (sel.marketplace || sel.vesta) && !sel.orderable
             ? <button className="btn block" disabled>Ordering opens soon</button>
             : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} />}
-          {!sel.sold && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
+          {!sel.sold && !sel.comingSoon && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
         </div>
 
         <div className="meta-list" style={{ marginTop: 18 }}>
@@ -150,7 +160,7 @@ export default function ProductBuyPanel({ units, initialId }) {
           ) : (
             <>
               <div>🚚 Free pickup at {PICKUP_ADDRESS} (by appointment), flat-fee local delivery, or freight — Pickering, Scarborough &amp; the GTA.</div>
-              <div>✔️ Bench-tested &amp; certified working before listing.</div>
+              <div>✔️ {sel.comingSoon ? 'Tested before it leaves our warehouse.' : <>Bench-tested &amp; certified working before listing.</>}</div>
               <div>📄 <a href="/policies/returns" style={{ textDecoration: 'underline' }}>Returns &amp; {warrantyPhrase(sel.warrantyMonths)}</a></div>
             </>
           )}
