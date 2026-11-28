@@ -5881,14 +5881,19 @@ prefills the optional "Referred by" box; `RefCapture` also keeps it for affiliat
 owner called cheesy, and which made a claim about a unit that was not actually a doorbuster). `app/page.jsx` uses it when the running
 deal's hero has `scene: 'blackfriday'`; every other promotion still goes through the generic hero.
 - **Every figure is a fact about stock we hold NOW**: "up to X% off retail" is `topOffPct` (deepest real markdown on our own units, never a
-  seller's or Vesta's), and the four cards are `pickDoorbusters` — biggest markdowns first, ONE PER MODEL ("N available, from $X"), a spread
-  of appliance types before any repeats, real photography only (a placeholder drawing is never headlined), retail >= $500 and >= 30% off.
-  Nothing is typed in, so a sold unit drops off by itself. **Do not hand-write units or percentages into this hero.**
+  seller's or Vesta's). Nothing is typed in. **Do not hand-write units or percentages into this hero.**
+- **The doorbusters are a SLIDESHOW of frozen lots (2026-11-28, owner: show the unit, then say sold out).** `components/BfSlides.jsx`,
+  `lib/bf-lots.js` (pure), `lib/bf-lots-load.js`. Four `pickDoorbusters` picks are snapshotted to setting `bf_lots_2026` on the first
+  render; a live unit is drawn from the live catalogue (or the next in-sale unit of the same model), a gone one keeps its slide with a red
+  SOLD OUT stamp from the snapshot. A unit regraded out of the sale is dropped. To re-pick, delete that setting.
+- **Lots are chosen and priced at the PUBLIC price (`clientPrice`)**, whoever renders first — never snapshot a viewer's price.
+- "Sold" means "no longer available", so a 30-minute checkout hold also stamps a slide until it lapses.
+- **No "one of a kind" / "one unit each" wording in the sale copy (owner).**
 - **No code is mentioned unless one is live**: `promo.code` comes from the `BLACKFRIDAY` coupon (lib/deals.js); with none the hero names no code.
 - The countdown ends 23:59:59 Toronto on `promo.ends` (`endOfTorontoDayMs`, DST-safe). The server renders the plain end date; digits appear
   after mount, so the cached HTML never shows a stale clock.
-- **`.bfh-photo` is a flex item: it needs `min-height: 0` and an absolutely positioned image** or the source file's height beats
-  `aspect-ratio` and the cards balloon (same trap as `.thumb`; found in the first render).
+- **`.bfs-photo` needs `min-height: 0` and an absolutely positioned image** or the source file's height beats `aspect-ratio`
+  (same trap as `.thumb`).
 - Local preview note: a symlinked `node_modules` breaks Turbopack AND webpack dev here; `cp -Rc` (APFS clone) works instantly.
 
 ## The hours key — fixing hours without the owner's two-step code (added 2026-11-18)
