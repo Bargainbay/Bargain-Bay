@@ -4425,6 +4425,20 @@ page of cards: one click to the hub, one to the report.
   `order_items` must call it.** Not covered: changes made before 2026-11-27, and a unit added after every stop on the
   order is finished (book a new stop).
 
+## Coming soon stock — listed before it arrives (added 2026-11-28)
+`lib/coming-soon.js` (+ `-rules.js`, no imports; `-publish.js`), `lib/rsops-incoming.js`, setting `coming_soon`
+(`{SKU:{eta,lot,soon}}` — not on `products`, which every sync rewrites), `/api/admin/coming-soon` (ADMIN),
+Operations fold "Coming soon stock", `test/coming-soon.test.mjs`.
+
+- **Publish**: commit the units first (tracker + RS Ops manifest, status Untested), THEN `POST /api/admin/coming-soon
+  {action:'publish', lot, eta, condition:'Refurbished', skip, dryRun}`. It flags, writes Tested Working + condition, syncs.
+- **soon=true** = labelled on the site, no Add to cart, refused at checkout, left out of both ad feeds, photo queue,
+  Facebook kit and partner posting. Staff can still invoice it.
+- **While an entry exists, RS Ops's "Untested" stamp is HELD** (manifest, check-in, lot re-assert), or it would blank the
+  condition and delist the unit. The first real report (cleaning, QA, repair, final grade) is written, the site synced,
+  and the entry removed. QA's grade reprices it as usual; RS Ops sale photos join the gallery (stock photo still leads).
+- **"Mark arrived"** makes them orderable before processing; the hold stays until RS Ops looks at each one.
+
 ## LANDMINES (learned the hard way)
 1. **`NEXT_PUBLIC_*` vars are inlined at BUILD time.** Adding/changing one requires a FRESH build — a "Redeploy" of an existing/older deployment will NOT pick it up, and Vercel sometimes promotes an out-of-order older build. Fix: push a trivial commit to force a new build that becomes Production. (This exact trap cost us an hour with the pixel.)
 2. Don't mark `NEXT_PUBLIC_*` vars "Sensitive" — pointless; their value ships in the public browser bundle by design.

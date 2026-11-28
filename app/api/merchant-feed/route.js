@@ -39,7 +39,7 @@ function absoluteImage(img) {
 }
 
 export async function GET() {
-  const units = await getAvailable();
+  const units = (await getAvailable()).filter((u) => !u.comingSoon); // not here yet, not advertised
 
   const items = units
     .map((u) => ({ u, img: absoluteImage(u.image) }))

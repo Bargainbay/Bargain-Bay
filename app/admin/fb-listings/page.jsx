@@ -21,7 +21,7 @@ export default async function FbListingsPage() {
     </div></div>);
   }
   // No session on purpose: a signed-in approved member would otherwise get the member price, and these are PUBLIC prices.
-  const units = await decorate(await getAvailable()); // our own stock only, same prices as the site
+  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon)); // our own stock only (arrived), same prices as the site
   const listings = units.map(fbListing).sort((a, b) => a.category?.localeCompare(b.category || '') || a.title.localeCompare(b.title));
   return (
     <div>

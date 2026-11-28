@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { setTrackerStatus, setTrackerStatuses } from '../../../../lib/sheets';
 import { markIntakeTested } from '../../../../lib/intake';
+import { handleRsopsReport, handleRsopsBatch } from '../../../../lib/rsops-incoming';
 
 // RS Ops reporting a unit's real condition back to the master tracker.
 //
@@ -35,8 +36,8 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Publish one unit at a time — going on sale has to wait for the price formulas.' }, { status: 400 });
     }
     try {
-      const res = await setTrackerStatuses(list);
-      return NextResponse.json({ ok: true, results: res, changed: res.filter((r) => r.changed).length });
+      const res = await handleRsopsBatch(list, (rest) => setTrackerStatuses(rest));
+      return NextResponse.json({ ok: true, ...res });
     } catch (e) {
       return NextResponse.json({ error: e?.message || 'Tracker write failed' }, { status: 502 });
     }
@@ -47,28 +48,36 @@ export async function POST(req) {
   const condition = body.condition ? String(body.condition).trim() : undefined;
   if (!sku || !status) return NextResponse.json({ error: 'sku and status are required' }, { status: 400 });
 
+  // Going ON SALE is the one that needs the careful path: the Condition% and
+  // Suggested-price cells are FORMULAS that recalc a beat after the condition
+  // lands, and syncing too early reads a blank price and silently skips the
+  // unit. markIntakeTested waits, syncs, and verifies it actually went live.
+  const publishing = /^tested working$/i.test(status);
+  if (publishing && !condition) {
+    return NextResponse.json({ error: 'A unit cannot go on sale without a condition — that is what prices it.' }, { status: 400 });
+  }
+
   try {
-    // Going ON SALE is the one that needs the careful path: the Condition% and
-    // Suggested-price cells are FORMULAS that recalc a beat after the condition
-    // lands, and syncing too early reads a blank price and silently skips the
-    // unit. markIntakeTested waits, syncs, and verifies it actually went live.
-    if (/^tested working$/i.test(status)) {
-      if (!condition) {
-        return NextResponse.json({ error: 'A unit cannot go on sale without a condition — that is what prices it.' }, { status: 400 });
+    const out = await handleRsopsReport({ sku, status }, {
+      publishing,
+      write: async () => {
+        if (publishing) {
+          const r = await markIntakeTested(sku, { condition });
+          return { ok: true, sku, status, condition, live: r.live };
+        }
+        // Every other status is written as it stands. Any "Tested Working - …"
+        // variant is sellable too (lib/csv.js isSellableStatus) but only if the row
+        // already has a Condition, i.e. a price — they carry none from here, so they
+        // never race the price formulas the way publishing with a new condition
+        // does. The exact-match test above is about that race, not about what
+        // publishes: it is the path that WRITES a condition and must wait for the
+        // formulas, so widening it would put RS Ops' cleaning/QA updates through a
+        // sync they do not need.
+        await setTrackerStatus(sku, { status, condition, clearCondition: Boolean(body.clearCondition) });
+        return { ok: true, sku, status, condition: condition || null, live: false };
       }
-      const r = await markIntakeTested(sku, { condition });
-      return NextResponse.json({ ok: true, sku, status, condition, live: r.live });
-    }
-    // Every other status is written as it stands. Any "Tested Working - …"
-    // variant is sellable too (lib/csv.js isSellableStatus) but only if the row
-    // already has a Condition, i.e. a price — they carry none from here, so they
-    // never race the price formulas the way publishing with a new condition
-    // does. The exact-match test above is about that race, not about what
-    // publishes: it is the path that WRITES a condition and must wait for the
-    // formulas, so widening it would put RS Ops' cleaning/QA updates through a
-    // sync they do not need.
-    await setTrackerStatus(sku, { status, condition, clearCondition: Boolean(body.clearCondition) });
-    return NextResponse.json({ ok: true, sku, status, condition: condition || null, live: false });
+    });
+    return NextResponse.json(out);
   } catch (e) {
     return NextResponse.json({ error: e?.message || 'Tracker write failed' }, { status: 502 });
   }

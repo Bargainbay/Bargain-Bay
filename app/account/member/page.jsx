@@ -42,7 +42,7 @@ export default async function MemberDashboard() {
   const catalogue = units.map((u) => ({
     id: u.id, title: u.title || `${u.make} ${u.model}`, category: u.category || '', condition: u.condition || '',
     retail: u.compareAt || null, publicPrice: u.clientPrice, price: u.price, onClearance: !!u.onClearance,
-    make: u.make || '', model: u.model || '', image: u.image || ''
+    make: u.make || '', model: u.model || '', image: u.image || '', comingSoon: u.comingSoon?.label || null
   }));
   const counted = orders.filter((o) => !DONE.has(o.status));
   const spent = counted.reduce((s, o) => s + (Number(o.total) || 0), 0);

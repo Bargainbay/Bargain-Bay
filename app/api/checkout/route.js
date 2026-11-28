@@ -139,6 +139,15 @@ export async function POST(req) {
     );
   }
 
+  // Listed ahead of arrival: on the site to be seen, not yet to be ordered.
+  const soon = items.filter((u) => u.comingSoon);
+  if (soon.length) {
+    return NextResponse.json(
+      { error: `Not available to order yet (coming soon): ${soon.map((u) => `${u.make} ${u.model}`).join(', ')}. Please remove ${soon.length === 1 ? 'it' : 'them'} from your cart.`, unavailable: soon.map((u) => u.id) },
+      { status: 409 }
+    );
+  }
+
   // Fast pre-check (the transaction below is the authoritative race-safe gate).
   const blocked = await unavailableSkus(skus);
   // A unit held for THIS member's accepted offer is theirs to buy: not blocked for them.

@@ -58,6 +58,7 @@ export async function GET() {
 
   const rows = units
     .filter((u) => hasRealImage(u)) // Meta rejects placeholder SVG art
+    .filter((u) => !u.comingSoon)    // never advertise stock that has not arrived
     .map((u) => {
       const current = u.price; // public, clearance-aware price
       const regular = u.compareAt && u.compareAt > current ? u.compareAt : current;

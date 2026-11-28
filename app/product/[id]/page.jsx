@@ -38,7 +38,10 @@ export async function generateMetadata({ params }) {
 
 // Slim, serializable shape handed to the client buy panel — only the fields the
 // picker needs, so we don't ship the whole spec blob to the browser.
-const explain = (x) => (x.vesta
+const SOON_COPY = 'On its way to our warehouse. It is tested after it arrives, and its condition and price are confirmed then.';
+const explain = (x) => (x.comingSoon
+  ? SOON_COPY
+  : x.vesta
   ? 'Brand new in the manufacturer’s box, sold and shipped from Vesta Kitchen’s range through Bargain Bay.'
   : x.marketplace
   ? marketplaceConditionCopy(x.condition, x.vendor?.name, x.refurbNotes)
@@ -47,6 +50,7 @@ const explain = (x) => (x.vesta
 function forPanel(x, sold) {
   return {
     warrantyMonths: x.warrantyMonths,
+    comingSoon: x.comingSoon || null,
     ...(x.vesta ? {
       vesta: true, vestaImages: x.vestaImages || [], inStock: !!x.inStock, orderable: !!x.orderable,
       warrantyMonths: x.warrantyMonths || 24
@@ -117,7 +121,7 @@ export default async function Product({ params }) {
       '@type': 'Offer',
       price: Number(u.price).toFixed(2),
       priceCurrency: 'CAD',
-      availability: sold || (u.vesta && !u.inStock) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      availability: sold || (u.vesta && !u.inStock) ? 'https://schema.org/OutOfStock' : u.comingSoon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: CONDITION_SCHEMA[u.condition] || 'https://schema.org/UsedCondition',
       url: `${SITE_URL}${productPath(u.id)}`
     }
