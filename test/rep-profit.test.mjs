@@ -88,3 +88,50 @@ test('a login that matches no rep gets no card, never somebody else’s', async 
     equal(p.me, null);
   } finally { done(); }
 });
+
+test('THE COMPANY FIGURE COUNTS EVERY SALE, INCLUDING ONES NO REP CLOSED, AND ONLY FOR AN ADMIN', async () => {
+  const { client, done } = await fresh();
+  try {
+    await setReps(['Roushi']);
+    await sale(client, { rep: 'Roushi', price: 1000, cost: 600 });            // 400
+    await sale(client, { rep: null, price: 500, cost: 200 });                 // 300, nobody closed it
+    await sale(client, { rep: 'Roushi', price: 900, cost: 100, status: 'cancelled' }); // not a sale
+    const p = await repProfit({ name: 'Owner', email: 'o@x.ca' }, { all: true });
+    equal(p.company.today.gp, 700);
+    equal(p.company.today.sales, 2);
+    equal(p.company.today.revenue, 1500);   // pre-tax sales: 1000 + 500
+    equal(p.company.today.revenueWithTax, 1500);   // no HST on these orders
+    equal(p.company.week.gp, 700); equal(p.company.week.revenue, 1500);
+    equal(p.company.month.gp, 700); equal(p.company.month.sales, 2);
+    // the rep's own figure and the team table still read only what they closed
+    equal(p.team.find((r) => r.name === 'Roushi').today.gp, 400);
+    const q = await repProfit({ name: 'Roushi' });
+    equal(q.company, null, 'a rep never gets the company figure');
+    equal(q.me.today.gp, 400);
+  } finally { done(); }
+});
+
+test('a consigned unit is costed before tax (cost / 1.13), the same as the Daily P&L', async () => {
+  const { client, done } = await fresh();
+  try {
+    await setReps(['Roushi']);
+    await client.query(`CREATE TABLE IF NOT EXISTS consignment_units (sku text PRIMARY KEY, vendor text, cost numeric, note text, created_by text, taken_on date, paid_on date)`);
+    await sale(client, { rep: 'Roushi', price: 1500, cost: 1130 });   // SKU<n> is the next one below
+    const sku = (await client.query(`SELECT sku FROM order_items ORDER BY id DESC LIMIT 1`)).rows[0].sku;
+    await client.query(`INSERT INTO consignment_units (sku, vendor, cost) VALUES ($1,'Abi',1130)`, [sku]);
+    const p = await repProfit({ name: 'Owner' }, { all: true });
+    equal(p.company.today.gp, 500);                       // 1500 - 1130/1.13, not 1500 - 1130
+  } finally { done(); }
+});
+
+test('the company card carries sales both before and with tax', async () => {
+  const { client, done } = await fresh();
+  try {
+    await client.query(`INSERT INTO orders (order_number,email,name,status,total,hst,subtotal,created_at) VALUES ('BB-TAX1','a@b.ca','A','confirmed',1130,130,1000,now())`);
+    const p = await repProfit({ name: 'Owner' }, { all: true });
+    for (const k of ['today', 'week', 'month']) {
+      equal(p.company[k].revenue, 1000);
+      equal(p.company[k].revenueWithTax, 1130);
+    }
+  } finally { done(); }
+});

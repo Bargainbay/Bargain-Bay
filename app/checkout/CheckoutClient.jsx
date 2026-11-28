@@ -9,7 +9,9 @@ import { shipmentCount, notPickable } from '../../lib/marketplace-rules';
 import { loadGoogleMaps, placesReady, mapsKey } from '../../lib/maps';
 import HoneypotField from '../../components/HoneypotField';
 import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
-import { initiateCheckout, purchase, newEventId } from '../../lib/fpixel';
+import SmsOptIn from '../../components/SmsOptIn';
+import { initiateCheckout, newEventId } from '../../lib/fpixel';
+import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
 
 export default function CheckoutClient({ catalog, session, prefill, addonOverrides = {} }) {
   const [skus, setSkus] = useState(null);
@@ -29,9 +31,12 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     // Honeypot — stays '' for every real customer and rides along in the POST
     // body via the {...form} spread in submit().
     website: '',
-    marketingOptIn: false
+    marketingOptIn: false,
+    smsOptIn: false
   });
   const [error, setError] = useState('');
+  // Required when the order holds a final sale item: they have to have seen it before they buy.
+  const [finalOk, setFinalOk] = useState(false);
   const [busy, setBusy] = useState(false);
   // Promo code. `applied` is what the server said the code is worth; it is only
   // ever a preview — /api/checkout recomputes the discount from its own prices,
@@ -178,6 +183,9 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   // better one, exactly as the server will decide.
   const shown = applied && (!auto || applied.discount >= auto.discount) ? applied : auto;
   const discount = shown ? Math.min(shown.discount, subtotal) : 0;
+  // "Sold for" is after the discount, spread over the units, exactly as the invoice judges it.
+  const paidShare = subtotal > 0 ? (subtotal - discount) / subtotal : 1;
+  const isFinal = (u) => isFinalSale(Number(u.price) * paidShare, u.compareAt);
   const freeShip = method === 'delivery' && freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), zone || { zone: 'A' });
   const delivery = method === 'delivery' ? deliveryTotal(items, zoneFee, DELIVERY_FEE, { free: freeShip }).total : 0;
   // Installation / haul-away add-ons: only on a delivery order; the server prices them again.
@@ -257,21 +265,6 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         setApplied(null);
         setError(`${data.couponError} Your order was placed at full price — check the summary before you send payment.`);
       }
-      // Card payments are off, so an order is placed with no payment step and
-      // the order page's `status=success` Purchase never fires — Meta saw zero
-      // purchases. Count the placed order here, ONLY when there is no card
-      // redirect (a Stripe order is counted by the order page once it is paid,
-      // and counting it here too would double it). Same localStorage key as
-      // PixelPurchase so one order can never be counted by both.
-      if (!data.url && data.orderNumber) {
-        try {
-          const key = 'bb_purchase_' + data.orderNumber;
-          if (!localStorage.getItem(key)) {
-            localStorage.setItem(key, '1');
-            purchase({ ids: items.map((u) => u.id), value: total }, newEventId());
-          }
-        } catch {}
-      }
       clearCart();
       window.location.href = data.url || data.orderUrl;
     } catch {
@@ -309,6 +302,11 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                 id="co-marketing"
                 checked={form.marketingOptIn}
                 onChange={(v) => setForm((f) => ({ ...f, marketingOptIn: v }))}
+              />
+              <SmsOptIn
+                id="co-sms"
+                checked={form.smsOptIn}
+                onChange={(v) => setForm((f) => ({ ...f, smsOptIn: v }))}
               />
               {!session && (
                 <div className="field" style={{ background: '#f4f7fc', borderRadius: 10, padding: '12px 14px' }}>
@@ -396,7 +394,10 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
             <h2 style={{ marginTop: 0, fontSize: 17, color: 'var(--charcoal)' }}>Order summary</h2>
             {items.map((u) => (
               <div className="summary-row" key={u.id}>
-                <span style={{ paddingRight: 10 }}>{u.make} {u.model}</span>
+                <span style={{ paddingRight: 10 }}>
+                  {u.make} {u.model}
+                  {isFinal(u) && <span className="final-sale-tag">Final sale</span>}
+                </span>
                 <span>{money(u.price)}</span>
               </div>
             ))}
@@ -471,6 +472,20 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                 By placing this order you agree that we give {sellerShips.length === 1 ? 'that seller' : 'those sellers'} your <b>name, delivery address, phone number and email address</b> so
                 they can ship it and contact you about the delivery. They may use them only for this order and may not market to you.{' '}
                 <a href="/marketplace/policies/marketplace-terms" target="_blank" rel="noreferrer">Details</a>
+              </div>
+            )}
+            {items.some(isFinal) ? (
+              <label className="final-sale-box" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', cursor: 'pointer' }}>
+                <input type="checkbox" required checked={finalOk} onChange={(e) => setFinalOk(e.target.checked)} style={{ width: 'auto', marginTop: 3 }} />
+                <span>
+                  I understand items marked <b>Final sale</b> cannot be returned, refunded or exchanged. A unit that is
+                  dead on arrival must be reported within {DOA_REPORT_HOURS} hours for an exchange. All refunds carry a
+                  20% restocking fee. <a href="/policies/returns" target="_blank" rel="noreferrer">Returns policy</a>
+                </span>
+              </label>
+            ) : (
+              <div className="hint" style={{ marginTop: 12 }}>
+                All refunds carry a 20% restocking fee. <a href="/policies/returns" target="_blank" rel="noreferrer">Returns policy</a>
               </div>
             )}
             <button className="btn accent block" style={{ marginTop: 14 }} disabled={busy}>

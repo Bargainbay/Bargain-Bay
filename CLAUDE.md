@@ -101,6 +101,16 @@ row, the footer and the home page (banner, only when there is stock), and in the
 sitemap. Green (`.refurb-*` in globals.css) so it reads as a different thing from
 the red Clearance.
 
+### Like New (added 2026-11-26)
+A fifth condition for our own stock: pre-owned, **certified tested**, may show small signs of use. First used for the
+refurbished units of lot S-ORD116266. **Flat 60% of retail above and below $1,000** (`LIKE_NEW_PCT`, enforced in
+`lib/csv.js`), **one-year warranty** (owner; NOT Refurbished's 3 months). Own page `/like-new`, blue pill, in the shop
+filter; feeds call it `refurbished`; left out of the Black Friday sale like Refurbished. **Sellers cannot use it**
+(`LISTING_CONDITIONS`). Tracker: a "Like New" tier on Settings row 10 and an OUTERMOST wrapper on the Suggested Sale
+Price formula (`lib/like-new-formula.js`, `POST /api/admin/tracker-writeback { likeNewRule: { dryRun, revert } }`); the
+grade and vendor formula actions peel it before they work. RS Ops writes the label for that lot's "Refurb" units and
+offers "Like New" as a QA grade.
+
 ### The product tile is square; the photo is not
 `.thumb` (app/globals.css) is `aspect-ratio: 1/1` **plus `min-height: 0`**, and
 its image is **absolutely positioned**. All three are load-bearing and the reason
@@ -174,6 +184,16 @@ remain. **The fix is one key per model in `data/images.json`.** AJ Madison and
 its CDN bot-block scripted lookups (403 even from a browser session) — fetch
 those by hand in a normal browser, don't hammer it.
 
+**Sales owns stock photos, and the Manager does it WITHOUT being asked (2026-11-19, owner).** Every sync runs `handlePhotoGaps` (`lib/catalog-sync.js`): `lib/stock-photo-finder.js` looks each photo-less model up on AJ Madison, then Frigidaire Canada's product-support page, and sets the photo (`setModelPhoto`) only if the page answers 200 AND names the model AND the image loads — never a guess; no match = nothing set. It emails `SALES_EMAIL` one note: what it set (to glance at) and what it could not find (a person adds those on Admin → Photos). Unfound models are retried at most daily (setting `stock_photo_autotried_v3`) and mailed once (`stock_photo_alerted`). **(2026-11-25)** A source that REFUSED to answer (403/429/5xx/timeout) is retried hourly and only mailed after 3 goes, and the email says what each source said. A cdn.shopify.com picture whose check is refused (not 404) keeps the link from the store's own catalogue. A model with no digits ("Laundry Centre") is never searched; bundle listings ("X & Y") are skipped; models past the per-run cap are not counted as failures. Max 8 per sync; production only (staging shares the DB). It also runs HOURLY on its own (`/api/cron/stock-photos`, minute 20, in `EXPECTED`) over the `products` table, so a new lot never waits for the nightly sync to get its pictures; that pass lists/delists nothing and never touches the tracker. The RS Manager's sales tools: `fix_stock_photos` (no confirmation), `stock_photo_gaps`, `set_stock_photo` (confirmed write, for the ones the finder misses). Sources, in order: AJ Madison, Frigidaire Canada, then ANY brand via (3) the open `/search/suggest.json` of seven Canadian Shopify appliance stores (`SHOPIFY_STORES` in the finder; the product TITLE must name the model) and (4) a web search whose result PAGES we fetch and check ourselves (page title/h1 names the model, og:image loads and is not a logo; the model only nominates pages, never an image URL; needs `ANTHROPIC_API_KEY`, untested end-to-end before shipping). Tested 2026-11-19 on the 27 non-Frigidaire models already on the site that AJ Madison lacks: sources 1-3 resolve 15; the rest (Shark, Samsung, GE, some Whirlpool/LG/Maytag) fall to the web search or a person. Manufacturer and big-retailer sites (Whirlpool, LG, Best Buy, Home Depot) block servers, so they are not direct sources.
+
+**The Manager fixes photo gaps; it only reports what it could not (2026-11-25).**
+`lib/stock-photo-finder.js` runs hourly and after every sync. `checkPhotos` raises a
+model only once the finder has given up on it, with what it tried. A web-search page
+counts when its headline names the model, its own product data declares it, or
+Costco's "Item N | Model X" line does (Costco headlines carry no model). A failed
+pass returns 500 so the health check sees a dead finder. Bump `PHOTO_TRIED_KEY`
+when the finder learns a source, so given-up models are retried.
+
 **Managed at `/admin/photos` (Photos tab, staff; added 2026-10-05).** Stock photo per
 MODEL via `lib/model-photos.js` / table `model_photos` (migration 0011) — a row
 WINS over `data/images.json`, the file stays as the fallback so nothing was
@@ -213,7 +233,13 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 ## Meta / Facebook ads integration (added 2026-06-16)
 - `components/MetaPixel.jsx` — base pixel + PageView on route change, rendered in `app/layout.jsx`. Renders nothing if `NEXT_PUBLIC_FB_PIXEL_ID` is unset.
 - `lib/fpixel.js` — event helpers (ViewContent, AddToCart, InitiateCheckout, Purchase).
-- `components/PixelView.jsx` — ViewContent on product pages. `components/PixelPurchase.jsx` — Purchase (browser + CAPI, shared eventId for dedup) on the confirmed order page.
+- `components/PixelView.jsx` — ViewContent on product pages.
+- **Purchase counts PAID website orders only (2026-11-25).** Never from the browser. Checkout writes a
+  `meta_purchases` row (migration 0083, also created at runtime) holding the pixel cookies;
+  `/api/cron/meta-purchases` (every 10 min, `lib/meta-purchases.js`) sends it through the Conversions API once the order
+  is paid (past `pending_payment`, invoice not owing; pay-in-person also needs a recorded payment or delivery),
+  once per order, event time = order time. Staff invoices, walk-ins and earlier orders are never sent. A cancelled or
+  unpaid order never counts; a refund after sending is not retracted. `/api/meta-capi` refuses `Purchase`.
 - `app/api/meta-capi/route.js` — server-side Conversions API (hashes email/phone). Soft-fails if unconfigured; never blocks a page.
 - `app/feed/route.js` — **Meta product feed (CSV) at `/feed`**. Reuses catalog + clearance + reservations + images. Columns: `id,title,description,availability,condition,price,sale_price,link,image_link,brand,product_type,google_product_category`. Clearance/discounts show as `sale_price` vs retail `price`. Placeholder-image units are skipped; sold/reserved → `out of stock`.
 - **THE RULE:** feed `id` == pixel `content_ids` == CAPI `contentIds` == the unit SKU. If they ever drift, dynamic/Advantage+ catalog ads break.
@@ -763,6 +789,23 @@ still in cleaning or repair — most of them — could only be typed.
   unlinked or awaiting approval, or the RS Ops call failed. "Check RS Ops now" on Stock gaps runs the
   same pass without the email.
 
+### A cost typed on Stock gaps (added 2026-11-25)
+`lib/unit-cost.js`, `test/unit-cost.test.mjs`. ADMIN only: each unit under "Waiting for a purchase invoice" has a cost box
+(pre-tax; `set_costs` on `/api/admin/inventory-gaps`, logged in `audit_log`). It writes the tracker's Cost of Product cell, then
+`propagateUnitCost` copies the new Total Cost to `products`, `salvage_units` (re-spread over parts if parted out) and sale lines.
+A line is changed only where its cost is blank, 0 or the unit's previous total; a different typed cost is left and named. The row
+STAYS NEEDS INVOICE, so the later invoice still matches; approving that fill carries its cost through the same function.
+**The list (and the daily email and manager count) is only units with NO cost** (owner, 2026-11-25): NEEDS INVOICE and Cost of
+Product blank or 0. A saved cost drops the unit off it.
+
+### Sold and never in stock: the express add (added 2026-11-25)
+`addSoldUnits` (lib/stock-reconcile.js), `add_sold` on `/api/admin/inventory-gaps`, ADMIN. Each "Sold without a stock unit" row takes a
+cost (WHOLE line, pre-tax) plus optional model and unit count; Enter or **Save all** puts the unit on the tracker (`BI-L<line id>-<n>`,
+lot `BI-SOLD`, NEEDS INVOICE; Sold and dated to the SALE when the invoice is paid), links the line (`linkSaleLine`) and saves the cost on the
+invoice and order lines in the same transaction. Make and category are read off the line. A model we hold unsold is refused until saved a
+second time. A save that fails after the tracker write finishes the same SKU next time. Keep the lot free of invoice-like codes or a later
+purchase invoice will not match the row. **Not for vendor drop-offs** (nothing records the money owed).
+
 ## Finding the unit, and not adding it twice (added 2026-09-22)
 Written after INV-1236: six appliances, one picked from stock, five typed through
 "Not from our stock?" with the reason **"Already delivered"** — and after a
@@ -1093,6 +1136,28 @@ and the `[number]/edit` screen are staff for the same reason the invoice editor
 is). The order editor carries `cost` through its state to preserve it on save and
 renders it nowhere — check that stays true if that screen ever grows a column.
 
+## Returns policy — final sale, 20% on every refund (2026-11-27, owner)
+`lib/return-rules.js` (no imports) is the one definition; `lib/final-sale.js` stamps sales; `lib/refund-guard.js` enforces;
+migration `0086_final_sale` (also applied at runtime by `ensureInvoiceSchema`); `test/return-rules.test.mjs`.
+
+- **Rules:** sold for MORE than 30% off retail = final sale (no returns, refunds or exchanges); exactly 30% is not. Every refund
+  keeps 20%. DOA within 24h of pickup/delivery = exchange (store credit if none comparable), final sale included. Damage /
+  missing parts / wrong item: 24h; full refund only if WE got it wrong and cannot replace. Warranty is unchanged.
+- **Dated** (`RETURN_RULES_FROM`): earlier sales keep the old terms — `returnTermsFor(createdAt)` prints the old summary on old
+  invoices and the guard ignores them. Do not remove the old text.
+- **"Sold for" is pre-tax, after discount lines / promo codes spread over the appliances.** A trade-in is not a discount.
+  Retail = the product's `compare_at`, else the tracker's Retail. **No retail on record = not flagged**, and so is a typed line
+  with no SKU.
+- **Stamped on `invoice_items.final_sale` / `retail_price` at the sale** (create and edit); an edit re-judges against the
+  recorded retail, never a newer one.
+- **Enforced in `/api/admin/invoices` and Sarah's `refund_invoice`, not in the refund functions** (a seller who cannot fulfil
+  must still be reversible). Staff cannot refund a final sale line, waive the fee, or give back more than 80% as money; an ADMIN
+  can with "Override the returns policy" plus a reason (audit log says POLICY OVERRIDE). Money-only on an invoice with a final
+  sale line: store credit, before delivery only (the cancellation button).
+- Shown on: product page, cart, checkout (required tick box, browser only), order page and email, invoice page/PDF/email, the
+  invoice line editor, Facebook captions, `/policies/returns`, and every agent prompt (`returnsPolicyBrief`).
+- Not covered: the manager's money-only refund (owner-instructed), quotes carry no final-sale note, product cards in grids.
+
 ## Refunds — three shapes, one ledger (added 2026-08-26)
 `/admin/invoices/<INV>/refund` is the whole refund surface (`RefundControl`).
 Every path writes an `invoice_refunds` row, moves `invoices.refund_total`, and
@@ -1129,7 +1194,7 @@ off the LINES, and that is the only thing that stops a fee kept on an earlier
 partial return from being refunded back out on a later one (totals-based maths
 treats the retained fee as refundable and gives 80% of it away).
 
-Refunds are **not** exposed to Sarah with a fee — `refund_invoice` still calls
+(Superseded 2026-11-27: Sarah's `refund_invoice` now keeps the fee by default — see the returns policy above.) Before then she called
 both functions with the default 0%. Keeping a fifth of a customer's money is the
 owner's call, not the phone agent's.
 
@@ -4336,6 +4401,30 @@ page of cards: one click to the hub, one to the report.
   added to a route and not to that file is reachable only by URL, which is the
   exact failure this section exists to stop.
 
+## Model numbers on invoices, and the driver's load checklist (added 2026-11-27)
+- **Invoices show `Model: X` under an appliance line** (hosted page, PDF, invoice / paid / re-sent emails, packing slip).
+  `lib/line-models.js` looks it up AT RENDER TIME from the line's SKU (products, then the tracker), so old invoices
+  get it too; nothing is stored and the description is never rewritten (other code matches on it). `modelNote`
+  (lib/stock-match.js) hides it when the description already says it or the value is not a model ("Laundry Centre").
+  A line with no SKU shows only what was typed. RS Solutions client invoices (delivery jobs) are unchanged.
+- **Driver app -> "Load checklist"** (`components/DriverLoad.jsx`): every item on today's open stops (and tomorrow's),
+  with picture, kind of appliance, model, serial, SKU, warehouse spot, and a tick. Ticks are `job_items.loaded_at /
+  loaded_by / loaded_for` (migration 0087, also in `ensureJobSchema`), sent through the offline outbox
+  (`PATCH /api/driver/jobs` action `load`). **A tick counts only while the stop is on the day it was made for.** Shared
+  by both drivers; the dispatch card shows "N of M loaded". Ticking is optional: nothing refuses a finish without it.
+- **Pictures** (`lib/load-list.js`, only when `driverJobs(..., { details: true })`): our own unit photos, then RS Ops'
+  (`GET /api/intake/unit-photos` there, key-protected; sale photos, else intake ones), then the stock picture of the
+  model. Each is captioned "This exact unit" or "Stock picture"; keep that. A typed line gets a model and stock picture
+  from a model number in its text.
+- **`updateJob` no longer rewrites items the form sends back unchanged** — doing so stripped every SKU on any edit.
+- **A later change to the sale moves the stop's items** (`lib/stop-sync.js`): callers read `stopCargo(orderId)` before
+  changing the order and call `syncStopItems(orderId, before)` after (invoice edit, refund, void/delete, order edit,
+  order cancel/reopen, Stock gaps linking). **It applies the difference only**, so hand-typed stop items, split stops
+  and ticks survive. Only delivery stops not done/cancelled (not return pickups). A unit removed after it was ticked
+  loaded, or a cancelled sale, puts a bracketed instruction at the front of the stop notes. **A new path that changes
+  `order_items` must call it.** Not covered: changes made before 2026-11-27, and a unit added after every stop on the
+  order is finished (book a new stop).
+
 ## LANDMINES (learned the hard way)
 1. **`NEXT_PUBLIC_*` vars are inlined at BUILD time.** Adding/changing one requires a FRESH build — a "Redeploy" of an existing/older deployment will NOT pick it up, and Vercel sometimes promotes an out-of-order older build. Fix: push a trivial commit to force a new build that becomes Production. (This exact trap cost us an hour with the pixel.)
 2. Don't mark `NEXT_PUBLIC_*` vars "Sensitive" — pointless; their value ships in the public browser bundle by design.
@@ -4376,9 +4465,11 @@ Microsoft app must be "any org + personal accounts".
 (mounted in `SiteChrome`), `components/AbandonedCarts.jsx` on the Sales dashboard under My Day,
 `POST /api/cart-capture`, `GET /api/admin/abandoned-carts` (staff).
 
-- **Stored only once identifiable**: signed in (session, never the body) or an email/phone typed
-  on `/checkout`, captured on blur via `#co-email`/`#co-phone` ids. Anonymous carts are never kept.
-  Keep those input ids or capture silently stops.
+- **Stored only once identifiable**: signed in (session, never the body) or an email/phone in the
+  `/checkout` boxes, typed or autofilled, read via `#co-name`/`#co-email`/`#co-phone` ids
+  (`lib/checkout-watch.js`, 2026-11-25: every box is read on change/blur/input and when the page is
+  hidden or left; half-typed values are skipped). Anonymous carts are never kept. Keep those input
+  ids or capture silently stops.
 - **NO automated email or text, ever, from this.** A typed checkout email is not marketing
   consent. Staff phone or personally email. Wanting automation means going through `filterAudience`.
 - **"Bought" is derived at read time** (an order for the same email/phone after the cart began),
@@ -4543,6 +4634,34 @@ old "By salesperson" panel on `/admin/dashboard`.
   A one-unit order's profit does reveal its cost by subtraction; that was accepted.
 - **No card for a login that matches no rep** (`resolveViewerRep`), same as the quota card.
 - Commission shown here is what to PAY; nothing pays it automatically.
+
+## Sales by day, and today's sales in detail (added 2026-11-26)
+`monthDays` / `profitRows` / `saleDetails` in `lib/analytics.js`, `lib/month-sales.js` (no imports),
+`components/MonthSales.jsx` (Sales dashboard, under the gross-profit card), `components/SalesDetail.jsx`
+(inside that card, admin), `GET /api/admin/month-days?months=YYYY-MM,...` (staff; max 6), `test/month-sales.test.mjs`.
+- **`profitRows` is the one per-sale query** behind the commission cards, the company card and the chart. Change gross profit there only.
+- A day still to come is NULL, not zero. When a chosen month is still running, the change compares the same days of each month.
+- Gross profit is computed and sent for an admin only; sales staff get sales, with-tax and count.
+- Today's table: customer, delivery/pickup, lead, payment/owing, before and with tax, cost, profit, margin, every line. A service line is "not counted" in profit.
+
+## Day by day on the Sales dashboard: net profit and restock money (added 2026-11-27)
+`lib/day-money.js`, `lib/day-money-math.js` (pure), `components/DayMoney.jsx`, `GET /api/admin/day-money` (ADMIN;
+`?day=` returns that day's sales via `ordersOnDay`), `test/day-money.test.mjs`. The company cards also carry net
+profit and "keep aside for product" (`withNet`, soft-fails to hiding them).
+
+- **Built on `dailyPnl()`** and split with `cash-split-math`, so net agrees with the Daily P&L and "Where the money
+  goes". The ONE difference: it costs people still clocked in up to now (`asOf`), so today can read lower here than
+  on the Daily P&L until everyone has clocked out.
+- **Keep aside for product = product cost + the tax inside consigned units' costs** (`vendorTax` on each dailyPnl
+  row). Profit counts a drop-off unit at cost / 1.13 (owner, 2026-11-10), but the vendor is paid the full figure.
+- **TWO net profits (owner, 2026-11-27).** *Proposed* = our own numbers (clock-ins, dispatch costs, cost list), as above.
+  *Actual* = the same gross profit and delivery income less every running-cost payment in `expenses` (bank, cash, own
+  pocket; amount + tax; recurring templates excluded), dated the day it was paid, filtered by `notOperatingCost` (the
+  P&L's rule: stock, owner draws, loan repayment, receipt payback, passed on are not costs). Money out still unsorted in
+  `bank_activity` is NOT counted and is shown beside it. Null (not zero) before the bank feed begins. Opening a day also
+  lists its payments (`spendLines`).
+- Net profit does not take off rep commission, and is only as complete as the cost list, fuel entries and clock-ins;
+  the panel says so (`notes`). Sales logins get none of it.
 
 ## Affiliates (added 2026-10-26)
 `lib/affiliates.js`, migration `0037_affiliates`, `/affiliate` (public pitch + application +
@@ -4979,6 +5098,30 @@ not shown anywhere until the storefront slice.
 - Migration numbers 0033 exist twice on disk (vendor messages here; `workshop_applications` from another session). The
   runner keys on the filename so both apply; pick the next free number.
 
+## The General Manager: the business review (added 2026-11-26)
+`lib/exec-rules.js` (pure judgement), `lib/exec-data.js` + `lib/exec-sql.js` (read-only facts), `lib/exec.js`
+(memory, brief, targets), `/admin/manager` (`components/ManagerCommand.jsx`, `/api/admin/manager-exec`, ADMIN),
+`/api/cron/exec-brief` (every 30 min, 11:00-01:30 UTC), migrations `0084_manager_assignments` + `0085_manager_pushes` (also created at runtime),
+RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mjs`.
+- **Owner: the manager must be a manager, not an alert list.** Money by revenue line against the same days last
+  month, ranked money moves (each says what its dollar figure IS; estimates say estimate), the refurb bottleneck,
+  finished units not on the website, each person's paid hours against recorded output, one checkable target per
+  person per day judged next morning, and a written judgement (`MANAGER_BRAIN_MODEL`, default claude-opus-5-5;
+  optional, the brief goes without it and says so).
+- **A source that cannot be read is named in `blind`, never counted as zero**, and nobody is judged or flagged off it.
+- **"Nothing recorded" is never "did nothing"** — keep that wording. Driver-clock days are never flagged.
+- **Texting staff is two switches on the page, both switched on by the owner 2026-11-26.** The target goes once
+  when they clock in (one text however many targets); then a push every 2-3 hours (`PUSH_GAP_MIN`, max
+  `MAX_PUSHES`) with progress and encouragement, stopping once they have been told they hit it. Own number only,
+  only while clocked in, 7am-8pm. An unreadable source sends no count, never "nothing recorded". Driver pushes
+  never ask anyone to hurry. **It is the operations number: a STOP reply also blocks that person's sign-in
+  codes.** No money, price or customer action exists in any of this.
+- **Client delivery work up to 2026-11-25 is billed and paid** (owner, 2026-11-26), set as `billedThrough`.
+- The phone Manager reads the STORED review (`company_scoreboard`, `people_review`, `floor_flow`, `todays_plan`);
+  it never rebuilds one mid-call. The issue scan raises bottleneck / unlisted units / people / unbilled work from it.
+- **Not covered:** workshop course revenue (lives in rs-solutions, only its Board calls are read), ad return,
+  marketing, and any work no system records.
+
 ## Parts bought for a unit, and what a unit COSTS (added 2026-10-13)
 `lib/part-costs.js`, `lib/tracker-cost.js`, migration 0030 (`unit_part_costs`),
 `/admin/part-costs` (ADMIN; linked from the Reports hub and the Parts page),
@@ -5057,6 +5200,7 @@ after deploy**), `components/Bankroll.jsx` + `components/Receipts.jsx`, `/api/ad
 - **The bank figure carries its age** (`bank_balance_snapshot`, written by `liveBalances()`); older than `STALE_MINUTES` (120) it is shown as old.
   Cached `/accounts/get` has no timestamp and was $3,900 out when the real balance was $45. **Pull now / Get live balance** call
   `refreshFromBank()` (`/transactions/refresh`), sync, then `liveBalances()` (`/accounts/balance/get`, billed per call) and say what each did.
+- **If the bank feed is down, TYPE the balance** (`kind = 'bank'`, "Save bank balance" on the bankroll card, migration 0080). `chooseBank` uses the typed figure only while it is NEWER than the feed's last reading, so a working feed takes over again by itself; the card says "typed in by …". It is a balance as of when it was typed (the TD app's figure); money you already moved that the app doesn't show stays under "on its way".
 - **CASH is a count plus what moved since, never typed sales.** `cashOnHand` = last `count` entry + cash payments on invoices since (`invoice_payments`
   method `cash`, already in the system) + other cash entries − cash receipts (`expenses.source = 'cash'`). No count = UNKNOWN, not zero. "Since" is
   compared INSIDE the database against the count row (a JS Date round-trip lost microseconds and flipped the answer in tests).
@@ -5131,9 +5275,9 @@ after deploy**), `components/Bankroll.jsx` + `components/Receipts.jsx`, `/api/ad
   stored as `fin-fold:<id>` in the browser), and `FinFoldBar` gives Open all / Close all. Folded: through-the-bank, Live transactions, Receipts, On its way, profit trend,
   receivable + collections, patterns, sorting rules, bank feed, HST to confirm, QuickBooks, operating expenses. The Bankroll headline stays open. Everything starts OPEN (a page that
   hides money on first load is worse); each fold remembers itself. **A new Financial section must be added to `IDS` in `FinFoldBar.jsx`** or Open all / Close all will not reach it.
-- **Taking cash to the bank is ONE entry** ("Took cash to the bank: $ / date / Record deposit", under the till count; `addCashDeposit`, action `cash_deposit`): it writes the cash
-  OUT of the till and the same amount IN through the bank, so the bankroll total does not dip while TD catches up. When TD shows the deposit, press **Bank shows it** on the
-  "On its way" row. It is NOT matched to the bank line automatically.
+- **Taking cash to the bank only lowers the till** ("Took cash to the bank: $ / date / Record deposit", under the till count; `addCashDeposit`, action `cash_deposit`):
+  one cash-OUT entry, and NO bank-side entry (owner, 2026-11-19: it shows up by itself when the bank feed updates). The bankroll total therefore dips by the
+  deposit until TD passes the "TD ATM DEP" line on (it lags a business day); that dip is expected, not a bug.
 - **A till count can be for a past day** ("yesterday's till was $1,970"): a count dated before the day it was entered is that day's CLOSING figure, so everything
   from the start of the next day (cash sales, receipts, entries) is added to it; a count made today is the till right now.
 - **Payroll — owed and paid** (`lib/pay-ledger.js`, migration `0055_pay_ledger`, `/api/admin/pay`, `components/Payroll.jsx`): per person, owed (typed from the
@@ -5143,6 +5287,36 @@ after deploy**), `components/Bankroll.jsx` + `components/Receipts.jsx`, `/api/ad
 - `DashboardFilters` stays on its own page (`usePathname`); it was hard-coded to the Sales dashboard.
 - **"Patterns worth a rule" reads vendor + bank description only, never the note** ("TD Canada Trust · account", identical on every row, made "trust" a
   pattern); bank and account words are also in `DESCRIPTOR_NOISE`.
+
+## The owner view on the Financial dashboard (added 2026-11-25)
+`lib/finance-insights.js` (server), `lib/finance-insights-math.js` (no imports; the forecast re-runs in the browser),
+`components/{FinInsights,CashForecast,FinanceTargets}.jsx`, `POST /api/admin/finance-targets` (admin), `test/finance-insights.test.mjs`.
+Above it, **Open supplier invoices** and **Consignment units to pay** reuse the ledger page's `PayablesList` / `ConsignmentOwed`
+(Mark paid is admin only, `/api/admin/ledger`).
+Ten folds under the cards: true net profit, 13-week cash forecast, net worth, 12-month trend, targets, break-even and
+runway, stock aging, returns by supplier/brand/category/lot, cash cycle, ad return.
+- **Wages are the Labor line** (`isWageCategory`): they were always inside operating costs, so net profit did not change
+  when they moved. Do NOT add clock-in wages on top of the ledger's wage payments; that counts them twice.
+- Forecast, break-even and runway run on the LAST 28 DAYS of real money (never reaching before the first bank-feed line).
+  Old supplier/consignment balances are NOT scheduled unless a weekly pay-down is typed in.
+  Money out includes UNSORTED e-transfers (`bank_activity`): they are never an expense until sorted, so profit and
+  break-even exclude them and say so, but the forecast spends them.
+- Stock figures come from the TRACKER (untested and in-repair included), not `products`.
+- A block that cannot be read shows "not loaded", never zero. Net worth is saved monthly (setting `net_worth_history`)
+  only when every line is known, by the page and the nightly pass.
+
+## A supplier payment is counted ONCE (owner, 2026-11-25)
+`lib/supplier-payments.js`, `test/supplier-payments.test.mjs`. **The books never count a supplier payment twice, and
+money is matched only where a person connects an e-transfer to what we owe ("Mark paid").** A bank line filed as
+"Supplier Payment ..." is a label: it is NOT an expense (ledger, P&L statement, weekly brief, dashboard), NOT journalled,
+and its HST is NOT an input tax credit (that comes from the supplier invoice). The ledger records the money when the
+invoice or consigned unit is marked paid. Do not add name/amount guessing that nets bank lines against invoices.
+**Three more categories are money moving, not costs** (`NOT_COST_CATEGORIES`, same treatment): `Refund (already off sales)`,
+`Receipt payback`, `Passed on (not ours)`. The plain `Refund` category still counts as a cost.
+**Owner draws are not a cost on the P&L statement or weekly brief** (`isOwnerDraw`, owner 2026-11-25); the Financial
+dashboard still SHOWS them under net profit.
+Consequence: until marked, the books' bank figure still includes that money; direct stock purchases with no invoice
+claim no HST until the invoice is uploaded.
 
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
@@ -5497,7 +5671,7 @@ backups, sync) with no view of sales, deliveries or money, which is why it sound
 - **SUPERSEDED 2026-11-17 (owner): see 'The Manager team' below. The autonomous passes (`manager-actions.js`) still have NO money tools, and a test still enforces it; the VOICE tools now include pricing, invoices and the tracker behind a gate.**
 - **HARD LIMITS, enforced by test:** no tool or import for money in or out, refunds, invoices, prices, coupons, store credit, cost, or
   anything sent to a CUSTOMER. A voice request for those gets "that needs you on the screen" plus an offer of a follow-up task so the sales team rings.
-- **Not built:** inbound calls, texting the team (it emails the dispatch desk), choosing a driver itself (it only assigns when told),
+- **Not built:** inbound calls, texting the team (SUPERSEDED 2026-11-18: see 'The Tech Manager, and texting staff'), choosing a driver itself (it only assigns when told),
   per-rep nudges, quota pacing, and acting on a recommendation it was not asked about beyond the list above.
 
 
@@ -5537,7 +5711,7 @@ backups, sync) with no view of sales, deliveries or money, which is why it sound
 
 - **HARD LIMITS, enforced by test:** no tool or import for money in or out, refunds, creating/editing/voiding invoices, prices, coupons, store credit, cost, or
   anything sent to a CUSTOMER. **ONE exception, added 2026-11-17 on the owner's instruction: it can RECORD that a payment already arrived** (below). A voice request for those gets "that needs you on the screen" plus an offer of a follow-up task so the sales team rings.
-- **Not built:** inbound calls, texting the team (it emails the dispatch desk), choosing a driver itself (it only assigns when told),
+- **Not built:** inbound calls, texting the team (SUPERSEDED 2026-11-18: see 'The Tech Manager, and texting staff'), choosing a driver itself (it only assigns when told),
   per-rep nudges, quota pacing, and acting on a recommendation it was not asked about beyond the list above.
 
 ### The manager works a list itself, and can record "it was paid on Aug 20th" (added 2026-11-17)
@@ -5556,6 +5730,68 @@ and the prompt forbids telling him to go and look anything up.
 - `find_overdue_invoice` searches EVERY late invoice (answered or not) by name, email or number, tolerant of speech errors (`nameScore`, edit distance;
   a substring only counts when the shorter side is 3+ letters, or a lone "t" in an email matches everyone).
 - Every payment is in `audit_log` (`invoice.payment`, by "Manager (AI)") and in `manager_actions`. Refunds, voids, creating or editing an invoice stay with a person.
+## The Tech Manager, and texting staff (added 2026-11-18)
+`lib/tech-manager.js` (the pass), `lib/tech-manager-rules.js` (no imports: config, window, cooldown, wording, prompts), `lib/staff-texts.js`
+(the ONE gate and log for texting staff), `/api/cron/tech-manager` (every 30 min, heartbeat + `EXPECTED`), `/api/admin/tech-manager` (ADMIN),
+migration `0079_staff_texts` (**Run schema migration after deploy**), `test/tech-manager.test.mjs`. Owner's instruction: the managers can text
+employees, and a Tech Manager manages the tech department, talks Tamil to the people who want it, and may swear at Dinesh (friends, both fine with it).
+
+- **Texting staff = `staff-texts.js`, from every door.** The Manager team (`text_employee`, in the GM, Delivery and Tech hats, tier `act`: done now, logged, emailed after),
+  the RS Manager assistant (`text_employee`, **admin only** through a new `manager` team in `people.js`, and a normal CONFIRMED write: read back, second message to
+  carry it out) and the Tech Manager's own nudges. **Only an active employee (`employees.phone`) or a driver (`users.phone`) can be found**, by name / email / number
+  from those two tables; the number is never taken from a request or a model, and a customer cannot be resolved, so cannot be texted. From the OPERATIONS number
+  (`sendSms`'s default), never the marketing one. **Refused outside production** (`isProduction()`, stricter than sendSms's redirect). Every attempt, including refused and
+  failed ones, is a `staff_texts` row (who sent, to whom, the text, status, reason, Twilio sid) and an `audit_log` row.
+- **The Tech Manager only looks after the people on its list** (setting `tech_manager`, `people[]`), and does nothing until `enabled` is switched on. Three nudges:
+  `shift_open` (a `staff_shifts` or `driver_shifts` row still open past `shiftLimitHours`, default 10), `no_parts` (a unit in repair with no parts marked after
+  `partsGraceMinutes`, default 60) and `long_on_unit` (one tech on one unit past `unitLimitHours`, **default 3, a setting**). Send window 07:00-22:30 Toronto, a per-subject
+  cooldown (`cooldownMinutes` 180) and a daily cap (`maxPerPersonPerDay` 4), counted from `staff_texts`. A failed or STOP-blocked send counts toward the cooldown so it is not retried every 30 minutes.
+- **THE TONE IS A PER-PERSON SETTING, OFF BY DEFAULT.** `people[].banter` / `.lang` ('en' | 'ta'). With banter on, the prompt (`TECH_BANTER`) allows swearing and taking the piss, in Tamil
+  street slang for a Tamil speaker, and keeps the driver assistant's limits: **never at anyone's race, religion, caste, sex, sexuality, body, disability or family, never about a
+  customer or colleague, the instruction is said plainly, safety wins**. The text is also CHECKED after the model writes it (`messageOk`): a unit nudge must name the unit and a shift nudge
+  must say clock out, or the plain template (English, or Tamil for a Tamil person) goes instead. **The same persona is added to the live RS Manager assistant** for anyone the config matches (by
+  email or, for RS Ops crew who arrive by name, by name), replacing the drivers' road banter. Turn Dinesh's on or off with `set_person` on `/api/admin/tech-manager`; nobody else has it
+  until the owner sets it. Dinesh is `din.dinesh4@gmail.com` (names `Dinesh`, `dinesh din`); **he is NOT on the list until somebody posts him** (a migration that seeds data would break the backup restore tests).
+- **BENCH CONTRACT — the parts and time-on-unit nudges need ONE new route in RS Ops, which is a different repo and is NOT built.** `GET /api/intake/bench` (`x-rsops-key`) returning
+  `{ units: [{ id, model, stage, assignedToName, assignedToEmail?, workingSince, partsMarked }] }` for our own lots' units in repair (`partsMarked` true when the parts-needed list has anything OR
+  the tech marked "no parts needed"; waiting-for-a-part is excluded, it is a reason not a stall; no cost or price). Until it exists the pass reports `benchError` and the shift nudges still go.
+  A silent half-check is the failure this is built against, so the dry run and the cron response both say it.
+- **Dry run:** `GET /api/cron/tech-manager?dry=1` (cron secret) or `GET /api/admin/tech-manager?dry=1` (admin) lists who would be texted and the composed text, writes nothing and sends nothing,
+  even when switched off or outside production (and says so in `notes`).
+- **Env vars:** none new are required. It uses `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` (operations number), `ANTHROPIC_API_KEY` (without it the plain templates go),
+  `RSOPS_INTAKE_KEY` (+ optional `RSOPS_BASE_URL`) for the bench, `CRON_SECRET`. Optional `TECH_MANAGER_MODEL` (default `claude-sonnet-5-5`).
+- **Not built:** the RS Ops bench route (above); replies to a nudge by SMS (an inbound text goes to `/api/sms/inbound`, which only records STOP; the conversation is through the RS Manager widget/voice);
+  push notifications (a web page cannot reach a locked phone, same OS limit as live tracking, so nudges are SMS); a screen for the settings (the admin route is the interface for now).
+
+## Meta lead forms -> boards, pulled by the Manager (added 2026-11-19)
+`lib/meta-leads.js`, `lib/meta-leads-rules.js` (no imports), `/api/cron/meta-leads` (every 15 min, heartbeat + `EXPECTED`),
+migration `0081_meta_leads_seen` (**run Run schema migration after deploy**), `test/meta-leads.test.mjs`. rs-solutions side:
+`POST/GET /api/ops/meta-leads` + `src/lib/workshopMetaLeads.ts`.
+
+- **Routing is by PAGE and FORM:** RS Solutions page (`656416010891883`, the default) + a form with "workshop" in its name -> the RS Solutions workshop
+  Board (New column, tag "Meta lead"); any other RS form -> Sales Hub lead board, side RS; a page marked `bb` in `META_LEAD_PAGES` (`id:side,id:side`) -> Sales Hub,
+  side Bargain Bay. Hub leads: source `social`, `created_by = meta-leads@system`, unassigned pool.
+- **Dormant until configured, and LOUD about it.** Needs `META_LEADS_ACCESS_TOKEN` (or `META_ADS_ACCESS_TOKEN` if it carries `leads_retrieval` and the Pages are assigned to it)
+  and `META_LEADS_KEY` (shared secret, set on BOTH this project and rs-solutions; at least 16 chars). The Manager's "Meta leads" check
+  (`checkMetaLeads` in `lib/manager-business.js`) raises a high issue when the token is missing or the last pull failed, and when leads are untouched after 4 hours (both boards).
+- **A lead is remembered (`meta_leads_seen`) only AFTER it landed on its board**; both destinations also dedupe on email/phone, so a repeat is harmless. An unreachable lead
+  (no email and no 10-digit phone) is remembered and skipped. It never emails the person who filled the form; the office gets one "New Meta leads" email per pass that added any.
+- Workshop-board leads are hidden from Dispatch, the chase cron and the voice agent until they pay (`workshop.metaLead` inside `isUnpaidApplication`), take no seat, and cannot use a pay link.
+- **It is the Manager's chore, not just a cron it watches (2026-11-19).** Every pull that brings leads in is logged as `pull_meta_leads` in `manager_actions` (shows under "What the Manager did", read back on the next call). A failing pull's issue carries `fix: 'pull_meta_leads'`, so the unattended pass retries it. By voice: the `pull_meta_leads` tool (Sales Manager and General Manager; internal, no confirm needed). `test/manager.test.mjs` pins the Manager's tool list, so a new tool must be added there on purpose.
+- Not built: Bargain Bay's Page id and a BB lead form (its Meta ad account is disabled for payment), lead-ad webhooks (this polls), auto-assigning pulled leads to a rep.
+
+## Uncalled leads are the rep's, and the rep's day is in the owner's report (added 2026-11-25)
+`lib/lead-chaser.js`, `lib/rep-day.js`, `test/lead-chaser.test.mjs`; rs-solutions `GET /api/ops/activity?date=` (`src/lib/dayActivity.ts`).
+
+- **Who is chased is a setting** (`lead_chaser.rep`, Voice Manager page -> Uncalled Facebook leads). Never hard-code it: this repo is public.
+- The meta-leads cron texts that rep (operations number, via `sendStaffText`, kind `lead_chase`; EMAIL if no mobile is on file) only while CLOCKED IN, 10:00-19:00 Toronto,
+  3h apart, 3 a day at most. An unreadable text log sends nothing.
+- With a rep set, `biz-meta-leads-uncalled` reaches the owner ONLY if the last reminder failed to send.
+- The 8pm report opens with the rep's day: calls (portal `call` activities + workshop Board spoke/tried notes), entries in both systems, hours.
+- **RS Solutions admin has one shared password**: an entry counts for the rep only when it carries their typed name. Unnamed ones
+  (sign-ups, payments, older card moves) are counted separately and credited to nobody. An unreadable source is said, never shown as zero.
+- A workshop lead with a "tried" note no longer counts as "nobody has called".
+
 ## The Team board — chat and posts for the whole crew (added 2026-11-17)
 `/team` (every crew member; nav tab "Team" with an unread badge, "💬 Team" on the driver app and a link on `/clock`),
 `lib/team-board.js`, `lib/team-board-rules.js` (no imports), `components/TeamChat.jsx` (not `TeamBoard.jsx`, which is the Sales Hub owner view), `/api/team`, `/api/ops/team`,
@@ -5650,3 +5886,40 @@ exactly three things: `GET` the hours report, `POST {action:'shift_create'}` and
 `audit_log` row by `hours-agent` and the shift is stamped "edited by AI manager". Key lives in `~/.claude/secrets/hours-agent.key` on the owner's
 Mac, never in the repo. Rotate: new value in Vercel + redeploy. Staff-clock (`staff_shifts`) edits are NOT covered; only driver shifts.
 - **REFURBISHED units are NOT in the Black Friday sale (owner, 2026-11-18).** `inSale` in `lib/bf-hero.js` excludes them from the cards, from `topOffPct` (the headline can never be a refurbished unit's discount) and from the hero's "units marked down" count. They stay on `/clearance` and `/refurbished` like any other day.
+
+## Where the money goes — the running split of the bankroll (added 2026-11-20)
+`/admin/cash-split` (ADMIN; nav tab "Where the money goes", Reports hub, `lib/cash-split.js`, `lib/cash-split-math.js` (no imports), `test/cash-split.test.mjs`).
+Owner's ask: after past cash erosion, a running total of how much of what we take in must go back into product, how much is set aside for labour
+(for the day it was worked) and how much is profit. Built on `dailyPnl()` (which gained `productCost` = cost of units sold) so it agrees with the Daily P&L.
+- **Four piles that add back to the sales to the cent**: product (cost of units sold), labour (staff wages + driver pay + driver hours), running costs
+  (overhead, truck, fuel, other delivery costs), profit. A negative profit is shown as "eating into the bankroll", never hidden.
+- **Stock still to put back = product sold less supplier-invoice subtotals in the same period** (`purchase_invoices`, null if unreadable). Only counts
+  invoices that were recorded; POs received with no invoice yet are not in it.
+- **Bankroll shown for comparison; only the stock still owed is taken off it.** Wages paid and bills paid are not tracked against these days, so labour and
+  running costs are shown as accrued, not netted.
+- Sales are on the invoice date (same SALE basis); units with no cost on file count as zero product, so product reads low until costs are entered.
+
+## Shift editing
+- **Fix times keeps an untouched box's exact seconds** (`keepRecorded`, both editors), a staff Out at or before the In means
+  past midnight, and payroll judges a driver/staff overlap on the same quarter hours it pays; a shift it will not pay for
+  overlapping is named on the Payroll page.
+- **A shift over 14h is paid (up to 20h) once the office has fixed or typed its times** (owner, 2026-11-25): `edited_at`
+  on a driver shift, `edited_by` on a staff one. `clockOut` clears a staff shift's `edited_by` and a rate backfill no longer
+  sets it, so the mark means somebody checked the times. Saving Fix times unchanged confirms a real long day.
+
+## The daily call list, and the daily Black Friday email (added 2026-11-25)
+- **Call list** (`lib/lead-daily.js`, `/api/cron/daily-leads` 11:30 UTC, panel on `/sales/team`, setting `lead_daily`): each rep
+  listed is topped up to N new leads a day (owner: 20), due that day, dealt in turn, warm then property managers / contractors /
+  builders first, closest to Pickering first. Never a partner's lead, an owned one, or one without a phone. Emails Service@ when
+  fewer than two days remain. Rep emails live in the setting, never in code.
+- **A sales associate ON that list** may open `/sales/leads` for their own leads only (`leadViewer`, "My leads" tab): no import,
+  no convert, no other Hub page, no cost.
+- **Black Friday email** (`lib/bf-daily.js`, `/api/cron/bf-email` 15:00 UTC, panel on `/admin/campaigns`, setting `bf_daily`):
+  OFF until switched on, Nov 26 to the chosen last day (default Nov 30). Plain text, live stock, goes through
+  `sendEmailCampaign` (consent gate and unsubscribe unchanged). Once per day. Gmail still chooses the tab.
+
+## Payroll: the double-count warning (added 2026-11-25)
+`addPayment` (`lib/pay-ledger.js`) returns `needsConfirm` (route: 409, nothing written) when a bank line is counted as pay
+while the person has a typed bank payment still waiting (10 days either side), or a bank payment is typed within 6 days of
+transfers already counted. Amounts need not match: one week was typed as $725 and also counted as the two transfers that
+made it up. Both screens ask, then resend `confirmDouble: true`. A new caller of `addPayment` must handle `needsConfirm`.

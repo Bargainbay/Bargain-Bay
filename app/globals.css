@@ -239,6 +239,7 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 .card-model { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
 .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .price { font-size: 18px; font-weight: 600; color: var(--taupe-dark); }
+.save-tag { font-size: 12px; font-weight: 700; color: #1e7b3c; white-space: nowrap; }
 .compare { font-size: 13px; color: var(--muted); text-decoration: line-through; }
 .off-badge {
   position: absolute; top: 10px; right: 10px; background: var(--taupe); color: #fff;
@@ -252,6 +253,7 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 .pill.cond-new-in-box, .pill.cond-new-open-box { background: var(--tint); color: var(--charcoal); }
 .pill.cond-scratch-dent { background: var(--warnbg); color: var(--warn); }
 .pill.cond-refurbished { background: #EAE4DD; color: var(--taupe-dark); }
+.pill.cond-like-new { background: #E1ECF7; color: #1d4f80; }
 .pill.cond-used { background: #ECEAE6; color: var(--muted); }
 .pill.sold { background: var(--dangerbg); color: var(--danger); }
 
@@ -488,6 +490,25 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
 .site-footer .tagline { font-family: var(--font-head); text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; color: var(--line); margin: 0 0 10px; }
 .site-footer .legal { border-top: 1px solid rgba(255,255,255,.12); padding: 14px 0 22px; font-size: 12.5px; }
 
+/* "Subscribe to text deals" box */
+.sms-sub { border: 1.5px solid var(--charcoal); border-radius: 12px; padding: 16px 18px; margin: 20px 0; background: #fff; }
+.sms-sub strong { display: block; font-size: 17px; color: var(--charcoal); }
+.sms-sub-lead { margin: 4px 0 10px; font-size: 14px; color: var(--muted); }
+.sms-sub-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.sms-sub-row input { flex: 1 1 200px; width: auto; }
+.sms-sub-row .btn { flex: 0 0 auto; }
+.sms-sub-fine { margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.sms-sub-err { margin: 8px 0 0; font-size: 13px; color: #b3261e; }
+.sms-sub-done { margin: 0; font-size: 14px; color: #1e7b3c; font-weight: 600; }
+.sms-sub-footer { background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; padding: 30px 0 24px; margin: 0; }
+.sms-sub-footer strong { color: #fff; }
+.sms-sub-footer .sms-sub-lead, .sms-sub-footer .sms-sub-fine { color: #C9C2BA; }
+.sms-sub-footer .sms-sub-row { max-width: 520px; }
+.sms-sub-footer .sms-sub-row .btn { background: #ffd24a; border-color: #ffd24a; color: #111; }
+.sms-sub-footer .sms-sub-done { color: #8fe0a8; }
+.sms-sub-footer .sms-sub-err { color: #ffb4ab; }
+@media print { .sms-sub { display: none; } }
+
 /* ============================================================
    AI sales associate — floating chat widget ("Bay")
    ============================================================ */
@@ -592,6 +613,7 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
   letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
   box-shadow: 0 2px 8px rgba(179,38,30,.35);
 }
+.bf-badge { background: #111; color: #ffd24a; box-shadow: 0 2px 8px rgba(0,0,0,.4); letter-spacing: .06em; }
 .card-clearance { outline: 1.5px solid rgba(179,38,30,.5); outline-offset: -1.5px; }
 .price-clearance { color: #b3261e; }
 .clearance-warr { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -620,6 +642,16 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
 }
 .clearance-hero h1 { margin: 6px 0 8px; color: #fff; }
 .clearance-hero p { font-size: 14.5px; max-width: 640px; opacity: .95; }
+
+/* Like New — same shapes, in blue. */
+.nav-likenew { color: #1d4f80 !important; font-weight: 700; }
+.likenew-banner { background: linear-gradient(100deg, #1d4f80 0%, #143757 100%); box-shadow: 0 8px 26px rgba(29,79,128,.26); }
+.likenew-hero {
+  margin: 8px 0 4px; padding: 26px 24px; border-radius: 14px;
+  background: linear-gradient(100deg, #1d4f80 0%, #143757 100%); color: #fff;
+}
+.likenew-hero h1 { margin: 6px 0 8px; color: #fff; }
+.likenew-hero p { font-size: 14.5px; max-width: 640px; opacity: .95; }
 
 /* Refurbished — same shapes as clearance, in green so the two read as different things. */
 .nav-refurb, .cats-refurb { color: #1f6b43 !important; font-weight: 700; }
@@ -825,6 +857,10 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
    used on a warehouse touchscreen with no trackpad, where a horizontal scroll
    area nobody can see the edge of is a column nobody knows exists. */
 .disp-strip { position: relative; display: flex; align-items: stretch; gap: 4px; }
+/* The page is capped at 1140px (~4 columns). Break out to the full window so every driver is on screen at once (desktop only). */
+@media (min-width: 701px) {
+  .disp-strip { width: calc(100vw - 32px); margin-left: calc(50% - 50vw + 16px); }
+}
 .disp-cols {
   display: flex; gap: 14px; align-items: flex-start;
   overflow-x: auto; padding-bottom: 10px; flex: 1 1 auto;
@@ -855,10 +891,14 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
 .disp-addnum { display: flex; gap: 4px; align-items: center; }
 .disp-addnum input { width: 104px; padding: 6px 8px; font-size: 13px; }
 .disp-col {
-  flex: 0 0 300px; min-width: 0;
+  /* Columns share the width equally so every driver fits in one view; below 210px the strip scrolls sideways as before. */
+  flex: 1 1 0; min-width: 210px;
   background: var(--card); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px;
 }
+/* Drivers with no stops that day: a narrow column of names, not a full one each. */
+.disp-col.disp-col-idle { flex: 0 0 120px; min-width: 0; opacity: .8; }
+.disp-idle-list { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .disp-col-head {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
   margin: 0 0 10px; font-size: 15px; color: var(--charcoal);
@@ -1804,6 +1844,8 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
 .poster-grid { display: grid; gap: 14px; }
 .poster-grid-feed { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
 .poster-grid-story { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.poster-grid-flyer { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.poster-grid-square { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
 .poster-grid-ad { grid-template-columns: minmax(300px, 640px); }
 .poster-card { margin: 0; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 10px; }
 .poster-stills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -2132,3 +2174,53 @@ a.pq-btn { text-decoration: none; }
   .bfh-proof { grid-template-columns: repeat(4, auto); justify-content: space-between; padding: 16px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .bfs-track { transition: none; } }
+
+/* Final sale: more than 30% off retail (lib/return-rules.js). */
+.final-sale-box { margin: 12px 0; padding: 10px 12px; border: 1px solid #e3b1ac; background: #fdf1f0; color: #7a1d17; border-radius: 8px; font-size: 13.5px; line-height: 1.5; }
+.final-sale-box a { color: inherit; text-decoration: underline; }
+.final-sale-tag { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: #b3261e; }
+
+/* The driver's loading checklist: a picture first, then the numbers to check it
+   against, then one big tick. */
+.drv-item { border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-top: 8px; background: var(--card); }
+.drv-item.is-loaded { border-color: var(--ok); }
+.drv-item-row { display: flex; gap: 10px; align-items: flex-start; }
+.drv-thumb {
+  position: relative; flex: 0 0 96px; width: 96px; height: 96px; padding: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer;
+}
+.drv-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.drv-thumb-tag {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 4px; font-size: 11px; font-weight: 700;
+  color: #fff; background: rgba(0, 0, 0, .6);
+}
+.drv-thumb.is-none { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--muted); cursor: default; }
+.drv-item-info { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.drv-item-name { font-size: 16px; font-weight: 800; color: var(--charcoal); line-height: 1.25; }
+.drv-item-model { font-size: 15px; font-weight: 700; color: var(--charcoal); margin-top: 2px; }
+.drv-item-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.drv-item-where { font-size: 14px; font-weight: 700; color: var(--charcoal); margin-top: 3px; }
+.drv-item-ok { font-size: 13.5px; font-weight: 800; color: var(--ok); margin-top: 3px; }
+.drv-tick {
+  display: block; width: 100%; min-height: 48px; margin-top: 8px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--charcoal); background: var(--card); color: var(--charcoal); font-size: 16px; font-weight: 800;
+}
+.drv-tick.is-on { border-color: var(--ok); background: var(--ok); color: #fff; }
+.drv-load-open { width: 100%; margin: 0 0 10px; }
+.drv-progress {
+  position: sticky; top: 0; z-index: 2; margin-bottom: 8px; padding: 10px 12px; border-radius: 10px;
+  background: var(--charcoal); color: #fff; font-size: 16px; font-weight: 800; text-align: center;
+}
+.drv-progress.is-all { background: var(--ok); }
+.drv-load-stop { margin-top: 16px; }
+.drv-load-stop h3 { margin: 0; font-size: 16px; color: var(--charcoal); }
+.drv-viewer { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; background: #000; color: #fff; }
+.drv-viewer-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; font-size: 14px;
+}
+.drv-viewer-x { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: #fff; color: #000; font-size: 15px; font-weight: 800; cursor: pointer; }
+.drv-viewer-strip { flex: 1 1 auto; display: flex; min-height: 0; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.drv-viewer-strip figure { flex: 0 0 100%; display: flex; flex-direction: column; min-height: 0; margin: 0; scroll-snap-align: center; }
+.drv-viewer-strip img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
+.drv-viewer-strip figcaption { padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 14px; font-weight: 700; }

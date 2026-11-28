@@ -122,7 +122,7 @@ test('snooze, notes and issue detail work, and bad keys are refused', async () =
 test('the agent has no tool that can touch money, orders or customers', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../lib/manager-call.js', import.meta.url), 'utf8');
   const names = [...src.matchAll(/name: '([a-z_]+)',\n\s+description/g)].map((m) => m[1]).sort();
-  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'issue_details', 'list_drivers', 'next_overdue_invoice', 'pull_orders', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_i_did']);
+  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'issue_details', 'list_drivers', 'next_overdue_invoice', 'pull_meta_leads', 'pull_orders', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_i_did']);
   // Whatever it is allowed to do on its own, it never touches money or a customer.
   // The ONE money action is recording that a payment already arrived (resolve_invoice) plus reading the late list.
   const allowedInvoiceTools = new Set(['find_overdue_invoice', 'next_overdue_invoice', 'resolve_invoice']);
@@ -146,6 +146,10 @@ test('the scan finds missing photos and bad prices, and a check that throws beco
       await client.query(`INSERT INTO products (sku, make, model, category, title, price, compare_at, active)
         VALUES ('T-1','Acme','NOPHOTO-1','Washer','Acme NOPHOTO-1', 0, 500, true),
                ('T-2','Acme','NOPHOTO-1','Washer','Acme NOPHOTO-1', 900, 500, true)`);
+      // Not looked for yet: that is the finder's job, not the owner's.
+      assert(!(await scanIssues()).issues.some((i) => i.key === 'photos-missing'), 'raised before the finder tried');
+      await client.query(`INSERT INTO settings (key, value) VALUES ('stock_photo_autotried_v4', $1)`,
+        [JSON.stringify({ 'NOPHOTO-1': { at: Date.now(), n: 1, retry: false, why: 'Tried: AJ Madison: does not carry it.' } })]);
       const { issues } = await scanIssues();
       const keys = issues.map((i) => i.key);
       assert(keys.includes('photos-missing'), keys.join());
@@ -154,6 +158,7 @@ test('the scan finds missing photos and bad prices, and a check that throws beco
       equal(issues[0].severity, 'high');          // ranked: urgent first
       const photos = issues.find((i) => i.key === 'photos-missing');
       assert(photos.title.includes('1 model') && photos.title.includes('2 units'));
+      assert(photos.detail.includes('does not carry it'), photos.detail);
       // A broken check is reported, never silently dropped.
       await client.query('DROP TABLE users CASCADE');
       const after = await scanIssues();

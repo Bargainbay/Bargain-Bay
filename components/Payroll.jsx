@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, useState } from 'react';
+import { isPayrollHidden } from '../lib/payroll-hidden';
 
 // Per person: what they are owed for work, what has been paid (cash from the till or a bank transfer), and the
 // balance. "Owed" is typed from the payroll figure for a period; a payment is what actually left.
@@ -9,7 +10,7 @@ const span = (l) => (l.periodStart ? `${l.periodStart} to ${l.periodEnd}` : '');
 // `extra` is merged into every request (the Payroll page passes { view: 'payroll', weekStart }); with none, the answer is the
 // bankroll data the Financial page holds.
 export default function Payroll({ d, setD, extra = {} }) {
-  const people = d.pay?.people || [];
+  const people = (d.pay?.people || []).filter((p) => !isPayrollHidden(p.person));
   const names = d.pay?.names || [];
   const [owed, setOwed] = useState({ person: '', periodStart: '', periodEnd: '', amount: '', note: '' });
   const [paid, setPaid] = useState({ person: '', amount: '', date: d.date, how: 'cash', periodStart: '', periodEnd: '', note: '', expenseId: '' });
@@ -24,6 +25,9 @@ export default function Payroll({ d, setD, extra = {} }) {
     try {
       const res = await fetch('/api/admin/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ viewDate: d.date, days: d.days, ...extra, ...body }) });
       const j = await res.json();
+      if (res.status === 409 && j.needsConfirm) {
+        return window.confirm(j.error) ? await call({ ...body, confirmDouble: true }, label) : null;
+      }
       if (!res.ok) throw new Error(j.error || 'That failed.');
       if (j.candidates) return j;
       setD(j); return j;
@@ -54,7 +58,7 @@ export default function Payroll({ d, setD, extra = {} }) {
 
       {people.length === 0 ? <p className="hint" style={{ margin: 0 }}>Nobody yet. Add what someone is owed for a pay period, then record each payment.</p> : (
         <div className="table-wrap"><table className="admin">
-          <thead><tr><th>Person</th><th style={{ textAlign: 'right' }}>Owed</th><th style={{ textAlign: 'right' }}>Paid</th><th style={{ textAlign: 'right' }}>Balance</th><th /></tr></thead>
+          <thead><tr><th>Person</th><th style={{ textAlign: 'right' }}>Owed</th><th style={{ textAlign: 'right' }}>Paid</th><th style={{ textAlign: 'right' }}>Balance (to last week)</th><th style={{ textAlign: 'right' }}>This week so far</th><th /></tr></thead>
           <tbody>
             {people.map((p) => (
               <Fragment key={p.person}>
@@ -64,11 +68,12 @@ export default function Payroll({ d, setD, extra = {} }) {
                   <td style={{ textAlign: 'right' }}>{cad(p.paid)}</td>
                   <td style={{ textAlign: 'right', fontWeight: 800, color: p.balance > 0 ? 'var(--danger)' : p.balance < 0 ? 'var(--c4)' : 'var(--c1)' }}>
                     {p.balance > 0 ? `owed ${cad(p.balance)}` : p.balance < 0 ? `overpaid ${cad(-p.balance)}` : 'settled'}</td>
+                  <td style={{ textAlign: 'right' }}>{p.thisWeek > 0 ? cad(p.thisWeek) : (p.thisWeekPaid > 0 ? '$0.00' : '—')}{p.thisWeekPaid > 0 && <div className="hint" style={{ margin: 0, fontSize: 11.5 }}>{cad(p.thisWeekPaid)} already paid</div>}{p.thisWeekOpen > 0 && <div className="hint" style={{ margin: 0, fontSize: 11.5 }}>+ still clocked in</div>}</td>
                   <td style={{ textAlign: 'right' }}><button className="dash-filter" onClick={() => setOpen(open === p.person ? null : p.person)}>{open === p.person ? 'Hide' : 'Details'}</button></td>
                 </tr>
                 {open === p.person && p.lines.map((l) => (
                   <tr key={`${p.person}${l.id}`}>
-                    <td colSpan={5} style={{ fontSize: 13.5 }}>
+                    <td colSpan={6} style={{ fontSize: 13.5 }}>
                       {l.kind === 'owed'
                         ? <>Owed <b>{cad(l.amount)}</b> for {span(l) || 'a period'}</>
                         : <>Paid <b>{cad(l.amount)}</b> on {l.paidOn} · {l.how === 'cash' ? 'cash from the till' : l.waitingForBank ? 'bank transfer (waiting for the bank to show it)' : 'bank transfer'}{span(l) ? ` · for ${span(l)}` : ''}</>}
@@ -78,6 +83,14 @@ export default function Payroll({ d, setD, extra = {} }) {
                   </tr>))}
               </Fragment>
             ))}
+            <tr>
+              <td><b>Total</b></td>
+              <td style={{ textAlign: 'right', fontWeight: 700 }}>{cad(people.reduce((t, p) => t + p.owed, 0))}</td>
+              <td style={{ textAlign: 'right', fontWeight: 700 }}>{cad(people.reduce((t, p) => t + p.paid, 0))}</td>
+              <td style={{ textAlign: 'right', fontWeight: 800 }}>{cad(people.reduce((t, p) => t + p.balance, 0))}</td>
+              <td style={{ textAlign: 'right', fontWeight: 700 }}>{cad(people.reduce((t, p) => t + (p.thisWeek || 0), 0))}</td>
+              <td />
+            </tr>
           </tbody></table></div>
       )}
 

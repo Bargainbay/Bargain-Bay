@@ -1,3 +1,4 @@
+import SmsSubscribe from '../../../components/SmsSubscribe';
 import { notFound } from 'next/navigation';
 import { hasDb } from '../../../lib/db';
 import { getOrderByNumber } from '../../../lib/orders';
@@ -5,9 +6,9 @@ import { getSession } from '../../../lib/auth';
 import { linkToken, verifyLinkToken } from '../../../lib/links';
 import { publicSku, money, STATUS_LABELS, PICKUP_ADDRESS, SALES_EMAIL, ETRANSFER_EMAIL } from '../../../lib/constants';
 import { availableSlots, pickupLabel } from '../../../lib/pickup';
-import PixelPurchase from '../../../components/PixelPurchase';
 import PickupBooker from '../../../components/PickupBooker';
 import OrderLiveRefresh from '../../../components/OrderLiveRefresh';
+import { query } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Order Status — Bargain Bay' };
@@ -61,6 +62,11 @@ export default async function OrderPage({ params, searchParams }) {
   }
 
   const steps = timelineSteps(order);
+  // Final sale is recorded on the sale's invoice line.
+  const finalSkus = new Set(await query(
+    `SELECT upper(ii.sku) AS sku FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id
+      WHERE i.order_id = $1 AND ii.final_sale`, [order.id]
+  ).then((r) => r.rows.map((x) => x.sku)).catch(() => []));
   // An offline order is "Confirmed" the moment it's placed; payment is a separate
   // pending→paid state shown as a badge. So pending_payment lights the Confirmed
   // step, and marking it paid advances the order to Ready (for pickup/delivery).
@@ -93,14 +99,6 @@ export default async function OrderPage({ params, searchParams }) {
       </div>
       <OrderLiveRefresh orderNumber={order.order_number} token={linkToken('order', order.order_number)} status={order.status} />
 
-      {justPaid && !cancelled && (
-        <PixelPurchase
-          orderNumber={order.order_number}
-          ids={order.items.map((i) => i.sku)}
-          value={Number(order.total)}
-          email={order.email}
-        />
-      )}
       {justPaid && !cancelled && (
         <div className="notice-box">Payment received — thank you! We&apos;ll email you to schedule {order.delivery_method === 'delivery' ? 'delivery' : 'pickup'}.</div>
       )}
@@ -186,6 +184,7 @@ export default async function OrderPage({ params, searchParams }) {
               {/* Service, discount and trade-in lines carry no SKU — an empty
                   pair of brackets after every one of them reads as a bug. */}
               {it.sku ? <span style={{ color: 'var(--muted)', fontSize: 12 }}> ({publicSku(it.sku)})</span> : null}
+              {it.sku && finalSkus.has(String(it.sku).toUpperCase()) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}
               {it.kind === 'trade_in' && (
                 <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)' }}>
                   We&apos;ll collect this at {order.delivery_method === 'delivery' ? 'delivery' : 'pickup'}.
@@ -233,6 +232,8 @@ export default async function OrderPage({ params, searchParams }) {
           </p>
         )}
       </div>
+
+      <SmsSubscribe where="order page" defaultPhone={order.phone || ''} />
 
       <p className="hint">Questions about this order? Email <a href={`mailto:${SALES_EMAIL}`} style={{ textDecoration: 'underline' }}>{SALES_EMAIL}</a> with your order number.</p>
     </div>

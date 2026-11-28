@@ -622,7 +622,16 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
             </div>
           )
         : job.items?.length > 0 && (
-            <div className="disp-items">{job.items.map((i) => i.description).join(' · ')}</div>
+            <div className="disp-items">
+              {job.items.map((i) => `${i.loadedAt && !['done', 'failed'].includes(job.status) ? '✓ ' : ''}${i.description}`).join(' · ')}
+              {/* What the crew has ticked onto the van, once they have started. */}
+              {!['done', 'failed', 'cancelled'].includes(job.status) && job.items.some((i) => i.loadedAt) && (
+                <div style={{ fontWeight: 700 }}>
+                  📦 {job.items.filter((i) => i.loadedAt).length} of {job.items.length} loaded
+                  {` · ${[...new Set(job.items.map((i) => i.loadedBy).filter(Boolean))].join(', ')}`}
+                </div>
+              )}
+            </div>
           )}
       {job.partsNeeded && <div className="disp-fail">Waiting on: {job.partsNeeded}</div>}
       {/* The clock stays on the card for everyone — a stop that has been running
@@ -761,6 +770,12 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
               {job.status === 'scheduled' && (
                 <button type="button" className="btn" disabled={busy}
                   onClick={() => onStatus(job.id, 'on_the_way')}>Start</button>
+              )}
+              {/* The driver forgot to tap Arrived. Stamps the on-site clock as of now;
+                  "Set times" fixes it to the real moment afterwards. */}
+              {(job.status === 'scheduled' || job.status === 'on_the_way') && (
+                <button type="button" className="btn" disabled={busy}
+                  onClick={() => onStatus(job.id, 'arrived')}>Mark arrived</button>
               )}
               {job.status === 'on_the_way' && (
                 <button type="button" className="btn" disabled={busy}
@@ -1514,7 +1529,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
           </section>
         )}
 
-        {board.drivers.map((d) => {
+        {board.drivers.filter((d) => byDriver(d.id).length > 0).map((d) => {
           const stops = byDriver(d.id);
           const own = ownedBy(d.id);
           const riding = stops.length - own.length;
@@ -1547,6 +1562,17 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
             </BoardColumn>
           );
         })}
+        {/* Drivers with nothing on this day: one slim column of names rather than a full empty column each. */}
+        {board.drivers.some((d) => byDriver(d.id).length === 0) && (
+          <section className="disp-col disp-col-idle">
+            <h3 className="disp-col-head">No stops</h3>
+            <div className="disp-idle-list">
+              {board.drivers.filter((d) => byDriver(d.id).length === 0).map((d) => (
+                <span key={d.id} className="pill">{d.name}</span>
+              ))}
+            </div>
+          </section>
+        )}
         </div>
         {stripOver && (
           <button type="button" className="disp-page right" disabled={stripAt.end}

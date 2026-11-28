@@ -14,6 +14,9 @@ import RepScorecard from '../../../components/RepScorecard';
 import MyQuota from '../../../components/MyQuota';
 import MyProfit from '../../../components/MyProfit';
 import TeamProfit from '../../../components/TeamProfit';
+import MonthSales from '../../../components/MonthSales';
+import DayMoney from '../../../components/DayMoney';
+import { withNet } from '../../../lib/day-money';
 import TaxOwed from '../../../components/TaxOwed';
 import LeadSources from '../../../components/LeadSources';
 import { Kpi, Donut, Funnel, TrendChart } from '../../../components/charts';
@@ -62,7 +65,7 @@ export default async function SalesDashboardPage({ searchParams }) {
       repScorecard(period, { name: session.name, email: session.email }).catch((e) => { console.error('repScorecard failed', e.message); return null; }),
       // The rep's own gross profit and commission. The whole-team table rides
       // along for an admin only: it carries everyone's profit.
-      repProfit({ name: session.name, email: session.email }, { all: !salesOnly }).catch((e) => { console.error('repProfit failed', e.message); return null; })
+      repProfit({ name: session.name, email: session.email }, { all: !salesOnly }).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; })
     ]);
   } catch (e) {
     console.error('sales dashboard load failed', e.message);
@@ -88,8 +91,10 @@ export default async function SalesDashboardPage({ searchParams }) {
       </div>
 
       {/* A rep's own quota comes first: it is the number they are working to. */}
-      {profit?.me && <MyProfit initial={profit} />}
+      {(profit?.company || profit?.me) && <MyProfit initial={profit} />}
       {team?.me && <MyQuota data={team} />}
+      {!salesOnly && <DayMoney />}
+      <MonthSales />
       {!salesOnly && <TeamProfit data={profit} />}
 
       {/* Before the numbers. A dashboard tells you how the month went; this is
@@ -101,10 +106,12 @@ export default async function SalesDashboardPage({ searchParams }) {
       <DashboardFilters periods={DASH_PERIODS} active={period} />
 
       <div className="dash-kpis">
-        <Kpi label={`Revenue booked (ex-HST) · ${periodLabel(period)}`} value={money(k.revenue)} delta={k.revenueDelta}
+        <Kpi label={`Sales before tax · ${periodLabel(period)}`} value={money(k.revenue)} delta={k.revenueDelta}
           sub={k.owing > 0
-            ? `${money(k.collected)} collected · ${money(k.owing)} still owing`
-            : (k.hstCollected ? `all collected · + ${money(k.hstCollected)} HST` : 'pre-tax sales')} />
+            ? `${money(k.collected)} collected · ${money(k.owing)} still owing (before tax)`
+            : 'all collected'} />
+        <Kpi label={`Sales with tax · ${periodLabel(period)}`} value={money(k.revenue + k.hstCollected)}
+          sub={`includes ${money(k.hstCollected)} HST`} />
         {!salesOnly && (
           <Kpi label="Profit" value={money(k.profit)} delta={k.profitDelta}
             sub={k.unitsWithCost

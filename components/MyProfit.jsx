@@ -4,8 +4,9 @@
 // is the number a rep works to. Starts from what the page loaded and refreshes
 // itself, so a sale closed a minute ago shows without a reload.
 import { useEffect, useState } from 'react';
+import SalesDetail from './SalesDetail';
 
-const $ = (v) => `$${Number(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const $ = (v) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const $0 = (v) => `$${Math.round(Number(v || 0)).toLocaleString('en-CA')}`;
 
 export default function MyProfit({ initial }) {
@@ -21,6 +22,64 @@ export default function MyProfit({ initial }) {
     const t = setInterval(load, 60000);
     return () => { live = false; clearInterval(t); };
   }, []);
+
+  const co = data?.company;
+  if (co) {
+    return (
+      <div className="panel" style={{ marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+          <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Whole company · sales and gross profit</h2>
+          <span className="hint" style={{ margin: 0 }}>Every sale, whoever closed it · gross profit is before HST · weeks run Monday to Sunday · per-rep figures are in Rep commission below</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14, marginTop: 12 }}>
+          {[['Today', co.today], ['This week', co.week], ['This month', co.month]].map(([label, p]) => (
+            <div key={label} style={{ border: '1px solid var(--line-soft)', borderRadius: 8, padding: '10px 12px' }}>
+              <div style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>{label}</div>
+              <div style={{ marginTop: 6 }}>
+                <div className="hint" style={{ margin: 0 }}>Total sales before tax</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.revenue)}</div>
+              </div>
+              <div style={{ marginTop: 6 }}>
+                <div className="hint" style={{ margin: 0 }}>Total sales with tax</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.revenueWithTax)}</div>
+              </div>
+              <div style={{ marginTop: 6 }}>
+                <div className="hint" style={{ margin: 0 }}>Gross profit</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.gp)}</div>
+              </div>
+              {p.net != null && (
+                <>
+                  <div style={{ marginTop: 6 }}>
+                    <div className="hint" style={{ margin: 0 }}>Proposed net profit (our numbers)</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: p.net < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.net)}</div>
+                  </div>
+                  {p.actualNet != null && (
+                    <div style={{ marginTop: 6 }}>
+                      <div className="hint" style={{ margin: 0 }}>Actual net profit (bank spending)</div>
+                      <div style={{ fontSize: 24, fontWeight: 700, color: p.actualNet < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.actualNet)}</div>
+                      <div className="hint" style={{ margin: 0 }}>{$(p.spent)} actually spent{p.unsorted > 0 && <> · <a href="/admin/bankroll" style={{ textDecoration: 'underline' }}>{$(p.unsorted)} not sorted yet</a></>}</div>
+                    </div>
+                  )}
+                  <div style={{ marginTop: 6 }}>
+                    <div className="hint" style={{ margin: 0 }}>Keep aside for product</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.restock)}</div>
+                  </div>
+                </>
+              )}
+              <div className="hint" style={{ marginTop: 6 }}>{p.sales} sale{p.sales === 1 ? '' : 's'}</div>
+            </div>
+          ))}
+        </div>
+        {co.today.orders.length > 0 && <SalesDetail orders={co.today.orders} />}
+        {co.missingCost > 0 && (
+          <p className="hint" style={{ marginTop: 8 }}>
+            {co.missingCost} unit{co.missingCost === 1 ? '' : 's'} sold this month {co.missingCost === 1 ? 'has' : 'have'} no cost on file, so the profit shown is lower than the real figure.
+          </p>
+        )}
+        {err && <p className="hint" style={{ color: 'var(--danger, #c0392b)' }}>{err}</p>}
+      </div>
+    );
+  }
 
   const me = data?.me;
   if (!me) return null;
