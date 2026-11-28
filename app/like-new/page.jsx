@@ -30,8 +30,7 @@ export default async function LikeNewPage() {
           <h1>Certified tested. Close to new.</h1>
           <p>
             Like New units may show small signs of use, but every one is certified tested by our technicians
-            and confirmed fully working. Each is backed by a <b>one-year warranty</b>. One of each — when it&apos;s
-            gone, it&apos;s gone.
+            and confirmed fully working. Each is backed by a <b>one-year warranty</b>.
           </p>
         </div>
       </section>

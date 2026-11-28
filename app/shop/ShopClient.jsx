@@ -129,7 +129,7 @@ export default function ShopClient({ units, cats, makes, initialCollection, init
 
       <div className="result-count">
         {anyFilter && <button className="btn" style={{ marginRight: 10, padding: '2px 10px', fontSize: 13 }} onClick={clearAll}>Clear filters</button>}
-        {totalUnits} unit{totalUnits === 1 ? '' : 's'} available — each one-of-a-kind
+        {totalUnits} unit{totalUnits === 1 ? '' : 's'} available
         {groups.length !== totalUnits && ` · ${groups.length} model${groups.length === 1 ? '' : 's'}`}
       </div>
 

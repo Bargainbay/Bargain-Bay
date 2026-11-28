@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Black Friday Appliance Deals | Bargain Bay',
   description:
-    'Every appliance marked down for Black Friday at Bargain Bay. Tested and working, with a warranty. One of each, while they last.',
+    'Every appliance marked down for Black Friday at Bargain Bay. Tested and working, with a warranty.',
   alternates: { canonical: '/black-friday' }
 };
 
@@ -29,8 +29,7 @@ export default async function BlackFridayPage() {
           <h1>Black Friday deals</h1>
           <p>
             Every appliance on this page is marked down for Black Friday and is tested and working, with a
-            <b> one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units). One of each, so when
-            it&apos;s gone, it&apos;s gone.
+            <b> one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units).
           </p>
         </div>
       </section>

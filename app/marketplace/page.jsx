@@ -28,7 +28,7 @@ export default async function MarketplacePage() {
   return (
     <div>
       <h1 style={{ color: 'var(--charcoal)' }}>Marketplace</h1>
-      <p style={{ maxWidth: 680 }}>Appliances from sellers we have vetted and approved. Each unit is one-of-a-kind, described and backed by its seller with at least a 12-month warranty, and delivered by Bargain Bay.</p>
+      <p style={{ maxWidth: 680 }}>Appliances from sellers we have vetted and approved. Each unit is described and backed by its seller with at least a 12-month warranty, and delivered by Bargain Bay.</p>
       {vendors.length > 0 && (
         <p style={{ fontSize: 14 }}>Sellers: {vendors.map((v, i) => (
           <span key={v.slug}>{i > 0 ? ' · ' : ''}<a href={`/marketplace/v/${v.slug}`}>{v.name}</a> ({v.units})</span>

@@ -218,7 +218,7 @@ export default function MemberPortal({ units, newSkus = [], firstVisit = false, 
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><b>{money(u.price)}</b><button className="mp-link" onClick={() => removeFromCart(u.id)}>Remove</button></span>
                 </div>
               ))}
-              <p className="hint" style={{ margin: '8px 0 0' }}>Each unit is one of a kind and is held for you when you check out. Buying a lot? <a href="/bundle" style={{ textDecoration: 'underline' }}>Ask for a quote</a>.</p>
+              <p className="hint" style={{ margin: '8px 0 0' }}>Your units are held for you when you check out. Buying a lot? <a href="/bundle" style={{ textDecoration: 'underline' }}>Ask for a quote</a>.</p>
             </div>
           )}
         </div>

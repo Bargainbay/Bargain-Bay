@@ -188,8 +188,7 @@ export default async function Home() {
           serving Pickering, Scarborough and the GTA.
         </p>
         <p style={{ fontSize: 14.5, margin: '8px 0' }}>
-          <b>How it works:</b> Browse — every listing shows the make, model, condition, and price; one
-          of each, so when it&apos;s gone, it&apos;s gone. Buy — secure checkout online, or reserve and
+          <b>How it works:</b> Browse — every listing shows the make, model, condition, and price. Buy — secure checkout online, or reserve and
           pay on pickup. Get it home — free pickup from our Pickering warehouse, flat-fee local
           delivery, or a freight quote for oversized and out-of-area orders.
         </p>

@@ -29,7 +29,7 @@ export default async function ClearancePage() {
           <h1>Final markdowns. While they last.</h1>
           <p>
             Heavily discounted tested appliances we&apos;re clearing out. Every unit is bench-tested and
-            working, backed by our full <b>one-year warranty</b>. One of each — when it&apos;s gone, it&apos;s gone.
+            working, backed by our full <b>one-year warranty</b>.
           </p>
         </div>
       </section>

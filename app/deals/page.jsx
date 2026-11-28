@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Deals — This Week at Bargain Bay',
   description:
-    'This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a one-year warranty. One of each, while they last.',
+    'This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a one-year warranty.',
   alternates: { canonical: '/deals' }
 };
 
@@ -49,7 +49,7 @@ export default async function DealsPage() {
           <h1>This week at Bargain Bay</h1>
           <p>
             Real units, real markdowns. Every appliance is tested and working with a
-            <b> one-year warranty</b>. One of each, so when it&apos;s gone, it&apos;s gone.
+            <b> one-year warranty</b>.
           </p>
         </div>
       </section>
@@ -99,7 +99,7 @@ export default async function DealsPage() {
             <span className="hint" style={{ margin: 0 }}>Until {dayLabel(snap.drop.to)}</span>
           </div>
           <p style={{ margin: '0 0 12px', fontSize: 15 }}>
-            One unit a week gets an extra markdown. This is this week&apos;s. There is only one.
+            One unit a week gets an extra markdown. This is this week&apos;s.
           </p>
           <Grid units={[drop]} />
         </section>

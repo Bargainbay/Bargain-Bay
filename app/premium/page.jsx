@@ -40,7 +40,7 @@ export default async function PremiumPage() {
         <div className="it-hero-inner">
           <span className="it-kicker">Premium Brands</span>
           <h1>The finest names in the kitchen</h1>
-          <p>High-end appliances from brands like Bertazzoni, Fulgor Milano, JennAir and Café, at liquidation prices. Every unit is tested and backed by our one-year warranty. One of each, so when it&apos;s gone, it&apos;s gone.</p>
+          <p>High-end appliances from brands like Bertazzoni, Fulgor Milano, JennAir and Café, at liquidation prices. Every unit is tested and backed by our one-year warranty.</p>
           <div className="it-stats">
             <span><b>{premium.length}</b> in stock now</span>
             {saved > 0 && <span><b>{money(saved)}</b> saved off retail</span>}

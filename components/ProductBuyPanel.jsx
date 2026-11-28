@@ -84,10 +84,10 @@ export default function ProductBuyPanel({ units, initialId }) {
           {sel.vesta
             ? <div>🆕 <b style={{ color: 'var(--ink)' }}>New</b> — {sel.inStock ? 'in stock at Vesta Kitchen' : 'currently out of stock at Vesta Kitchen'}.</div>
             : sel.vendor
-            ? <div>⚡ <b style={{ color: 'var(--ink)' }}>One-of-a-kind unit</b> from our marketplace. When it&apos;s gone, it&apos;s gone.</div>
+            ? <div>✓ <b style={{ color: 'var(--ink)' }}>In stock</b> from a seller on our marketplace.</div>
             : multi
             ? <div>⚡ <b style={{ color: 'var(--ink)' }}>{units.length} of this model available</b> — each a separate, individually-tested unit. Pick yours below.</div>
-            : <div>⚡ <b style={{ color: 'var(--ink)' }}>One available</b> — every Bargain Bay unit is one-of-a-kind. When it&apos;s gone, it&apos;s gone.</div>}
+            : <div>✓ <b style={{ color: 'var(--ink)' }}>In stock</b> — the unit listed here is the one you get.</div>}
         </div>
 
         {multi && (

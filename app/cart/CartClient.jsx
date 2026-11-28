@@ -32,7 +32,7 @@ export default function CartClient({ catalog, member }) {
     return (
       <div style={{ textAlign: 'center', padding: '60px 0' }}>
         <h1 style={{ color: 'var(--charcoal)' }}>Your cart is empty</h1>
-        <p style={{ color: 'var(--muted)' }}>Every unit is one-of-a-kind — grab it before someone else does.</p>
+        <p style={{ color: 'var(--muted)' }}>See what is in stock today.</p>
         <a href="/shop" className="btn accent">Browse inventory</a>
       </div>
     );
@@ -59,7 +59,7 @@ export default function CartClient({ catalog, member }) {
                   {u.title || `${u.make} ${u.model}`}
                 </a>
                 <div style={{ fontSize: 12.5, color: 'var(--muted)', margin: '2px 0 6px' }}>
-                  {u.make} · {u.model} · qty 1 (one available)
+                  {u.make} · {u.model} · qty 1
                 </div>
                 <ConditionPill condition={u.condition} />
                 {isFinalSale(u.price, u.compareAt) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}

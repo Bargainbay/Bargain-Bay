@@ -67,7 +67,7 @@ export default async function ResellersPage() {
       <div className="panel" style={{ marginBottom: 14 }}>
         <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Good to know</h2>
         <ul style={{ fontSize: 15, lineHeight: 1.6, paddingLeft: 20, margin: 0 }}>
-          <li>Every unit is one of a kind. When it is sold it is gone, so the stock list changes daily.</li>
+          <li>The stock list changes daily.</li>
           <li>Wholesale prices are shown to approved members only, once you are signed in.</li>
           <li>Pickup is at 1135 Squires Beach Rd, Pickering. Delivery across the GTA is available at checkout.</li>
           <li>Questions before you apply? <a href="/contact" style={{ textDecoration: 'underline' }}>Contact us</a>.</li>
