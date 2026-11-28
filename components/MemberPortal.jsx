@@ -139,7 +139,7 @@ export default function MemberPortal({ units, newSkus = [], firstVisit = false, 
       {groups.slice(0, shown).map((g) => {
         const inGroup = g.units.filter((u) => inCart.has(u.id));
         const k = inGroup.length;
-        const nextUnit = g.units.find((u) => !inCart.has(u.id) && !u.comingSoon);
+        const nextUnit = g.units.find((u) => !inCart.has(u.id));
         const soonN = g.units.filter((u) => u.comingSoon).length;
         const rep = g.rep;
         const save = Math.max(0, rep.publicPrice - rep.price);
@@ -158,7 +158,7 @@ export default function MemberPortal({ units, newSkus = [], firstVisit = false, 
                 {watched(rep) && <span className="mp-pill watch">Watchlist</span>}
                 {g.units.some((u) => u.onClearance) && <span className="mp-pill">Clearance</span>}
                 {soonN > 0 && <span className="mp-pill">{soonN === g.count ? 'Coming soon' : `${soonN} coming soon`}</span>}
-                <span className="mp-pill">{g.count} {soonN === g.count ? 'listed' : 'available'}</span>
+                <span className="mp-pill">{g.count} {soonN === g.count ? 'to pre-order' : 'available'}</span>
               </div>
             </div>
             <div className="mp-buy">
@@ -172,8 +172,8 @@ export default function MemberPortal({ units, newSkus = [], firstVisit = false, 
                   <span aria-live="polite">{k}</span>
                   <button aria-label={`Add one ${rep.title}`} disabled={!nextUnit} onClick={() => add(nextUnit)}>+</button>
                 </div>
-                {g.count - soonN > 1 && k < g.count - soonN && (
-                  <div><button className="mp-link" onClick={() => g.units.filter((u) => !inCart.has(u.id) && !u.comingSoon).forEach(add)}>Add all {g.count - soonN}</button></div>
+                {g.count > 1 && k < g.count && (
+                  <div><button className="mp-link" onClick={() => g.units.filter((u) => !inCart.has(u.id)).forEach(add)}>Add all {g.count}</button></div>
                 )}
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function MemberPortal({ units, newSkus = [], firstVisit = false, 
                 {g.units.map((u) => (
                   <div className="mp-unit" key={u.id}>
                     <span><a href={productPath(u.id)} style={{ textDecoration: 'underline' }}>{u.id}</a> · {u.condition || '—'}{isNew.has(u.id) ? ' · new' : ''}</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><b>{money(u.price)}</b>{u.comingSoon ? <span className="mp-pill">Coming soon</span> : <AddToCartButton sku={u.id} small price={u.price} name={u.title} />}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><b>{money(u.price)}</b><AddToCartButton sku={u.id} small price={u.price} name={u.title} label={u.comingSoon ? 'Pre-order' : undefined} /></span>
                   </div>
                 ))}
               </details>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getMany } from '../../../lib/inventory';
 import { hasDb, query, withTransaction } from '../../../lib/db';
+import { preorderDate, preorderTitle, preorderHoldMinutes } from '../../../lib/coming-soon-rules';
 import { unavailableSkus, reserveWithClient, expireReservations, RESERVATION_MINUTES, CHECKOUT_HOLD_MINUTES } from '../../../lib/reservations';
 import { ensureOrderLineKind } from '../../../lib/orders';
 import { stripeConfigured, createCheckoutSession } from '../../../lib/stripe';
@@ -8,7 +9,7 @@ import {
   getSession, hashPassword, createSessionToken,
   sessionCookieOptions, SESSION_COOKIE, normalizeEmail, validEmail
 } from '../../../lib/auth';
-import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_EMAIL } from '../../../lib/constants';
+import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_EMAIL, torontoToday } from '../../../lib/constants';
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
@@ -135,15 +136,6 @@ export async function POST(req) {
     const found = new Set(items.map((u) => u.id));
     return NextResponse.json(
       { error: 'Some items are no longer in the catalogue.', unavailable: skus.filter((s) => !found.has(s)) },
-      { status: 409 }
-    );
-  }
-
-  // Listed ahead of arrival: on the site to be seen, not yet to be ordered.
-  const soon = items.filter((u) => u.comingSoon);
-  if (soon.length) {
-    return NextResponse.json(
-      { error: `Not available to order yet (coming soon): ${soon.map((u) => `${u.make} ${u.model}`).join(', ')}. Please remove ${soon.length === 1 ? 'it' : 'them'} from your cart.`, unavailable: soon.map((u) => u.id) },
       { status: 409 }
     );
   }
@@ -336,6 +328,16 @@ export async function POST(req) {
   const preVerified = !!session?.userId;
   const verifyToken = (!cardOnline && !preVerified) ? newVerifyToken() : null;
 
+  // Units still on the way are sold as a pre-order: every line says so, and an
+  // unpaid order's hold is counted from the arrival date rather than from today.
+  const today = torontoToday();
+  const preorderEta = preorderDate(items, today);
+  const lineTitle = (u) => {
+    const t = u.title || `${u.make} ${u.model}`;
+    return u.comingSoon ? preorderTitle(t, u.comingSoon.eta) : t;
+  };
+  const offlineHold = preorderEta ? preorderHoldMinutes(preorderEta, today, CHECKOUT_HOLD_MINUTES) : CHECKOUT_HOLD_MINUTES;
+
   let order;
   try {
     order = await withTransaction(async (client) => {
@@ -359,11 +361,12 @@ export async function POST(req) {
       // Card checkout holds the unit for 30 min (pay-now window); offline orders
       // hold it long-term until the owner confirms payment or cancels a no-show.
       await offers.consumeOffers(client, await offers.offerScope(session), skus, orderId);
-      await reserveWithClient(client, skus, orderId, cardOnline ? RESERVATION_MINUTES : CHECKOUT_HOLD_MINUTES);
+      await reserveWithClient(client, skus, orderId, cardOnline ? RESERVATION_MINUTES : offlineHold);
+      if (preorderEta) await client.query('UPDATE orders SET preorder_eta = $2 WHERE id = $1', [orderId, preorderEta]);
       for (const u of items) {
         await client.query(
           "INSERT INTO order_items (order_id, sku, title, price, kind) VALUES ($1,$2,$3,$4,'unit')",
-          [orderId, u.id, u.title || `${u.make} ${u.model}`, priceOf(u)]
+          [orderId, u.id, lineTitle(u), priceOf(u)]
         );
       }
       // The add-ons a customer chose, as service lines on the order: that is what puts an
@@ -446,7 +449,7 @@ export async function POST(req) {
     webInvoice = await createAndSendInvoice({
       name, email, phone,
       items: [
-        ...items.map((u) => ({ description: u.title || `${u.make} ${u.model}`, amount: priceOf(u), sku: u.id })),
+        ...items.map((u) => ({ description: lineTitle(u), amount: priceOf(u), sku: u.id })),
         ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
@@ -525,7 +528,7 @@ export async function POST(req) {
       { orderNumber: order.orderNumber, name, email, deliveryMethod, address, city, postal,
         subtotal: orderSubtotal, unitCount: items.length, hst, total, paymentMethod, discount, couponCode: appliedCode, storeCredit: creditToUse },
       [...items.map((u) => ({
-        title: u.title || `${u.make} ${u.model}`, price: priceOf(u),
+        title: lineTitle(u), price: priceOf(u),
         finalSale: isFinalSale(priceOf(u) * (subtotal > 0 ? (subtotal - discount) / subtotal : 1), u.compareAt)
       })),
        ...addonLines.map((l) => ({ title: l.description, price: l.amount }))]
@@ -546,7 +549,7 @@ export async function POST(req) {
     if (verifyToken) {
       await sendOrderVerifyEmail({
         to: email, name, orderNumber: order.orderNumber, token: verifyToken,
-        items: items.map((u) => ({ title: u.title || `${u.make} ${u.model}` }))
+        items: items.map((u) => ({ title: lineTitle(u) }))
       }).catch((e) => console.error('order verify email failed', e.message));
     }
     payload = {

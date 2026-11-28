@@ -4432,12 +4432,16 @@ Operations fold "Coming soon stock", `test/coming-soon.test.mjs`.
 
 - **Publish**: commit the units first (tracker + RS Ops manifest, status Untested), THEN `POST /api/admin/coming-soon
   {action:'publish', lot, eta, condition:'Refurbished', skip, dryRun}`. It flags, writes Tested Working + condition, syncs.
-- **soon=true** = labelled on the site, no Add to cart, refused at checkout, left out of both ad feeds, photo queue,
-  Facebook kit and partner posting. Staff can still invoice it.
+- **soon=true** = labelled on the site and sold as a **PRE-ORDER** (owner, 2026-11-28); left out of both ad feeds, photo
+  queue, Facebook kit and partner posting. Order and invoice lines say "(Pre-order, due ...)"; `orders.preorder_eta`
+  (migration 0088, also added by `ensureAbuseSchema`) makes the unpaid-order hold count from ARRIVAL, for the sweep and
+  the reservation both. The price is whatever was ordered, even if it later grades higher.
+- **RS Ops reports never overwrite a unit this site has sold** (`products.sold_at`; a refund clears it). A "not working"
+  or salvage report on a pre-ordered unit emails sales and Service@.
 - **While an entry exists, RS Ops's "Untested" stamp is HELD** (manifest, check-in, lot re-assert), or it would blank the
   condition and delist the unit. The first real report (cleaning, QA, repair, final grade) is written, the site synced,
   and the entry removed. QA's grade reprices it as usual; RS Ops sale photos join the gallery (stock photo still leads).
-- **"Mark arrived"** makes them orderable before processing; the hold stays until RS Ops looks at each one.
+- **"Mark arrived"** sells them as ordinary stock before processing; the hold stays until RS Ops looks at each one.
 
 ## LANDMINES (learned the hard way)
 1. **`NEXT_PUBLIC_*` vars are inlined at BUILD time.** Adding/changing one requires a FRESH build — a "Redeploy" of an existing/older deployment will NOT pick it up, and Vercel sometimes promotes an out-of-order older build. Fix: push a trivial commit to force a new build that becomes Production. (This exact trap cost us an hour with the pixel.)

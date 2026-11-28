@@ -7,6 +7,7 @@ import AddToCartButton from './AddToCartButton';
 import MakeOffer from './MakeOffer';
 import ProductGallery from './ProductGallery';
 import { isFinalSale, DOA_REPORT_HOURS } from '../lib/return-rules';
+import { PREORDER_TERMS } from '../lib/coming-soon-rules';
 
 // Buy panel for a model that may have several identical in-stock units.
 // `units` is every available unit of the same make+model (cheapest first),
@@ -79,8 +80,8 @@ export default function ProductBuyPanel({ units, initialId }) {
 
         {sel.comingSoon && (
           <div className="soon-box">
-            <b>{sel.comingSoon.label}.</b> Not available to order online yet. Each unit is tested after it arrives;
-            its condition, price and photos are confirmed then. <a href="/contact" style={{ textDecoration: 'underline' }}>Contact us</a> if you want this one.
+            <b>Pre-order. {sel.comingSoon.label}.</b> Order it now at this price. {PREORDER_TERMS} Its condition and
+            photos are confirmed once it is here. <a href="/contact" style={{ textDecoration: 'underline' }}>Questions?</a>
           </div>
         )}
 
@@ -132,13 +133,11 @@ export default function ProductBuyPanel({ units, initialId }) {
         )}
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
-          {sel.comingSoon
-            ? <button className="btn block" disabled>{sel.comingSoon.label}</button>
-            : sel.vesta && !sel.inStock
+          {sel.vesta && !sel.inStock
             ? <button className="btn block" disabled>Out of stock</button>
             : (sel.marketplace || sel.vesta) && !sel.orderable
             ? <button className="btn block" disabled>Ordering opens soon</button>
-            : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} />}
+            : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : undefined} />}
           {!sel.sold && !sel.comingSoon && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
         </div>
 

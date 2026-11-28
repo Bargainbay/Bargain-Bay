@@ -8,6 +8,11 @@ import { handleRsopsReport, handleRsopsBatch } from '../lib/rsops-incoming.js';
 import { publishIncoming } from '../lib/coming-soon-publish.js';
 import { groupByModel } from '../lib/group-units.js';
 import { getMany } from '../lib/inventory.js';
+import { POST as checkout } from '../app/api/checkout/route.js';
+import { sharedCheckoutDb } from './shared-checkout-db.mjs';
+import { preorderDate, preorderTitle, preorderHoldMinutes } from '../lib/coming-soon-rules.js';
+import { expireReservations, CHECKOUT_HOLD_MINUTES } from '../lib/reservations.js';
+import { soldSkus, alertPreorderFailed } from '../lib/rsops-incoming.js';
 
 suite('coming soon');
 const same = (a, b) => equal(JSON.stringify(a), JSON.stringify(b));
@@ -117,4 +122,55 @@ test('the read checkout uses carries the flag', async () => {
     await releaseIncoming(['C-1']);
     assert(!(await getMany(['C-1']))[0].comingSoon, 'released');
   } finally { done(); }
+});
+
+test('pre-order dates, titles and holds', () => {
+  assert(preorderDate([{ id: 'A' }], '2099-11-28') === null);
+  equal(preorderDate([{ comingSoon: { eta: '2099-12-01' } }, { comingSoon: { eta: '2099-12-08' } }], '2099-11-28'), '2099-12-08');
+  equal(preorderDate([{ comingSoon: { eta: null } }], '2099-11-28'), '2099-11-28');
+  assert(/^Fridge \(Pre-order, due /.test(preorderTitle('Fridge', '2099-12-01')));
+  equal(preorderTitle('Fridge', null), 'Fridge (Pre-order)');
+  equal(preorderHoldMinutes('2099-12-01', '2099-11-28', 100), 100 + 3 * 1440);
+});
+
+test('a pre-order goes through checkout, is held from arrival, and RS Ops cannot undo the sale', async () => {
+  const { client } = await sharedCheckoutDb();
+  const { __useTestDatabase } = await import('../lib/db.js');
+  try {
+    await client.query("INSERT INTO products (sku, make, model, title, price, compare_at, active) VALUES ($1,'LG','PRE1','LG Fridge',500,1000,true)", ['PRE-1']);
+    await registerIncoming(['PRE-1'], { eta: '2099-12-01', lot: 'PRE' });
+    const res = await checkout(new Request('http://localhost/api/checkout', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.1' },
+      body: JSON.stringify({ skus: ['PRE-1'], name: 'Pre Buyer', email: 'pre.buyer@example.com', phone: '4165550188', deliveryMethod: 'pickup', paymentMethod: 'in_person' })
+    }));
+    const body = await res.json();
+    equal(res.status, 200, JSON.stringify(body));
+    const { rows } = await client.query("SELECT o.id, o.preorder_eta::text AS eta, oi.title, (r.expires_at > now() + interval '30 days') AS long FROM orders o JOIN order_items oi ON oi.order_id = o.id AND oi.sku = 'PRE-1' JOIN reservations r ON r.sku = oi.sku");
+    equal(rows[0].eta, '2099-12-01');
+    assert(rows[0].title.includes('(Pre-order, due'), rows[0].title);
+    assert(rows[0].long, 'reservation runs past arrival');
+
+    // Twenty days old and unpaid: not swept, because the unit is not due yet.
+    await client.query("UPDATE orders SET created_at = now() - interval '20 days', verified_at = now() WHERE id = $1", [rows[0].id]);
+    await expireReservations();
+    equal((await client.query('SELECT status FROM orders WHERE id = $1', [rows[0].id])).rows[0].status, 'pending_payment');
+    // Due more than the hold ago: swept like any other unpaid order.
+    await client.query("UPDATE orders SET preorder_eta = current_date - 20 WHERE id = $1", [rows[0].id]);
+    const sent = [];
+    equal(await alertPreorderFailed('pre-1', 'Tested Not Working - Needs Diagnosis', async (m) => sent.push(m)), 1);
+    equal(sent.length, 2);
+    await expireReservations();
+    equal((await client.query('SELECT status FROM orders WHERE id = $1', [rows[0].id])).rows[0].status, 'cancelled');
+
+    // Sold: a cleaning report writes nothing.
+    await client.query("UPDATE products SET sold_at = now(), active = false WHERE sku = 'PRE-1'");
+    assert((await soldSkus(['pre-1'])).has('PRE-1'));
+    const out = await handleRsopsReport({ sku: 'PRE-1', status: 'Tested Working - Needs Cleaning' },
+      { write: async () => { throw new Error('should not write'); } }, { alert: async () => {} });
+    assert(out.sold && out.held);
+    equal(Object.keys(await comingSoonEntries()).includes('PRE-1'), false);
+  } finally {
+    await releaseIncoming(['PRE-1']);
+    __useTestDatabase(null);
+  }
 });

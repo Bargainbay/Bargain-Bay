@@ -46,11 +46,9 @@ export default function ProductCard({ unit, count = 1 }) {
         <div style={{ marginTop: 'auto', paddingTop: 8 }}>
           {grouped
             ? <a className="btn block" href={href}>View {count} units →</a>
-            : unit.comingSoon
-              ? <a className="btn block" href={href}>Coming soon · View</a>
-              : (unit.vendor || unit.vesta) && !unit.orderable
+            : (unit.vendor || unit.vesta) && !unit.orderable
               ? <a className="btn block" href={href}>View details →</a>
-              : <AddToCartButton sku={unit.id} small price={unit.price} name={name} />}
+              : <AddToCartButton sku={unit.id} small price={unit.price} name={name} label={unit.comingSoon ? 'Pre-order' : undefined} />}
         </div>
       </div>
     </div>

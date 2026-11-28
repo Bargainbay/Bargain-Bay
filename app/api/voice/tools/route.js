@@ -45,7 +45,7 @@ function authorized(req) {
 function speakUnit(u) {
   const bits = [u.make, u.model, u.category].filter(Boolean).join(' ');
   const cond = u.condition ? `, ${u.condition}` : '';
-  return `${bits}${cond} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.${u.comingSoon ? ` ${u.comingSoon.label}: not here yet.` : ''}`;
+  return `${bits}${cond} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.${u.comingSoon ? ` ${u.comingSoon.label}: not here yet, pre-order only.` : ''}`;
 }
 
 export async function POST(req) {

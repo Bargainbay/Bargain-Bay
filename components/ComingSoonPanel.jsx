@@ -14,7 +14,7 @@ export default function ComingSoonPanel() {
   }
   useEffect(() => { load(); }, []);
   async function arrived(lot, n) {
-    if (!window.confirm(`${n} units in ${lot} will lose the "Coming soon" label and can be ordered online. Have they arrived?`)) return;
+    if (!window.confirm(`${n} units in ${lot} will lose the "Coming soon" label and sell as ordinary stock. Have they arrived?`)) return;
     setBusy(true); setMsg('');
     const r = await fetch('/api/admin/coming-soon', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'arrived', lot }) });
     const d = await r.json().catch(() => ({}));
@@ -23,7 +23,7 @@ export default function ComingSoonPanel() {
   }
   return (
     <div>
-      <p className="hint">A unit leaves this list by itself once RS Ops tests or grades it. Use the button when a truck has arrived and the units can be sold before they are processed.</p>
+      <p className="hint">Customers can pre-order these. A unit leaves this list by itself once RS Ops tests or grades it. Use the button when a truck has arrived, to drop the &quot;Coming soon&quot; label before the units are processed.</p>
       {msg && <p>{msg}</p>}
       {lots && !lots.length && <p className="hint">Nothing is listed as coming soon.</p>}
       {(lots || []).map((l) => (

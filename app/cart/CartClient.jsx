@@ -4,6 +4,7 @@ import { getCart, removeFromCart, onCartChange } from '../../lib/cart';
 import { productPath, money, round2, HST_RATE, DELIVERY_FEE } from '../../lib/constants';
 import ConditionPill from '../../components/ConditionPill';
 import { isFinalSale } from '../../lib/return-rules';
+import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
 export default function CartClient({ catalog, member }) {
   const [skus, setSkus] = useState(null); // null = not hydrated yet
@@ -47,6 +48,9 @@ export default function CartClient({ catalog, member }) {
           longer available (sold or held by another checkout). Remove {gone.filter((g) => skus.includes(g)).length === 1 ? 'it' : 'them'} to continue.
         </div>
       )}
+      {items.some((u) => u.comingSoon) && (
+        <div className="soon-box"><b>Your cart has a pre-order.</b> {PREORDER_TERMS}</div>
+      )}
       <div className="checkout-layout">
         <div>
           {items.map((u) => (
@@ -62,6 +66,7 @@ export default function CartClient({ catalog, member }) {
                   {u.make} · {u.model} · qty 1 (one available)
                 </div>
                 <ConditionPill condition={u.condition} />
+                {u.comingSoon && <span className="pill" style={{ marginLeft: 6, background: '#1d4ed8', color: '#fff' }}>Pre-order · {u.comingSoon.label}</span>}
                 {isFinalSale(u.price, u.compareAt) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}
                 {gone.includes(u.id) && <span className="pill sold" style={{ marginLeft: 6 }}>No longer available</span>}
               </div>
