@@ -7,6 +7,7 @@ import { registerIncoming, releaseIncoming, markArrived, withComingSoon, comingS
 import { handleRsopsReport, handleRsopsBatch } from '../lib/rsops-incoming.js';
 import { publishIncoming } from '../lib/coming-soon-publish.js';
 import { groupByModel } from '../lib/group-units.js';
+import { getMany } from '../lib/inventory.js';
 
 suite('coming soon');
 const same = (a, b) => equal(JSON.stringify(a), JSON.stringify(b));
@@ -104,5 +105,16 @@ test('publishing flags before it writes, and leaves graded rows alone', async ()
     let said = '';
     await publishIncoming({ lot: 'L', eta: 'Tuesday' }, deps).catch((e) => { said = e.message; });
     assert(/YYYY-MM-DD/.test(said), said);
+  } finally { done(); }
+});
+
+test('the read checkout uses carries the flag', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await client.query("INSERT INTO products (sku, make, model, price, active) VALUES ($1,'LG','M',10,true)", ['C-1']);
+    await registerIncoming(['C-1'], { eta: '2099-12-01', lot: 'C' });
+    assert((await getMany(['C-1']))[0].comingSoon, 'flagged');
+    await releaseIncoming(['C-1']);
+    assert(!(await getMany(['C-1']))[0].comingSoon, 'released');
   } finally { done(); }
 });

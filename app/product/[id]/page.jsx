@@ -158,6 +158,12 @@ export default async function Product({ params }) {
               {u.lane === 'C' ? ' The seller ships it to you.' : ' Bargain Bay arranges delivery to Pickering, Scarborough and the GTA.'}
             </p>
           </>
+        ) : u.comingSoon ? (
+          <p>
+            This unit has not arrived yet. It will be tested by our technicians before it leaves the warehouse and is
+            backed by a {warrantyLabel}. Free warehouse pickup, flat-fee local delivery, and freight options serve
+            Pickering, Scarborough and the GTA.
+          </p>
         ) : (
           <p>
             Like every appliance at Bargain Bay, it was put through a functional bench test by our
