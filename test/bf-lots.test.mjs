@@ -53,3 +53,20 @@ test('nothing chosen means no slides', () => {
   equal(lotsToSlides([], stock).length, 0);
   equal(chooseLots([], 4).length, 0);
 });
+
+test('a refurbished or Like New unit of the same model never stands in for a sold doorbuster', () => {
+  const lots = chooseLots(stock, 4);
+  const rest = stock.filter((x) => x.id !== 'F1');
+  for (const condition of ['Refurbished', 'Like New']) {
+    const slides = lotsToSlides(lots, [...rest, { ...u('F9', 'Whirlpool', 'WRS', 'Refrigerator', 500, 1695), condition }]);
+    equal(slides[0].sold, true, condition);
+  }
+});
+
+test('a pinned unit regraded out of the sale is dropped, not shown and not stamped sold', () => {
+  const live = stock.map((x) => (x.id === 'F1' ? { ...x, condition: 'Like New' } : x));
+  const slides = lotsToSlides(chooseLots(stock, 4), live);
+  equal(slides.length, 3);
+  assert(slides.every((s) => !s.sold && s.id !== 'F1'));
+  equal(slides[0].n, 1);
+});
