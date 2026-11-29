@@ -9,6 +9,7 @@ import { confirmDoorCollection, rejectDoorCollection } from '../../../../lib/doo
 import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
 import { refundGuard } from '../../../../lib/refund-guard';
+import { discountProblem } from '../../../../lib/flat-discount';
 
 
 export const dynamic = 'force-dynamic';
@@ -132,6 +133,11 @@ export async function POST(req) {
     return NextResponse.json({ error: floorWrong, belowFloor: true }, { status: 400 });
   }
 
+  // Reps on the flat sales plan need the owner's OK past 10% off. `belowFloor`
+  // is what makes the form offer "ask an admin", the same path as above.
+  const discountWrong = await discountProblem(items, await getSession(), { addHst, taxInclusive, onDate: invoiceDate || null });
+  if (discountWrong) return NextResponse.json({ error: discountWrong, belowFloor: true }, { status: 400 });
+
   // Stamp the invoice with whoever is signed in. Taken from the session, never
   // from the request body — otherwise one rep could raise an invoice in another's
   // name, and the whole point is knowing who actually did it.
@@ -223,7 +229,7 @@ export async function PATCH(req) {
       // an old sale typed before the rule existed must stay correctable.
       if (Array.isArray(body.items)) {
         const { rows: previous } = await query(
-          'SELECT description, sku FROM invoice_items WHERE invoice_id = $1', [invoiceId]
+          'SELECT description, sku, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]
         ).catch(() => ({ rows: [] }));
         const stockWrong = await stockRuleProblem(body.items, { previous }).catch(() => null);
         if (stockWrong) return NextResponse.json({ error: stockWrong }, { status: 400 });
@@ -231,6 +237,8 @@ export async function PATCH(req) {
         if (floorWrong && !(body.belowFloorOk && isAdmin(await getSession()))) {
           return NextResponse.json({ error: floorWrong, belowFloor: true }, { status: 400 });
         }
+        const discountWrong = await discountProblem(body.items, await getSession(), { addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || null, previous });
+        if (discountWrong) return NextResponse.json({ error: `${discountWrong} Ask the owner to save this change.` }, { status: 400 });
       }
       const updated = await updateInvoice(invoiceId, {
         items: Array.isArray(body.items) ? body.items : [],

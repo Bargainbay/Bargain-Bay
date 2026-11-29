@@ -4681,6 +4681,24 @@ profit and "keep aside for product" (`withNet`, soft-fails to hiding them).
 - Net profit does not take off rep commission, and is only as complete as the cost list, fuel entries and clock-ins;
   the panel says so (`notes`). Sales logins get none of it.
 
+## The flat sales plan (added 2026-11-28)
+`lib/flat-commission-rules.js` (no imports), `lib/flat-plan.js` (who is on it), `lib/flat-commission.js`
+(figures), `lib/flat-discount.js`, `/api/admin/flat-commission`, `components/FlatCommission.jsx`
+(Sales dashboard and /admin/sales-commission), `test/flat-commission.test.mjs`. Owner's rules for new reps:
+own leads pay **$25 / $50 / $100 / $150 / $200 / $250 per sale** (under $1k, then each $1k, capped at $5k+) to
+whoever BROUGHT the lead; the CLOSER gets the **day tiers already set for John** (`getTiers()`, % of the whole
+day's total) on everything they close, company leads included; **$1,000** when own-lead sales reach $100,000 in
+a month. Before tax (order total less HST and sellers' items, so delivery counts), **only once paid in full**,
+on the day paid off; refunded/cancelled excluded. Same customer + same day = one sale. The $800/week base is
+not calculated anywhere here.
+- **Nobody is on it until an admin adds them** (name as on their invoices + start date; setting
+  `flat_commission_reps`). Roushi and John are NOT added. From the start date an enrolled rep loses the old
+  gross-profit card and table row (`repProfit`), so no cost-derived figure reaches them.
+- **Discount over 10%** off the current listed price (clearance included) is refused for an enrolled non-admin
+  on invoice create (offers "ask an admin", same approvals flow) and on edits that take more off. Quote
+  conversion is NOT checked. Degrades open.
+- Figures are derived on every read: no approved-statement lock, so a later refund changes a past month.
+
 ## Affiliates (added 2026-10-26)
 `lib/affiliates.js`, migration `0037_affiliates`, `/affiliate` (public pitch + application +
 the affiliate's own dashboard), `/admin/affiliates` (ADMIN), `/api/affiliate`,
