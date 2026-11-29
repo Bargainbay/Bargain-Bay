@@ -5913,13 +5913,17 @@ prefills the optional "Referred by" box; `RefCapture` also keeps it for affiliat
 `test/bf-hero.test.mjs`. Replaces the one-unit 3D stage ("ONE UNIT. ONE CHANCE.", a "1/1 LEFT" badge on a placeholder dishwasher the
 owner called cheesy, and which made a claim about a unit that was not actually a doorbuster). `app/page.jsx` uses it when the running
 deal's hero has `scene: 'blackfriday'`; every other promotion still goes through the generic hero.
-- **Every figure is a fact about stock we hold NOW**: "up to X% off retail" is `topOffPct` (deepest real markdown on our own units, never a
-  seller's or Vesta's). Nothing is typed in. **Do not hand-write units or percentages into this hero.**
-- **The doorbusters are a SLIDESHOW of frozen lots (2026-11-28, owner: show the unit, then say sold out).** `components/BfSlides.jsx`,
-  `lib/bf-lots.js` (pure), `lib/bf-lots-load.js`. Four `pickDoorbusters` picks are snapshotted to setting `bf_lots_2026` on the first
-  render; a live unit is drawn from the live catalogue (or the next in-sale unit of the same model), a gone one keeps its slide with a red
-  SOLD OUT stamp from the snapshot. A unit regraded out of the sale is dropped. To re-pick, delete that setting.
-- **Lots are chosen and priced at the PUBLIC price (`clientPrice`)**, whoever renders first — never snapshot a viewer's price.
+- **Every figure is a fact about stock we hold NOW**: "up to X% off retail" is the deepest markdown among the live slides, and "units on
+  sale" is their count. Nothing is typed in. **Do not hand-write units or percentages into this hero.**
+- **The slideshow shows EVERY unit still carrying the Black Friday banner** (2026-11-28, owner: "everything we have left on sale"), whatever
+  its condition, one slide per model, biggest dollar saving first, with a thumbnail strip (`components/BfSlides.jsx`). `onSlides` in
+  `lib/bf-lots.js` is the rule: own stock, clearance note "Black Friday", not coming soon. This replaced four auto-picked doorbusters, and it
+  includes refurbished units that carry the banner. `bf-daily` (the email) still uses `inSale` / `pickDoorbusters`.
+- **A sold model keeps its slide with a red SOLD OUT stamp.** Each model shown is snapshotted into setting `bf_lots_2026_all` (kept in step
+  while it is live, new deals appended). A unit still listed but without the banner is dropped, not stamped. An empty catalogue read draws
+  nothing; an unreadable setting writes nothing.
+- **Slide names are short** (`lib/short-name.js`: width + kind, e.g. 33" Side-by-Side Fridge). The product page keeps the full title.
+- **Lots are saved at the PUBLIC price (`clientPrice`)**, whoever renders first — never snapshot a viewer's price.
 - "Sold" means "no longer available", so a 30-minute checkout hold also stamps a slide until it lapses.
 - **No "one of a kind" / "one unit each" wording in anything customers see (owner).** Versioned legal documents were left as they are.
 - **Refurbished = 3 months.** Any sentence that covers mixed stock uses `WARRANTY_SUMMARY` (lib/constants); feed text goes through

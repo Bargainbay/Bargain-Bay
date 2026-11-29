@@ -1,87 +1,88 @@
-// The Black Friday lots: a unit that sells stays on the hero as a SOLD slide; a model with more units left has not sold out.
+// The Black Friday slides: every banner deal gets a slide; a model that sells out keeps one with a SOLD OUT stamp.
 import { suite, test, assert, equal } from './_harness.mjs';
-import { chooseLots, lotsToSlides, firstLive } from '../lib/bf-lots.js';
+import { mergeLots, lotsToSlides, firstLive } from '../lib/bf-lots.js';
 
-const u = (id, make, model, category, price, compareAt) => ({ id, make, model, category, price, compareAt, title: `${make} ${model}`, image: `https://x.test/${id}.jpg`, condition: 'New Scratch & Dent' });
+const u = (id, make, model, price, compareAt, extra = {}) => ({
+  id, make, model, price, compareAt, category: 'Refrigerator', title: `${make} 33 Inch French Door Refrigerator`,
+  image: `https://x.test/${id}.jpg`, condition: 'New Scratch & Dent', onClearance: true, clearanceNote: 'Black Friday', ...extra
+});
 
 suite('black friday lots');
 const stock = [
-  u('F1', 'Whirlpool', 'WRS', 'Refrigerator', 712, 1695),
-  u('W1', 'Electrolux', 'EFLS', 'Washer', 799, 1343),
-  u('R1', 'Cafe', 'CHS', 'Range', 1499, 2499),
-  u('D1', 'Maytag', 'MED', 'Dryer', 777, 1295)
+  u('F1', 'Whirlpool', 'WRS', 712, 1695),
+  u('W1', 'Electrolux', 'EFLS', 799, 1343, { condition: 'Refurbished' }),
+  u('R1', 'Cafe', 'CHS', 1499, 4499, { condition: 'Like New' }),
+  u('D1', 'Maytag', 'MED', 1200, 1295),
+  u('D2', 'Maytag', 'MED', 1100, 1295)
 ];
 
-test('lots are frozen snapshots of the real picks, in markdown order', () => {
-  const lots = chooseLots(stock, 4);
-  equal(lots.length, 4);
-  equal(lots[0].sku, 'F1');
-  equal(lots[0].price, 712); equal(lots[0].compareAt, 1695);
+test('every banner deal gets a slide, whatever its condition, biggest saving first, one per model', () => {
+  const slides = lotsToSlides(mergeLots([], stock), stock);
+  equal(slides.map((s) => s.id), ['R1', 'F1', 'W1', 'D2']);
+  equal(slides.map((s) => s.n), [1, 2, 3, 4]);
+  equal(slides[3].left, 2); equal(slides[3].price, 1100);
+  equal(slides[1].name, '33" French Door Fridge');
 });
 
-test('a lot still for sale is a live slide with its real percent off', () => {
-  const slides = lotsToSlides(chooseLots(stock, 4), stock);
-  assert(slides.every((s) => !s.sold));
-  equal(slides[0].pct, 58);
-  equal(slides[0].id, 'F1');
+test('no banner, a seller, Vesta or coming soon: not on the slides', () => {
+  const others = [
+    u('N1', 'LG', 'A', 100, 900, { clearanceNote: 'Aged stock' }),
+    u('N2', 'LG', 'B', 100, 900, { onClearance: false }),
+    u('N3', 'LG', 'C', 100, 900, { vendor: { id: 1 } }),
+    u('VS-1', 'LG', 'D', 100, 900),
+    u('N5', 'LG', 'E', 100, 900, { comingSoon: { label: 'Coming soon' } })
+  ];
+  equal(mergeLots([], others).length, 0);
 });
 
-test('a unit that sells stays as a SOLD slide drawn from its snapshot, in the same place', () => {
-  const lots = chooseLots(stock, 4);
-  const slides = lotsToSlides(lots, stock.filter((x) => x.id !== 'F1'));
+test('a model that sells out stays as a SOLD slide drawn from its snapshot, ranked where it was', () => {
+  const lots = mergeLots([], stock);
+  const live = stock.filter((x) => x.id !== 'F1');
+  const slides = lotsToSlides(mergeLots(lots, live), live);
   equal(slides.length, 4);
-  equal(slides[0].sold, true);
-  equal(slides[0].price, 712); equal(slides[0].was, 1695);
-  equal(slides[0].image, 'https://x.test/F1.jpg');
-  equal(slides[1].sold, false);
+  equal(slides[1].sold, true);
+  equal(slides[1].price, 712); equal(slides[1].was, 1695);
+  equal(slides[1].image, 'https://x.test/F1.jpg');
 });
 
-test('a model with another unit left has NOT sold out: the slide moves to the next unit', () => {
-  const lots = chooseLots(stock, 4);
-  const live = [...stock.filter((x) => x.id !== 'F1'), u('F2', 'Whirlpool', 'WRS', 'Refrigerator', 749, 1695)];
-  const slides = lotsToSlides(lots, live);
-  equal(slides[0].sold, false); equal(slides[0].id, 'F2'); equal(slides[0].left, 1);
+test('a model with another unit left has NOT sold out', () => {
+  const lots = mergeLots([], stock);
+  const live = stock.filter((x) => x.id !== 'D2');
+  const maytag = lotsToSlides(mergeLots(lots, live), live).find((s) => s.make === 'Maytag');
+  equal(maytag.sold, false); equal(maytag.id, 'D1'); equal(maytag.left, 1);
 });
 
-test('opens on the first slide still for sale, never on a sold one', () => {
-  const slides = lotsToSlides(chooseLots(stock, 4), stock.filter((x) => x.id !== 'F1'));
-  equal(firstLive(slides), 1);
-  equal(firstLive([]), 0);
+test('the SOLD slide shows the last price it was offered at', () => {
+  let lots = mergeLots([], stock);
+  const cheaper = stock.map((x) => (x.id === 'F1' ? { ...x, price: 650 } : x));
+  lots = mergeLots(lots, cheaper);
+  const gone = cheaper.filter((x) => x.id !== 'F1');
+  equal(lotsToSlides(mergeLots(lots, gone), gone).find((s) => s.sold).price, 650);
 });
 
-test('nothing chosen means no slides', () => {
-  equal(lotsToSlides([], stock).length, 0);
-  equal(chooseLots([], 4).length, 0);
+test('a new deal is added; nothing new means the same list (no write)', () => {
+  const lots = mergeLots([], stock);
+  assert(mergeLots(lots, stock) === lots);
+  const more = mergeLots(lots, [...stock, u('X1', 'GE', 'GTD', 400, 800)]);
+  equal(more.length, lots.length + 1);
 });
 
-test('a refurbished or Like New unit of the same model never stands in for a sold doorbuster', () => {
-  const lots = chooseLots(stock, 4);
-  const rest = stock.filter((x) => x.id !== 'F1');
-  for (const condition of ['Refurbished', 'Like New']) {
-    const slides = lotsToSlides(lots, [...rest, { ...u('F9', 'Whirlpool', 'WRS', 'Refrigerator', 500, 1695), condition }]);
-    equal(slides[0].sold, true, condition);
-  }
-});
-
-test('a pinned unit regraded out of the sale is dropped, not shown and not stamped sold', () => {
-  const live = stock.map((x) => (x.id === 'F1' ? { ...x, condition: 'Like New' } : x));
-  const slides = lotsToSlides(chooseLots(stock, 4), live);
+test('a deal taken off the sale while still listed is dropped, not stamped sold', () => {
+  const lots = mergeLots([], stock);
+  const off = stock.map((x) => (x.id === 'F1' ? { ...x, onClearance: false, clearanceNote: '' } : x));
+  const slides = lotsToSlides(mergeLots(lots, off), off);
   equal(slides.length, 3);
-  assert(slides.every((s) => !s.sold && s.id !== 'F1'));
-  equal(slides[0].n, 1);
+  assert(slides.every((s) => !s.sold));
 });
 
-test('lots are frozen at the PUBLIC price even when a signed-in member renders first', () => {
+test('lots are saved at the PUBLIC price even when a signed-in member renders first', () => {
   const asMember = stock.map((x) => ({ ...x, clientPrice: x.price, price: Math.round(x.price / 2) }));
-  const lots = chooseLots(asMember, 4);
-  equal(lots, chooseLots(stock, 4));
-  const soldForPublic = lotsToSlides(lots, stock.filter((x) => x.id !== 'F1'))[0];
-  equal(soldForPublic.price, 712);
+  equal(mergeLots([], asMember), mergeLots([], stock));
 });
 
-test('a coming-soon unit is never chosen, and never stands in for a sold doorbuster', () => {
-  const soon = { ...u('F8', 'Whirlpool', 'WRS', 'Refrigerator', 300, 1695), comingSoon: { eta: null, label: 'Coming soon' } };
-  assert(!chooseLots([soon, ...stock], 4).some((l) => l.sku === 'F8'));
-  const slides = lotsToSlides(chooseLots(stock, 4), [...stock.filter((x) => x.id !== 'F1'), soon]);
-  equal(slides[0].sold, true);
+test('opens on the first slide still for sale', () => {
+  const lots = mergeLots([], stock);
+  const live = stock.filter((x) => x.id !== 'R1');
+  equal(firstLive(lotsToSlides(lots, live)), 1);
+  equal(firstLive([]), 0);
 });
