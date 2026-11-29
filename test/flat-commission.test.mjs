@@ -140,3 +140,22 @@ test('over 10% off is refused for a rep on the plan only, and an unchanged edit 
     assert(await discountProblem(line(800), rep, { previous: line(850) }), 'taking more off is checked again');
   } finally { done(); }
 });
+
+suite('flat plan, per sale only');
+test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT, NO DAILY OR BONUS FROM THIS PLAN, AND SEES EVERY SALE LIVE', async () => {
+  const { client, done } = await fresh();
+  try {
+    await setReps(['John Tomais', 'Ben']);
+    await enrolRep({ name: 'John Tomais', startDate: '2026-01-01', email: 'john@x.ca', perSaleOnly: true }, ADMIN.email);
+    await client.query(`INSERT INTO customers (email, name, owner_email) VALUES ('acct@x.ca','Account','john@x.ca')`);
+    await sale(client, { rep: 'John Tomais', lead: 'John Tomais', amount: 6000 });         // 250
+    await sale(client, { rep: 'Ben', amount: 1500, email: 'acct@x.ca' });                   // his account, nobody named: 50
+    await sale(client, { rep: 'Ben', lead: 'Sai', amount: 2500, email: 'acct@x.ca' });      // somebody else named: not his
+    await sale(client, { rep: 'John Tomais', amount: 800 });                                // company lead
+    const r = (await flatCommission({ name: 'Somebody Else', email: 'john@x.ca' })).me;
+    equal(r.perSale, 300); equal(r.daily, 0); equal(r.bonus, 0); equal(r.total, 300);
+    equal(r.feed.length, 3);
+    equal(r.feed.filter((s) => s.mine).length, 2);
+    equal(await discountProblem([{ description: 'x', amount: 1, kind: 'unit' }], { name: 'John Tomais', email: 'john@x.ca' }), '');
+  } finally { done(); }
+});

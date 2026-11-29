@@ -33,24 +33,30 @@ function Detail({ r }) {
           </div>
         ))}
       </div>
+      {r.perSaleOnly && <p className="hint" style={{ marginBottom: 0 }}>Per sale comes from this plan. Daily commission is from their own Sales Hub plan (payments collected). No monthly bonus.</p>}
       <p className="hint">
-        Today: {$(r.today.total)} paid in full, {$(r.today.commission)} daily commission
+        Today: {$(r.today.perSale)} per sale, {$(r.today.total)} paid in full, {$(r.today.commission)} daily commission
         {r.today.next ? ` — ${$(r.today.next.moreNeeded)} more makes it ${$(r.today.next.wouldPay)}` : ''}.
         Own-lead sales this month: {$(r.ownCollected)}.
         {r.waiting.length > 0 && ` Waiting for payment: ${r.waiting.length} sale${r.waiting.length === 1 ? '' : 's'} worth ${$(r.waitingCommission)} in per-sale commission.`}
       </p>
-      {(r.sales.length > 0 || r.waiting.length > 0) && (
+      <h3 style={{ margin: '10px 0 4px', fontSize: 14, color: 'var(--charcoal)' }}>Live · latest sales</h3>
+      {r.feed.length === 0 ? <p className="hint">No sales entered since {r.startDate} yet. A new one appears here within seconds.</p> : (
         <div className="table-wrap">
           <table className="admin" style={{ minWidth: 0 }}>
-            <thead><tr><th>Own-lead sale</th><th>Customer</th><th>Paid</th><th style={right}>Before tax</th><th style={right}>You get</th></tr></thead>
+            <thead><tr><th>Sale</th><th>Entered</th><th>Customer</th><th>Closed by</th><th>Whose lead</th><th style={right}>Before tax</th><th style={right}>Per sale</th></tr></thead>
             <tbody>
-              {[...r.waiting, ...r.sales].map((s) => (
+              {r.feed.map((s) => (
                 <tr key={s.numbers.join()}>
                   <td>{s.numbers.join(', ')}</td>
+                  <td>{s.at}</td>
                   <td>{s.customer}</td>
-                  <td>{s.paid ? s.paidDay : <span className="pill warn">waiting</span>}</td>
+                  <td>{s.closer}</td>
+                  <td>{s.mine ? <span className="pill ok">{r.name}</span> : (s.leadBy || 'Company')}</td>
                   <td style={right}>{$(s.amount)}</td>
-                  <td style={right}>{s.paid ? <b>{$(s.commission)}</b> : <span style={{ color: 'var(--muted)' }}>{$(s.commission)}</span>}</td>
+                  <td style={right}>
+                    {!s.mine ? '—' : s.paid ? <b>{$(s.commission)}</b> : <>{$(s.commission)} <span className="pill warn">when paid</span></>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -70,15 +76,18 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
   const [open, setOpen] = useState('');
   const [name, setName] = useState('');
   const [start, setStart] = useState('');
+  const [email, setEmail] = useState('');
+  const [perSaleOnly, setPerSaleOnly] = useState(false);
+  const [updated, setUpdated] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => fetch(`/api/admin/flat-commission${month ? `?month=${month}` : ''}`, { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d) => { if (d?.ready) setData(d); })
+    .then((d) => { if (d?.ready) { setData(d); setUpdated(new Date().toLocaleTimeString('en-CA')); } })
     .catch(() => {}), [month]);
 
-  useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   async function change(body) {
     setBusy(true); setMsg('');
@@ -86,7 +95,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
       const res = await fetch('/api/admin/flat-commission', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await res.json();
       if (!res.ok) setMsg(d.error || 'Could not save.');
-      else { setName(''); setStart(''); await load(); }
+      else { setName(''); setStart(''); setEmail(''); setPerSaleOnly(false); await load(); }
     } catch { setMsg('Network error — try again.'); }
     setBusy(false);
   }
@@ -102,6 +111,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
         <input type="month" value={month || data.month} max={data.today.slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label="Month" />
       </div>
       <Rules data={data} />
+      <p className="hint" style={{ margin: 0 }}>Live: refreshes every 15 seconds{updated ? ` · updated ${updated}` : ''}.</p>
 
       {!admin && me && <Detail r={me} />}
 
@@ -115,7 +125,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
                   {data.team.map((r) => (
                     <tr key={r.key}>
                       <td><button type="button" className="linklike" onClick={() => setOpen(open === r.key ? '' : r.key)} style={{ background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{r.name}</button></td>
-                      <td>{r.startDate}</td>
+                      <td>{r.startDate}{r.perSaleOnly && <div className="hint" style={{ margin: 0 }}>per sale only</div>}</td>
                       <td style={right}>{$(r.ownCollected)}</td>
                       <td style={right}>{$(r.perSale)}</td>
                       <td style={right}>{$(r.daily)}</td>
@@ -128,12 +138,19 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
               </table>
             </div>
           ) : <p className="hint">Nobody is on this plan yet.</p>}
-          {data.team?.filter((r) => r.key === open).map((r) => <Detail key={r.key} r={r} />)}
-          <form onSubmit={(e) => { e.preventDefault(); change({ action: 'add', name, startDate: start }); }}
+          {data.team?.filter((r) => (open ? r.key === open : true)).map((r) => (
+            <div key={r.key}><h3 style={{ margin: '14px 0 0', color: 'var(--charcoal)' }}>{r.name}</h3><Detail r={r} /></div>
+          ))}
+          <form onSubmit={(e) => { e.preventDefault(); change({ action: 'add', name, startDate: start, email, perSaleOnly }); }}
             style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
             <input list="flat-rep-names" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rep’s name, as on their invoices" aria-label="Rep name" style={{ minWidth: 260 }} />
             <datalist id="flat-rep-names">{repNames.map((n) => <option key={n} value={n} />)}</datalist>
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Start date" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Their sign-in email" aria-label="Rep email" style={{ minWidth: 220 }} />
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13.5 }}>
+              <input type="checkbox" style={{ width: 'auto' }} checked={perSaleOnly} onChange={(e) => setPerSaleOnly(e.target.checked)} />
+              Per sale only (already has a daily plan)
+            </label>
             <button className="btn" disabled={busy || !name || !start}>Put on this plan</button>
           </form>
           <p className="hint">A rep on this plan leaves the older gross-profit commission table. Don’t add someone whose signed agreement says something else.</p>

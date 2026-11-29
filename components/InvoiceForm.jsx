@@ -9,7 +9,7 @@ import { INVOICE_SERVICES } from '../lib/constants';
 // Business days run on Toronto time (same as the dashboard's buckets).
 const todayToronto = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 
-export default function InvoiceForm({ inventory = [], customers = [], senders = [], hideCost = false, repCost = false }) {
+export default function InvoiceForm({ inventory = [], customers = [], senders = [], hideCost = false, repCost = false, myLead = '' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [items, setItems] = useState([blankItem()]);
@@ -31,6 +31,13 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   // in ten say walk-in because nobody looked is worse than no report.
   const [leadSource, setLeadSource] = useState('');
   const [leadBy, setLeadBy] = useState('');
+  // Reps on the commission plan answer this on every sale: it is what pays them.
+  const [whose, setWhose] = useState('');
+  function pickWhose(v) {
+    setWhose(v);
+    if (v === 'mine') setLeadBy(myLead);
+    else if (leadBy === myLead) setLeadBy('');
+  }
   const [deliveryMethod, setDeliveryMethod] = useState('pickup');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
@@ -152,6 +159,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     // that Sarah's phone orders, quote conversions and the storefront can keep
     // raising invoices without one. This is the screen where a person is sitting
     // in front of the answer, so this is where it's insisted on.
+    if (myLead && !whose) return 'Say whose lead this is — yours or the company’s. It decides your commission.';
     const lead = whatsWrongWithLead(leadSource, leadBy);
     if (lead) return lead;
     return '';
@@ -170,7 +178,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       setErr(''); setBelowFloor(false); setBelowFloorRep(false); setAsked({ customer: name || email });
       setName(''); setEmail(''); setItems([blankItem()]); setMemo(''); setInvoiceDate(todayToronto());
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
-      setLeadSource(''); setLeadBy(''); setRepNote('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setRepNote('');
     } catch { setErr('Network error — please try again.'); }
     finally { setBusy(false); }
   }
@@ -204,7 +212,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
       // Cleared like every other field: the next customer is a different lead,
       // and a source left over from the last sale is a wrong answer nobody typed.
-      setLeadSource(''); setLeadBy('');
+      setLeadSource(''); setLeadBy(''); setWhose('');
     } catch {
       setErr('Network error — please try again.');
     } finally {
@@ -365,7 +373,19 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
       </div>
 
-      <LeadSource source={leadSource} setSource={setLeadSource} by={leadBy} setBy={setLeadBy} senders={senders} />
+      {myLead && (
+        <div className="field">
+          <label>Whose lead is this? *</label>
+          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+            {[['mine', `My lead (${myLead}) — pays me per sale`], ['company', 'Company lead']].map(([v, label]) => (
+              <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
+                <input type="radio" name="whose-lead" style={{ width: 'auto' }} checked={whose === v} onChange={() => pickWhose(v)} /> {label}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      <LeadSource source={leadSource} setSource={setLeadSource} by={leadBy} setBy={setLeadBy} senders={myLead ? [myLead, ...senders] : senders} />
 
       <div className="field">
         <label>Memo / notes (optional)</label>

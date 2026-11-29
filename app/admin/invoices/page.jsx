@@ -9,6 +9,7 @@ import { getAll } from '../../../lib/inventory';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
 import PortalNav from '../../../components/PortalNav';
 import InvoiceForm from '../../../components/InvoiceForm';
+import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
 import MarkPaidControl from '../../../components/MarkPaidControl';
 import ConfirmCollection from '../../../components/ConfirmCollection';
 import InvoiceActions from '../../../components/InvoiceActions';
@@ -95,6 +96,13 @@ export default async function InvoicesPage({ searchParams }) {
   // doesn't become three spellings in the report.
   const senders = await listLeadSenders().catch(() => []);
 
+  // A rep on the flat commission plan says on each sale whether the lead is theirs.
+  let myLead = '';
+  try {
+    const key = await flatKeyFor(session);
+    if (key) myLead = (await flatReps())[key].name;
+  } catch { myLead = ''; }
+
   return (
     <div>
       <PortalNav active="invoices" session={session} />
@@ -112,7 +120,7 @@ export default async function InvoicesPage({ searchParams }) {
           straight away</b>, dated to the invoice — take a deposit now and collect the balance on delivery.
           Mark it paid here when the rest of the money lands.
         </p>
-        <InvoiceForm inventory={inventory} customers={customers} senders={senders} hideCost={!isAdmin(session)} repCost={canSeeCost(session)} />
+        <InvoiceForm inventory={inventory} customers={customers} senders={senders} hideCost={!isAdmin(session)} repCost={canSeeCost(session)} myLead={myLead} />
       </div>
 
       <div className="panel">

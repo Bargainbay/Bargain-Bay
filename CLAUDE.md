@@ -4700,6 +4700,11 @@ not calculated anywhere here.
   on invoice create (offers "ask an admin", same approvals flow) and on edits that take more off. Quote
   conversion is NOT checked. Degrades open.
 - Figures are derived on every read: no approved-statement lock, so a later refund changes a past month.
+- **Per sale only** (John, 2026-11-28): enrolment can carry `email` + `perSaleOnly`. They get the per-sale amounts
+  here, no daily/bonus from this plan (their daily shown is read from their Sales Hub plan) and no discount limit.
+- **Whose lead:** the "sent by" name; if nobody is named, the customer account's `owner_email`. The invoice form
+  makes an enrolled rep choose "My lead" or "Company lead". The panel (dashboard, /sales) refreshes every 15s and
+  lists each sale as entered. Self-declared: check the live list.
 
 ## Affiliates (added 2026-10-26)
 `lib/affiliates.js`, migration `0037_affiliates`, `/affiliate` (public pitch + application +

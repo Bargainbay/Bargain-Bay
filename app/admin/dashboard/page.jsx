@@ -98,11 +98,11 @@ export default async function SalesDashboardPage({ searchParams }) {
       {/* A rep's own quota comes first: it is the number they are working to. */}
       {salesOnly && flat?.me && <FlatCommission initial={flat} />}
       {(profit?.company || profit?.me) && <MyProfit initial={profit} />}
+      {!salesOnly && flat && <FlatCommission initial={flat} admin repNames={repNames} />}
       {team?.me && <MyQuota data={team} />}
       {!salesOnly && <DayMoney />}
       <MonthSales />
       {!salesOnly && <TeamProfit data={profit} />}
-      {!salesOnly && flat && <FlatCommission initial={flat} admin repNames={repNames} />}
 
       {/* Before the numbers. A dashboard tells you how the month went; this is
           the only thing on the page that is owed to somebody TODAY. */}
