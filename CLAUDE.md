@@ -5892,7 +5892,9 @@ deal's hero has `scene: 'blackfriday'`; every other promotion still goes through
   SOLD OUT stamp from the snapshot. A unit regraded out of the sale is dropped. To re-pick, delete that setting.
 - **Lots are chosen and priced at the PUBLIC price (`clientPrice`)**, whoever renders first — never snapshot a viewer's price.
 - "Sold" means "no longer available", so a 30-minute checkout hold also stamps a slide until it lapses.
-- **No "one of a kind" / "one unit each" wording in the sale copy (owner).**
+- **No "one of a kind" / "one unit each" wording in anything customers see (owner).** Versioned legal documents were left as they are.
+- **Refurbished = 3 months.** Any sentence that covers mixed stock uses `WARRANTY_SUMMARY` (lib/constants); feed text goes through
+  `listedWarrantyMonths` (lib/specs). Never write a bare "one-year warranty" over a list that can hold refurbished units.
 - **No code is mentioned unless one is live**: `promo.code` comes from the `BLACKFRIDAY` coupon (lib/deals.js); with none the hero names no code.
 - The countdown ends 23:59:59 Toronto on `promo.ends` (`endOfTorontoDayMs`, DST-safe). The server renders the plain end date; digits appear
   after mount, so the cached HTML never shows a stale clock.

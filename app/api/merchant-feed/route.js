@@ -1,4 +1,4 @@
-import { productPath } from '../../../lib/constants';
+import { productPath, WARRANTY_SUMMARY } from '../../../lib/constants';
 // Google Merchant Center product feed (RSS 2.0 + Google Shopping namespace).
 // Connect in Merchant Center: Products → Feeds → Scheduled fetch →
 //   <SITE_URL>/api/merchant-feed  (daily). See README "Google Merchant Center".
@@ -66,7 +66,7 @@ export async function GET() {
   <channel>
     <title>Bargain Bay — Liquidation Appliances</title>
     <link>${esc(SITE_URL)}</link>
-    <description>Tested &amp; working name-brand appliances with a one-year warranty. Pickering, Scarborough &amp; the GTA.</description>
+    <description>Tested &amp; working name-brand appliances with a ${WARRANTY_SUMMARY}. Pickering, Scarborough &amp; the GTA.</description>
 ${items}
   </channel>
 </rss>

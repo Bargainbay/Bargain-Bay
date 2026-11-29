@@ -1,7 +1,7 @@
 import { getAvailable, categories, brands } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
-import { COLLECTIONS } from '../../lib/constants';
+import { COLLECTIONS, WARRANTY_SUMMARY } from '../../lib/constants';
 import ShopClient from './ShopClient';
 import specs from '../../data/specs.json';
 import { unitKeywords } from '../../lib/keywords';
@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }) {
   const label = col ? col.label : 'Shop All Inventory';
   return {
     title: `${label} — Tested & Working`,
-    description: `${label} at liquidation prices — tested & working, one-year warranty, in stock now. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.`
+    description: `${label} at liquidation prices — tested & working, ${WARRANTY_SUMMARY}, in stock now. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.`
   };
 }
 

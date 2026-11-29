@@ -2,7 +2,7 @@ import SmsSubscribe from '../../components/SmsSubscribe';
 import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
-import { money } from '../../lib/constants';
+import { money, REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import ProductCard from '../../components/ProductCard';
 import { groupByModel } from '../../lib/group-units';
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Clearance — Heavy Markdowns on Tested Appliances | Bargain Bay',
   description:
-    'Clearance appliances at Bargain Bay — heavily marked-down tested units. Every clearance appliance is bench-tested and backed by our full one-year warranty. While they last.'
+    `Clearance appliances at Bargain Bay — heavily marked-down tested units. Every clearance appliance is bench-tested and backed by our ${WARRANTY_SUMMARY}. While they last.`
 };
 
 export default async function ClearancePage() {
@@ -29,7 +29,7 @@ export default async function ClearancePage() {
           <h1>Final markdowns. While they last.</h1>
           <p>
             Heavily discounted tested appliances we&apos;re clearing out. Every unit is bench-tested and
-            working, backed by our full <b>one-year warranty</b>.
+            working, backed by our <b>one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units).
           </p>
         </div>
       </section>

@@ -2,13 +2,13 @@ import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { liveBundles } from '../../lib/bundles';
-import { money, productPath } from '../../lib/constants';
+import { money, productPath, WARRANTY_SUMMARY } from '../../lib/constants';
 import AddBundleButton from '../../components/AddBundleButton';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Appliance Packages — Washer & Dryer Pairs and Kitchen Bundles',
-  description: 'Buy appliances together and save: washer and dryer pairs, whole-kitchen packages. Every unit tested with a one-year warranty.',
+  description: `Buy appliances together and save: washer and dryer pairs, whole-kitchen packages. Every unit tested with a ${WARRANTY_SUMMARY}.`,
   alternates: { canonical: '/bundles' }
 };
 
@@ -20,7 +20,7 @@ export default async function BundlesPage() {
     <div>
       <h1 style={{ color: 'var(--charcoal)' }}>Packages — buy together, save more</h1>
       <p style={{ color: 'var(--muted)', maxWidth: 640 }}>
-        Matched pairs and whole-room sets at one package price. Each unit is tested with a one-year warranty.
+        Matched pairs and whole-room sets at one package price. Each unit is tested with a {WARRANTY_SUMMARY}.
         Need something else? <a href="/bundle">Build your own bundle</a>.
       </p>
       {!bundles.length && <p>No packages right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}

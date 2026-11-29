@@ -1,7 +1,7 @@
 import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
-import { money } from '../../lib/constants';
+import { money, REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import ProductCard from '../../components/ProductCard';
 import { groupByModel } from '../../lib/group-units';
 import { PREMIUM_BRANDS, premiumRank } from '../../lib/premium-brands';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Premium Brand Appliances — Bertazzoni, Fulgor Milano, JennAir, Café & more | Bargain Bay',
   description:
-    'High-end kitchen appliances from the finest brands at liquidation prices. Tested and backed by a one-year warranty. Pickup, delivery and freight serving Pickering, Scarborough and the GTA.'
+    `High-end kitchen appliances from the finest brands at liquidation prices. Tested and backed by a ${WARRANTY_SUMMARY}. Pickup, delivery and freight serving Pickering, Scarborough and the GTA.`
 };
 
 const SCENES = [
@@ -40,11 +40,11 @@ export default async function PremiumPage() {
         <div className="it-hero-inner">
           <span className="it-kicker">Premium Brands</span>
           <h1>The finest names in the kitchen</h1>
-          <p>High-end appliances from brands like Bertazzoni, Fulgor Milano, JennAir and Café, at liquidation prices. Every unit is tested and backed by our one-year warranty.</p>
+          <p>High-end appliances from brands like Bertazzoni, Fulgor Milano, JennAir and Café, at liquidation prices. Every unit is tested and backed by our {WARRANTY_SUMMARY}.</p>
           <div className="it-stats">
             <span><b>{premium.length}</b> in stock now</span>
             {saved > 0 && <span><b>{money(saved)}</b> saved off retail</span>}
-            <span><b>1-year</b> warranty</span>
+            <span><b>Warranty</b> included</span>
           </div>
           <a className="it-cta" href="#units">Shop premium brands</a>
         </div>
@@ -79,7 +79,7 @@ export default async function PremiumPage() {
 
       <section className="it-section it-promise">
         <div><b>Tested</b><span>Every unit is bench-tested before it is listed.</span></div>
-        <div><b>One-year warranty</b><span>Standard on everything we sell.</span></div>
+        <div><b>Warranty included</b><span>One year, or {REFURBISHED_WARRANTY_MONTHS} months on refurbished units.</span></div>
         <div><b>Local delivery</b><span>Pickup in Pickering, delivery and freight across the GTA.</span></div>
       </section>
     </div>

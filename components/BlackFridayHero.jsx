@@ -5,6 +5,7 @@
 // for the deal it is shown; if not, no code is mentioned at all.
 import { topOffPct, endOfTorontoDayMs } from '../lib/bf-hero';
 import { dayLabel } from '../lib/deals-config';
+import { REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../lib/constants';
 import { loadSlides } from '../lib/bf-lots-load';
 import { firstLive } from '../lib/bf-lots';
 import BfCountdown from './BfCountdown';
@@ -35,7 +36,7 @@ export default async function BlackFridayHero({ promo, units, markedDown }) {
         <BfSlides slides={slides} start={firstLive(slides)} ctaHref={promo.cta.href} gone={gone} />
       ) : (
         <div className="bfs-empty">
-          <p>Name-brand appliances, every unit tested and backed by a one-year warranty.</p>
+          <p>Name-brand appliances, every unit tested and backed by a {WARRANTY_SUMMARY}.</p>
           <a href={promo.cta.href} className="bfh-btn bfh-btn-gold">Shop Black Friday deals</a>
         </div>
       )}
@@ -43,7 +44,7 @@ export default async function BlackFridayHero({ promo, units, markedDown }) {
       {promo.code && <p className="bfh-code bfh-code-pad">Extra: use code <code>{promo.code.code}</code> · {promo.code.text}</p>}
       <ul className="bfh-proof">
         {markedDown > 0 && <li><b>{markedDown}</b> units marked down</li>}
-        <li><b>1-year</b> warranty on every unit</li>
+        <li><b>1-year</b> warranty ({REFURBISHED_WARRANTY_MONTHS} months on refurbished)</li>
         <li><b>Free</b> pickup in Pickering</li>
         <li><b>Tested</b> and working</li>
       </ul>
