@@ -159,3 +159,12 @@ test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT, NO DAILY OR BONUS FROM THIS 
     equal(await discountProblem([{ description: 'x', amount: 1, kind: 'unit' }], { name: 'John Tomais', email: 'john@x.ca' }), '');
   } finally { done(); }
 });
+
+test('the discount limit does not apply before the start date', async () => {
+  const { client, done } = await fresh();
+  try {
+    await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U2','LG','X','Range','LG range','Refurbished',1000,true)`);
+    await enrolRep({ name: 'Asha', startDate: '2999-01-01' }, ADMIN.email);
+    equal(await discountProblem([{ description: 'LG range', sku: 'U2', amount: 500, kind: 'unit' }], { name: 'Asha', email: 'asha@x.ca' }), '');
+  } finally { done(); }
+});
