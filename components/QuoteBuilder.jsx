@@ -3,6 +3,7 @@ import { useState } from 'react';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
 import ProfitPanel from './ProfitPanel';
+import AskOwner from './AskOwner';
 
 const blankItem = () => ({ description: '', retail: '', amount: '', sku: '' });
 
@@ -183,6 +184,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   return (
     <form onSubmit={submit}>
       {err && <div className="error-box">{err}</div>}
+      <AskOwner error={err} what={`Quote for ${name || email}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')} (bundle ${bundlePct || 0}%${cashDeal ? `, cash deal $${cashDeal}` : ''})`} />
       {sourceQuoteId && (
         <div className="notice-box" style={{ marginBottom: 12 }}>
           Pricing a customer request — set your bundle discount and send. The original request is filed away once you send this quote.
