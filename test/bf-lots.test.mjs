@@ -1,5 +1,7 @@
 // The Black Friday slides: every banner deal gets a slide; a model that sells out keeps one with a SOLD OUT stamp.
+import { readFileSync } from 'node:fs';
 import { suite, test, assert, equal } from './_harness.mjs';
+import { productPath } from '../lib/constants.js';
 import { mergeLots, lotsToSlides, firstLive } from '../lib/bf-lots.js';
 
 const u = (id, make, model, price, compareAt, extra = {}) => ({
@@ -86,3 +88,15 @@ test('opens on the first slide still for sale', () => {
   equal(firstLive(lotsToSlides(lots, live)), 1);
   equal(firstLive([]), 0);
 });
+
+test('a blank brand is taken from a one-word title, and from nothing longer', () => {
+  const rows = [u('M1', '', 'H1', 100, 900, { title: 'Miele' }), u('M2', '', 'H2', 100, 800, { title: '24in Column Freezer' })];
+  equal(lotsToSlides(mergeLots([], rows), rows).map((s) => s.make), ['Miele', '']);
+});
+
+test('slide links use the public SKU, never the internal lot name', () => {
+  const src = readFileSync(new URL('../components/BfSlides.jsx', import.meta.url), 'utf8');
+  assert(!src.includes('/product/${s.id}'));
+  equal(productPath('SS-Haulaways-020'), '/product/SS-HA-020');
+});
+
