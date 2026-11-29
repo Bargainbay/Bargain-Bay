@@ -16,8 +16,10 @@ function Rules({ data, perSaleOnly = false }) {
   if (perSaleOnly) {
     return (
       <p className="hint" style={{ marginTop: 4 }}>
-        <b>Your own leads, per sale:</b> {table}. Before tax, paid in full, refunds don’t count.
-        The same customer on the same day is one sale.
+        <b>Your own leads, per sale:</b> {table}.{' '}
+        <b>Month:</b> {$0(data.rules.bonus)} when your own leads reach {$0(data.rules.bonusAt)}.
+        Before tax, paid in full, refunds don’t count. The same customer on the same day is one sale.
+        No item more than 10% under the website price without the owner’s OK.
       </p>
     );
   }
@@ -29,7 +31,7 @@ function Rules({ data, perSaleOnly = false }) {
       {(data.tiers || []).map((r) => `${r.inclusive ? '' : 'over '}${$0(r.over)}${r.inclusive ? '+' : ''} pays ${r.pct}%`).join(' · ')}.{' '}
       <b>Month:</b> {$0(data.rules.bonus)} when your own leads reach {$0(data.rules.bonusAt)}.
       Before tax, paid in full, refunds don’t count. The same customer on the same day is one sale.
-      A discount over 10% needs the owner’s OK.
+      No item more than 10% under the website price without the owner’s OK.
     </p>
   );
 }
@@ -45,7 +47,7 @@ function Detail({ r }) {
           </div>
         ))}
       </div>
-      {r.perSaleOnly && <p className="hint" style={{ marginBottom: 0 }}>Per sale comes from this plan. Daily commission is from their own Sales Hub plan (payments collected). No monthly bonus.</p>}
+      {r.perSaleOnly && <p className="hint" style={{ marginBottom: 0 }}>Per sale comes from this plan. Daily commission is from their own Sales Hub plan (payments collected).</p>}
       <p className="hint">
         Today: {$(r.today.perSale)} per sale, {$(r.today.total)} paid in full, {$(r.today.commission)} daily commission
         {r.today.next ? ` — ${$(r.today.next.moreNeeded)} more makes it ${$(r.today.next.wouldPay)}` : ''}.

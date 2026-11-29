@@ -1,7 +1,8 @@
 // The flat sales plan: per sale on own leads, daily tiers to the closer, monthly bonus.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { perSaleCommission, monthlyBonus, discountShare, overDiscountLimit } from '../lib/flat-commission-rules.js';
+import { perSaleCommission, monthlyBonus, itemOverLimit } from '../lib/flat-commission-rules.js';
+import { quotePreTaxLines } from '../lib/quotes.js';
 import { flatCommission } from '../lib/flat-commission.js';
 import { enrolRep, removeRep, flatKeyFor } from '../lib/flat-plan.js';
 import { discountProblem } from '../lib/flat-discount.js';
@@ -15,12 +16,20 @@ test('the per-sale table, at every edge, capped at $250', () => {
     [3000, 150], [4000, 200], [4999.99, 200], [5000, 250], [5500, 250], [40000, 250]]) equal(perSaleCommission(amount), pays, `$${amount}`);
 });
 test('the monthly bonus starts at exactly $100,000', () => { equal(monthlyBonus(99999.99), 0); equal(monthlyBonus(100000), 1000); });
-test('discounts: price cuts and discount lines count, trade-ins and delivery do not', () => {
-  equal(overDiscountLimit([{ kind: 'unit', amount: 900, list: 1000 }]), false);
-  equal(overDiscountLimit([{ kind: 'unit', amount: 899, list: 1000 }]), true);
-  equal(overDiscountLimit([{ kind: 'unit', amount: 1000, list: 1000 }, { kind: 'discount', amount: -150 }]), true);
-  equal(overDiscountLimit([{ kind: 'unit', amount: 1000, list: 1000 }, { kind: 'trade_in', amount: -300 }, { kind: 'service', amount: 79 }]), false);
-  equal(discountShare([{ kind: 'unit', amount: 1200, list: 1000 }]), 0);
+test('EVERY ITEM is held to 10% under its website price; trade-ins and delivery are not discounts', () => {
+  const u = (amount, list = 1000, sku = 'A') => ({ kind: 'unit', amount, list, sku });
+  equal(itemOverLimit([u(900)]), null);
+  assert(itemOverLimit([u(899)]), 'just over');
+  assert(itemOverLimit([u(1000), u(800, 1000, 'B')]), 'a full-price item buys no room for another');
+  assert(itemOverLimit([u(1200), u(880, 1000, 'B')]), 'charging one over list does not either');
+  assert(itemOverLimit([u(1000), { kind: 'discount', amount: -150 }]), 'a discount line counts');
+  equal(itemOverLimit([u(1000), { kind: 'trade_in', amount: -300 }, { kind: 'service', amount: 79 }]), null);
+  equal(itemOverLimit([u(500, 0)]), null);
+});
+test('a quote is judged on what each line really charges after the bundle or cash deal', () => {
+  const items = [{ description: 'Fridge', sku: 'A', amount: 1000 }];
+  equal(quotePreTaxLines(items, { bundlePct: 15 })[0].amount, 850);
+  equal(quotePreTaxLines(items, { cashDeal: 904 })[0].amount, 800);
 });
 
 async function fresh() {
@@ -126,7 +135,7 @@ test('a rep on the flat plan gets no profit card; everyone else keeps theirs', a
 });
 
 suite('flat plan discount limit');
-test('over 10% off is refused for a rep on the plan only, and an unchanged edit passes', async () => {
+test('over 10% off an item is refused for a rep on the plan only, and an unchanged edit passes', async () => {
   const { client, done } = await fresh();
   try {
     await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U1','LG','X','Range','LG range','Refurbished',1000,true)`);
@@ -142,7 +151,7 @@ test('over 10% off is refused for a rep on the plan only, and an unchanged edit 
 });
 
 suite('flat plan, per sale only');
-test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT, NO DAILY OR BONUS FROM THIS PLAN, AND SEES EVERY SALE LIVE', async () => {
+test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT AND NO DAILY FROM THIS PLAN, AND SEES EVERY SALE LIVE', async () => {
   const { client, done } = await fresh();
   try {
     await setReps(['John Tomais', 'Ben']);
@@ -156,7 +165,8 @@ test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT, NO DAILY OR BONUS FROM THIS 
     equal(r.perSale, 300); equal(r.daily, 0); equal(r.bonus, 0); equal(r.total, 300);
     equal(r.feed.length, 3);
     equal(r.feed.filter((s) => s.mine).length, 2);
-    equal(await discountProblem([{ description: 'x', amount: 1, kind: 'unit' }], { name: 'John Tomais', email: 'john@x.ca' }), '');
+    await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U3','LG','X','Range','LG range','Refurbished',1000,true)`);
+    assert(await discountProblem([{ description: 'x', sku: 'U3', amount: 850, kind: 'unit' }], { name: 'John Tomais', email: 'john@x.ca' }), 'per-sale-only reps are held to the limit too');
   } finally { done(); }
 });
 
@@ -166,5 +176,16 @@ test('the discount limit does not apply before the start date', async () => {
     await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U2','LG','X','Range','LG range','Refurbished',1000,true)`);
     await enrolRep({ name: 'Asha', startDate: '2999-01-01' }, ADMIN.email);
     equal(await discountProblem([{ description: 'LG range', sku: 'U2', amount: 500, kind: 'unit' }], { name: 'Asha', email: 'asha@x.ca' }), '');
+  } finally { done(); }
+});
+
+test('a per-sale-only rep gets the monthly bonus too', async () => {
+  const { client, done } = await fresh();
+  try {
+    await setReps(['John Tomais']);
+    await enrolRep({ name: 'John Tomais', startDate: '2026-01-01', email: 'john@x.ca', perSaleOnly: true }, ADMIN.email);
+    await sale(client, { rep: 'John Tomais', lead: 'John Tomais', amount: 100000 });
+    const r = (await flatCommission({ name: 'John Tomais' })).me;
+    equal(r.bonus, 1000); equal(r.daily, 0); equal(r.total, 1250);
   } finally { done(); }
 });

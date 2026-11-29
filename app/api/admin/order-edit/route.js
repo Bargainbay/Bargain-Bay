@@ -6,7 +6,8 @@
 import { NextResponse } from 'next/server';
 import { audit } from '../../../../lib/audit';
 import { getSession, isStaff } from '../../../../lib/auth';
-import { hasDb } from '../../../../lib/db';
+import { hasDb, query } from '../../../../lib/db';
+import { discountProblem } from '../../../../lib/flat-discount';
 import { updateOrderContact, updateOrderItems, refundOrder } from '../../../../lib/orders';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,12 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, order: { number: updated.order_number } });
     }
     if (body.action === 'items') {
+      const asLines = (list) => (list || []).map((l) => ({ description: l.title, sku: l.sku, amount: Number(l.price), kind: l.kind || 'unit' }));
+      const { rows: before } = await query(
+        `SELECT oi.title, oi.sku, oi.price, oi.kind FROM order_items oi JOIN orders o ON o.id = oi.order_id
+          WHERE o.order_number = $1 OR o.id::text = $1`, [String(order)]).catch(() => ({ rows: [] }));
+      const tooCheap = await discountProblem(asLines(body.items), s, { previous: asLines(before) });
+      if (tooCheap) return NextResponse.json({ error: `${tooCheap} Ask the owner to make this change.` }, { status: 400 });
       const result = await updateOrderItems(order, body.items);
       await audit(s, { action: 'order.items_edit', entity: 'order', entityId: order, summary: `Line items edited (${Array.isArray(body.items) ? body.items.length : 0} lines)` });
       return NextResponse.json({ ok: true, ...result });

@@ -4696,12 +4696,13 @@ not calculated anywhere here.
 - **Nobody is on it until an admin adds them** (name as on their invoices + start date; setting
   `flat_commission_reps`). Roushi and John are NOT added. From the start date an enrolled rep loses the old
   gross-profit card and table row (`repProfit`), so no cost-derived figure reaches them.
-- **Discount over 10%** off the current listed price (clearance included) is refused for an enrolled non-admin
-  on invoice create (offers "ask an admin", same approvals flow) and on edits that take more off. Quote
-  conversion is NOT checked. Degrades open.
+- **No ITEM more than 10% under its website price** (owner, 2026-11-28; every enrolled rep, per-sale-only too,
+  from their start date): invoice create/edit, quote create/edit/convert, order edit. Each unit judged alone,
+  discount lines spread over units, trade-ins and delivery excluded. Only an admin can allow it (invoice
+  approval request). Degrades open. A trade-in line is not checked.
 - Figures are derived on every read: no approved-statement lock, so a later refund changes a past month.
 - **Per sale only** (John, 2026-11-28): enrolment can carry `email` + `perSaleOnly`. They get the per-sale amounts
-  here, no daily/bonus from this plan (their daily shown is read from their Sales Hub plan) and no discount limit.
+  and the monthly bonus here, no daily from this plan (their daily shown is read from their Sales Hub plan).
 - **Whose lead:** the "sent by" name; if nobody is named, the customer account's `owner_email`. The invoice form
   makes an enrolled rep choose "My lead" or "Company lead". The panel (dashboard, /sales) refreshes every 15s and
   lists each sale as entered. Self-declared: check the live list.

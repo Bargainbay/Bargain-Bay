@@ -3,8 +3,9 @@ import { getSession, isAdmin, isStaff, validEmail, normalizeEmail } from '../../
 import { hasDb } from '../../../../lib/db';
 import {
   createAndSendQuote, updateQuote, listQuotes, convertQuoteToInvoice, voidQuote,
-  setQuoteLostReason, quoteOutcomes
+  setQuoteLostReason, quoteOutcomes, quotePreTaxLines, storedQuoteLines
 } from '../../../../lib/quotes';
+import { discountProblem } from '../../../../lib/flat-discount';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -20,6 +21,10 @@ async function staff() {
   const s = await getSession();
   return !!(s && isStaff(s));
 }
+// A quote is a price said to a customer, so a rep's limit applies to it too.
+const quoteTooCheap = (body, session) => discountProblem(
+  quotePreTaxLines(body.items, { bundlePct: body.bundlePct, addHst: body.addHst !== false, cashDeal: body.cashDeal }), session);
+
 function noDb() {
   return NextResponse.json({ error: 'Database not configured (set POSTGRES_URL).' }, { status: 503 });
 }
@@ -50,6 +55,9 @@ export async function POST(req) {
   if (!items.some((it) => String(it?.description || '').trim() && Number(it?.amount) > 0)) {
     return NextResponse.json({ error: 'Add at least one line item with a name and price.' }, { status: 400 });
   }
+
+  const tooCheap = await quoteTooCheap(body, await getSession());
+  if (tooCheap) return NextResponse.json({ error: tooCheap }, { status: 400 });
 
   try {
     const quote = await createAndSendQuote({
@@ -104,12 +112,16 @@ export async function PATCH(req) {
     }
     if (body.action === 'convert') {
       const s = await getSession();
+      const tooCheap = await discountProblem(await storedQuoteLines(quoteId), s);
+      if (tooCheap) return NextResponse.json({ error: `${tooCheap} Ask the owner to convert this quote.` }, { status: 400 });
       const result = await convertQuoteToInvoice(quoteId, { email: s?.email, name: s?.name });
       return NextResponse.json({ ok: true, ...result });
     }
     if (body.action === 'update') {
       const email = normalizeEmail(body.email);
       if (!validEmail(email)) return NextResponse.json({ error: 'Enter a valid customer email.' }, { status: 400 });
+      const tooCheap = await quoteTooCheap(body, await getSession());
+      if (tooCheap) return NextResponse.json({ error: tooCheap }, { status: 400 });
       const quote = await updateQuote(quoteId, {
         name: body.name,
         email,
