@@ -7,6 +7,7 @@ import { isCreditLine } from '../lib/invoice-lines';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
 import { INVOICE_SERVICES } from '../lib/constants';
+import AskOwner from './AskOwner';
 
 // Edit an invoice: the customer's details, the line items (add, remove, reprice,
 // change warranty, add a service or a unit from stock), HST, memo and issue date.
@@ -291,6 +292,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         </div>
         {/* With the button, not at the top of the page — see InvoiceForm. */}
         {err && <div className="error-box" style={{ marginTop: 10 }}>{err}</div>}
+        <AskOwner error={err} what={`Change to invoice ${invoice.number}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')}`} />
         {belowFloor && (
           <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, fontSize: 13.5 }}>
             <input type="checkbox" checked={belowFloorOk} onChange={(e) => setBelowFloorOk(e.target.checked)} />

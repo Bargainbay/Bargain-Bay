@@ -5,7 +5,7 @@ import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceL
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
-import { INVOICE_SERVICES } from '../lib/constants';
+import { INVOICE_SERVICES, QUICK_SALE_EMAIL } from '../lib/constants';
 // Business days run on Toronto time (same as the dashboard's buckets).
 const todayToronto = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 
@@ -170,8 +170,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     try {
       const res = await fetch('/api/admin/invoice-approvals', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
-          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate, leadSource, leadBy, repNote })
+        // A walk-in quick sale has no name or email of its own.
+        body: JSON.stringify({ name: quickSale ? (name || 'Walk-in sale') : name, email: quickSale ? QUICK_SALE_EMAIL : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
+          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote })
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not send the request.'); return; }
@@ -411,7 +412,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       {belowFloorRep && (
         <div style={{ marginTop: 8 }}>
           <input value={repNote} onChange={(e) => setRepNote(e.target.value)} placeholder="Why this price? (optional, shown to the admin)" style={{ width: '100%', marginBottom: 6 }} />
-          <button type="button" className="btn" disabled={busy} onClick={askAdmin}>Ask an admin to approve this price</button>
+          <button type="button" className="btn" disabled={busy} onClick={askAdmin}>Ask the owner to approve this price</button>
           <span className="hint" style={{ marginLeft: 8 }}>They get an email and a card on their dashboard; approving sends the invoice for you.</span>
         </div>
       )}
