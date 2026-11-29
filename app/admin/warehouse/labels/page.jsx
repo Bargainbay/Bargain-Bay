@@ -7,6 +7,7 @@ import { canonicalSkus, describeUnits, listAreas, listLocations } from '../../..
 import { describeParts, partsInSpots } from '../../../../lib/parts';
 import { normCode, partScanUrl, spotScanUrl, unitScanUrl } from '../../../../lib/location-codes';
 import PrintButton from '../../../../components/PrintButton';
+import { AUTO_LABEL, autoFitCss } from '../../../../lib/label-fit';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Labels — Warehouse', robots: { index: false } };
@@ -35,6 +36,7 @@ const qrSvg = (text) => {
 };
 const list = (v) => String(v || '').split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
 
+// Auto is the default: it follows the printer's own paper (lib/label-fit.js).
 // Roll sizes a shop actually stocks, biggest first. The small ones exist because
 // a control board or a valve is not a fridge: a 2.25in sticker wraps round a part
 // and covers the very number somebody needs to read.
@@ -44,6 +46,7 @@ const list = (v) => String(v || '').split(/[\s,]+/).map((s) => s.trim()).filter(
 // scans; at 203 dpi the same code is under 4 and starts failing at an angle. So
 // the two smallest sizes want a 300 dpi printer, and the picker says so.
 const UNIT_FORMATS = {
+  auto: { label: AUTO_LABEL, page: null, margin: '0' },
   roll: { label: 'Roll — 2.25 × 1.25 in', page: '2.25in 1.25in', margin: '0' },
   '2x1': { label: 'Roll — 2 × 1 in', page: '2in 1in', margin: '0' },
   small: { label: 'Small parts — 1.5 × 1 in (300 dpi)', page: '1.5in 1in', margin: '0' },
@@ -117,8 +120,8 @@ const CSS = `
   .lbl-sticker .sku.is-longer { font-size: 8pt; }
   .lbl-sticker .what { font-size: 7pt; line-height: 1.2; max-height: 3.6em; overflow: hidden; margin-top: 2pt; }
   .lbl-sticker .cond { font-size: 6.5pt; margin-top: 1pt; text-transform: uppercase; letter-spacing: .03em; }
-  .f-roll .lbl-sticker { width: 2.25in; height: 1.25in; padding: .08in; gap: .08in; }
-  .f-roll .lbl-sticker .q { width: 1.05in; height: 1.05in; }
+  .f-auto .lbl-sticker, .f-roll .lbl-sticker { width: 2.25in; height: 1.25in; padding: .08in; gap: .08in; }
+  .f-auto .lbl-sticker .q, .f-roll .lbl-sticker .q { width: 1.05in; height: 1.05in; }
   .f-2x1 .lbl-sticker { width: 2in; height: 1in; padding: .06in; gap: .06in; }
   .f-2x1 .lbl-sticker .q { width: .86in; height: .86in; }
   /* Stacked: on a label this narrow, a QR beside the text leaves the text a
@@ -182,6 +185,9 @@ const CSS = `
 `;
 
 // Big enough to read across a lane, small enough that DELIVERY-STAGING still fits.
+// A fixed format declares its paper; Auto leaves that to the printer.
+const pageRule = (f) => `@page { ${f.page ? `size: ${f.page}; ` : ''}margin: ${f.margin}; }`;
+
 const spotSize = (code, letter) => {
   const n = code.length;
   const pt = n <= 3 ? 150 : n <= 5 ? 110 : n <= 8 ? 70 : n <= 12 ? 46 : 34;
@@ -199,7 +205,7 @@ export default async function LabelsPage({ searchParams }) {
   const href = (patch) => `/admin/warehouse/labels?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp || {}).map(([k, v]) => [k, String(v)])), ...patch })}`;
 
   if (type === 'units') {
-    const format = UNIT_FORMATS[sp?.format] ? sp.format : 'roll';
+    const format = UNIT_FORMATS[sp?.format] ? sp.format : 'auto';
     const small = format === 'small' || format === 'tiny';
     const skus = list(sp?.skus).slice(0, 300);
     let units = [];
@@ -215,7 +221,7 @@ export default async function LabelsPage({ searchParams }) {
     }
     return (
       <div style={{ padding: 16 }}>
-        <style>{`${CSS} @page { size: ${UNIT_FORMATS[format].page}; margin: ${UNIT_FORMATS[format].margin}; }`}</style>
+        <style>{`${CSS} ${autoFitCss({ label: '.lbl-sticker', head: '.sku', small: ['.what', '.cond'] })} ${pageRule(UNIT_FORMATS[format])}`}</style>
         <div className="lbl-toolbar">
           <a href="/admin/warehouse" className="btn">← Warehouse</a>
           <PrintButton label={`Print ${units.length} sticker${units.length === 1 ? '' : 's'}`} />
@@ -224,7 +230,7 @@ export default async function LabelsPage({ searchParams }) {
           ))}
         </div>
         <p className="hint" style={{ marginTop: 0 }}>
-          In the print dialog, pick the same paper size and set scale to 100% (no &quot;fit to page&quot;).
+          In the print dialog, pick your label printer and the label&apos;s paper size, scale 100%. Auto sizes the sticker to that paper.
         </p>
         {err && <div className="error-box">{err}</div>}
         {!units.length && <div className="panel">No SKUs given. Pick units on the Warehouse page and print from there.</div>}
@@ -239,7 +245,8 @@ export default async function LabelsPage({ searchParams }) {
               <div className="t">
                 {/* Breaks at the dashes before it breaks inside a number: someone
                     reads this aloud over the phone, and "IN-TEST-0 / 01" is two SKUs. */}
-                <div className={'sku' + (u.sku.length > 22 ? ' is-longer' : u.sku.length > 13 ? ' is-long' : '')}>{u.sku}</div>
+                <div className={'sku' + (u.sku.length > 22 ? ' is-longer' : u.sku.length > 13 ? ' is-long' : '')}
+                  style={{ '--n': Math.min(u.sku.length, 12) }}>{u.sku}</div>
                 {u.title && !small && <div className="what">{u.title}</div>}
                 {u.condition && !small && <div className="cond">{u.condition}</div>}
               </div>
@@ -251,7 +258,7 @@ export default async function LabelsPage({ searchParams }) {
   }
 
   if (type === 'parts') {
-    const format = PART_FORMATS[sp?.format] ? sp.format : 'small';
+    const format = PART_FORMATS[sp?.format] ? sp.format : 'auto';
     const small = format === 'small' || format === 'tiny';
     const ids = list(sp?.ids).map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 300);
     let parts = [];
@@ -264,7 +271,7 @@ export default async function LabelsPage({ searchParams }) {
     }
     return (
       <div style={{ padding: 16 }}>
-        <style>{`${CSS} @page { size: ${PART_FORMATS[format].page}; margin: ${PART_FORMATS[format].margin}; }`}</style>
+        <style>{`${CSS} ${autoFitCss({ label: '.lbl-sticker', head: '.sku', small: ['.what', '.cond'] })} ${pageRule(PART_FORMATS[format])}`}</style>
         <div className="lbl-toolbar">
           <a href="/admin/parts" className="btn">← Parts</a>
           <PrintButton label={`Print ${parts.length} label${parts.length === 1 ? '' : 's'}`} />
@@ -273,7 +280,7 @@ export default async function LabelsPage({ searchParams }) {
           ))}
         </div>
         <p className="hint" style={{ marginTop: 0 }}>
-          In the print dialog, pick the same paper size and set scale to 100% (no &quot;fit to page&quot;).
+          In the print dialog, pick your label printer and the label&apos;s paper size, scale 100%. Auto sizes the sticker to that paper.
           One label per KIND of part — stick it on the bin, not on every piece.
         </p>
         {err && <div className="error-box">{err}</div>}
@@ -291,7 +298,7 @@ export default async function LabelsPage({ searchParams }) {
                 {/* eslint-disable-next-line react/no-danger */}
                 <div className="q" dangerouslySetInnerHTML={{ __html: qrSvg(partScanUrl(SITE_URL, pt.id)) }} />
                 <div className="t">
-                  <div className="sku" style={{ fontSize: partNumSize(headline, format) }}>{headline}</div>
+                  <div className="sku" style={{ fontSize: partNumSize(headline, format), '--n': Math.min(headline.length, 18) }}>{headline}</div>
                   {/* NOT on here, on purpose: how many are on the shelf, and
                       which spot they are in. Both change the moment somebody
                       takes one, and a printed count is a wrong count by the
