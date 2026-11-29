@@ -103,7 +103,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   function pickInventory(u) {
     // Keep the SKU on the line so the server can delist the unit when paid.
     // A unit still in cleaning or repair has no list price yet — the rep types what it sold for.
-    const filled = { description: u.description, amount: u.price > 0 ? String(u.price) : '', sku: u.id, kind: 'unit', warrantyMonths: 12 };
+    const filled = { description: u.description, amount: u.price > 0 ? String(u.price) : '', sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 };
     setItems((xs) => {
       const empty = xs.findIndex((it) => !it.description && !it.amount && !it.q);
       return empty >= 0 ? xs.map((it, j) => (j === empty ? filled : it)) : [...xs, filled];

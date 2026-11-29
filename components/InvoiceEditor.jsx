@@ -77,7 +77,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   // The shared stock search — stove finds ranges, 24\" is a size (lib/stock-match.js).
   const matches = searchStockUnits(inventory, q).units;
   function pickInventory(u) {
-    setItems((xs) => [...xs, { description: u.description, amount: String(u.price), sku: u.id, kind: 'unit', warrantyMonths: 12 }]);
+    setItems((xs) => [...xs, { description: u.description, amount: String(u.price), sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 }]);
     setQ('');
   }
 

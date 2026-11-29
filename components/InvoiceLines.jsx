@@ -34,6 +34,8 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
   const pick = (i, u) => patchItem(i, {
     sku: u.id, description: u.description, q: '', offStock: false, offStockReason: null,
     minPrice: u.minPrice || 0, consignedTo: u.consignedTo || null, retail: u.retail || 0,
+    // Refurbished units start at 3 months. A unit chosen from the book-in check carries no term, so it is looked up.
+    warrantyMonths: u.warrantyMonths || stock.find((s) => s.id === u.id)?.warrantyMonths || 12,
     // Keep a price the rep already typed; otherwise take the list price when there is one.
     amount: String(items[i]?.amount || '') || (u.price > 0 ? String(u.price) : '')
   });
