@@ -3,7 +3,7 @@
 // A strip of thumbnails under it shows the whole sale. Autoplay pauses on hover/focus/touch and is off entirely for
 // people who ask for reduced motion.
 import { useEffect, useRef, useState } from 'react';
-import { money } from '../lib/constants';
+import { money, productPath } from '../lib/constants';
 
 const MS = 5000;
 
@@ -53,7 +53,7 @@ export default function BfSlides({ slides, start = 0, ctaHref = '/deals' }) {
         <div className="bfs-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (
             <div key={s.id} className={'bfs-slide' + (s.sold ? ' is-sold' : '')} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
-              <a className="bfs-photo" href={s.sold ? ctaHref : `/product/${s.id}`} tabIndex={k === i ? 0 : -1}>
+              <a className="bfs-photo" href={s.sold ? ctaHref : productPath(s.id)} tabIndex={k === i ? 0 : -1}>
                 {s.pct > 0 && <span className="bfh-ribbon">{s.pct}% off</span>}
                 <img src={s.image} alt={s.title} loading={near(k) ? 'eager' : 'lazy'} />
                 {s.sold && <span className="bfs-stamp" aria-label="Sold out">Sold out</span>}
@@ -78,7 +78,7 @@ export default function BfSlides({ slides, start = 0, ctaHref = '/deals' }) {
                     </span>
                     {s.was > s.price && <span className="bfs-save">You save {money(s.was - s.price)}</span>}
                     {s.left > 1 && <span className="bfs-left">{s.left} available</span>}
-                    <a href={`/product/${s.id}`} className="bfh-btn bfh-btn-gold" tabIndex={k === i ? 0 : -1}>Grab this one</a>
+                    <a href={productPath(s.id)} className="bfh-btn bfh-btn-gold" tabIndex={k === i ? 0 : -1}>Grab this one</a>
                   </>
                 )}
               </div>
