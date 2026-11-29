@@ -7,12 +7,24 @@ const $ = (v) => `$${Number(v || 0).toLocaleString('en-CA', { minimumFractionDig
 const $0 = (v) => `$${Number(v || 0).toLocaleString('en-CA')}`;
 const right = { textAlign: 'right' };
 
-function Rules({ data }) {
+// `perSaleOnly` is a rep's OWN screen where only the per-sale amounts come from
+// this plan: showing them the daily tiers, bonus and discount limit would
+// describe terms that are not theirs.
+function Rules({ data, perSaleOnly = false }) {
   const t = data.rules.perSale;
+  const table = t.map((r, i) => `${i === 0 ? `under ${$0(t[1].from)}` : `${$0(r.from)}+`} ${$0(r.pays)}`).join(' · ');
+  if (perSaleOnly) {
+    return (
+      <p className="hint" style={{ marginTop: 4 }}>
+        <b>Your own leads, per sale:</b> {table}. Before tax, paid in full, refunds don’t count.
+        The same customer on the same day is one sale.
+      </p>
+    );
+  }
   return (
     <p className="hint" style={{ marginTop: 4 }}>
       <b>Your own leads, per sale:</b>{' '}
-      {t.map((r, i) => `${i === 0 ? `under ${$0(t[1].from)}` : i === t.length - 1 ? `${$0(r.from)}+` : `${$0(r.from)}+`} ${$0(r.pays)}`).join(' · ')}.{' '}
+      {table}.{' '}
       <b>Day total (everything you close):</b>{' '}
       {(data.tiers || []).map((r) => `${r.inclusive ? '' : 'over '}${$0(r.over)}${r.inclusive ? '+' : ''} pays ${r.pct}%`).join(' · ')}.{' '}
       <b>Month:</b> {$0(data.rules.bonus)} when your own leads reach {$0(data.rules.bonusAt)}.
@@ -110,7 +122,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
         <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>{admin ? 'Sales commission · flat plan' : 'Your commission'}</h2>
         <input type="month" value={month || data.month} max={data.today.slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label="Month" />
       </div>
-      <Rules data={data} />
+      <Rules data={data} perSaleOnly={!admin && !!me?.perSaleOnly} />
       <p className="hint" style={{ margin: 0 }}>Live: refreshes every 15 seconds{updated ? ` · updated ${updated}` : ''}.</p>
 
       {!admin && me && <Detail r={me} />}
