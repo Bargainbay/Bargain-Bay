@@ -3,7 +3,7 @@ import { getAvailable } from '../lib/inventory';
 import { newestModels } from '../lib/group-units';
 import { getSession } from '../lib/auth';
 import { decorate } from '../lib/pricing';
-import { COLLECTIONS, collectionFilter, money } from '../lib/constants';
+import { COLLECTIONS, collectionFilter, money, REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../lib/constants';
 import ProductCard from '../components/ProductCard';
 import HeroVideo from '../components/HeroVideo';
 import Hero3D from '../components/Hero3D';
@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Bargain Bay — Discount Appliances Pickering & Scarborough | Tested & Working',
   description:
-    'Name-brand appliances. Liquidation prices. Every unit tested & working with a one-year warranty — pickup, delivery & freight serving Pickering, Scarborough and the GTA.',
+    `Name-brand appliances. Liquidation prices. Every unit tested & working with a ${WARRANTY_SUMMARY} — pickup, delivery & freight serving Pickering, Scarborough and the GTA.`,
   alternates: { canonical: '/' }
 };
 
@@ -98,7 +98,7 @@ export default async function Home() {
             <h1>Name-brand appliances. <em>Liquidation prices.</em></h1>
             <p>
               Overstock, open-box, and lightly-used fridges, washers, ranges and more — every unit
-              tested, working, and backed by a one-year warranty. Pickup or delivery across Pickering,
+              tested, working, and backed by a {WARRANTY_SUMMARY}. Pickup or delivery across Pickering,
               Durham Region, Scarborough and the GTA.
             </p>
             <div className="btn-row">
@@ -117,7 +117,7 @@ export default async function Home() {
               {clearance.length} unit{clearance.length === 1 ? '' : 's'} marked down
               {topClearanceOff > 0 ? ` — up to ${topClearanceOff}% off retail` : ''}
             </strong>
-            <span className="clearance-banner-sub">Heavy markdowns on tested units · full one-year warranty</span>
+            <span className="clearance-banner-sub">Heavy markdowns on tested units · one-year warranty, {REFURBISHED_WARRANTY_MONTHS} months on refurbished</span>
           </div>
           <span className="clearance-banner-cta">Shop clearance →</span>
         </a>
@@ -141,7 +141,7 @@ export default async function Home() {
           <div className="clearance-banner-txt">
             <span className="clearance-kicker">Refurbished</span>
             <strong>{refurb.length} refurbished unit{refurb.length === 1 ? '' : 's'}, inspected and repaired</strong>
-            <span className="clearance-banner-sub">Bench-tested back to full working order · full one-year warranty</span>
+            <span className="clearance-banner-sub">Bench-tested back to full working order · {REFURBISHED_WARRANTY_MONTHS}-month warranty</span>
           </div>
           <span className="clearance-banner-cta">Shop refurbished →</span>
         </a>
@@ -149,7 +149,7 @@ export default async function Home() {
 
       <div className="trust-strip">
         <div className="item"><span className="ico">✓</span><div><b>Tested &amp; working</b><span>Every unit is bench-tested before it&apos;s listed.</span></div></div>
-        <div className="item"><span className="ico">①</span><div><b>One-year warranty</b><span>Buy with confidence, not &quot;as-is&quot; worry.</span></div></div>
+        <div className="item"><span className="ico">①</span><div><b>Warranty included</b><span>One year, or {REFURBISHED_WARRANTY_MONTHS} months on refurbished units.</span></div></div>
         <div className="item"><span className="ico">⇄</span><div><b>Pickup, delivery &amp; freight</b><span>Free warehouse pickup, flat-fee local delivery, freight for the big stuff — Durham Region / GTA.</span></div></div>
       </div>
 
@@ -188,14 +188,13 @@ export default async function Home() {
           serving Pickering, Scarborough and the GTA.
         </p>
         <p style={{ fontSize: 14.5, margin: '8px 0' }}>
-          <b>How it works:</b> Browse — every listing shows the make, model, condition, and price; one
-          of each, so when it&apos;s gone, it&apos;s gone. Buy — secure checkout online, or reserve and
+          <b>How it works:</b> Browse — every listing shows the make, model, condition, and price. Buy — secure checkout online, or reserve and
           pay on pickup. Get it home — free pickup from our Pickering warehouse, flat-fee local
           delivery, or a freight quote for oversized and out-of-area orders.
         </p>
         <p style={{ fontSize: 14.5, margin: '8px 0 0' }}>
-          Every appliance comes with a <b>one-year warranty</b>. If a covered unit stops working within
-          a year of purchase, we&apos;ll repair or replace it. Liquidation pricing, full peace of mind.
+          Every appliance comes with a <b>warranty</b>: one year, or {REFURBISHED_WARRANTY_MONTHS} months on refurbished
+          units. If a covered unit stops working in that time, we&apos;ll repair or replace it. Liquidation pricing, full peace of mind.
         </p>
       </div>
     </div>

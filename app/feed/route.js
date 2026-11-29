@@ -9,7 +9,7 @@ import { decorate as decorateClearance } from '../../lib/clearance';
 import { consignmentFloors } from '../../lib/consignment';
 import { unavailableSkus } from '../../lib/reservations';
 import { hasRealImage, imageFor } from '../../lib/images';
-import { seoDescription } from '../../lib/specs';
+import { seoDescription, warrantyPhrase, listedWarrantyMonths } from '../../lib/specs';
 import { SITE_URL } from '../../lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -69,7 +69,7 @@ export async function GET() {
         id: u.id,
         title: (u.title || `${u.make} ${u.model}`).slice(0, 150),
         description: (seoDescription(u) ||
-          `${u.make} ${u.model} ${u.category} — ${u.condition}. Tested & working, one-year warranty.`).slice(0, 5000),
+          `${u.make} ${u.model} ${u.category} — ${u.condition}. Tested & working, ${warrantyPhrase(listedWarrantyMonths(u))}.`).slice(0, 5000),
         availability: blocked.has(u.id) ? 'out of stock' : 'in stock',
         condition: CONDITION_MAP[u.condition] || 'used',
         price: fmt(regular),

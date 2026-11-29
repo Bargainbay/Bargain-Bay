@@ -4,7 +4,7 @@ import EnvBanner from '../components/EnvBanner';
 import MetaPixel from '../components/MetaPixel';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
-import { SALES_EMAIL, PICKUP_ADDRESS } from '../lib/constants';
+import { SALES_EMAIL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
 import { SITE_URL, jsonLd } from '../lib/site';
 
 export const metadata = {
@@ -14,7 +14,7 @@ export const metadata = {
     template: '%s | Bargain Bay — Discount Appliances Pickering & Scarborough'
   },
   description:
-    'Name-brand appliances at liquidation prices — every unit tested & working with a one-year warranty. Pickup, delivery & freight serving Pickering, Durham Region, Scarborough and the GTA.',
+    `Name-brand appliances at liquidation prices — every unit tested & working with a ${WARRANTY_SUMMARY}. Pickup, delivery & freight serving Pickering, Durham Region, Scarborough and the GTA.`,
   icons: { icon: '/bargain-bay-favicon.png' },
   openGraph: {
     siteName: 'Bargain Bay',
@@ -29,7 +29,7 @@ const storeSchema = {
   '@type': 'Store',
   name: 'Bargain Bay',
   description:
-    'Liquidation arm of RS Solutions. Overstock, open-box and lightly-used name-brand appliances — every unit tested & working and backed by a one-year warranty.',
+    `Liquidation arm of RS Solutions. Overstock, open-box and lightly-used name-brand appliances — every unit tested & working and backed by a ${WARRANTY_SUMMARY}.`,
   url: SITE_URL,
   email: SALES_EMAIL,
   image: `${SITE_URL}/bargain-bay-logo-transparent.png`,

@@ -51,7 +51,7 @@ export default function ShippingPage() {
 
       <h2>Processing &amp; scheduling</h2>
       <p>
-        Because each unit is one-of-a-kind and inspected before it ships, orders are typically prepared within{' '}
+        Because each unit is inspected before it ships, orders are typically prepared within{' '}
         <b>1–3 business days</b>. We&apos;ll email you to schedule delivery or pickup. Delivery windows are
         estimates and can be affected by weather, access, and carrier schedules.
       </p>

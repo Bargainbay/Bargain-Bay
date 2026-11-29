@@ -31,7 +31,7 @@ export default async function RefurbishedPage() {
           <h1>Inspected, repaired and bench-tested.</h1>
           <p>
             {CONDITIONS.Refurbished} Every refurbished appliance is backed by a{' '}
-            <b>3-month warranty</b>. One of each — when it&apos;s gone, it&apos;s gone.
+            <b>3-month warranty</b>.
           </p>
         </div>
       </section>

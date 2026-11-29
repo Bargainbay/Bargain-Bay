@@ -4,6 +4,7 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { groupByModel } from '../../lib/group-units';
 import { bfGroups } from '../../lib/bf-hero';
+import { REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import { dealsSnapshot } from '../../lib/deals';
 import { describeCoupon, dayLabel, GIVEAWAY } from '../../lib/deals-config';
 import { openToOffers } from '../../lib/member-offers';
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Deals — This Week at Bargain Bay',
   description:
-    'This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a one-year warranty. One of each, while they last.',
+    `This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a ${WARRANTY_SUMMARY}.`,
   alternates: { canonical: '/deals' }
 };
 
@@ -49,7 +50,7 @@ export default async function DealsPage() {
           <h1>This week at Bargain Bay</h1>
           <p>
             Real units, real markdowns. Every appliance is tested and working with a
-            <b> one-year warranty</b>. One of each, so when it&apos;s gone, it&apos;s gone.
+            <b> one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units).
           </p>
         </div>
       </section>
@@ -99,7 +100,7 @@ export default async function DealsPage() {
             <span className="hint" style={{ margin: 0 }}>Until {dayLabel(snap.drop.to)}</span>
           </div>
           <p style={{ margin: '0 0 12px', fontSize: 15 }}>
-            One unit a week gets an extra markdown. This is this week&apos;s. There is only one.
+            One unit a week gets an extra markdown. This is this week&apos;s.
           </p>
           <Grid units={[drop]} />
         </section>
@@ -123,7 +124,7 @@ export default async function DealsPage() {
           <div className="clearance-banner-txt">
             <span className="clearance-kicker">Always on</span>
             <strong>{clearance.length} clearance unit{clearance.length === 1 ? '' : 's'} at final markdowns</strong>
-            <span className="clearance-banner-sub">Full one-year warranty on every one</span>
+            <span className="clearance-banner-sub">One-year warranty, {REFURBISHED_WARRANTY_MONTHS} months on refurbished</span>
           </div>
           <span className="clearance-banner-cta">Shop clearance →</span>
         </a>

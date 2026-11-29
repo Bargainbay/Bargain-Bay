@@ -87,7 +87,7 @@ export async function POST(req) {
         const hit = units.find((u) => String(u.id).toUpperCase() === sku);
         return NextResponse.json(hit
           ? { available: true, detail: speakUnit(hit) }
-          : { available: false, detail: 'That one is no longer available — every unit is one of a kind.' });
+          : { available: false, detail: 'That one is no longer available.' });
       }
 
       // ---- store facts ------------------------------------------------------

@@ -146,7 +146,7 @@ export default async function Product({ params }) {
             {u.vestaDescription && <p style={{ whiteSpace: 'pre-line' }}>{u.vestaDescription}</p>}
             <p>
               This is a new {u.make} product from the Vesta Kitchen range, listed at Vesta&apos;s price. It is not
-              from our warehouse stock and is not a one-of-a-kind unit. Vesta&apos;s manufacturer warranty applies.
+              from our warehouse stock. Vesta&apos;s manufacturer warranty applies.
             </p>
           </>
         ) : u.marketplace ? (

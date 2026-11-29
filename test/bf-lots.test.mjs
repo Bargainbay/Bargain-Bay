@@ -78,3 +78,10 @@ test('lots are frozen at the PUBLIC price even when a signed-in member renders f
   const soldForPublic = lotsToSlides(lots, stock.filter((x) => x.id !== 'F1'))[0];
   equal(soldForPublic.price, 712);
 });
+
+test('a coming-soon unit is never chosen, and never stands in for a sold doorbuster', () => {
+  const soon = { ...u('F8', 'Whirlpool', 'WRS', 'Refrigerator', 300, 1695), comingSoon: { eta: null, label: 'Coming soon' } };
+  assert(!chooseLots([soon, ...stock], 4).some((l) => l.sku === 'F8'));
+  const slides = lotsToSlides(chooseLots(stock, 4), [...stock.filter((x) => x.id !== 'F1'), soon]);
+  equal(slides[0].sold, true);
+});
