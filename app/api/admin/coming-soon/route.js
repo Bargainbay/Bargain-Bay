@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { comingSoonSummary, markArrived } from '../../../../lib/coming-soon';
-import { publishIncoming } from '../../../../lib/coming-soon-publish';
+import { publishIncoming, setIncomingCondition } from '../../../../lib/coming-soon-publish';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +17,7 @@ export async function GET() {
 }
 
 // POST { action:'publish', lot, eta, condition?, skip?, dryRun? } — list a lot as Coming soon.
+// POST { action:'condition', lot, condition, dryRun? } — regrade (and so reprice) a listed lot.
 // POST { action:'arrived', lot?, skus? } — take the label off and allow ordering.
 export async function POST(req) {
   const s = await getSession();
@@ -27,6 +28,11 @@ export async function POST(req) {
     if (body.action === 'publish') {
       const r = await publishIncoming(body);
       if (!r.dryRun) await audit(s, { action: 'coming_soon.publish', entity: 'lot', entityId: r.lot, summary: `Listed ${r.published.length} units as coming soon`, detail: { eta: body.eta, condition: body.condition || 'Refurbished' } });
+      return NextResponse.json({ ok: true, ...r });
+    }
+    if (body.action === 'condition') {
+      const r = await setIncomingCondition(body);
+      if (!r.dryRun) await audit(s, { action: 'coming_soon.condition', entity: 'lot', entityId: r.lot, summary: `Set ${r.changed.length} coming-soon units to ${body.condition}` });
       return NextResponse.json({ ok: true, ...r });
     }
     if (body.action === 'arrived') {

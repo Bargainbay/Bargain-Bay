@@ -4441,6 +4441,8 @@ Operations fold "Coming soon stock", `test/coming-soon.test.mjs`.
 - **While an entry exists, RS Ops's "Untested" stamp is HELD** (manifest, check-in, lot re-assert), or it would blank the
   condition and delist the unit. The first real report (cleaning, QA, repair, final grade) is written, the site synced,
   and the entry removed. QA's grade reprices it as usual; RS Ops sale photos join the gallery (stock photo still leads).
+- `{action:'condition', lot, condition}` regrades a listed lot (used 2026-11-28: S-ORD116275 to Like New; the lot is
+  also in RS Ops' `LIKE_NEW_LOTS` so a "Refurb" grade stays Like New).
 - **"Mark arrived"** sells them as ordinary stock before processing; the hold stays until RS Ops looks at each one.
 
 ## LANDMINES (learned the hard way)

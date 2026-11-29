@@ -5,7 +5,7 @@ import { withTestDb } from './db.mjs';
 import { comingSoonLabel, isUntestedStamp } from '../lib/coming-soon-rules.js';
 import { registerIncoming, releaseIncoming, markArrived, withComingSoon, comingSoonEntries, comingSoonSummary } from '../lib/coming-soon.js';
 import { handleRsopsReport, handleRsopsBatch } from '../lib/rsops-incoming.js';
-import { publishIncoming } from '../lib/coming-soon-publish.js';
+import { publishIncoming, setIncomingCondition } from '../lib/coming-soon-publish.js';
 import { groupByModel } from '../lib/group-units.js';
 import { getMany } from '../lib/inventory.js';
 import { POST as checkout } from '../app/api/checkout/route.js';
@@ -173,4 +173,24 @@ test('a pre-order goes through checkout, is held from arrival, and RS Ops cannot
     await releaseIncoming(['PRE-1']);
     __useTestDatabase(null);
   }
+});
+
+test('a listed lot can be regraded; units RS Ops has taken over are left alone', async () => {
+  const { done } = await withTestDb();
+  try {
+    await registerIncoming(['R-001', 'R-003'], { lot: 'R' });
+    let wrote = null;
+    const deps = {
+      read: async () => [
+        { sku: 'R-001', lot: 'R', status: 'Tested Working', condition: 'Refurbished' },
+        { sku: 'R-002', lot: 'R', status: 'Tested Working', condition: 'New Open Box' },
+        { sku: 'R-003', lot: 'R', status: 'Sold', condition: 'Refurbished' }
+      ],
+      write: async (l) => { wrote = l; }, sync: async () => {}, wait: async () => {},
+      liveStatus: async (s) => s.map((sku) => ({ sku, live: true, price: 6 }))
+    };
+    const r = await setIncomingCondition({ lot: 'R', condition: 'Like New' }, deps);
+    same(wrote, [{ sku: 'R-001', condition: 'Like New' }]);
+    equal(r.live.length, 1);
+  } finally { await releaseIncoming(['R-001', 'R-003']); done(); }
 });
