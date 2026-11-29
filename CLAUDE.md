@@ -429,6 +429,9 @@ An invoice raises its **fulfilment order immediately**, not when it's paid — s
   is the opt-in full pass. Reaching further on a schedule would move historical
   revenue and delist stock behind invoices nobody expects to be paid.
 
+**A unit picked from stock starts with its condition's warranty** (2026-11-28): `defaultWarrantyMonths` (lib/constants) gives Refurbished
+3 months and everything else 12, carried on `stockForInvoicing`. The rep can still change it. Invoices already issued were not touched.
+
 `listInvoices({ q, status, limit, offset })` searches **every** invoice (number,
 BB order number, name/email/phone, memo, line description, SKU); `status:
 'unpaid'` is the open+partial meta-filter.
