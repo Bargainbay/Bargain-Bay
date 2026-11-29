@@ -124,7 +124,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
                 <tbody>
                   {data.team.map((r) => (
                     <tr key={r.key}>
-                      <td><button type="button" className="linklike" onClick={() => setOpen(open === r.key ? '' : r.key)} style={{ background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{r.name}</button></td>
+                      <td><button type="button" className="linklike" onClick={() => setOpen(open === r.key ? '' : r.key)} style={{ background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', color: 'inherit' }}>{r.name}</button></td>
                       <td>{r.startDate}{r.perSaleOnly && <div className="hint" style={{ margin: 0 }}>per sale only</div>}</td>
                       <td style={right}>{$(r.ownCollected)}</td>
                       <td style={right}>{$(r.perSale)}</td>
