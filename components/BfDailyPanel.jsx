@@ -27,7 +27,7 @@ export default function BfDailyPanel() {
     <div className="panel">
       <h2 style={{ marginTop: 0, fontSize: 18 }}>Daily Black Friday email</h2>
       <p style={{ fontSize: 14, marginTop: 0 }}>
-        <b>{cfg.enabled ? `ON: sends every day at 10am until ${cfg.until}` : 'OFF: nothing is sent'}</b>, to everyone who has agreed to get email. Plain text, built from that morning&apos;s stock.
+        <b>{cfg.enabled ? `ON: sends every day at 10am until ${cfg.until}` : 'OFF: nothing is sent'}</b>, to everyone who has agreed to get email. A designed email with photos and prices, built from that morning&apos;s stock.
       </p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Last day <input type="date" value={cfg.until} onChange={(e) => setCfg({ ...cfg, until: e.target.value })} /></label>
@@ -42,7 +42,8 @@ export default function BfDailyPanel() {
       {preview && (
         <div style={{ marginTop: 12, borderTop: '1px solid var(--line, #eee)', paddingTop: 10 }}>
           <div style={{ fontSize: 14 }}><b>Subject:</b> {preview.subject}</div>
-          <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 14 }}>{preview.message}</pre>
+          <iframe title="Daily email preview" sandbox="" srcDoc={preview.html}
+            style={{ width: '100%', maxWidth: 640, height: 720, marginTop: 10, border: '1px solid var(--line, #eee)', borderRadius: 8, background: '#fff' }} />
         </div>
       )}
     </div>

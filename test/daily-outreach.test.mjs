@@ -4,7 +4,7 @@ import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
 import { createLead, listLeads } from '../lib/leads.js';
 import { assignDailyLeads, saveDailyConfig, poolSize } from '../lib/lead-daily.js';
-import { composeBfEmail, sendDailyBfEmail } from '../lib/bf-daily.js';
+import { composeBfEmail, sendDailyBfEmail, previewBfEmail } from '../lib/bf-daily.js';
 
 const owner = { email: 'owner@example.ca', name: 'Owner', admin: true };
 const reps = ['one@example.ca', 'two@example.ca'];
@@ -56,18 +56,41 @@ test('a partner lead, a lead with no phone and an owned lead are left alone', as
 
 suite('daily Black Friday email');
 
-const unit = (i, extra = {}) => ({ id: `U${i}`, make: 'LG', model: `M${i}`, category: ['Range', 'Refrigerator', 'Washer', 'Dryer', 'Dishwasher'][i % 5], price: 500 + i, compareAt: 1500, image: 'https://x/y.jpg', condition: 'New Open Box', clearanceNote: 'Black Friday', ...extra });
+const unit = (i, extra = {}) => ({ id: `U${i}`, make: 'LG', model: `M${i}`, category: ['Range', 'Refrigerator', 'Washer', 'Dryer', 'Dishwasher'][i % 5], price: 500 + i, compareAt: 1500, image: `/model-photos/M${i}.jpg`, condition: 'New Open Box', onClearance: true, clearanceNote: 'Black Friday', ...extra });
 
-test('lists real units at their price, plain text, one link, and changes day to day', () => {
-  const units = Array.from({ length: 12 }, (_, i) => unit(i));
+test('a designed email: banner, photos, sale prices, buttons, and it changes day to day', () => {
+  const units = Array.from({ length: 20 }, (_, i) => unit(i));
   const a = composeBfEmail(units, '2026-11-26');
   const b = composeBfEmail(units, '2026-11-27');
-  equal(a.count, 5);
-  equal((a.message.match(/https?:\/\//g) || []).length, 1);
-  assert(!/<[a-z]/i.test(a.message), 'no markup');
-  assert(a.message !== b.message && a.subject !== b.subject);
+  equal(a.count, 7);
+  equal((a.html.match(/<img /g) || []).length, 8, 'the logo and a photo for every deal');
+  assert(a.html.includes('SHOP NOW') && a.html.includes('GRAB THIS DEAL') && a.html.includes('/black-friday'));
+  assert(/up to 67% off/i.test(a.subject), a.subject);
+  assert(/>Final sale</.test(a.html) && a.html.includes('no returns, refunds or exchanges'), 'over 30% off is marked final sale');
+  assert(!/one of a kind|one of each/i.test(a.html));
+  assert(a.html !== b.html && a.subject !== b.subject);
+  assert(/^Last day/.test(composeBfEmail(units, '2026-11-30').subject));
+});
+
+test('only marked Black Friday units, and nothing to send when there are none', () => {
   assert(composeBfEmail([], '2026-11-26') === null, 'nothing in stock, nothing to send');
   assert(composeBfEmail([unit(1, { condition: 'Refurbished' })], '2026-11-26') === null, 'refurbished is not in the sale');
+  assert(composeBfEmail([unit(1, { onClearance: false, clearanceNote: '' })], '2026-11-26') === null, 'a unit not on sale is not advertised as one');
+  const mixed = composeBfEmail([unit(1), unit(2, { onClearance: false, clearanceNote: '' })], '2026-11-26');
+  assert(mixed.html.includes('/product/U1') && !mixed.html.includes('/product/U2'));
+});
+
+test('the preview quotes the Black Friday price the shop charges, not the tracker price', async () => {
+  const { done } = await withTestDb();
+  try {
+    await query(`INSERT INTO products (sku, make, model, category, title, condition, price, compare_at, active, image_url)
+      VALUES ('BF-1', 'LG', 'WM3090CW', 'Washer', 'LG Washer', 'New Open Box', 900, 1500, true, NULL)`);
+    await query(`INSERT INTO clearance (sku, price, warranty_months, note, active) VALUES ('BF-1', 777, 12, 'Black Friday', true)`);
+    const email = await previewBfEmail('2026-11-29');
+    assert(email, 'something to send');
+    assert(email.html.includes('$777.00') && !email.html.includes('$900.00'), 'sale price only');
+    assert(email.head.includes('DiscountOffer'));
+  } finally { await done(); }
 });
 
 test('sends nothing while switched off', async () => {

@@ -5973,8 +5973,21 @@ Owner's ask: after past cash erosion, a running total of how much of what we tak
 - **A sales associate ON that list** may open `/sales/leads` for their own leads only (`leadViewer`, "My leads" tab): no import,
   no convert, no other Hub page, no cost.
 - **Black Friday email** (`lib/bf-daily.js`, `/api/cron/bf-email` 15:00 UTC, panel on `/admin/campaigns`, setting `bf_daily`):
-  OFF until switched on, Nov 26 to the chosen last day (default Nov 30). Plain text, live stock, goes through
-  `sendEmailCampaign` (consent gate and unsubscribe unchanged). Once per day. Gmail still chooses the tab.
+  OFF until switched on, Nov 26 to the chosen last day (default Nov 30). Designed email from live Black Friday units (see
+  "Campaign emails are designed"), goes through `sendEmailCampaign` (consent gate and unsubscribe unchanged). Once per day.
+
+## Campaign emails are designed (owner, 2026-11-29)
+`lib/campaign-design.js` (pure), `lib/campaign-compose.js`, `emailHtml` in `lib/campaigns.js`, `test/campaign-design.test.mjs`.
+- **Never send a plain, letter-style campaign** (the owner has said so twice). Banner, product photos, prices, buttons. The daily
+  email and every `/admin/campaigns` email use it: subject = banner, typed message under it, 7 deals from live stock, with a Preview
+  button. No stock with photos = nothing is sent. A Black Friday / Cyber Monday campaign shows only the marked units.
+- **Price through `decorate(…, null)`.** The daily email first read `getAvailable()` raw and mailed pre-sale prices.
+- **Photos only from our own domain and AJ Madison** (`emailImage`): square, and other manufacturer CDNs refuse mail image fetchers.
+- Over 30% off retail prints "Final sale" on the card. Refurbished / Like New are not featured (the `inSale` rule).
+- **Gmail tab:** it will normally be Promotions and no sender can force Primary (two plain tests on 11-25 landed there too). Do not
+  strip the unsubscribe headers or write plain letters to chase it. Instead the email carries Gmail's Promotions markup
+  (`promoAnnotations`: DiscountOffer + PromotionCard JSON-LD in `<head>`; Google decides whether to show it) and a line asking
+  readers to drag it to Primary. SPF, DKIM and DMARC records exist for bargainbay.ca.
 
 ## Payroll: the double-count warning (added 2026-11-25)
 `addPayment` (`lib/pay-ledger.js`) returns `needsConfirm` (route: 409, nothing written) when a bank line is counted as pay

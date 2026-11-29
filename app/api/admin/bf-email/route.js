@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, validEmail, normalizeEmail } from '../../../../lib/auth';
 import { getBfDaily, saveBfDaily, previewBfEmail } from '../../../../lib/bf-daily';
-import { sendEmailCampaign } from '../../../../lib/campaigns';
+import { sendEmailCampaign, emailHtml } from '../../../../lib/campaigns';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,10 @@ const deny = () => NextResponse.json({ error: 'Not authorized' }, { status: 403 
 
 export async function GET() {
   if (!(await admin())) return deny();
-  return NextResponse.json({ config: await getBfDaily(), preview: await previewBfEmail().catch(() => null) });
+  const email = await previewBfEmail().catch(() => null);
+  // What a customer would see, footer included.
+  const preview = email && { subject: email.subject, html: emailHtml('', { name: '', email: 'customer@example.com', consentBasis: 'implied_purchase' }, email.html) };
+  return NextResponse.json({ config: await getBfDaily(), preview });
 }
 
 export async function POST(req) {
@@ -32,7 +35,7 @@ export async function POST(req) {
     if (!validEmail(body.to || '')) return NextResponse.json({ error: 'Enter a valid test email.' }, { status: 400 });
     const preview = await previewBfEmail();
     if (!preview) return NextResponse.json({ error: 'Nothing in stock to feature.' }, { status: 400 });
-    const result = await sendEmailCampaign({ recipients: [{ name: '', email: normalizeEmail(body.to) }], subject: preview.subject, message: preview.message, test: true });
+    const result = await sendEmailCampaign({ recipients: [{ name: '', email: normalizeEmail(body.to) }], subject: preview.subject, html: preview.html, head: preview.head, test: true });
     return NextResponse.json({ result });
   }
   return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });

@@ -19,6 +19,7 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [result, setResult] = useState(null);
+  const [preview, setPreview] = useState('');
 
   useEffect(() => {
     let live = true;
@@ -29,6 +30,9 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
       .catch(() => {});
     return () => { live = false; };
   }, [segment, channel]);
+
+  // A preview is of what was typed when it was asked for; typing again clears it.
+  useEffect(() => { setPreview(''); }, [subject, message, channel]);
 
   // REACH IS WHAT CONSENT ALLOWS, not what the segment contains. Those are
   // different numbers, and before this the composer only ever showed the
@@ -45,6 +49,7 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Send failed.'); return; }
+      if (kind === 'preview') { setPreview(d.preview); return; }
       setResult({ ...d.result, test: d.test });
     } catch {
       setErr('Network error.');
@@ -53,6 +58,10 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
     }
   }
 
+  function showPreview() {
+    if (!message.trim() || !subject.trim()) { setErr('Add a subject and message first.'); return; }
+    post({ channel, segment, subject, message, action: 'preview' }, 'preview');
+  }
   function sendTest() {
     if (!testTo) { setErr(`Enter a test ${channel === 'email' ? 'email' : 'phone number'} first.`); return; }
     post({ channel, segment, subject, message, testTo }, 'test');
@@ -115,7 +124,7 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
           placeholder={channel === 'sms' ? 'Hi {{name}}! Fresh appliances just dropped at Bargain Bay…' : 'Hi {{name}},\n\nWe just got a fresh lot in…'} />
         <div className="hint">
           Use <code>{'{{name}}'}</code> to insert the customer&apos;s first name.
-          {channel === 'sms' ? ` ${message.length} chars (~${Math.max(1, Math.ceil((message.length + 20) / 160))} segment(s)). "Reply STOP to opt out" is added automatically.` : ' An unsubscribe line is added automatically.'}
+          {channel === 'sms' ? ` ${message.length} chars (~${Math.max(1, Math.ceil((message.length + 20) / 160))} segment(s)). "Reply STOP to opt out" is added automatically.` : ' The email goes out designed: your subject as the banner, this message under it, then photos and prices of current deals. An unsubscribe line is added automatically.'}
         </div>
       </div>
 
@@ -192,11 +201,20 @@ export default function CampaignComposer({ emailConfigured, smsConfigured }) {
         <button type="button" className="btn" disabled={!!busy || !channelOn} onClick={sendTest}>
           {busy === 'test' ? 'Sending…' : 'Send test'}
         </button>
+        {channel === 'email' && (
+          <button type="button" className="btn" disabled={!!busy} onClick={showPreview}>
+            {busy === 'preview' ? 'Building…' : 'Preview'}
+          </button>
+        )}
         <span style={{ flex: 1 }} />
         <button type="button" className="btn accent" disabled={!!busy || !channelOn} onClick={sendCampaign}>
           {busy === 'send' ? 'Sending…' : `Send to ${reach ?? '…'} ${channel === 'email' ? 'emails' : 'numbers'}`}
         </button>
       </div>
+      {preview && channel === 'email' && (
+        <iframe title="Email preview" sandbox="" srcDoc={preview}
+          style={{ width: '100%', maxWidth: 640, height: 720, marginTop: 14, border: '1px solid var(--line, #eee)', borderRadius: 8, background: '#fff' }} />
+      )}
     </div>
   );
 }
