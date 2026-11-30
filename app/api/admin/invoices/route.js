@@ -83,7 +83,7 @@ export async function POST(req) {
   try { body = await req.json(); } catch { body = {}; }
 
   // Quick sale: a walk-in who wants no paperwork. No customer, nothing emailed, and
-  // it can be taken as paid on the spot (cash is the usual case).
+  // it can be taken as paid on the spot, by whichever method the rep picked (none assumed).
   const quickSale = !!body.quickSale;
   const email = quickSale ? QUICK_SALE_EMAIL : normalizeEmail(body.email);
   const name = quickSale ? String(body.name || '').trim() || 'Walk-in sale' : String(body.name || '').trim();

@@ -23,7 +23,8 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   const addHst = true;
   const [sendEmail, setSendEmail] = useState(true);
   const [quickSale, setQuickSale] = useState(false);   // walk-in, no customer details, nothing emailed
-  const [paidNow, setPaidNow] = useState('cash');       // quick sales are taken as paid on the spot ('' = leave open)
+  // How a quick sale was paid. No default, so nobody is booked as cash unless somebody said so ('unpaid' = leave open).
+  const [paidNow, setPaidNow] = useState('');
   const [hideHst, setHideHst] = useState(false);        // cash + tax-in: customer copy leaves our HST number off
   const [daysUntilDue, setDaysUntilDue] = useState(14);
   const [invoiceDate, setInvoiceDate] = useState(todayToronto());
@@ -145,6 +146,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     if (!quickSale && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim().toLowerCase())) {
       return `“${email.trim() || 'blank'}” isn’t a complete email address — it needs a domain with a dot, like jane@gmail.com.`;
     }
+    if (quickSale && !paidNow) return 'Pick how they paid (or “Not paid yet”).';
     const priced = toPayload(items).filter((it) => String(it.description || '').trim() && Number(it.amount) > 0);
     if (!priced.length) {
       const named = items.find((it) => String(it.description || '').trim() && !(Number(it.amount) > 0));
@@ -216,7 +218,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
       // Cleared like every other field: the next customer is a different lead,
       // and a source left over from the last sale is a wrong answer nobody typed.
-      setLeadSource(''); setLeadBy(''); setWhose('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setPaidNow('');
     } catch {
       setErr('Network error — please try again.');
     } finally {
@@ -275,8 +277,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
             Paid by
             <select value={paidNow} onChange={(e) => setPaidNow(e.target.value)}>
+              <option value="" disabled>Choose…</option>
               <option value="cash">Cash</option><option value="etransfer">E-transfer</option>
-              <option value="card">Card</option><option value="">Not paid yet</option>
+              <option value="card">Card</option><option value="unpaid">Not paid yet</option>
             </select>
           </label>
           <label style={{ fontSize: 14 }}>Label (optional){' '}
