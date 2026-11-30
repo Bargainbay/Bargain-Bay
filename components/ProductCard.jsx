@@ -24,7 +24,7 @@ export default function ProductCard({ unit, count = 1 }) {
         ? <span className="clearance-badge soon-badge">Coming soon</span>
         : unit.onClearance
         ? (/black friday/i.test(unit.clearanceNote || '')
-          ? <span className="clearance-badge bf-badge">Black Friday Deal</span>
+          ? <span className="clearance-badge bf-badge">Cyber Monday Deal</span>
           : <span className="clearance-badge">Clearance</span>)
         : off > 0 && <span className="off-badge">{off}% off</span>}
       {grouped && <span className="count-badge">{count} available</span>}
