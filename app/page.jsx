@@ -167,6 +167,7 @@ export default async function Home() {
       <div className="tile-grid">
         {COLLECTIONS.map((c) => {
           const count = units.filter(collectionFilter(c.slug)).length;
+          if (!count) return null; // no tile for an empty category
           return (
             <a key={c.slug} href={`/shop?collection=${c.slug}`} className="cat-tile">
               <span className="cat-thumb"><img src={tileImages[c.slug]} alt="" aria-hidden="true" loading="lazy" /></span>

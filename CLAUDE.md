@@ -93,6 +93,16 @@ four fridges as four identical tiles — which read as the feature breaking ever
 time a lot of identical units arrived. A unit with no model number is never
 grouped: nothing says it is the same appliance.
 
+### Categories are normalised, and filter counts follow the filters (added 2026-11-30)
+`lib/category.js` (no imports) — `normalizeCategory(raw, { title, model })` is the one definition of a unit's category, applied
+where a row becomes a unit (`lib/csv.js`, `lib/inventory.js`, marketplace units) and again in `collectionFilter` / add-ons.
+Laundry centres were missing from Washers & Dryers because the tracker says "Laundry Centre" and the collection matched
+"Laundry Center". Canonical spellings are the intake ones (`Laundry Centre`, `Washer Dryer Combo`); "Pedestal" -> `Laundry
+Pedestal`. Only a row filed "Other" / "Appliance" / blank is placed by its title or model. **A new category must go in a
+collection's `cats`** or it only shows under "All". `lib/shop-facets.js` runs the `/shop` filters: every dropdown count is of
+the units you would get with the other filters left as they are. Empty collections get no home tile or shop dropdown entry
+(the header link row still lists all of them).
+
 ### `/refurbished` (added 2026-10-09)
 `app/refurbished/page.jsx` — same shape as `/clearance`, same source and filter as
 the Condition dropdown on `/shop` (`condition === 'Refurbished'`, marketplace units

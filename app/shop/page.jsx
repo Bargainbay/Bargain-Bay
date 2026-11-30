@@ -1,4 +1,4 @@
-import { getAvailable, categories, brands } from '../../lib/inventory';
+import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { COLLECTIONS, WARRANTY_SUMMARY } from '../../lib/constants';
@@ -33,8 +33,6 @@ export default async function ShopPage({ searchParams }) {
   return (
     <ShopClient
       units={enriched}
-      cats={categories(units)}
-      makes={brands(units)}
       initialCollection={sParams?.collection || ''}
       initialQuery={sParams?.q || ''}
     />

@@ -2,16 +2,8 @@
 import { useMemo, useState } from 'react';
 import ProductCard from '../../components/ProductCard';
 import { COLLECTIONS, collectionFilter } from '../../lib/constants';
-import { matchesQuery } from '../../lib/search-terms';
+import { PRICE_BANDS, filterUnits, facet } from '../../lib/shop-facets';
 import { groupByModel, vestaLast } from '../../lib/group-units';
-
-const PRICE_BANDS = [
-  { id: '', label: 'Any price' },
-  { id: '0-500', label: 'Under $500', min: 0, max: 500 },
-  { id: '500-1000', label: '$500 – $1,000', min: 500, max: 1000 },
-  { id: '1000-2000', label: '$1,000 – $2,000', min: 1000, max: 2000 },
-  { id: '2000+', label: '$2,000+', min: 2000, max: Infinity }
-];
 
 // 'Scratch & Dent' and 'Used' are retired but stay listed while live products
 // still carry them — dropping an option hides real stock from the filter.
@@ -20,7 +12,7 @@ const CONDITION_OPTIONS = [
   'Scratch & Dent', 'Used', 'Tested & Working'
 ];
 
-export default function ShopClient({ units, cats, makes, initialCollection, initialQuery }) {
+export default function ShopClient({ units, initialCollection, initialQuery }) {
   const [q, setQ] = useState(initialQuery || '');
   const [collection, setCollection] = useState(initialCollection || '');
   const [cat, setCat] = useState('');
@@ -30,39 +22,21 @@ export default function ShopClient({ units, cats, makes, initialCollection, init
   const [make, setMake] = useState('');
   const [sort, setSort] = useState('newest');
 
-  // Category options narrow to the picked collection; the Type dropdown lists
-  // the styles (French Door, Front Load, 55"+…) actually present in the
-  // current collection/category slice — SecondShop-style depth from our data.
-  const colDef = COLLECTIONS.find((c) => c.slug === collection);
-  const catOptions = useMemo(
-    () => (colDef?.cats ? cats.filter((c) => colDef.cats.includes(c)) : cats),
-    [cats, colDef]
-  );
-  const styleOptions = useMemo(() => {
-    let l = units.filter(collectionFilter(collection));
-    if (cat) l = l.filter((u) => u.category === cat);
-    return [...new Set(l.map((u) => u.style).filter(Boolean))].sort();
-  }, [units, collection, cat]);
+  const f = { q, collection, cat, style, cond, band, make };
+  // Every dropdown offers only what is there under the other filters, with the
+  // number of units picking it would show (lib/shop-facets).
+  const catOptions = facet(units, f, 'cat', 'category', ['cat', 'style']);
+  const styleOptions = facet(units, f, 'style', 'style');
+  const condCounts = new Map(facet(units, f, 'cond', 'condition').map((o) => [o.value, o.count]));
+  const makeOptions = facet(units, f, 'make', 'make');
+  const collections = COLLECTIONS.filter((c) => c.slug === collection || units.some(collectionFilter(c.slug)));
 
   // Filter individual units, then collapse identical make+model into one card
   // (SecondShop-style). Each group keeps its cheapest unit as the representative;
   // a group of one renders exactly like a plain unit. Filters apply per-unit
   // before grouping, so a condition/price filter can shrink or split a model.
   const groups = useMemo(() => {
-    let l = units.filter(collectionFilter(collection));
-    if (cat) l = l.filter((u) => u.category === cat);
-    if (style) l = l.filter((u) => u.style === style);
-    if (cond) l = l.filter((u) => u.condition === cond);
-    if (make) l = l.filter((u) => u.make === make);
-    if (band) {
-      const b = PRICE_BANDS.find((x) => x.id === band);
-      if (b) l = l.filter((u) => u.price >= b.min && u.price < b.max);
-    }
-    if (q.trim()) {
-      // Synonym + plural aware ("tvs" finds Televisions, "fridges" finds
-      // Refrigerators) — see lib/search-terms.
-      l = l.filter((u) => matchesQuery(u.kw || '', q));
-    }
+    const l = filterUnits(units, { q, collection, cat, style, cond, band, make });
     // One card per make+model (lib/group-units — shared with the home page and clearance).
     let g = groupByModel(l);
     if (sort === 'lo') g.sort((a, b) => a.minPrice - b.minPrice);
@@ -73,11 +47,6 @@ export default function ShopClient({ units, cats, makes, initialCollection, init
 
   const totalUnits = groups.reduce((n, g) => n + g.count, 0);
 
-  const brandCounts = useMemo(() => {
-    const c = {};
-    for (const u of units) c[u.make] = (c[u.make] || 0) + 1;
-    return c;
-  }, [units]);
   const anyFilter = !!(q || collection || cat || style || cond || band || make);
   const clearAll = () => { setQ(''); setCollection(''); setCat(''); setStyle(''); setCond(''); setBand(''); setMake(''); };
 
@@ -97,28 +66,28 @@ export default function ShopClient({ units, cats, makes, initialCollection, init
         />
         <select value={collection} onChange={(e) => { setCollection(e.target.value); setCat(''); setStyle(''); }} aria-label="Collection">
           <option value="">All collections</option>
-          {COLLECTIONS.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
+          {collections.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
         </select>
         <select value={cat} onChange={(e) => { setCat(e.target.value); setStyle(''); }} aria-label="Category">
           <option value="">All categories</option>
-          {catOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+          {catOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
         </select>
-        {styleOptions.length > 1 && (
+        {(styleOptions.length > 1 || style) && (
           <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Type">
             <option value="">All types</option>
-            {styleOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+            {styleOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
           </select>
         )}
         <select value={cond} onChange={(e) => setCond(e.target.value)} aria-label="Condition">
           <option value="">Any condition</option>
-          {CONDITION_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+          {CONDITION_OPTIONS.filter((c) => c === cond || condCounts.get(c)).map((c) => <option key={c} value={c}>{c} ({condCounts.get(c) || 0})</option>)}
         </select>
         <select value={band} onChange={(e) => setBand(e.target.value)} aria-label="Price">
           {PRICE_BANDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
         </select>
         <select value={make} onChange={(e) => setMake(e.target.value)} aria-label="Brand">
           <option value="">All brands</option>
-          {makes.map((m) => <option key={m} value={m}>{m} ({brandCounts[m] || 0})</option>)}
+          {makeOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
         </select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
           <option value="newest">Sort: newest</option>
