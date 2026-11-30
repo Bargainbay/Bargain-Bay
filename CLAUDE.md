@@ -974,6 +974,12 @@ cannot drift.
   this vendor has to be able to see off the tracker that the money is owed
   **on sale**, not already paid. The books know it too — see below.
 
+### Tracker status "Returned to Vendor" (owner, 2026-11-30)
+For a unit sent back: off the website and every picker, out of the vendor and stock-value reports, and its Cost of Product is
+not counted (`lib/returned-formula.js` in the sheet; `isReturnedStatus` + `dropReturnedCost` in the sync). Parts and labour
+spent on it still count. `POST /api/admin/tracker-writeback` `{ returnedStatus: { dryRun } }` installs the dropdown value and
+formulas; `unsold` with `unsoldStatus: 'Returned to Vendor'` marks a unit. A consigned unit's agreement row is left as it is.
+
 ### Retail beats the drop-off floor (owner, 2026-11-30)
 `consignmentFloor(cost, retail)` stops at 90% of retail (`CONSIGNMENT_MAX_FLOOR_PCT`; never under cost, never over retail; `consignmentFloors` reads `products.compare_at`), and an Abi row whose
 condition the list rule does not name is held at retail too. A price a person types (clearance, list-price override) is not capped.

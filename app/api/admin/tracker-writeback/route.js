@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { loadGrades } from '../../../../lib/grade-pricing';
-import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, sheetsConfigured } from '../../../../lib/sheets';
+import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, applyReturnedStatusToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, sheetsConfigured } from '../../../../lib/sheets';
 import { correctConsignmentCost } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
@@ -23,11 +23,11 @@ export async function POST(req) {
   // and Date Sold cleared. Accepts ['SKU', ...] or [{ sku }, ...].
   const unsold = (Array.isArray(b.unsold) ? b.unsold : []).map((u) => (typeof u === 'string' ? u : u?.sku));
   // Status written to the `unsold` rows. Default is the reversal of a sale
-  // ('Tested Working'); 'Salvage For Parts Only' takes a unit off the storefront
-  // without it being a sale (sent back to a vendor, a duplicate entry);
+  // ('Tested Working'); 'Returned to Vendor' is a unit sent back (not our product cost);
+  // 'Salvage For Parts Only' takes a unit off the storefront without it being a sale;
   // 'Tested Not Working - Needs Parts' is a unit waiting on a part. Only these
-  // three are accepted: a free-text status would silently take stock off the site.
-  const UNSOLD_STATUSES = ['Tested Working', 'Salvage For Parts Only', 'Tested Not Working - Needs Parts'];
+  // listed ones are accepted: a free-text status would silently take stock off the site.
+  const UNSOLD_STATUSES = ['Tested Working', 'Salvage For Parts Only', 'Tested Not Working - Needs Parts', 'Returned to Vendor'];
   const unsoldStatus = UNSOLD_STATUSES.includes(b.unsoldStatus) ? b.unsoldStatus : 'Tested Working';
   const costs = Array.isArray(b.costs) ? b.costs : [];
   // Which purchase invoice a unit came in on: [{ sku, invoice, lot?, vendor? }].
@@ -52,6 +52,9 @@ export async function POST(req) {
   // { likeNewRule: { dryRun?: true (default), revert? } }: add the Like New tier to the Settings tab and
   // make Like New rows read a flat share of retail in the Suggested Sale Price formula.
   const likeRule = b.likeNewRule && typeof b.likeNewRule === 'object' ? b.likeNewRule : null;
+  // { returnedStatus: { dryRun?: true (default) } }: add "Returned to Vendor" to the Status dropdown and
+  // keep those units' product cost out of Total Cost and the per-lot sums.
+  const returnedRule = b.returnedStatus && typeof b.returnedStatus === 'object' ? b.returnedStatus : null;
   const typedPrices = b.typedPrices === true;
   const listRule = b.vendorListRule && typeof b.vendorListRule === 'object' ? b.vendorListRule : null;
   const vendorUplift = b.vendorUplift && typeof b.vendorUplift === 'object' ? b.vendorUplift : null;
@@ -83,6 +86,8 @@ export async function POST(req) {
       }));
       addRes = await appendTrackerUnits(units);
     }
+    // Before the `unsold` writes, so a unit marked returned in the same call has the status to land on.
+    const returnedRes = returnedRule ? await applyReturnedStatusToTracker({ dryRun: returnedRule.dryRun !== false }) : null;
     const soldRes = sold.length ? await writeSoldRows(sold) : { written: 0 };
     const unsoldRes = unsold.length ? await writeUnsoldRows(unsold, { status: unsoldStatus }) : { written: 0, missing: [] };
     const costRes = [];
@@ -112,7 +117,7 @@ export async function POST(req) {
       gradeRes.gradesKnown = Object.keys(grades).length;
     }
     return NextResponse.json({
-      ok: true, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
+      ok: true, returnedStatus: returnedRes, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
       unsoldMissing: unsoldRes.missing, costsUpdated: costRes, invoices: invoiceRes, corrections: correctionRes, vendorUplift: upliftRes, typedPrices: typedRes
     });
   } catch (e) {
