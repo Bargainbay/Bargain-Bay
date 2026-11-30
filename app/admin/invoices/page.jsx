@@ -7,7 +7,7 @@ import { pendingCollectionsForInvoices } from '../../../lib/door-money';
 import { contactsForAutofill } from '../../../lib/customers';
 import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
-import PortalNav from '../../../components/PortalNav';
+import AdminNav from '../../../components/AdminNav';
 import InvoiceForm from '../../../components/InvoiceForm';
 import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
 import MarkPaidControl from '../../../components/MarkPaidControl';
@@ -105,7 +105,7 @@ export default async function InvoicesPage({ searchParams }) {
 
   return (
     <div>
-      <PortalNav active="invoices" session={session} />
+      <AdminNav active="invoices" salesOnly={!isAdmin(session)} />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 16px' }}>Invoices</h1>
 
       {!hasDb() && (

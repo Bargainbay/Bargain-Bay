@@ -5,6 +5,7 @@ import { money } from '../../../lib/constants';
 import { revenueDashboard, hstRemittance, leadReport, repScorecard, repProfit, DASH_PERIODS } from '../../../lib/analytics';
 import { getSetting } from '../../../lib/settings';
 import DashboardShell from '../../../components/DashboardShell';
+import AdminNav from '../../../components/AdminNav';
 import DashboardFilters from '../../../components/DashboardFilters';
 import MyDay from '../../../components/MyDay';
 import AbandonedCarts from '../../../components/AbandonedCarts';
@@ -90,6 +91,8 @@ export default async function SalesDashboardPage({ searchParams }) {
 
   return (
     <DashboardShell active="sales" salesOnly={salesOnly}>
+      {/* A sales login lands here, so the whole sales menu has to be on this page. */}
+      {salesOnly && <AdminNav active="dashboard" salesOnly />}
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, margin: '0 0 14px' }}>
         <h1 style={{ margin: 0 }}>Sales performance</h1>
         <span className="hint" style={{ margin: 0 }}>Showing <strong>{periodLabel(period)}</strong>{vs ? ` — compared${vs}` : ''}</span>

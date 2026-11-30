@@ -5614,11 +5614,12 @@ activity of every rep. It covers BOTH businesses and ignores the side toggle. It
 accepts `?owner=<email>` / `?owner=pool` (and Pipeline too) **for an admin only** — `listLeads` ignores `owner` for anyone else, so a rep asking for
 another rep's leads still gets only their own (tested).
 
-### The rep's header on the selling pages (2026-11-08)
-`components/PortalNav.jsx`: on `/admin/quotes`, the quote edit page and `/admin/invoices`, the business-development rep (a rep who is not admin) gets the SAME Sales Hub
-header (side toggle and tabs, with Quotes and Invoices tabs) instead of the full Sales Portal menu (orders, warehouse, dispatch, intake…), which is not theirs. Everyone
-else gets `AdminNav` exactly as before. On the invoice form a rep sees the per-line cost box (`repCost` = `canSeeCost`) but still NOT the admin-only below-cost-floor override
-(`hideCost` stays `!isAdmin`). A rep can still reach other `/admin/*` pages by typing the address — those gates are unchanged; this is menu hygiene, not a permission.
+### Every sales login sees the same sales portal (owner, 2026-11-30)
+A business-development rep (`sales_rep`) gets the SAME `AdminNav` and sales dashboard as a plain `sales` associate (dashboard,
+orders, dispatch, intake, Facebook and the rest). `/admin` lands them on `/admin/dashboard`, not `/sales`. Their extra is a
+**Sales Hub** tab (`components/HubLink.jsx`), and the Hub's header carries a **Sales portal** tab back. The earlier
+`PortalNav`, which gave a rep only the Hub menu on Quotes and Invoices, is removed. The sales dashboard now shows the
+portal menu for any non-admin. Never hide staff tabs from a rep again; cost visibility is still decided only by `canSeeCost`.
 
 ## Referral partners are ORGANISATIONS with two links (SecondShop, added 2026-11-09)
 Migration `0063_partner_org` (**run Run schema migration after deploy**). Owner: "set up his portal as if it is a SecondShop portal":

@@ -11,7 +11,7 @@ import { listLeadSenders } from '../../../lib/invoices';
 import { contactsForAutofill } from '../../../lib/customers';
 import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
-import PortalNav from '../../../components/PortalNav';
+import AdminNav from '../../../components/AdminNav';
 import QuoteBuilder from '../../../components/QuoteBuilder';
 import QuoteActions from '../../../components/QuoteActions';
 
@@ -78,7 +78,7 @@ export default async function QuotesPage({ searchParams }) {
 
   return (
     <div>
-      <PortalNav active="quotes" session={session} />
+      <AdminNav active="quotes" salesOnly={!isAdmin(session)} />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 16px' }}>Quotes</h1>
 
       {/* Why deals are lost, which this list could never answer before. */}

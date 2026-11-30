@@ -1,4 +1,5 @@
 import ClockPill from './ClockPill';
+import HubLink from './HubLink';
 import NavSignOut from './NavSignOut';
 import PendingBadge from './PendingBadge';
 
@@ -103,6 +104,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     <nav className="admin-nav">
       <span className="admin-nav-title">{dispatchOnly ? 'Dispatch Portal' : booksOnly ? 'Books' : salesOnly ? 'Sales Portal' : 'Owner Portal'}</span>
       <div className="admin-nav-links">
+        {salesOnly && !dispatchOnly && !booksOnly && <HubLink active={active} />}
         {items.map((i) => (
           <a key={i.key} href={i.href} className={'admin-nav-link' + (i.key === active ? ' active' : '')}>
             {i.label}
