@@ -11,6 +11,7 @@ import { consignmentFloorProblem } from '../../../../lib/consignment';
 import { refundGuard } from '../../../../lib/refund-guard';
 import { discountProblem } from '../../../../lib/flat-discount';
 import { withFreeDelivery } from '../../../../lib/free-delivery-server';
+import { deliveryLineProblem } from '../../../../lib/delivery-line';
 
 
 export const dynamic = 'force-dynamic';
@@ -146,6 +147,8 @@ export async function POST(req) {
   try {
     // Free delivery comes off by itself for the owner and the reps (checkout's own rule).
     const free = await withFreeDelivery(items, { deliveryMethod, address, city, postal, addHst, taxInclusive, onDate: invoiceDate || null });
+    const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod);
+    if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
     const invoice = await createAndSendInvoice({
       name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
@@ -257,6 +260,15 @@ export async function PATCH(req) {
             addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || was.day, previous
           })).items;
         }
+      }
+      if (Array.isArray(body.items)) {
+        // A field the editor did not send is judged as stored. An unreadable sale is not blocked.
+        const { rows: [now] } = await query(
+          `SELECT delivery_method, to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
+        ).catch(() => ({ rows: [] }));
+        const noDeliveryLine = deliveryLineProblem(editItems, has('deliveryMethod') ? body.deliveryMethod : now?.delivery_method,
+          { date: String(body.invoiceDate || '').trim() || now?.day });
+        if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
       }
       const updated = await updateInvoice(invoiceId, {
         items: Array.isArray(editItems) ? editItems : [],

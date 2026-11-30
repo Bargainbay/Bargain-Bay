@@ -5545,8 +5545,12 @@ tests `quote-profit`, `sales-phase2`, `sales-api-access`.
 - `/policies/shipping` reads the same `DELIVERY_ZONES`, so it shows the standard rate sheet; checkout shows the live (catalog) price.
 - **Free local delivery over $5,000 is APPLIED now** (`FREE_DELIVERY_OVER`, `freeDeliveryApplies`): goods after any discount, before tax and
   add-ons, strictly over $5,000, to an address within 150 km (or one we could not measure, which is flagged anyway). It waives OUR shipment's
-  zone fee only; past 150 km the per-km charge stays and a seller's own shipment stays the flat fee. A free order has no delivery line on the
-  invoice. The browser's "free" is display only; the server decides.
+  zone fee only; past 150 km the per-km charge stays and a seller's own shipment stays the flat fee. A free order shows a $0 "Delivery — FREE"
+  line on the invoice. The browser's "free" is display only; the server decides.
+- **Every delivery invoice carries a delivery line (owner, 2026-11-30; `lib/delivery-line.js`, pure).** The staff invoice route (create and
+  edit, sales dated from 2026-11-30), the approval request and Sarah's `create_invoice` REFUSE a delivery with no priced delivery service line
+  (or the free one). Picking Delivery on either invoice screen adds the `DELIVERY_FEE` line; going back to Pickup removes it if untouched.
+  It is never added silently on the server, which would charge more than was quoted. Pickups, client billing and salvage are unaffected.
 
 ## Online-order add-ons: installation and haul-away (added 2026-11-08)
 `lib/addons.js` (PURE, no imports: the rate-sheet definitions, eligibility, `priceAddons`), `lib/addon-prices.js` (reads the owner's

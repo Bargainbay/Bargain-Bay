@@ -5,6 +5,7 @@ import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceL
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import useFreeDelivery from './useFreeDelivery';
+import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
 import { priceToType } from '../lib/invoice-lines';
 import { searchStockUnits } from '../lib/stock-match';
 import { INVOICE_SERVICES, QUICK_SALE_EMAIL } from '../lib/constants';
@@ -159,6 +160,8 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     if (deliveryMethod === 'delivery') {
       const missing = [!address.trim() && 'street address', !city.trim() && 'city', !postal.trim() && 'postal code'].filter(Boolean);
       if (missing.length) return `Delivery needs a ${missing.join(', a ')}. Type it in if the address lookup didn’t fill it.`;
+      const noLine = deliveryLineProblem(free.lines, deliveryMethod);
+      if (noLine) return noLine;
     }
     // Asked for here and not on the server: the server accepts a blank source so
     // that Sarah's phone orders, quote conversions and the storefront can keep
@@ -360,10 +363,10 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         <label>Fulfilment</label>
         <div style={{ display: 'flex', gap: 18, margin: '2px 0 6px' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} /> Pickup
+            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => { setDeliveryMethod('pickup'); setItems(withoutAutoDeliveryLine); }} /> Pickup
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} /> Delivery
+            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => { setDeliveryMethod('delivery'); setItems(withDeliveryLine); }} /> Delivery
           </label>
         </div>
         <div className="hint" style={{ marginTop: 0 }}>A matching <b>{deliveryMethod}</b> order goes onto the Operations board as soon as you create this invoice — so you can schedule it on a deposit — and its units come off the website straight away.</div>

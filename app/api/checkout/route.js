@@ -13,7 +13,8 @@ import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_E
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
-import { deliveryTotal, freeDeliveryApplies } from '../../../lib/delivery-zones';
+import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver } from '../../../lib/delivery-zones';
+import { freeDeliveryLabel } from '../../../lib/free-delivery';
 import { shipmentCount, planVendorOrders } from '../../../lib/marketplace-rules';
 import { createVendorOrdersTx } from '../../../lib/vendor-orders';
 import { resolvePrices } from '../../../lib/pricing';
@@ -455,6 +456,8 @@ export async function POST(req) {
       items: [
         ...items.map((u) => ({ description: lineTitle(u), amount: priceOf(u), sku: u.id })),
         ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
+        // A free delivery still shows on the paperwork, at $0.
+        ...(!deliveryFee && deliveryMethod === 'delivery' && deliveryQuote ? [{ description: freeDeliveryLabel(freeDeliveryOver(deliveryQuote)), amount: 0, kind: 'service' }] : []),
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.

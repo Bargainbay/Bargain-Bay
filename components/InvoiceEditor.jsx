@@ -3,6 +3,7 @@ import { useState } from 'react';
 import InvoiceLines, { fromInvoice, toPayload, stockLineProblem } from './InvoiceLines';
 import TaxMode, { previewTotals, modeOf, NO_TAX, servicesBeforeTax } from './TaxMode';
 import useFreeDelivery from './useFreeDelivery';
+import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
 import { toInclusiveLines } from '../lib/tax';
 import { isCreditLine } from '../lib/invoice-lines';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
@@ -121,6 +122,8 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
     // existed are marked legacy and pass untouched.
     const stockWrong = stockLineProblem(items);
     if (stockWrong) { setErr(stockWrong); return; }
+    const noLine = deliveryLineProblem(free.lines, deliveryMethod, { date: invoiceDate || invoice.invoiceDate });
+    if (noLine) { setErr(noLine); return; }
     setBusy(true); setErr('');
     try {
       const res = await fetch('/api/admin/invoices', {
@@ -184,10 +187,10 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         <label>Fulfilment</label>
         <div style={{ display: 'flex', gap: 18, margin: '2px 0 6px' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} /> Pickup
+            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => { setDeliveryMethod('pickup'); setItems(withoutAutoDeliveryLine); }} /> Pickup
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} /> Delivery
+            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => { setDeliveryMethod('delivery'); setItems(withDeliveryLine); }} /> Delivery
           </label>
         </div>
         {deliveryMethod === 'delivery' && (
