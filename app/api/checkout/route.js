@@ -27,6 +27,7 @@ import { upsertCustomer } from '../../../lib/customers';
 import { attachPartnerForOrder } from '../../../lib/referral-partners';
 import { grantConsent } from '../../../lib/consent';
 import { recordWebOrderForMeta } from '../../../lib/meta-purchases';
+import { recordWebOrderForGoogle } from '../../../lib/google-purchases';
 import { subscribeToTexts } from '../../../lib/sms-subscribe';
 import {
   clientIp, userAgent, honeypotTripped, isDisposableEmail, isBlocked,
@@ -436,6 +437,9 @@ export async function POST(req) {
   // shopper's pixel cookies now. Awaited (Vercel freeze), never costs the sale.
   await recordWebOrderForMeta(order.id, req)
     .catch((e) => console.error('meta purchase record failed', e.message));
+  // The same for Google Analytics, which passes the paid sale on to Google Ads.
+  await recordWebOrderForGoogle(order.id, req)
+    .catch((e) => console.error('google purchase record failed', e.message));
 
   // Give the web sale an INV- number and a row in the invoice ledger, so every
   // sale carries the same paperwork whether it came from the storefront or from
@@ -553,7 +557,7 @@ export async function POST(req) {
       }).catch((e) => console.error('order verify email failed', e.message));
     }
     payload = {
-      orderUrl: trackUrl, orderNumber: order.orderNumber,
+      orderUrl: trackUrl, orderNumber: order.orderNumber, total,
       discount, couponCode: appliedCode, couponError,
       storeCredit: creditToUse, storeCreditCode: creditCode, paidByCredit: creditSettled,
       verifyEmailSent: !!verifyToken

@@ -2,6 +2,7 @@ import './globals.css';
 import SiteChrome from '../components/SiteChrome';
 import EnvBanner from '../components/EnvBanner';
 import MetaPixel from '../components/MetaPixel';
+import GoogleTag from '../components/GoogleTag';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
 import { SALES_EMAIL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
@@ -67,6 +68,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <MetaPixel />
+        <GoogleTag />
         <AttributionTracker />
         <script
           type="application/ld+json"

@@ -252,6 +252,17 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - Commerce account: "Bargain bay", ID `1061914982830967`.
 - Two **Shopify-managed** catalogs also exist (partner-controlled) — do NOT use them for ads; that's exactly the problem we left behind.
 
+## Google Analytics / Google Ads (added 2026-11-30)
+- GA4 `G-QL992BMC7Z` (property 487622317, under `bargain.bay.save@gmail.com`), linked to Google Ads 709-651-0801.
+  `lib/gtag.js` + `components/GoogleTag.jsx`; `view_item`, `add_to_cart`, `begin_checkout` hang off the `lib/fpixel`
+  helpers, `order_placed` fires at checkout.
+- **Only public shop pages report** (`isPublicPage`, an ALLOW-list) with ad parameters only on the address: invoice,
+  quote, order and client URLs carry private tokens. A new public section must be added to that list. The stream's
+  history-based page views are OFF on purpose; `GoogleTag` sends `page_view`.
+- **`purchase` counts PAID orders only**, sent by `lib/google-purchases.js` from the meta-purchases cron through the
+  Measurement Protocol, on the same `PAID_WHERE` as Meta. Needs `GA4_API_SECRET` in Vercel; unset, nothing is sent.
+- In Google Ads the imported `purchase` is primary and `order_placed` secondary (observed only).
+
 ## Pricing rules (don't break these)
 - **HST 13%**, $79 delivery / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (re-anchored Jul 2026; fees unchanged).
 - **Member/wholesale:** 55% of retail on regular items, and 10% off the clearance

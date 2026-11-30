@@ -11,6 +11,7 @@ import HoneypotField from '../../components/HoneypotField';
 import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
 import SmsOptIn from '../../components/SmsOptIn';
 import { initiateCheckout, newEventId } from '../../lib/fpixel';
+import { gaOrderPlaced } from '../../lib/gtag';
 import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
 import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
@@ -267,6 +268,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         setError(`${data.couponError} Your order was placed at full price — check the summary before you send payment.`);
       }
       clearCart();
+      gaOrderPlaced({ orderNumber: data.orderNumber, value: data.total });
       window.location.href = data.url || data.orderUrl;
     } catch {
       setError('Network error — please try again.');
