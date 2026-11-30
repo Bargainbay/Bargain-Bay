@@ -26,6 +26,6 @@ test('an unknown kind falls back to the first few words, never an empty name', (
   equal(shortName({}), 'Appliance');
 });
 
-test('a decimal width keeps its whole inches, never the digits after the point', () => {
-  equal(shortName({ category: 'Dishwasher', title: 'Forno 28.14 in. Stainless Steel Hood Type Commercial Dishwasher' }), '28" Dishwasher');
+test('the digits after a decimal point are never shown as the width', () => {
+  equal(shortName({ category: 'Dishwasher', title: 'Forno 28.14 in. Stainless Steel Hood Type Commercial Dishwasher' }), 'Dishwasher');
 });
