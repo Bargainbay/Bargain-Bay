@@ -275,7 +275,8 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   quote, order and client URLs carry private tokens. A new public section must be added to that list. The stream's
   history-based page views are OFF on purpose; `GoogleTag` sends `page_view`.
 - **`purchase` counts PAID orders only**, sent by `lib/google-purchases.js` from the meta-purchases cron through the
-  Measurement Protocol, on the same `PAID_WHERE` as Meta. Needs `GA4_API_SECRET` in Vercel; unset, nothing is sent.
+  Measurement Protocol, on the same `PAID_WHERE` as Meta. Needs `GA4_API_SECRET` in Vercel (set in Production
+  2026-11-30); unset, nothing is sent.
 - In Google Ads the imported `purchase` is primary and `order_placed` secondary (observed only).
 
 ## Pricing rules (don't break these)
