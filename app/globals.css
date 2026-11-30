@@ -275,6 +275,10 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 .product-img { border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; background: #fff; align-self: start; position: relative; }
 .product-img img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; padding: 14px; }
 
+/* Without this the sliding thumbnail row on a phone sets the column's width and
+   stretches the photo far past the screen. */
+.product-layout > * { min-width: 0; }
+
 /* Gallery: arrows sit over the photo, thumbnails under it. */
 .gal-arrow {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
@@ -299,7 +303,12 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 /* contain, never cover: a cropped thumbnail of the actual unit hides the very
    blemish the buyer opened the photo to look at. */
 .gal-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 4px; }
-@media (max-width: 760px) { .gal-arrow { width: 34px; height: 34px; font-size: 20px; } }
+@media (max-width: 760px) {
+  .gal-arrow { width: 34px; height: 34px; font-size: 20px; }
+  .gal-thumbs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .gal-thumb { flex-shrink: 0; }
+}
+.gal-jump { background: none; border: 0; padding: 6px 2px 0; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer; color: var(--ink); }
 .product-price { font-size: 30px; font-weight: 600; color: var(--taupe-dark); }
 .savings { color: var(--ok); font-weight: 600; font-size: 14px; }
 .cond-box { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; margin: 14px 0; }

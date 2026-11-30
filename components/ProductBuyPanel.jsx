@@ -36,6 +36,8 @@ export default function ProductBuyPanel({ units, initialId }) {
     ? (sel.vestaImages || []).map((url, n) => ({ url, kind: 'vesta', label: `photo ${n + 1} of ${sel.vestaImages.length}` }))
     : [
     { url: sel.image, kind: 'stock', label: 'stock photo' },
+    // The manufacturer's other angles, inside shots and feature close-ups of the model.
+    ...(sel.stockPhotos || []).map((p, n) => ({ url: p.url, thumb: p.thumb, kind: 'stock', label: `stock photo ${n + 2}` })),
     // A vendor's own photographs of this exact unit, captioned as the seller's.
     ...(sel.vendorPhotos || []).map((p, n) => ({ url: p.url, kind: 'vendor', label: `photo ${n + 1}`, by: sel.vendor?.name })),
     ...(sel.photos || []).map((p, n) => ({ url: p.url, kind: 'own', label: `photo ${n + 1}` })),

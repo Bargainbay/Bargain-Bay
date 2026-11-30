@@ -2,6 +2,7 @@ import { productPath, publicSku } from '../../../lib/constants';
 import { notFound } from 'next/navigation';
 import { getById, getSiblings } from '../../../lib/inventory';
 import { decorateOne, decorate } from '../../../lib/pricing';
+import { modelGallery } from '../../../lib/images';
 import { openToOffers } from '../../../lib/member-offers';
 import { getSession } from '../../../lib/auth';
 import { isUnavailable } from '../../../lib/reservations';
@@ -74,6 +75,7 @@ function forPanel(x, sold) {
     bf: /black friday/i.test(x.clearanceNote || ''),
     isMemberPrice: !!x.isMemberPrice,
     image: x.image,
+    stockPhotos: x.vesta ? [] : modelGallery(x),
     // The gallery lives in the buy panel, so the photos have to travel with the
     // unit — picking a different one of the same model has to swap its photos
     // along with its price and condition.

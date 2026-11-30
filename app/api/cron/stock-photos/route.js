@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { modelPhotoRows, warmModelPhotos } from '../../../../lib/model-photos';
 import { handlePhotoGaps } from '../../../../lib/catalog-sync';
+import { fillGalleries } from '../../../../lib/gallery-finder';
+import { isProduction } from '../../../../lib/environment';
 import { cronAuthorized } from '../../../../lib/cron-auth';
 import { withHeartbeat } from '../../../../lib/heartbeat';
 
@@ -19,12 +21,18 @@ async function run(req) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: 'Not authorized' }, { status: 401 });
   try {
     await warmModelPhotos(true);
-    const missing = (await modelPhotoRows()).filter((r) => r.source === 'missing');
-    if (!missing.length) return NextResponse.json({ ok: true, missing: 0 });
-    const r = await handlePhotoGaps(missing);
+    const rows = await modelPhotoRows();
+    const missing = rows.filter((r) => r.source === 'missing');
+    const r = missing.length ? await handlePhotoGaps(missing) : { fixed: [], remaining: [], told: 0 };
+    // Then the extra pictures (sides, inside, close-ups) for a few newer models.
+    // A refusal there is reported but is not a failed pass: the page still has its
+    // lead photo, and it is asked again next hour.
+    const extra = isProduction()
+      ? await fillGalleries(rows.map((x) => x.model)).catch((e) => ({ filled: [], error: e?.message || 'failed' }))
+      : { filled: [] };
     // A failed pass must not count as a success: the health check is what says
     // the finder has stopped (the Manager no longer lists what it has not tried).
-    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error }, { status: r.error ? 500 : 200 });
+    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error, galleries: extra.filled.length, galleryError: extra.error || undefined }, { status: r.error ? 500 : 200 });
   } catch (e) {
     console.error('stock photo pass failed', e?.message || e);
     return NextResponse.json({ ok: false, error: e?.message || 'failed' }, { status: 500 });

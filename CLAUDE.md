@@ -111,6 +111,21 @@ Price formula (`lib/like-new-formula.js`, `POST /api/admin/tracker-writeback { l
 grade and vendor formula actions peel it before they work. RS Ops writes the label for that lot's "Refurb" units and
 offers "Like New" as a QA grade.
 
+### Several manufacturer pictures per model (added 2026-11-30)
+Owner: every unit online should show more than one stock photo (front, sides, back, inside, feature
+close-ups). The order in the gallery is lead stock photo, the model's other manufacturer pictures, then
+the photographs of the actual unit, with a "See this exact unit" link so those are not buried.
+`modelGallery` (lib/images.js) reads **`data/model-galleries.json`** (`{ MODEL: [https urls] }`, keyed like
+images.json), collected from Best Buy Canada, the makers' own pages and appliance retailers and **checked by
+eye** — right model, right colour, no promo banners, no pictures that include a second appliance or an
+accessory sold separately, no used-unit pictures. Add a model there the same way. Pictures with wide white
+margins are trimmed copies in `public/model-gallery/`. Models that arrive later
+are filled by `lib/gallery-finder.js` inside the hourly stock-photos cron: **Best Buy Canada only, exact
+model, never a marketplace seller** (nobody reviews that path), 4 per run, stored in settings
+`model_galleries`. A picture that stops loading drops out of the gallery. Cards, the OG tag and `/feed`
+still use the one lead photo. **A 403 or 429 from a source means stop, not retry harder**: on 2026-11-30
+AJ Madison refused scripted page reads and the Shopify stores rate-limited them.
+
 ### The product tile is square; the photo is not
 `.thumb` (app/globals.css) is `aspect-ratio: 1/1` **plus `min-height: 0`**, and
 its image is **absolutely positioned**. All three are load-bearing and the reason

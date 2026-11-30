@@ -22,19 +22,37 @@ import DownloadPhoto from './DownloadPhoto';
 // next.config, and an unlisted host throws at runtime and takes the product page
 // down. A gallery also needs the full-size file anyway the moment somebody opens
 // a photo, so one download serves both the thumbnail and the large view.
-export default function ProductGallery({ images = [], alt = '', badge = null }) {
+export default function ProductGallery({ images: all = [], alt = '', badge = null }) {
   const [i, setI] = useState(0);
-  const key = images.map((x) => x.url).join('|');
+  // Most stock pictures are on other companies' servers and can disappear. A
+  // picture that fails to load leaves the gallery instead of showing a broken box.
+  const [dead, setDead] = useState(() => new Set());
+  const drop = (url) => setDead((d) => (d.has(url) ? d : new Set(d).add(url)));
+  const alive = all.filter((x) => !dead.has(x.url));
+  const images = alive.length ? alive : all.slice(0, 1);
+  // A load that failed before React attached never fires onError.
+  const check = (url) => (el) => { if (el && el.complete && !el.naturalWidth && el.loading !== 'lazy') drop(url); };
+  const strip = useRef(null);
+  const key = all.map((x) => x.url).join('|');
   // Switching units in the picker swaps the whole set — start again at the
   // stock photo rather than leaving the index pointing at another unit's scratch.
   useEffect(() => { setI(0); }, [key]);
 
   const touch = useRef(null);
+  // On a phone the thumbnails are one sliding row: keep the current one in view.
+  // scrollTo on the strip itself, never scrollIntoView, which also moves the page.
+  useEffect(() => {
+    const el = strip.current;
+    const t = el?.children[i];
+    if (el && t) el.scrollTo({ left: t.offsetLeft - el.offsetLeft - (el.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
+  }, [i]);
   if (!images.length) return null;
   const n = images.length;
   const safe = Math.min(i, n - 1);
   const cur = images[safe];
-  const go = (d) => setI((p) => (p + d + n) % n);
+  const go = (d) => setI((safe + d + n) % n);
+  const firstReal = images.findIndex((x) => x.kind !== 'stock' && x.kind !== 'vesta');
+  const realCount = images.filter((x) => x.kind !== 'stock' && x.kind !== 'vesta').length;
 
   return (
     <div>
@@ -50,7 +68,7 @@ export default function ProductGallery({ images = [], alt = '', badge = null }) 
       >
         {badge}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+        <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
         {n > 1 && (
           <>
             <button type="button" className="gal-arrow gal-prev" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
@@ -73,24 +91,31 @@ export default function ProductGallery({ images = [], alt = '', badge = null }) 
               : 'Photo of this exact unit, taken at our warehouse.'}
       </div>
 
+      {/* With a dozen manufacturer pictures first, the real ones need their own way in. */}
+      {firstReal > 1 && safe < firstReal && (
+        <button type="button" className="gal-jump" onClick={() => setI(firstReal)}>
+          See this exact unit ({realCount} photo{realCount === 1 ? '' : 's'}) →
+        </button>
+      )}
+
       <div style={{ margin: '4px 0 8px' }}>
         <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
       </div>
 
       {n > 1 && (
-        <div className="gal-thumbs" role="tablist" aria-label="Photos">
+        <div className="gal-thumbs" ref={strip} role="tablist" aria-label="Photos">
           {images.map((im, idx) => (
             <button
               key={im.url}
               type="button"
               role="tab"
               aria-selected={idx === safe}
-              aria-label={im.kind === 'stock' ? 'Manufacturer photo' : `Photo of this unit: ${im.label}`}
+              aria-label={im.kind === 'stock' ? `Manufacturer photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
               className={'gal-thumb' + (idx === safe ? ' active' : '')}
               onClick={() => setI(idx)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.url} alt="" loading="lazy" />
+              <img src={im.thumb || im.url} alt="" loading="lazy" onError={() => drop(im.url)} />
             </button>
           ))}
         </div>
