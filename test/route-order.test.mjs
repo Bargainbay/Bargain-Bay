@@ -5,6 +5,7 @@ import { query } from '../lib/db.js';
 import { bestOrder, scoreOrder } from '../lib/route-order.js';
 import { routeDay } from '../lib/route-plan.js';
 import { runGeometry } from '../lib/route-geometry.js';
+import { storedPosition } from '../lib/route-map.js';
 import { decodePolyline } from '../lib/polyline.js';
 import { createJob, assignJob, ensureJobSchema } from '../lib/jobs.js';
 
@@ -32,6 +33,13 @@ test('a promise that cannot be met is named', () => {
   const r = scoreOrder([1], road(0, 120), [{ windowEnd: '10:00' }], { startMinute: 540 });
   equal(r.late.length, 1);
   equal(r.late[0].minutes, 60);
+});
+
+test('a window already missed does not drag the route away from the stops on the way', () => {
+  // Late afternoon. Stop 1 was due by 14:00 and is far off; stop 2 is just up the road.
+  const m = road(0, 60, 10, 50);
+  const stops = [{ windowStart: '11:00', windowEnd: '14:00' }, {}, {}];
+  equal(bestOrder(m, stops, nodes(3), { startMinute: 17 * 60 })[0], 2);
 });
 
 test('a pinned stop stays first, and long runs still come out sensibly', () => {
@@ -113,3 +121,18 @@ test('one request places a whole run and is not repeated; a bad address only los
     equal((await runGeometry({ address: 'base' }, run, { fetcher, key: '' })).paths.length, 0);
   } finally { done(); }
 });
+
+test('an empty or impossible stored position is ignored, and a stop saved without one holds none', async () => {
+  equal(JSON.stringify(storedPosition(0, 0)), '{}');
+  equal(JSON.stringify(storedPosition(null, null)), '{}');
+  equal(storedPosition('43.84', '-79.08').lat, 43.84);
+  const { done } = await withTestDb();
+  try {
+    await ensureJobSchema();
+    const j = await createJob({ type: 'delivery', customerName: 'No Pin', address: '1 A St', jobDate: '2030-01-07', source: 'manual', lat: null, lng: '' });
+    const { rows } = await query('SELECT lat, lng FROM jobs WHERE id = $1', [j.id]);
+    equal(rows[0].lat, null);
+    equal(rows[0].lng, null);
+  } finally { done(); }
+});
+
