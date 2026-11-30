@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getCart, onCartChange } from '../lib/cart';
-import { COLLECTIONS } from '../lib/constants';
 
-export default function Header({ promo = null }) {
+export default function Header({ promo = null, categories = null }) {
   const [count, setCount] = useState(0);
   const [user, setUser] = useState(null);
   const [portals, setPortals] = useState({});
@@ -70,9 +69,7 @@ export default function Header({ promo = null }) {
           </div>
         </div>
         <div className="cats-row">
-          {COLLECTIONS.map((c) => (
-            <a key={c.slug} href={`/shop?collection=${c.slug}`}>{c.label}</a>
-          ))}
+          {categories}
           <a href="/bundles">Washer &amp; Dryer Sets</a>
         </div>
       </div>

@@ -2,7 +2,7 @@
 import { suite, test, equal } from './_harness.mjs';
 import { normalizeCategory } from '../lib/category.js';
 import { collectionFilter } from '../lib/constants.js';
-import { filterUnits, facet } from '../lib/shop-facets.js';
+import { filterUnits, facet, emptyCollectionSlugs } from '../lib/shop-facets.js';
 import { addonsFor } from '../lib/addons.js';
 
 suite('shop categories');
@@ -47,4 +47,13 @@ test('a picked brand stays listed at 0 rather than vanishing', () => {
 test('a laundry centre is offered haul-away however it is spelled', () => {
   const keys = addonsFor({ id: 'A-1', category: 'Laundry Center' }).map((a) => a.key);
   equal(keys.includes('haul_away'), true);
+});
+
+test('the menu leaves out empty collections only, and hides nothing when the read came back empty', () => {
+  const empty = emptyCollectionSlugs(stock);
+  equal(empty.includes('tvs'), true);
+  equal(empty.includes('ranges-ovens'), false);
+  equal(empty.includes('under-500'), false);
+  equal(emptyCollectionSlugs([...stock, U('LG', 'TV')]).includes('washers-dryers'), true);
+  equal(emptyCollectionSlugs([]), []);
 });

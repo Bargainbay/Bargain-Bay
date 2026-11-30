@@ -100,8 +100,9 @@ Laundry centres were missing from Washers & Dryers because the tracker says "Lau
 "Laundry Center". Canonical spellings are the intake ones (`Laundry Centre`, `Washer Dryer Combo`); "Pedestal" -> `Laundry
 Pedestal`. Only a row filed "Other" / "Appliance" / blank is placed by its title or model. **A new category must go in a
 collection's `cats`** or it only shows under "All". `lib/shop-facets.js` runs the `/shop` filters: every dropdown count is of
-the units you would get with the other filters left as they are. Empty collections get no home tile or shop dropdown entry
-(the header link row still lists all of them).
+the units you would get with the other filters left as they are. Empty collections get no home tile, shop dropdown entry or header
+link (`components/CategoryLinks.jsx`, `emptyCollections` in `lib/inventory.js`, 5-minute cache); they return with stock.
+
 
 ### `/refurbished` (added 2026-10-09)
 `app/refurbished/page.jsx` — same shape as `/clearance`, same source and filter as
