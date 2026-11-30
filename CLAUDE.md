@@ -285,8 +285,9 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - **Store sales** (added 2026-11-30): `lib/google-store-sales.js` + `/api/cron/google-store-sales` (daily) rewrite a
   Google Sheet with every PAID staff invoice of the last 60 days (not web or salvage, Bargain Bay only), matched on
   SHA-256 hashed email / phone, for Google Ads Data Manager to import as the conversion `Store sale`. Anyone who opted
-  out of email or texts is left out. Off until `GOOGLE_STORE_SALES_SHEET_ID` is set and the sheet is shared with the
-  service account. Google requires the privacy policy to say so and the Ads customer data terms accepted by the owner.
+  out of email or texts is left out. ON since 2026-11-30: `GOOGLE_STORE_SALES_SHEET_ID` is set, the sheet is shared with
+  the service account, the owner accepted the Ads customer data terms and the privacy policy says so ("Measuring our
+  ads"). Change what is sent and that paragraph changes with it.
 - **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
   quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
   the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an

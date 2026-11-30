@@ -37,6 +37,13 @@ export default function PrivacyPage() {
       </ul>
       <p>We do <b>not</b> sell your personal information.</p>
 
+      <h2>Measuring our ads</h2>
+      <p>
+        When you buy from us, including in our store, we may send Google a scrambled copy of your email address or
+        phone number, with the sale amount and date, so we can tell whether an ad led to the sale. If you have
+        unsubscribed from our emails or texts, you are left out.
+      </p>
+
       <h2>Business bank data</h2>
       <p>
         We use Plaid Technologies, Inc. (&ldquo;Plaid&rdquo;) to connect <b>our own business bank accounts</b> to our
