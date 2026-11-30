@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SMS_CONSENT_TEXT } from '../lib/consent-text';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
+import { gaEnquiry } from '../lib/gtag';
 
 export default function SmsSubscribe({ where = 'website', defaultPhone = '', variant = 'panel', next = '' }) {
   const [phone, setPhone] = useState(defaultPhone || '');
@@ -21,6 +22,7 @@ export default function SmsSubscribe({ where = 'website', defaultPhone = '', var
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setErr(d.error || 'Could not sign you up.'); return; }
       setDone(true);
+      gaEnquiry('sms_signup');
     } catch { setErr('Network error. Please try again.'); } finally { setBusy(false); }
   }
 

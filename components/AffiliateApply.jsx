@@ -3,6 +3,7 @@
 // the server is told which VERSION was shown, so what was accepted is on record).
 import { useState } from 'react';
 import HoneypotField from './HoneypotField';
+import { gaEnquiry } from '../lib/gtag';
 import AgreementScroll from './AgreementScroll';
 import { AFFILIATE_TERMS, AFFILIATE_TERMS_VERSION } from '../lib/affiliate-terms';
 
@@ -24,6 +25,7 @@ export default function AffiliateApply({ defaultName }) {
       });
       const d = await r.json();
       if (!r.ok) { setErr(d.error || 'Could not send your application.'); return; }
+      gaEnquiry('affiliate_application');
       window.location.reload();
     } catch { setErr('Network error — please try again.'); } finally { setBusy(false); }
   }

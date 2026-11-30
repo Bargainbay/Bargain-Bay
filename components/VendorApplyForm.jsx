@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { checkBusinessIds } from '../lib/business-ids';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
 import AgreementScroll from './AgreementScroll';
+import { gaEnquiry } from '../lib/gtag';
 
 const BLANK = {
   legalName: '', tradeName: '', businessNo: '', hstNo: '', sourceOfGoods: '', contactName: '', contactEmail: '',
@@ -33,6 +34,7 @@ export default function VendorApplyForm({ policies = [], accountEmail = '' }) {
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not send your application.'); return; }
       setDone(true);
+      gaEnquiry('seller_application');
     } catch { setErr('Network error — please try again.'); } finally { setBusy(false); }
   }
 

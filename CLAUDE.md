@@ -282,6 +282,11 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   Measurement Protocol, on the same `PAID_WHERE` as Meta. Needs `GA4_API_SECRET` in Vercel (set in Production
   2026-11-30); unset, nothing is sent.
 - In Google Ads the imported `purchase` is primary and `order_placed` secondary (observed only).
+- **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
+  quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
+  the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an
+  order page send nothing). A new public form needs its name added there. The shop shows no phone number, so
+  there are no phone taps to count. Not imported into Ads, so bidding is unchanged.
 
 ## Pricing rules (don't break these)
 - **HST 13%**, $79 delivery / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (re-anchored Jul 2026; fees unchanged).
