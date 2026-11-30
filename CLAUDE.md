@@ -125,6 +125,10 @@ model, never a marketplace seller** (nobody reviews that path), 4 per run, store
 `model_galleries`. A picture that stops loading drops out of the gallery. Cards, the OG tag and `/feed`
 still use the one lead photo. **A 403 or 429 from a source means stop, not retry harder**: on 2026-11-30
 AJ Madison refused scripted page reads and the Shopify stores rate-limited them.
+A second pass the same day covered 23 older models, mostly from canadianappliance.ca (found through its
+product sitemap), kept as local copies. Two of the models left with one photo look like **wrong model
+numbers on the tracker** and need the rating plate: `MLE27N4AWWC` (that number is a Midea dryer; the
+listing and photo are the MLH27N4AWWC washer) and `DVE53BB6700V` (no such listing found).
 
 ### The product tile is square; the photo is not
 `.thumb` (app/globals.css) is `aspect-ratio: 1/1` **plus `min-height: 0`**, and
