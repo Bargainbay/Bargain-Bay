@@ -43,7 +43,7 @@ export async function POST(req) {
   // A dry run changes nothing and reports what it would.
   // { typedPrices: true }: READ-ONLY list of the hand-typed Suggested Sale Price
   // cells, each checked against the pricing rules. Writes nothing.
-  // { vendorListRule: { dryRun?: true (default), revert?, fixTyped?, allRows?, vendor? } }: write the
+  // { vendorListRule: { dryRun?: true (default), revert?, fixTyped?, allRows?, rows?: [sheet row numbers], vendor? } }: write the
   // retail-percentage rule (VENDOR_LIST_RULES) into the Suggested Sale Price formula.
   // { gradePricing: { dryRun?: true (default), revert? } }: put the GA/GB New Scratch & Dent bump into the
   // Suggested Sale Price formula and fill the Grades tab from RS Ops (lib/grade-pricing.js).
@@ -96,7 +96,7 @@ export async function POST(req) {
       ? await applyVendorUpliftToTracker({ dryRun: vendorUplift.dryRun !== false, revert: !!vendorUplift.revert, vendorKey: String(vendorUplift.vendor || 'abi').toLowerCase() })
       : null;
     const listRes = listRule
-      ? await applyVendorListRuleToTracker({ dryRun: listRule.dryRun !== false, revert: !!listRule.revert, fixTyped: !!listRule.fixTyped, allRows: !!listRule.allRows, vendorKey: String(listRule.vendor || 'abi').toLowerCase() })
+      ? await applyVendorListRuleToTracker({ dryRun: listRule.dryRun !== false, revert: !!listRule.revert, fixTyped: !!listRule.fixTyped, allRows: !!listRule.allRows, rows: Array.isArray(listRule.rows) ? listRule.rows : null, vendorKey: String(listRule.vendor || 'abi').toLowerCase() })
       : null;
     const likeRes = likeRule
       ? await applyLikeNewRuleToTracker({ dryRun: likeRule.dryRun !== false, revert: !!likeRule.revert })

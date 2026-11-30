@@ -944,6 +944,12 @@ cannot drift.
   this vendor has to be able to see off the tracker that the money is owed
   **on sale**, not already paid. The books know it too — see below.
 
+### Retail beats the drop-off floor (owner, 2026-11-30)
+`consignmentFloor(cost, retail)` is capped at retail (`consignmentFloors` reads `products.compare_at`), and an Abi row whose
+condition the list rule does not name is held at retail too. A price a person types (clearance, list-price override) is not capped.
+The tracker's old +20% Abi formula survived on the template row every new row copies; `vendorListRule` now takes `rows: [..]`
+and swaps that buried wrapper for the retail-share rule (`upgradeLegacyUplift`), and never double-wraps a cell.
+
 ### Nothing a vendor dropped off is sold thin (added 2026-09-22)
 **The owner's rule: a consigned unit goes out at no less than cost + 20%**, and
 below that an invoice is REFUSED (an admin can override, per save). Consignment
