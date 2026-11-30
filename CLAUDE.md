@@ -300,7 +300,8 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   ads"). Change what is sent and that paragraph changes with it.
 - **RS Solutions seats** (added 2026-11-30): `lib/google-rs-sales.js`, run by the same cron, reads
   rssolutions.ca `/api/ops/store-sales` (key `META_LEADS_KEY`, contacts already hashed) into RS's OWN sheet
-  (`GOOGLE_RS_STORE_SALES_SHEET_ID`) for RS Ads 999-600-4611, conversion `Workshop seat paid in person`.
+  (`GOOGLE_RS_STORE_SALES_SHEET_ID`, set in Production 2026-11-30) for RS Ads 999-600-4611, conversion
+  `Workshop seat paid in person`.
 - **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
   quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
   the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an
