@@ -9,7 +9,7 @@ import { listQuotes, getQuoteForBuilder } from '../../../lib/quotes';
 import QuoteOutcomes from '../../../components/QuoteOutcomes';
 import { listLeadSenders } from '../../../lib/invoices';
 import { contactsForAutofill } from '../../../lib/customers';
-import { getAll } from '../../../lib/inventory';
+import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
 import PortalNav from '../../../components/PortalNav';
 import QuoteBuilder from '../../../components/QuoteBuilder';
@@ -61,7 +61,7 @@ export default async function QuotesPage({ searchParams }) {
   // becomes a typed invoice line at conversion.
   let inventory = [];
   try {
-    const catalog = await getAll().catch(() => []);
+    const catalog = await sellingCatalog();
     // Retail (the "was" price a bundle discount is shown against) only exists
     // for a unit the website knows; a unit still in cleaning simply has none.
     const retailOf = new Map(catalog.map((u) => [String(u.id).toUpperCase(), Number(u.compareAt) || 0]));

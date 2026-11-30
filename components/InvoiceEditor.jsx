@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import InvoiceLines, { fromInvoice, toPayload, stockLineProblem } from './InvoiceLines';
 import TaxMode, { previewTotals, modeOf, NO_TAX, servicesBeforeTax } from './TaxMode';
+import useFreeDelivery from './useFreeDelivery';
 import { toInclusiveLines } from '../lib/tax';
 import { isCreditLine } from '../lib/invoice-lines';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
@@ -82,8 +83,10 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
     setQ('');
   }
 
-  const signed = toPayload(items).map((it) => Number(it.amount) || 0);
-  const preview = previewTotals(signed, taxMode, toPayload(items).map((it) => it.kind), invoiceDate || invoice.invoiceDate);
+  const free = useFreeDelivery({ lines: toPayload(items), taxInclusive: taxMode === 'inclusive', deliveryMethod, address, city, postal,
+    date: invoiceDate || invoice.invoiceDate, previous: invoice.items });
+  const signed = free.lines.map((it) => Number(it.amount) || 0);
+  const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate || invoice.invoiceDate);
   const { subtotal, hst, total } = preview;
 
   // Same as the new-invoice form: switching only re-reads what's in the boxes,
@@ -219,6 +222,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
       )}
 
       <InvoiceLines items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
+      {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>
         <TaxMode mode={taxMode} onChange={changeTaxMode} onDate={invoiceDate || invoice.invoiceDate} />

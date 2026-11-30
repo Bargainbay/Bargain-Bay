@@ -10,6 +10,7 @@ import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
 import { refundGuard } from '../../../../lib/refund-guard';
 import { discountProblem } from '../../../../lib/flat-discount';
+import { withFreeDelivery } from '../../../../lib/free-delivery-server';
 
 
 export const dynamic = 'force-dynamic';
@@ -143,8 +144,10 @@ export async function POST(req) {
   // name, and the whole point is knowing who actually did it.
   const session = await getSession();
   try {
+    // Free delivery comes off by itself for the owner and the reps (checkout's own rule).
+    const free = await withFreeDelivery(items, { deliveryMethod, address, city, postal, addHst, taxInclusive, onDate: invoiceDate || null });
     const invoice = await createAndSendInvoice({
-      name, email, items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
+      name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
       leadSource, leadBy, hideHstNumber
     });
@@ -160,7 +163,7 @@ export async function POST(req) {
       }
     }
     await audit(session, { action: 'invoice.create', entity: 'invoice', entityId: invoice?.number, summary: `${quickSale ? 'Quick sale' : 'Invoice'} raised, total ${invoice?.total ?? '?'}${paidNowMethod ? ', paid ' + paidNowMethod : ''}${hideHstNumber ? ', HST number hidden on customer copy' : ''}`, detail: { total: invoice?.total ?? null, lines: items.length } });
-    return NextResponse.json({ ok: true, invoice, paymentNote });
+    return NextResponse.json({ ok: true, invoice, paymentNote, freeDelivery: free.applied });
   } catch (e) {
     console.error('create invoice failed', e?.message || e);
     return NextResponse.json({ error: e?.message || 'Something went wrong creating the invoice.' }, { status: 500 });
@@ -240,8 +243,23 @@ export async function PATCH(req) {
         const discountWrong = await discountProblem(body.items, await getSession(), { addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || null, previous });
         if (discountWrong) return NextResponse.json({ error: `${discountWrong} Ask the owner to save this change.` }, { status: 400 });
       }
+      // Free delivery on an edit: only for a sale dated since the rule, and never over a delivery already charged.
+      let editItems = body.items;
+      if (Array.isArray(body.items) && has('deliveryMethod')) {
+        const { rows: [was] } = await query(
+          `SELECT to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
+        ).catch(() => ({ rows: [] }));
+        const { rows: previous } = await query('SELECT description, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]).catch(() => ({ rows: null }));
+        // If the stored sale cannot be read, nothing is changed.
+        if (was && previous) {
+          editItems = (await withFreeDelivery(body.items, {
+            deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
+            addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || was.day, previous
+          })).items;
+        }
+      }
       const updated = await updateInvoice(invoiceId, {
-        items: Array.isArray(body.items) ? body.items : [],
+        items: Array.isArray(editItems) ? editItems : [],
         addHst: !!body.addHst,
         taxInclusive: !!body.taxInclusive,
         memo: body.memo,

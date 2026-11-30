@@ -5,7 +5,7 @@ import { hasDb } from '../../../lib/db';
 import { listInvoices, listInvoiceAuthors, listLeadSenders, INVOICE_FILTERS } from '../../../lib/invoices';
 import { pendingCollectionsForInvoices } from '../../../lib/door-money';
 import { contactsForAutofill } from '../../../lib/customers';
-import { getAll } from '../../../lib/inventory';
+import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
 import PortalNav from '../../../components/PortalNav';
 import InvoiceForm from '../../../components/InvoiceForm';
@@ -89,7 +89,7 @@ export default async function InvoicesPage({ searchParams }) {
   // pickable, or the rep types it and the sale never reaches stock.
   let inventory = [];
   try {
-    inventory = await stockForInvoicing({ catalog: await getAll().catch(() => []) });
+    inventory = await stockForInvoicing({ catalog: await sellingCatalog() });
   } catch { inventory = []; }
 
   // Names already used as "sent by", offered as suggestions so one referrer

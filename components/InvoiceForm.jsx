@@ -4,6 +4,8 @@ import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceLines';
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
+import useFreeDelivery from './useFreeDelivery';
+import { priceToType } from '../lib/invoice-lines';
 import { searchStockUnits } from '../lib/stock-match';
 import { INVOICE_SERVICES, QUICK_SALE_EMAIL } from '../lib/constants';
 // Business days run on Toronto time (same as the dashboard's buckets).
@@ -110,7 +112,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   function pickInventory(u) {
     // Keep the SKU on the line so the server can delist the unit when paid.
     // A unit still in cleaning or repair has no list price yet — the rep types what it sold for.
-    const filled = { description: u.description, amount: u.price > 0 ? String(u.price) : '', sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 };
+    const filled = { description: u.description, amount: priceToType(u.price, taxMode === 'inclusive'), sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 };
     setItems((xs) => {
       const empty = xs.findIndex((it) => !it.description && !it.amount && !it.q);
       return empty >= 0 ? xs.map((it, j) => (j === empty ? filled : it)) : [...xs, filled];
@@ -119,8 +121,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   }
 
   // Signed amounts, exactly as the lines are stored (a credit line is negative).
-  const signed = toPayload(items).map((it) => Number(it.amount) || 0);
-  const preview = previewTotals(signed, taxMode, toPayload(items).map((it) => it.kind), invoiceDate);
+  const free = useFreeDelivery({ lines: toPayload(items), taxInclusive: taxMode === 'inclusive', deliveryMethod, address, city, postal, date: invoiceDate });
+  const signed = free.lines.map((it) => Number(it.amount) || 0);
+  const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate);
   const { subtotal, hst, total } = preview;
 
   // Switching only changes how the boxes are READ. The typed figures are left
@@ -371,6 +374,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
             {hasMaps && <div className="hint" style={{ marginTop: 4 }}>Pick the address from the dropdown and the city + postal fill in automatically.</div>}
           </div>
         )}
+        {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
         <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
       </div>
 
