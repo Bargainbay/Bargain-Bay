@@ -231,7 +231,13 @@ test('goods over $5,000 ship free within 150 km, and not beyond it', async () =>
   await withDistance(68000, async () => {
     const res = await call({ skus: ['BIG-1'], deliveryMethod: 'delivery', address: '1 Free Way', city: 'Town', postal: 'L1V 1A1' });
     equal(res.status, 200);
-    equal(feeOf(await order((await res.json()).orderNumber)), 0, 'free local delivery');
+    const o = await order((await res.json()).orderNumber);
+    // Free to the customer, shown as $95 with $95 off the appliance: the total is the appliance plus HST.
+    equal(feeOf(o), 95, 'delivery shows');
+    equal(Number(o.subtotal), 5105);
+    equal(Number(o.total), 5876);
+    const lines = (await query('SELECT ii.description, ii.amount FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id WHERE i.order_id = $1 ORDER BY ii.id', [o.id])).rows;
+    assert(lines.some((l) => /^Delivery — included/.test(l.description) && Number(l.amount) === 95), 'on the invoice');
   });
   await withDistance(180000, async () => {
     const res = await call({ skus: ['BIG-2'], deliveryMethod: 'delivery', address: '2 Far Way', city: 'Faraway', postal: 'L1V 1A1' });

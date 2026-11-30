@@ -233,7 +233,7 @@ export async function POST(req) {
 
   // ---- totals (the discount comes off the goods; HST applies to what's left,
   //      plus delivery — a third-party cost we pass through undiscounted) ----
-  const subtotal = round2(items.reduce((a, u) => a + priceOf(u), 0));
+  let subtotal = round2(items.reduce((a, u) => a + priceOf(u), 0));
   // One fee per shipment: everything we move is one delivery, and each self-shipping seller is another.
   const shipments = Math.max(1, shipmentCount(items));
   // Our shipment is priced by driving distance from Pickering (the zone fees in the service price
@@ -241,9 +241,23 @@ export async function POST(req) {
   // browser's preview is never used. An address we cannot measure is charged Zone A and flagged.
   let deliveryQuote = null;
   let deliveryFee = 0;
+  let includedLabel = null;
   if (deliveryMethod === 'delivery') {
     deliveryQuote = await quoteDelivery({ address, city, postal });
-    deliveryFee = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) }).total;
+    const ship = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) });
+    deliveryFee = ship.total;
+    // Free delivery still shows as a $95 delivery, with that much off our dearest appliance: the total is unchanged.
+    // A seller's unit is never repriced; with none of our own the delivery stays a $0 line.
+    if (ship.free) {
+      includedLabel = freeDeliveryLabel(freeDeliveryOver(deliveryQuote));
+      const dearest = items.filter((u) => !u.marketplace && !u.vesta && priceOf(u) > DELIVERY_FEE)
+        .sort((a, b) => priceOf(b) - priceOf(a))[0];
+      if (dearest) {
+        priced.set(dearest.id, { ...priced.get(dearest.id), price: round2(priceOf(dearest) - DELIVERY_FEE) });
+        subtotal = round2(subtotal - DELIVERY_FEE);
+        deliveryFee = round2(deliveryFee + DELIVERY_FEE);
+      }
+    }
   }
   const discounted = round2(Math.max(0, subtotal - discount));
   // Installation and haul-away add-ons: priced HERE from the cart and the catalog, never from
@@ -455,9 +469,9 @@ export async function POST(req) {
       name, email, phone,
       items: [
         ...items.map((u) => ({ description: lineTitle(u), amount: priceOf(u), sku: u.id })),
-        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
-        // A free delivery still shows on the paperwork, at $0.
-        ...(!deliveryFee && deliveryMethod === 'delivery' && deliveryQuote ? [{ description: freeDeliveryLabel(freeDeliveryOver(deliveryQuote)), amount: 0, kind: 'service' }] : []),
+        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : includedLabel || `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
+        // A free delivery with nothing of ours to carry it still shows on the paperwork, at $0.
+        ...(!deliveryFee && includedLabel ? [{ description: includedLabel, amount: 0, kind: 'service' }] : []),
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.

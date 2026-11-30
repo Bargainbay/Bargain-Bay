@@ -27,5 +27,5 @@ export default function useFreeDelivery({ lines, taxInclusive, deliveryMethod, a
   if (!wanted || !quote || day < FREE_DELIVERY_AUTO_FROM || charged) return { lines, note: '' };
   const r = applyFreeDelivery(lines, { quote, taxInclusive, now: new Date(`${day}T17:00:00Z`) });
   if (!r.applied) return { lines, note: '' };
-  return { lines: r.items, note: `Free delivery applies (order over $${r.over.toLocaleString('en-CA')}) — delivery is saved at $0.` };
+  return { lines: r.items, note: `Free delivery applies (order over $${r.over.toLocaleString('en-CA')}) — delivery shows as $95 and $95 comes off the appliance, so the total does not change.` };
 }

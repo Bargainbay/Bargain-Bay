@@ -14,15 +14,30 @@ const at = (items, extra = {}) => ({ deliveryMethod: 'delivery', address: '1 Mai
   onDate: '2026-12-03', quoteFor: async () => zoneA, ...extra, items });
 
 suite('free delivery on staff invoices');
-test('a plain delivery charge is waived over the threshold and stays on the invoice at $0', () => {
+test('over the threshold the delivery shows $95, $95 comes off the appliance and the total is unchanged', () => {
   const r = applyFreeDelivery([unit(1600), del(95)], { quote: zoneA, now: promo });
   assert(r.applied);
-  equal(r.items[1].amount, 0);
-  equal(r.items[1].description, 'Delivery — FREE (order over $1,500)');
-  const stored = normalizeLines(r.items);
-  equal(stored.length, 2, 'the $0 line is kept');
+  equal(r.items[0].amount, 1505);
+  equal(r.items[1].amount, 95);
+  equal(r.items[1].description, 'Delivery — included (order over $1,500)');
+  equal(normalizeLines(r.items).length, 2);
   equal(priceInvoice(r.items, { addHst: true }).total, 1808);
-  equal(applyFreeDelivery(r.items, { quote: zoneA, now: promo }).items.length, 2, 'applying twice changes nothing');
+  const again = applyFreeDelivery(r.items, { quote: zoneA, now: promo });
+  assert(!again.applied, 'applying twice takes nothing more off');
+  equal(again.items, r.items);
+});
+test('the dearest appliance carries it; a tax-in price loses $95 plus its tax', () => {
+  const two = applyFreeDelivery([unit(600), unit(1200), del(95)], { quote: zoneA, now: promo });
+  equal(two.items[0].amount, 600);
+  equal(two.items[1].amount, 1105);
+  const r = applyFreeDelivery([unit(2000), del(95)], { quote: zoneA, now: promo, taxInclusive: true });
+  equal(r.items[0].amount, 1892.65);
+  equal(priceInvoice(r.items, { addHst: true, taxInclusive: true, onDate: '2026-12-03' }).total, 2000);
+});
+test('a dearer zone fee typed on a free order also shows as $95', () => {
+  const r = applyFreeDelivery([unit(6000), del(140)], { quote: { zone: 'B' }, now: ordinary });
+  equal(r.items[1].amount, 95);
+  equal(r.items[0].amount, 5905);
 });
 test('not under the threshold, not outside the zone, and the ordinary $5,000 rule after the week', () => {
   assert(!applyFreeDelivery([unit(1500), del(95)], { quote: zoneA, now: promo }).applied);
@@ -41,7 +56,8 @@ test('only plain delivery lines; none at all gets a free one', () => {
   assert(!applyFreeDelivery([unit(1600), del(250, 'Delivery and installation')], { quote: zoneA, now: promo }).applied);
   const r = applyFreeDelivery([unit(1600)], { quote: zoneA, now: promo });
   equal(r.items.length, 2);
-  equal(r.items[1].amount, 0);
+  equal(r.items[1].amount, 95);
+  equal(r.items[0].amount, 1505);
 });
 test('server side: pickup, old sales and already-charged delivery are left alone; a failed lookup changes nothing', async () => {
   const items = [unit(1600), del(95)];
