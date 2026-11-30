@@ -403,8 +403,9 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   LIVE in the shopper's browser from the Pickering listing "Bargain Bay" (`GOOGLE_RATING.placeId`) once
   the section scrolls into view. Never stored (Google's terms). Places API (New) is on in Google Cloud
   project `bargain-bay-sync`. Billable per view, held by a daily quota there; past it the typed score
-  shows. Product pages show only the typed score. The older "Bargain Bay Inc." listing (`REVIEW_URL`,
-  delivery emails) is a different one.
+  shows. Product pages show only the typed score. `REVIEW_URL` (delivery emails)
+  points at the same listing; the driver QR is the `google_review_url` setting. The older "Bargain Bay
+  Inc." listing is no longer linked.
 - **Product page:** rating, warranty and the dead-on-arrival exchange sit above a plain final-sale note.
   The policy itself is unchanged and checkout still requires the tick.
 - **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
