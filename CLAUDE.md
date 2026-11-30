@@ -39,10 +39,9 @@ without `--force`, and the nightly GitHub Action that regenerated it has been
 deleted (it had never once succeeded in three months — and success would have
 committed the regression to `main` and auto-deployed it).
 
-One consequence that is NOT yet decided: `app/api/chat/route.js` builds its
-catalogue context from the same file, so the public chat agent currently has no
-catalogue in its prompt. Left as-is deliberately — wiring it to the live
-products table is a behaviour change, not a docs fix.
+The public chat (`app/api/chat`) reads LIVE stock since 2026-11-30 (`lib/chat-catalog.js`):
+our own available units at public prices, "coming soon" listed apart, read per reply and never
+cached across visitors. It does not read this file.
 
 ## Key files
 - `lib/pricing.js` — **authoritative price resolver**. Layers: catalog price → clearance markdown → member tier. Used by every storefront page AND `app/api/checkout`. Never trust client price; always resolve here.
@@ -306,8 +305,8 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
   quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
   the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an
-  order page send nothing). A new public form needs its name added there. The shop shows no phone number, so
-  there are no phone taps to count. Not imported into Ads, so bidding is unchanged.
+  order page send nothing). A new public form needs its name added there. Phone and text taps on the shop send `phone_click` / `text_click`
+  (`components/ContactButtons.jsx`) and the visit form sends `visit_request`. Not imported into Ads, so bidding is unchanged.
 
 ## Pricing rules (don't break these)
 - **HST 13%**, delivery from $95 / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (`lib/delivery-zones.js`).
@@ -391,6 +390,21 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   kept today) and a quote request from the tray (it links to /bundle).
 - **Clearance keeps the standard ONE-YEAR warranty** (`warranty_months` default 12 — NOT the 3 months that was originally spec'd). Clearance threshold = units aged > 45 days.
 - A real bug we already fixed: checkout/cart once charged full catalog price on clearance units. `lib/pricing.js` is now authoritative for both display AND checkout. Keep it that way.
+
+## Reaching us, shop shelves and trust (added 2026-11-30)
+- **Sales line** `SALES_PHONE` in `lib/constants.js`: (647) 943-7714 (owner). The Christina voice agent
+  built for it is NOT taking calls. Call / Text in the header, product page, contact, footer, chat.
+- **`/visit`** (`lib/visit-requests.js`): a REQUEST for a pickup or viewing time. It becomes an unassigned
+  My Day follow-up plus an email to sales; a person confirms. It holds no unit and no order slot.
+- **`/shop` has three tabs** (in stock / coming soon / Vesta, `shelfOf` in `lib/group-units.js`), 24 models
+  a page, `?tab=&page=`. Grids order ready stock first (`readyFirst`). Filter counts are of the
+  tab being looked at (`lib/shop-facets`).
+- **Google rating** is typed by hand in `GOOGLE_RATING` (5.0, 9 reviews, checked 2026-11-30); it does not
+  update. Showing review TEXT needs Places API (New) switched on for the Maps key (not done).
+- **Product page:** rating, warranty and the dead-on-arrival exchange sit above a plain final-sale note.
+  The policy itself is unchanged and checkout still requires the tick.
+- **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
+  the `abandoned_carts_handled` setting; a cart returns only if something new goes into it.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 See `.env.example` for the full annotated list. The site builds and browses with none of them set.

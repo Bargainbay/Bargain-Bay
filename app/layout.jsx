@@ -6,7 +6,7 @@ import GoogleTag from '../components/GoogleTag';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
 import CategoryLinks from '../components/CategoryLinks';
-import { SALES_EMAIL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
+import { SALES_EMAIL, SALES_PHONE_TEL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
 import { SITE_URL, jsonLd } from '../lib/site';
 
 export const metadata = {
@@ -34,6 +34,7 @@ const storeSchema = {
     `Liquidation arm of RS Solutions. Overstock, open-box and lightly-used name-brand appliances — every unit tested & working and backed by a ${WARRANTY_SUMMARY}.`,
   url: SITE_URL,
   email: SALES_EMAIL,
+  telephone: SALES_PHONE_TEL,
   image: `${SITE_URL}/bargain-bay-logo-transparent.png`,
   logo: `${SITE_URL}/bargain-bay-logo-transparent.png`,
   address: {

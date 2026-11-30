@@ -1,4 +1,4 @@
-import { SALES_EMAIL, PICKUP_ADDRESS } from '../lib/constants';
+import { SALES_EMAIL, PICKUP_ADDRESS, SALES_PHONE, callHref } from '../lib/constants';
 import SmsSubscribe from './SmsSubscribe';
 
 export default function Footer() {
@@ -17,6 +17,7 @@ export default function Footer() {
             </p>
             <p style={{ fontSize: 13.5, margin: 0 }}>
               {PICKUP_ADDRESS}<br />
+              Call or text <a href={callHref()} style={{ display: 'inline', padding: 0, color: 'var(--line)' }}>{SALES_PHONE}</a><br />
               <a href={`mailto:${SALES_EMAIL}`} style={{ display: 'inline', padding: 0, color: 'var(--line)' }}>{SALES_EMAIL}</a>
             </p>
           </div>
@@ -42,6 +43,7 @@ export default function Footer() {
             <a href="/policies/privacy">Privacy Policy</a>
             <a href="/policies/terms">Terms of Service</a>
             <a href="/contact">Contact Us</a>
+            <a href="/visit">Book a pickup or viewing</a>
             <a href="/texts">Deals by text</a>
           </div>
         </div>

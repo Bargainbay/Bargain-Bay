@@ -2,7 +2,7 @@ import SmsSubscribe from '../../components/SmsSubscribe';
 import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
-import { groupByModel } from '../../lib/group-units';
+import { groupByModel, readyFirst } from '../../lib/group-units';
 import { bfGroups } from '../../lib/bf-hero';
 import { arrivalUnits } from '../../lib/arrivals';
 import { REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
@@ -24,7 +24,7 @@ function Grid({ units }) {
   if (!units.length) return null;
   return (
     <div className="grid">
-      {groupByModel(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+      {readyFirst(groupByModel(units)).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
     </div>
   );
 }

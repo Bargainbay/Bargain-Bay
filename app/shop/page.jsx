@@ -35,6 +35,8 @@ export default async function ShopPage({ searchParams }) {
       units={enriched}
       initialCollection={sParams?.collection || ''}
       initialQuery={sParams?.q || ''}
+      initialShelf={sParams?.tab || ''}
+      initialPage={Math.max(1, parseInt(sParams?.page, 10) || 1)}
     />
   );
 }

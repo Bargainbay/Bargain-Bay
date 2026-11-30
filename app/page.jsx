@@ -1,4 +1,5 @@
 import SmsSubscribe from '../components/SmsSubscribe';
+import GoogleReviews from '../components/GoogleReviews';
 import { getAvailable } from '../lib/inventory';
 import { newestModels } from '../lib/group-units';
 import { getSession } from '../lib/auth';
@@ -115,6 +116,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <GoogleReviews />
 
       {clearance.length > 0 && (
         <a href="/clearance" className="clearance-banner" aria-label="Shop clearance">

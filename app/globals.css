@@ -2286,3 +2286,52 @@ a.pq-btn { text-decoration: none; }
   .arr .arr-title, .arr .arr-host .arr-title { font-size: clamp(34px, 11vw, 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .arr-track { transition: none; } }
+
+/* ── Reaching us, trust and shop shelves (2026-11-30) ───────────────────────────────────── */
+.hdr-contact { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px !important; white-space: nowrap; }
+@media (max-width: 1100px) { .hdr-contact:not(.hdr-call) .hdr-contact-label { display: none; } }
+@media (max-width: 760px) { .hdr-contact-label { display: none; } }
+
+.nav-more { position: relative; }
+.nav-more-btn { background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.nav-more-list { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 200px; flex-direction: column; gap: 12px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); white-space: nowrap; }
+.nav-more.open .nav-more-list { display: flex; }
+@media (max-width: 760px) {
+  /* The phone menu is already a list: show everything in it. */
+  .nav-more { display: contents; }
+  .nav-more-btn { display: none; }
+  .nav-more-list, .nav-more.open .nav-more-list { display: contents; }
+}
+
+.g-stars { color: #f5a623; letter-spacing: 1px; }
+.g-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 2px; }
+.g-reviews { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.g-reviews-score { display: flex; align-items: center; gap: 14px; font-size: 14.5px; }
+.g-reviews-num { font-family: var(--font-head); font-size: 40px; font-weight: 700; line-height: 1; }
+.g-reviews-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.g-reviews-write { font-size: 13.5px; text-decoration: underline; }
+.prose a.btn { text-decoration: none; }
+
+.trust-box { list-style: none; margin: 12px 0 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; }
+.trust-box li { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; }
+.final-sale-note { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.final-sale-note b { color: var(--ink); }
+.final-sale-note a { color: inherit; text-decoration: underline; }
+
+.contact-row { display: flex; gap: 8px; margin-top: 10px; }
+.contact-row .btn { flex: 1; justify-content: center; text-align: center; }
+.visit-link { display: inline-block; margin-top: 10px; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+
+.visit-form { display: flex; flex-direction: column; gap: 6px; max-width: 440px; }
+.visit-form label { font-size: 13px; font-weight: 600; margin-top: 6px; }
+.visit-form input, .visit-form select, .visit-form textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card); }
+.visit-form button { margin-top: 12px; align-self: flex-start; }
+
+.shop-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid var(--line); margin: 14px 0 10px; scroll-margin-top: 220px; }
+.shop-tab { background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 9px 14px; cursor: pointer; font-family: var(--font-head); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.shop-tab.active { color: var(--charcoal); border-bottom-color: var(--charcoal); }
+.shop-tab-count { font-weight: 500; font-size: 12px; opacity: .75; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 26px 0 6px; }
+.pager-gap { padding: 0 4px; color: var(--muted); }
+@media (max-width: 760px) { .shop-tabs { scroll-margin-top: 130px; } .shop-tab { padding: 8px 9px; font-size: 12.5px; } }
+

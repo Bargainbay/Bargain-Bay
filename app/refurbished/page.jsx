@@ -3,7 +3,7 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { CONDITIONS, money } from '../../lib/constants';
 import ProductCard from '../../components/ProductCard';
-import { groupByModel } from '../../lib/group-units';
+import { groupByModel, readyFirst } from '../../lib/group-units';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +47,7 @@ export default async function RefurbishedPage() {
             {totalSaved > 0 && <> · {money(totalSaved)} in total savings off retail</>}
           </div>
           <div className="grid">
-            {groupByModel(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+            {readyFirst(groupByModel(units)).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
           </div>
         </>
       )}

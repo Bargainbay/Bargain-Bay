@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getCart, onCartChange } from '../lib/cart';
+import { SALES_PHONE } from '../lib/constants';
+import { CallLink, TextLink } from './ContactButtons';
 
 export default function Header({ promo = null, categories = null }) {
   const [count, setCount] = useState(0);
@@ -8,6 +10,7 @@ export default function Header({ promo = null, categories = null }) {
   const [portals, setPortals] = useState({});
   const [open, setOpen] = useState(false);
   const [retail, setRetail] = useState(false);
+  const [more, setMore] = useState(false);
 
   useEffect(() => {
     setCount(getCart().length);
@@ -31,21 +34,34 @@ export default function Header({ promo = null, categories = null }) {
             <img src="/bargain-bay-logo-transparent.png" alt="Bargain Bay" />
             <span className="logo-sub">Liquidation appliances · Durham Region / GTA</span>
           </a>
-          <nav className={'main-nav' + (open ? ' open' : '')} onClick={() => setOpen(false)}>
+          <nav className={'main-nav' + (open ? ' open' : '')} onClick={() => { setOpen(false); setMore(false); }}>
             <a href="/shop">Shop</a>
             <a href="/deals" className="nav-clearance">Deals</a>
-            <a href="/bundles" className="nav-clearance">Packages</a>
             <a href="/clearance" className="nav-clearance">Clearance</a>
             <a href="/like-new" className="nav-likenew">Like New</a>
             <a href="/refurbished" className="nav-refurb">Refurbished</a>
-            <a href="/premium" className="nav-premium">Premium Brands</a>
-            <a href="/vesta">Vesta</a>
-            <a href="/bundle">Bundle &amp; Save</a>
-            <a href="/resellers">Resellers</a>
-            <a href="/track">Track Order</a>
+            <a href="/bundles" className="nav-clearance">Packages</a>
             <a href="/contact">Contact</a>
+            <div className={'nav-more' + (more ? ' open' : '')}>
+              <button type="button" className="nav-more-btn" aria-expanded={more}
+                onClick={(e) => { e.stopPropagation(); setMore((m) => !m); }}>More ▾</button>
+              <div className="nav-more-list">
+                <a href="/premium" className="nav-premium">Premium Brands</a>
+                <a href="/vesta">Vesta</a>
+                <a href="/bundle">Bundle &amp; Save</a>
+                <a href="/visit">Book a visit</a>
+                <a href="/resellers">Resellers</a>
+                <a href="/track">Track Order</a>
+              </div>
+            </div>
           </nav>
           <div className="header-actions">
+            <CallLink className="btn hdr-contact hdr-call" aria-label={`Call ${SALES_PHONE}`}>
+              <span aria-hidden="true">📞</span><span className="hdr-contact-label">{SALES_PHONE}</span>
+            </CallLink>
+            <TextLink className="btn hdr-contact" aria-label={`Text ${SALES_PHONE}`}>
+              <span aria-hidden="true">💬</span><span className="hdr-contact-label">Text</span>
+            </TextLink>
             {/* One click back to wherever they work — nobody should have to type a URL. */}
             {portals.staff && <a href="/admin" className="btn primary" style={{ padding: '7px 12px' }}>← {portals.admin ? 'Admin dashboard' : 'Sales portal'}</a>}
             {portals.staff && (

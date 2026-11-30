@@ -4,7 +4,7 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { money, REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import ProductCard from '../../components/ProductCard';
-import { groupByModel } from '../../lib/group-units';
+import { groupByModel, readyFirst } from '../../lib/group-units';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +46,7 @@ export default async function ClearancePage() {
             {units.length} clearance {units.length === 1 ? 'unit' : 'units'} · {money(totalSaved)} in total savings off retail
           </div>
           <div className="grid">
-            {groupByModel(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+            {readyFirst(groupByModel(units)).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
           </div>
         </>
       )}

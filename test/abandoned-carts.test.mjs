@@ -2,7 +2,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
-import { recordCart, abandonedCarts, raiseAbandonedCartTasks } from '../lib/abandoned-carts.js';
+import { recordCart, abandonedCarts, raiseAbandonedCartTasks, clearAbandonedCarts } from '../lib/abandoned-carts.js';
 import { myDay } from '../lib/crm.js';
 
 const fresh = () => withTestDb();
@@ -122,3 +122,30 @@ test('raising a follow-up never touches consent or sends anything', async () => 
     equal(n.rows[0].n, 0);
   } finally { done(); }
 });
+
+test('a cleared cart leaves the list, closes its follow-up, and returns only for something new', async () => {
+  const { done } = await fresh();
+  try {
+    await unit('A1'); await unit('A2');
+    await recordCart({ token: 'tok-clear-001', skus: ['A1'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await raiseAbandonedCartTasks({ hours: 4 })).raised, 1);
+    const [c] = await abandonedCarts({ hours: 4 });
+
+    const r = await clearAbandonedCarts({ ids: [c.id], by: 'rep@bargainbay.ca' });
+    equal(r.cleared, 1);
+    equal(r.tasksClosed, 1);
+    equal((await abandonedCarts({ hours: 4 })).length, 0);
+
+    // The same shopper reloading the page with the same cart does not bring it back.
+    await recordCart({ token: 'tok-clear-001', skus: ['A1'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await abandonedCarts({ hours: 4 })).length, 0);
+    equal((await raiseAbandonedCartTasks({ hours: 4 })).raised, 0);
+
+    await recordCart({ token: 'tok-clear-001', skus: ['A1', 'A2'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await abandonedCarts({ hours: 4 })).length, 1);
+  } finally { done(); }
+});
+

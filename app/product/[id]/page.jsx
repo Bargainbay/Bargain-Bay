@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
 
 // Slim, serializable shape handed to the client buy panel — only the fields the
 // picker needs, so we don't ship the whole spec blob to the browser.
-const SOON_COPY = 'On its way to our warehouse. It is tested after it arrives, and its condition and price are confirmed then.';
+const SOON_COPY = 'On its way to our warehouse. It is tested after it arrives, and its condition is confirmed then.';
 const explain = (x) => (x.comingSoon
   ? SOON_COPY
   : x.vesta

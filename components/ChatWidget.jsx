@@ -20,7 +20,7 @@ const QUICK_PROMPTS = [
 function parseLine(line, keyBase) {
   const nodes = [];
   const re =
-    /\[([^\]]+)\]\(([^)]+)\)|((?:https?:\/\/|mailto:)[^\s)]+)|(\/(?:product|shop|policies|track|contact|cart)[A-Za-z0-9/_\-?=&.]*)|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+    /\[([^\]]+)\]\(([^)]+)\)|((?:https?:\/\/|mailto:)[^\s)]+)|(\/(?:product|shop|policies|track|contact|visit|cart)[A-Za-z0-9/_\-?=&.]*)|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
   let last = 0;
   let m;
   let i = 0;
@@ -111,12 +111,12 @@ export default function ChatWidget() {
       });
       const data = await res.json().catch(() => ({}));
       const reply =
-        data.reply || "Sorry, I'm having trouble right now. Please email sales@bargainbay.ca and we'll help right away.";
+        data.reply || "Sorry, I'm having trouble right now. Please call or text (647) 943-7714.";
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
     } catch {
       setMessages((m) => [
         ...m,
-        { role: 'assistant', content: "Sorry, I couldn't reach the network. Please try again, or email sales@bargainbay.ca." }
+        { role: 'assistant', content: "Sorry, I couldn't reach the network. Please try again, or call or text (647) 943-7714." }
       ]);
     } finally {
       setLoading(false);
