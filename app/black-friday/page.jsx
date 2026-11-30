@@ -9,9 +9,9 @@ import { money, REFURBISHED_WARRANTY_MONTHS } from '../../lib/constants';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Black Friday Appliance Deals | Bargain Bay',
+  title: 'Cyber Monday Appliance Deals | Bargain Bay',
   description:
-    'Every appliance marked down for Black Friday at Bargain Bay. Tested and working, with a warranty.',
+    'Every appliance marked down for Cyber Monday at Bargain Bay. Tested and working, with a warranty.',
   alternates: { canonical: '/black-friday' }
 };
 
@@ -25,10 +25,10 @@ export default async function BlackFridayPage() {
     <div>
       <section className="clearance-hero">
         <div>
-          <span className="clearance-kicker">Black Friday</span>
-          <h1>Black Friday deals</h1>
+          <span className="clearance-kicker">Cyber Monday</span>
+          <h1>Cyber Monday deals</h1>
           <p>
-            Every appliance on this page is marked down for Black Friday and is tested and working, with a
+            Every appliance on this page is marked down for Cyber Monday and is tested and working, with a
             <b> one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units).
           </p>
         </div>
@@ -36,19 +36,19 @@ export default async function BlackFridayPage() {
 
       <p style={{ margin: '14px 0 0' }}>
         <a href="/marketing/black-friday/flyer/bargain-bay-black-friday-flyer.pdf" style={{ textDecoration: 'underline', fontWeight: 600 }}>
-          View the Black Friday flyer (PDF)
+          View the sale flyer (PDF)
         </a>
       </p>
 
       {units.length === 0 ? (
         <div className="panel" style={{ marginTop: 18, fontSize: 15, color: 'var(--muted)' }}>
-          No Black Friday deals are available right now. See <a href="/clearance" style={{ textDecoration: 'underline' }}>clearance</a>
+          No Cyber Monday deals are available right now. See <a href="/clearance" style={{ textDecoration: 'underline' }}>clearance</a>
           {' '}or <a href="/shop" style={{ textDecoration: 'underline' }}>browse the full catalogue</a>.
         </div>
       ) : (
         <>
           <div className="hint" style={{ margin: '14px 0' }}>
-            {units.length} Black Friday {units.length === 1 ? 'deal' : 'deals'} · {money(totalSaved)} in total savings off retail
+            {units.length} Cyber Monday {units.length === 1 ? 'deal' : 'deals'} · {money(totalSaved)} in total savings off retail
           </div>
           <div className="grid">
             {bfGroups(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}

@@ -18,16 +18,16 @@ export default async function BlackFridayHero({ promo, units }) {
   const onSale = live.reduce((m, s) => m + s.left, 0);
   const endMs = endOfTorontoDayMs(promo.ends);
   return (
-    <section className="bfh" aria-label="Black Friday">
+    <section className="bfh" aria-label="Cyber Monday">
       <div className="bfh-glow" aria-hidden="true" />
       <div className="bfh-bar">
         <div className="bfh-bar-l">
-          <span className="bfh-kicker">{promo.kicker} · now through {dayLabel(promo.ends)}</span>
-          <h1 className="bfh-h1">Black <span className="bfh-gold">Friday</span>{top >= 30 && <span className="bfh-h1-off">Up to <b>{top}% off</b></span>}</h1>
+          <span className="bfh-kicker">Last day · ends {dayLabel(promo.ends)}</span>
+          <h1 className="bfh-h1">Cyber <span className="bfh-gold">Monday</span>{top >= 30 && <span className="bfh-h1-off">Up to <b>{top}% off</b></span>}</h1>
         </div>
         {endMs && (
           <div className="bfh-clock">
-            <span className="bfh-clock-label">Sale ends Cyber Monday</span>
+            <span className="bfh-clock-label">Sale ends tonight</span>
             <BfCountdown endMs={endMs} fallback={`Ends ${dayLabel(promo.ends)}`} />
           </div>
         )}
@@ -38,7 +38,7 @@ export default async function BlackFridayHero({ promo, units }) {
       ) : (
         <div className="bfs-empty">
           <p>Name-brand appliances, every unit tested and backed by a {WARRANTY_SUMMARY}.</p>
-          <a href={promo.cta.href} className="bfh-btn bfh-btn-gold">Shop Black Friday deals</a>
+          <a href={promo.cta.href} className="bfh-btn bfh-btn-gold">Shop Cyber Monday deals</a>
         </div>
       )}
 

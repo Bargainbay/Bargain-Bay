@@ -48,7 +48,7 @@ export default function BfSlides({ slides, start = 0, ctaHref = '/deals' }) {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }}>
-      <div className="bfs" role="region" aria-roledescription="carousel" aria-label="Black Friday deals"
+      <div className="bfs" role="region" aria-roledescription="carousel" aria-label="Cyber Monday deals"
         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="bfs-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (
