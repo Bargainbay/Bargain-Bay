@@ -2305,7 +2305,8 @@ a.pq-btn { text-decoration: none; }
 
 .g-stars { color: #f5a623; letter-spacing: 1px; }
 .g-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 2px; }
-.g-reviews { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.g-reviews-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.g-reviews { margin: 18px 0; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .g-reviews-score { display: flex; align-items: center; gap: 14px; font-size: 14.5px; }
 .g-reviews-num { font-family: var(--font-head); font-size: 40px; font-weight: 700; line-height: 1; }
 .g-reviews-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
@@ -2334,4 +2335,13 @@ a.pq-btn { text-decoration: none; }
 .pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 26px 0 6px; }
 .pager-gap { padding: 0 4px; color: var(--muted); }
 @media (max-width: 760px) { .shop-tabs { scroll-margin-top: 130px; } .shop-tab { padding: 8px 9px; font-size: 12.5px; } }
+.g-stars-off { color: var(--line); }
+.g-review-list { list-style: none; margin: 16px 0 8px; padding: 0 0 6px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.g-review { flex: 0 0 min(300px, 82%); scroll-snap-align: start; border: 1px solid var(--line-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.g-review-who { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.g-review-who img { border-radius: 50%; }
+.g-review-when { font-size: 12px; color: var(--muted); }
+.g-review p { margin: 6px 0 0; line-height: 1.5; white-space: pre-line; max-height: 9em; overflow-y: auto; }
+.prose .g-review-list { padding-left: 0; }
+.g-review-source { font-size: 12px; color: var(--muted); }
 

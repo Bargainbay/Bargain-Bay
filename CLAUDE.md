@@ -399,8 +399,12 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - **`/shop` has three tabs** (in stock / coming soon / Vesta, `shelfOf` in `lib/group-units.js`), 24 models
   a page, `?tab=&page=`. Grids order ready stock first (`readyFirst`). Filter counts are of the
   tab being looked at (`lib/shop-facets`).
-- **Google rating** is typed by hand in `GOOGLE_RATING` (5.0, 9 reviews, checked 2026-11-30); it does not
-  update. Showing review TEXT needs Places API (New) switched on for the Maps key (not done).
+- **Google reviews** (`components/GoogleReviews`, `lib/google-reviews`): up to 5, with the score, read
+  LIVE in the shopper's browser from the Pickering listing "Bargain Bay" (`GOOGLE_RATING.placeId`) once
+  the section scrolls into view. Never stored (Google's terms). Places API (New) is on in Google Cloud
+  project `bargain-bay-sync`. Billable per view, held by a daily quota there; past it the typed score
+  shows. Product pages show only the typed score. The older "Bargain Bay Inc." listing (`REVIEW_URL`,
+  delivery emails) is a different one.
 - **Product page:** rating, warranty and the dead-on-arrival exchange sit above a plain final-sale note.
   The policy itself is unchanged and checkout still requires the tick.
 - **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
