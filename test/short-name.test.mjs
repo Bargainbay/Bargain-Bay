@@ -25,3 +25,7 @@ test('an unknown kind falls back to the first few words, never an empty name', (
   equal(shortName({ category: 'Appliance', title: 'Zephyr Presrv Dual Zone Cellar Thing Deluxe, Black' }), 'Zephyr Presrv Dual Zone Cellar');
   equal(shortName({}), 'Appliance');
 });
+
+test('a decimal width keeps its whole inches, never the digits after the point', () => {
+  equal(shortName({ category: 'Dishwasher', title: 'Forno 28.14 in. Stainless Steel Hood Type Commercial Dishwasher' }), '28" Dishwasher');
+});
