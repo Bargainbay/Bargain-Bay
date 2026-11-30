@@ -29,6 +29,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     { key: 'intake', label: 'Intake', href: '/admin/intake', sales: true },
     // The pictures the site shows: a stock photo per model, our own per unit.
     { key: 'photos', label: 'Photos', href: '/admin/photos', sales: true },
+    // What each unit on sale cost us, beside its price. Every sales login (owner, 2026-11-30).
+    { key: 'unit-costs', label: 'Unit costs', href: '/sales/catalog', sales: true },
     // Ready-to-post Facebook Marketplace listings (title, caption, photos) for every unit on sale.
     { key: 'fb-listings', label: 'Facebook', href: '/admin/fb-listings', sales: true },
     // The daily call list. Opens for a rep, an admin, or a sales associate who is on the list.

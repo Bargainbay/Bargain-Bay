@@ -5495,8 +5495,8 @@ For John Tobias (Business Development Manager, starts 2026-11-09). Plan: three P
 (the Drive toolkit as data), migrations `0053_sales_rep_role` + `0054_leads` (**run Run schema migration after deploy**),
 `test/sales-role.test.mjs`, `test/leads.test.mjs`.
 - **`sales_rep` is its own role** (`SALES_REP_EMAILS` or a `staff_access` grant, "Business development rep" on Staff access).
-  A rep is also `isSales` (shared selling pages open) but never admin. **`canSeeCost(session)` = admin or rep** is the ONE
-  place cost visibility is decided; a plain `sales` associate stays cost-blind. PR 1 shows no cost anywhere yet.
+  A rep is also `isSales` (shared selling pages open) but never admin. **`canSeeCost(session)`** is the ONE place
+  cost visibility is decided. Since 2026-11-30 (owner) it is **every sales login** and admins, plain `sales` included.
 - **A rep sees only their own leads**; the pool and everyone else's are admin's. A duplicate (email / phone / folded company name)
   is blocked and names the owner. First real touch (not a note) stops the 24h clock; 60 days from the last activity returns
   the lead to the pool (nightly, `returnStaleLeads`). **Won is never set by hand** — it will come from a recorded payment (PR 3).
@@ -5645,6 +5645,10 @@ orders, dispatch, intake, Facebook and the rest). `/admin` lands them on `/admin
 **Sales Hub** tab (`components/HubLink.jsx`), and the Hub's header carries a **Sales portal** tab back. The earlier
 `PortalNav`, which gave a rep only the Hub menu on Quotes and Invoices, is removed. The sales dashboard now shows the
 portal menu for any non-admin. Never hide staff tabs from a rep again; cost visibility is still decided only by `canSeeCost`.
+**Unit costs** (same day): all sales logins see cost on typed invoice lines, the quote profit panel and the **Unit costs** tab
+(`/sales/catalog`, `catalogViewer`; a plain associate gets the list only, no holds or other Hub pages). The sales dashboard's
+Profit KPI, the below-floor override, the order editor and the warehouse By vendor costs stay admin-only. Older "sales stay
+cost-blind" wording elsewhere in this file is superseded for those surfaces.
 
 ## Referral partners are ORGANISATIONS with two links (SecondShop, added 2026-11-09)
 Migration `0063_partner_org` (**run Run schema migration after deploy**). Owner: "set up his portal as if it is a SecondShop portal":

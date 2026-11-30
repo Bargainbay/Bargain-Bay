@@ -69,7 +69,7 @@ export default async function QuotesPage({ searchParams }) {
       .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || 0 }));
   } catch { inventory = []; }
 
-  // Live profit is for the owner and the business-development rep only. Nobody else is even sent the services' internal costs.
+  // Live profit is for sales logins and the owner only. Nobody else is even sent the services' internal costs.
   let profit = null;
   if (canSeeCost(session)) {
     const th = Number(await getSetting('low_profit_threshold', LOW_PROFIT_DEFAULT));

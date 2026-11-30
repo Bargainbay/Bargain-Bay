@@ -1,4 +1,9 @@
-import { hubPage, NotAuthorized, repCode } from '../../../lib/sales-page';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { NotAuthorized, repCode } from '../../../lib/sales-page';
+import { getSession } from '../../../lib/auth';
+import { catalogViewer } from '../../../lib/sales-access';
+import AdminNav from '../../../components/AdminNav';
 import { hasDb } from '../../../lib/db';
 import { getAvailable } from '../../../lib/inventory';
 import { SITE_URL } from '../../../lib/site';
@@ -17,13 +22,16 @@ const marginColor = (m) => (m < 0 ? 'var(--red, #c33)' : m < 100 ? '#b7791f' : '
 
 // What the rep can sell, by side. Bargain Bay is the appliances (live units at the prices a customer sees, with a
 // share link and a 48-hour hold); RS Solutions is the service price list (delivery, installation, haul-away, repair,
-// moving…). All shows both. Cost and margin are for the owner and the business-development rep only (canSeeCost),
+// moving…). All shows both. Cost and margin are for sales logins and the owner only (canSeeCost),
 // read here on the server and never sent to anyone else.
 export default async function CatalogPage({ searchParams }) {
   const sp = await searchParams;
-  const g = await hubPage('/sales/catalog');
-  if (g.denied) return <NotAuthorized email={g.email} />;
-  const { viewer, side } = g;
+  const session = await getSession();
+  if (!session) redirect('/login?next=/sales/catalog');
+  const viewer = catalogViewer(session);
+  if (!viewer) return <NotAuthorized email={session.email} />;
+  const s = viewer.hub ? (await cookies()).get('bb_hub_side')?.value : null;
+  const side = s === 'bb' || s === 'rs' ? s : 'all';
   if (!hasDb()) return <div className="panel">Database not configured — set POSTGRES_URL.</div>;
 
   const showUnits = side !== 'rs';
@@ -32,7 +40,7 @@ export default async function CatalogPage({ searchParams }) {
   if (q) units = units.filter((u) => `${u.make} ${u.model} ${u.title} ${u.id} ${u.category}`.toLowerCase().includes(q));
   const shown = units.slice(0, 120);
   const code = repCode(viewer.name, viewer.email);
-  const holds = showUnits ? await listRepHolds(viewer) : [];
+  const holds = showUnits && viewer.hub ? await listRepHolds(viewer) : [];
   const costs = viewer.canSeeCost && shown.length ? await costsForSkus(shown.map((u) => u.id)) : (viewer.canSeeCost ? {} : null);
 
   // A service belongs to a side, or to both. "All" lists every one.
@@ -43,19 +51,21 @@ export default async function CatalogPage({ searchParams }) {
 
   return (
     <div>
-      <SalesNav side={side} name={viewer.name} admin={viewer.admin} />
+      {viewer.hub
+        ? <SalesNav side={side} name={viewer.name} admin={viewer.admin} />
+        : <><AdminNav active="unit-costs" salesOnly /><h1 style={{ color: 'var(--charcoal)', margin: '4px 0 12px' }}>Unit costs</h1></>}
       <form method="get" style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
         <input name="q" defaultValue={sp?.q || ''} placeholder={side === 'rs' ? 'Search services' : 'Search model, brand, category, SKU, service'} aria-label="Search the catalog" style={{ flex: 1 }} />
         <button className="btn" type="submit">Search</button>
       </form>
 
-      {showUnits && <MyHolds holds={holds} isAdmin={viewer.admin} />}
+      {showUnits && viewer.hub && <MyHolds holds={holds} isAdmin={viewer.admin} />}
 
       {showUnits && (
         <div className="panel" style={{ overflowX: 'auto' }}>
           <h2 style={{ marginTop: 0, fontSize: 16 }}>Appliances</h2>
           <table className="admin" style={{ minWidth: 640 }}>
-            <thead><tr><th>Unit</th><th>Condition</th><th>Retail</th><th>Price</th>{costs && <th>Cost</th>}{costs && <th>Margin</th>}<th>Share / hold</th></tr></thead>
+            <thead><tr><th>Unit</th><th>Condition</th><th>Retail</th><th>Price</th>{costs && <th>Cost</th>}{costs && <th>Margin</th>}<th>{viewer.hub ? 'Share / hold' : 'Share'}</th></tr></thead>
             <tbody>
               {shown.map((u) => {
                 const link = `${SITE_URL}/product/${encodeURIComponent(u.id)}?rep=${code}`;
@@ -69,7 +79,7 @@ export default async function CatalogPage({ searchParams }) {
                     <td><b>{money(u.price)}</b></td>
                     {costs && <td>{c == null ? <span className="hint">not on file</span> : money(c)}</td>}
                     {costs && <td style={{ color: m == null ? 'inherit' : marginColor(m) }}>{m == null ? '—' : money(m)}</td>}
-                    <td style={{ whiteSpace: 'nowrap' }}><CopyButton text={link} label="Copy link" /> <HoldButton sku={u.id} /></td>
+                    <td style={{ whiteSpace: 'nowrap' }}><CopyButton text={link} label="Copy link" /> {viewer.hub && <HoldButton sku={u.id} />}</td>
                   </tr>
                 );
               })}

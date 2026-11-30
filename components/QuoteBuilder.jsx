@@ -49,7 +49,7 @@ const fmt = (n) => '$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFract
 // editQuote = { quoteId, number, bundlePct, cashDeal, freeDelivery, addHst, daysValid, memo, leadSource, leadBy }
 // switches the builder into edit-in-place mode: same Q- number, PATCH instead of create.
 // `profit` = { services, threshold } turns on the live profit panel; the page passes it ONLY to a
-// login that may see cost (admin or the business-development rep), and the cost route refuses anyone else.
+// login that may see cost (sales or admin), and the cost route refuses anyone else.
 export default function QuoteBuilder({ inventory = [], customers = [], initial = null, editQuote = null, senders = [], profit = null }) {
   const [name, setName] = useState(initial?.name || '');
   const [email, setEmail] = useState(initial?.email || '');
