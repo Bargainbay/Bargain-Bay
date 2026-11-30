@@ -298,6 +298,9 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   out of email or texts is left out. ON since 2026-11-30: `GOOGLE_STORE_SALES_SHEET_ID` is set, the sheet is shared with
   the service account, the owner accepted the Ads customer data terms and the privacy policy says so ("Measuring our
   ads"). Change what is sent and that paragraph changes with it.
+- **RS Solutions seats** (added 2026-11-30): `lib/google-rs-sales.js`, run by the same cron, reads
+  rssolutions.ca `/api/ops/store-sales` (key `META_LEADS_KEY`, contacts already hashed) into RS's OWN sheet
+  (`GOOGLE_RS_STORE_SALES_SHEET_ID`) for RS Ads 999-600-4611, conversion `Workshop seat paid in person`.
 - **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
   quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
   the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an

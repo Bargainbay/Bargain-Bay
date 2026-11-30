@@ -8,6 +8,7 @@ import { query } from '../lib/db.js';
 import {
   syncStoreSales, storeSaleRows, normalEmail, normalPhone, conversionTime, HEADER
 } from '../lib/google-store-sales.js';
+import { rsRow, syncRsStoreSales } from '../lib/google-rs-sales.js';
 
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const NOW = Date.parse('2026-11-30T20:00:00Z');
@@ -80,4 +81,27 @@ test('spelling rules and the Toronto clock', async () => {
   assert.equal(normalEmail('a.b@example.com'), 'a.b@example.com');
   assert.equal(normalPhone('555'), null);
   assert.equal(conversionTime(new Date('2026-07-01T03:30:00Z')), '2026-06-30 23:30:00-04:00');
+});
+
+suite('lib/google-rs-sales');
+
+const H = 'a'.repeat(64);
+const good = { ref: 'WS-0123456789abcdef', at: '2026-11-29T17:00:00Z', value: 1999, emailHash: H, phoneHash: '' };
+
+test('only well-formed, hashed rows reach the RS sheet', async () => {
+  assert.deepEqual(rsRow(good), ['Workshop seat paid in person', H, '', '2026-11-29 12:00:00-05:00', 1999, 'CAD', good.ref, 'IN_STORE']);
+  for (const bad of [{ emailHash: 'jane@example.com' }, { phoneHash: '+14165550100' }, { emailHash: '' }, { value: 0 }, { at: 'x' }, { ref: '=1' }]) {
+    assert.equal(rsRow({ ...good, ...bad }), null, JSON.stringify(bad));
+  }
+});
+
+test('a failed read writes nothing; unset sheet does nothing', async () => {
+  const writes = [];
+  const write = async (id, values) => writes.push(values);
+  const answer = (status, body) => async () => ({ ok: status < 300, status, json: async () => body });
+  assert.equal((await syncRsStoreSales({ sheetId: '', key: 'k', write, ready: true })).skipped, 'not configured');
+  await assert.rejects(syncRsStoreSales({ sheetId: 'S', key: 'k', write, ready: true, fetchImpl: answer(401, { ok: false }) }), /401/);
+  assert.equal(writes.length, 0);
+  assert.deepEqual(await syncRsStoreSales({ sheetId: 'S', key: 'k', write, ready: true, fetchImpl: answer(200, { ok: true, sales: [good, {}] }) }), { rows: 1, refused: 1 });
+  assert.equal(writes[0].length, 2);
 });
