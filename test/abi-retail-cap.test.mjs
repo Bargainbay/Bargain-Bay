@@ -7,8 +7,10 @@ import { withTestDb } from './db.mjs';
 
 suite('the drop-off floor is capped at retail');
 
-test('cost + 20% above retail lists at retail', () => {
-  equal(consignmentFloor(799, 945), 945);
+test('the floor stops at 90% of retail, never under cost, never over retail', () => {
+  equal(consignmentFloor(799, 945), 850);
+  equal(consignmentFloor(900, 945), 900);     // 90% would be under what we owe
+  equal(consignmentFloor(1000, 945), 945);
   equal(consignmentFloor(850, 1199.99), 1020);
   equal(consignmentFloor(799), 959);          // no retail on record: nothing to cap against
   equal(consignmentFloor(0, 945), 0);
@@ -22,7 +24,7 @@ test('the floor read from the database uses the unit’s retail', async () => {
     await client.query("INSERT INTO products (sku, price, compare_at) VALUES ($1, 803.25, 945)", ['VD-A']);
     await client.query("INSERT INTO consignment_units (sku, vendor, cost) VALUES ($1, 'Abi', 799), ($2, 'Abi', 500)", ['VD-A', 'VD-NOPRODUCT']);
     const floors = await consignmentFloors(['VD-A', 'VD-NOPRODUCT']);
-    equal(floors.get('VD-A').floor, 945);
+    equal(floors.get('VD-A').floor, 850);
     equal(floors.get('VD-NOPRODUCT').floor, 600);
     equal((await consignmentFloors()).size, 2);
   } finally { done(); }

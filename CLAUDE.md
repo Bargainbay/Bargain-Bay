@@ -954,7 +954,7 @@ cannot drift.
   **on sale**, not already paid. The books know it too — see below.
 
 ### Retail beats the drop-off floor (owner, 2026-11-30)
-`consignmentFloor(cost, retail)` is capped at retail (`consignmentFloors` reads `products.compare_at`), and an Abi row whose
+`consignmentFloor(cost, retail)` stops at 90% of retail (`CONSIGNMENT_MAX_FLOOR_PCT`; never under cost, never over retail; `consignmentFloors` reads `products.compare_at`), and an Abi row whose
 condition the list rule does not name is held at retail too. A price a person types (clearance, list-price override) is not capped.
 The tracker's old +20% Abi formula survived on the template row every new row copies; `vendorListRule` now takes `rows: [..]`
 and swaps that buried wrapper for the retail-share rule (`upgradeLegacyUplift`), and never double-wraps a cell.
