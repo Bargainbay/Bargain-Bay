@@ -2,7 +2,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { consignmentFloor, vendorListPrice } from '../lib/constants.js';
 import { upgradeLegacyUplift, hasListRule, wrapPriceFormula } from '../lib/vendor-formula.js';
-import { consignmentFloors } from '../lib/consignment.js';
+import { consignmentFloors, correctConsignmentCost, markConsignmentPaid } from '../lib/consignment.js';
 import { withTestDb } from './db.mjs';
 
 suite('the drop-off floor is capped at retail');
@@ -56,4 +56,20 @@ test('typed values and formulas without the uplift are left alone', () => {
   equal(upgradeLegacyUplift('399', OPTS), null);
   equal(upgradeLegacyUplift(`=${BASE}`, OPTS), null);
   equal(hasListRule(`=${BASE}`, OPTS), false);
+});
+
+suite('correcting a drop-off’s cost');
+
+test('the amount owed follows, unless it has already been paid', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await client.query("INSERT INTO consignment_units (sku, vendor, cost) VALUES ($1, 'Abi', 799)", ['VD-A']);
+    const r = await correctConsignmentCost('VD-A', 600);
+    assert(r.updated); equal(r.was, 799);
+    equal((await consignmentFloors(['VD-A'])).get('VD-A').cost, 600);
+    equal(await correctConsignmentCost('NOT-CONSIGNED', 600), null);
+    await markConsignmentPaid('VD-A', { paidOn: '2026-11-30' });
+    equal((await correctConsignmentCost('VD-A', 500)).updated, false);
+    equal((await consignmentFloors(['VD-A'])).get('VD-A').cost, 600);
+  } finally { done(); }
 });

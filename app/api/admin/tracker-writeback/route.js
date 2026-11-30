@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { loadGrades } from '../../../../lib/grade-pricing';
 import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, sheetsConfigured } from '../../../../lib/sheets';
+import { correctConsignmentCost } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -87,7 +88,9 @@ export async function POST(req) {
     const costRes = [];
     for (const c of costs) {
       if (!c || !c.sku || c.amount == null) continue;
-      costRes.push(await setTrackerCost(String(c.sku), Number(c.amount)));
+      const r = await setTrackerCost(String(c.sku), Number(c.amount));
+      // A drop-off's cost is also what we owe the vendor and what its price floor is worked from.
+      costRes.push({ ...r, consignment: await correctConsignmentCost(String(c.sku), Number(c.amount)) });
     }
     const invoiceRes = invoices.length ? await setTrackerInvoice(invoices, { force: !!b.force }) : null;
     const correctionRes = corrections.length ? await correctTrackerUnit(corrections) : null;
