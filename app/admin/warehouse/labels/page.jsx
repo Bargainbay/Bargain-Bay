@@ -7,7 +7,7 @@ import { canonicalSkus, describeUnits, listAreas, listLocations } from '../../..
 import { describeParts, partsInSpots } from '../../../../lib/parts';
 import { normCode, partScanUrl, spotScanUrl, unitScanUrl } from '../../../../lib/location-codes';
 import PrintButton from '../../../../components/PrintButton';
-import { AUTO_LABEL, autoFitCss } from '../../../../lib/label-fit';
+import { AUTO_LABEL, MAX_IN, MIN_IN, SIZE_PRESETS, autoFitCss, sizeFrom, sizedCss } from '../../../../lib/label-fit';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Labels — Warehouse', robots: { index: false } };
@@ -202,10 +202,17 @@ export default async function LabelsPage({ searchParams }) {
   if (!hasDb()) return <div className="narrow"><div className="panel">Database not configured.</div></div>;
 
   const type = ['spots', 'parts'].includes(sp?.type) ? sp.type : 'units';
-  const href = (patch) => `/admin/warehouse/labels?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp || {}).map(([k, v]) => [k, String(v)])), ...patch })}`;
+  // A typed or preset size travels as w + h, so picking anything else drops them.
+  const href = (patch) => {
+    const kept = Object.entries(sp || {}).filter(([k]) => k !== 'w' && k !== 'h').map(([k, v]) => [k, String(v)]);
+    return `/admin/warehouse/labels?${new URLSearchParams({ ...Object.fromEntries(kept), ...patch })}`;
+  };
+  const size = sizeFrom(sp?.w, sp?.h);
+  const sizePage = size && { page: `${size.w}in ${size.h}in`, margin: '0' };
+  const labelCss = { label: '.lbl-sticker', head: '.sku', small: ['.what', '.cond'] };
 
   if (type === 'units') {
-    const format = UNIT_FORMATS[sp?.format] ? sp.format : 'auto';
+    const format = size ? 'size' : UNIT_FORMATS[sp?.format] ? sp.format : 'auto';
     const small = format === 'small' || format === 'tiny';
     const skus = list(sp?.skus).slice(0, 300);
     let units = [];
@@ -221,16 +228,30 @@ export default async function LabelsPage({ searchParams }) {
     }
     return (
       <div style={{ padding: 16 }}>
-        <style>{`${CSS} ${autoFitCss({ label: '.lbl-sticker', head: '.sku', small: ['.what', '.cond'] })} ${pageRule(UNIT_FORMATS[format])}`}</style>
+        <style>{`${CSS} ${autoFitCss(labelCss)} ${size ? sizedCss(size, labelCss) : ''} ${pageRule(sizePage || UNIT_FORMATS[format])}`}</style>
         <div className="lbl-toolbar">
           <a href="/admin/warehouse" className="btn">← Warehouse</a>
           <PrintButton label={`Print ${units.length} sticker${units.length === 1 ? '' : 's'}`} />
           {Object.entries(UNIT_FORMATS).map(([k, f]) => (
             <a key={k} href={href({ format: k })} className={k === format ? 'is-on' : ''}>{f.label}</a>
           ))}
+          {SIZE_PRESETS.map(([w, h]) => (
+            <a key={`${w}x${h}`} href={href({ w: String(w), h: String(h) })}
+              className={size?.w === w && size?.h === h ? 'is-on' : ''}>{w} × {h} in</a>
+          ))}
         </div>
+        <form method="get" action="/admin/warehouse/labels" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '8px 0' }}>
+          <input type="hidden" name="type" value="units" />
+          <input type="hidden" name="skus" value={skus.join(',')} />
+          <b>Other size:</b>
+          <input type="number" name="w" step="0.01" min={MIN_IN} max={MAX_IN} required defaultValue={size?.w} placeholder="width" aria-label="Label width in inches" style={{ width: 100 }} />
+          <span>×</span>
+          <input type="number" name="h" step="0.01" min={MIN_IN} max={MAX_IN} required defaultValue={size?.h} placeholder="height" aria-label="Label height in inches" style={{ width: 100 }} />
+          <span>inches (width × height)</span>
+          <button type="submit" className="btn small">Use this size</button>
+        </form>
         <p className="hint" style={{ marginTop: 0 }}>
-          In the print dialog, pick your label printer and the label&apos;s paper size, scale 100%. Auto sizes the sticker to that paper.
+          Pick your label&apos;s size above, then in the print dialog pick your label printer and scale 100%. Auto follows the printer&apos;s paper instead.
         </p>
         {err && <div className="error-box">{err}</div>}
         {!units.length && <div className="panel">No SKUs given. Pick units on the Warehouse page and print from there.</div>}
@@ -258,7 +279,7 @@ export default async function LabelsPage({ searchParams }) {
   }
 
   if (type === 'parts') {
-    const format = PART_FORMATS[sp?.format] ? sp.format : 'auto';
+    const format = size ? 'size' : PART_FORMATS[sp?.format] ? sp.format : 'auto';
     const small = format === 'small' || format === 'tiny';
     const ids = list(sp?.ids).map(Number).filter((n) => Number.isFinite(n) && n > 0).slice(0, 300);
     let parts = [];
@@ -271,16 +292,30 @@ export default async function LabelsPage({ searchParams }) {
     }
     return (
       <div style={{ padding: 16 }}>
-        <style>{`${CSS} ${autoFitCss({ label: '.lbl-sticker', head: '.sku', small: ['.what', '.cond'] })} ${pageRule(PART_FORMATS[format])}`}</style>
+        <style>{`${CSS} ${autoFitCss(labelCss)} ${size ? sizedCss(size, labelCss) : ''} ${pageRule(sizePage || PART_FORMATS[format])}`}</style>
         <div className="lbl-toolbar">
           <a href="/admin/parts" className="btn">← Parts</a>
           <PrintButton label={`Print ${parts.length} label${parts.length === 1 ? '' : 's'}`} />
           {Object.entries(PART_FORMATS).map(([k, f]) => (
             <a key={k} href={href({ format: k })} className={k === format ? 'is-on' : ''}>{f.label}</a>
           ))}
+          {SIZE_PRESETS.map(([w, h]) => (
+            <a key={`${w}x${h}`} href={href({ w: String(w), h: String(h) })}
+              className={size?.w === w && size?.h === h ? 'is-on' : ''}>{w} × {h} in</a>
+          ))}
         </div>
+        <form method="get" action="/admin/warehouse/labels" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '8px 0' }}>
+          <input type="hidden" name="type" value="parts" />
+          <input type="hidden" name="ids" value={ids.join(',')} />
+          <b>Other size:</b>
+          <input type="number" name="w" step="0.01" min={MIN_IN} max={MAX_IN} required defaultValue={size?.w} placeholder="width" aria-label="Label width in inches" style={{ width: 100 }} />
+          <span>×</span>
+          <input type="number" name="h" step="0.01" min={MIN_IN} max={MAX_IN} required defaultValue={size?.h} placeholder="height" aria-label="Label height in inches" style={{ width: 100 }} />
+          <span>inches (width × height)</span>
+          <button type="submit" className="btn small">Use this size</button>
+        </form>
         <p className="hint" style={{ marginTop: 0 }}>
-          In the print dialog, pick your label printer and the label&apos;s paper size, scale 100%. Auto sizes the sticker to that paper.
+          Pick your label&apos;s size above, then in the print dialog pick your label printer and scale 100%. Auto follows the printer&apos;s paper instead.
           One label per KIND of part — stick it on the bin, not on every piece.
         </p>
         {err && <div className="error-box">{err}</div>}
