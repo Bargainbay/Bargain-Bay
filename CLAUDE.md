@@ -4718,6 +4718,8 @@ profit and "keep aside for product" (`withNet`, soft-fails to hiding them).
   lists its payments (`spendLines`).
 - Net profit does not take off rep commission, and is only as complete as the cost list, fuel entries and clock-ins;
   the panel says so (`notes`). Sales logins get none of it.
+- **The bank dates a line when it POSTS** (TD gives no send date), so weekend e-transfers show on Monday. Fix by
+  changing the line's date; a changed date sets `expenses.date_set` (migration 0090) and the feed never moves it back.
 
 ## The flat sales plan (added 2026-11-28)
 `lib/flat-commission-rules.js` (no imports), `lib/flat-plan.js` (who is on it), `lib/flat-commission.js`
