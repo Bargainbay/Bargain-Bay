@@ -27,9 +27,10 @@ export default function ProductCard({ unit, count = 1 }) {
           ? <span className="clearance-badge bf-badge">Cyber Monday Deal</span>
           : <span className="clearance-badge">Clearance</span>)
         : off > 0 && <span className="off-badge">{off}% off</span>}
-      {grouped && <span className="count-badge">{count} available</span>}
       <a href={href} className="thumb">
         <img src={unit.image} alt={name} loading="lazy" />
+        {/* Inside the tile, so "bottom-left" means the photo's, not the card's (where the button is). */}
+        {grouped && <span className="count-badge">{count} available</span>}
       </a>
       <div className="card-body">
         <ConditionPill condition={unit.condition} />
