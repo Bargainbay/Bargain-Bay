@@ -1343,8 +1343,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
               title={`Record gas or another cost against ${board.date}`}
               onClick={() => setGassing((v) => !v)}>{gassing ? 'Close' : '⛽ Gas'}</button>
           )}
-          <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}
-            title="Put a driver's stops in the best driving order">
+          <span className="disp-route-controls" title="Put a driver's stops in the best driving order">
             <select value={routeWho} onChange={(e) => { setRouteWho(e.target.value); setRouteFirst(''); }} aria-label="Driver to route">
               <option value="">To assign</option>
               {board.drivers.map((dr) => <option key={dr.id} value={dr.id}>{dr.name}</option>)}

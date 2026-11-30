@@ -2355,4 +2355,7 @@ a.pq-btn { text-decoration: none; }
 .route-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .drv-route-open { display: block; text-align: center; margin-top: 8px; text-decoration: none; }
 @media print { .route-panel { display: none; } }
+.disp-route-controls { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.disp-route-controls select { width: auto; max-width: 230px; }
+.disp-route-controls .btn { white-space: nowrap; }
 
