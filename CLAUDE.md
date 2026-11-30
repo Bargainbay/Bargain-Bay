@@ -246,7 +246,7 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - `lib/reservations.js` — race-safe 30-min SKU holds in Postgres. `unavailableSkus()`, `isUnavailable()`.
 - `lib/stripe.js` — Stripe Checkout (+ `app/api/stripe-webhook`). `lib/sheets.js` — read + writeSold via Google service account.
 - `lib/auth.js` — bcryptjs + jose JWT cookie `bb_session`. `lib/db.js` — lazy `pg` pool (build never needs `POSTGRES_URL`).
-- `lib/constants.js` — `phoneKey`, `torontoToday`, HST 13%, $79 delivery, COLLECTIONS, condition labels, `money()`, `pctOff()`. `lib/specs.js` — `seoDescription()`, spec rows. `lib/site.js` — `SITE_URL`.
+- `lib/constants.js` — `phoneKey`, `torontoToday`, HST 13%, $95 delivery, COLLECTIONS, condition labels, `money()`, `pctOff()`. `lib/specs.js` — `seoDescription()`, spec rows. `lib/site.js` — `SITE_URL`.
 - `app/` — `page.jsx` (home), `shop/`, `product/[id]/`, `cart/`, `checkout/`, `clearance/`, `order/[orderNumber]/` (status timeline), `track/`, `account/ login/ signup/`, `admin/` (ADMIN_EMAILS-gated order board + reservations + `/api/admin/migrate`), `policies/`, `contact/`, `api/*`.
 
 ## Meta / Facebook ads integration (added 2026-06-16)
@@ -295,7 +295,7 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   there are no phone taps to count. Not imported into Ads, so bidding is unchanged.
 
 ## Pricing rules (don't break these)
-- **HST 13%**, $79 delivery / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (re-anchored Jul 2026; fees unchanged).
+- **HST 13%**, delivery from $95 / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (`lib/delivery-zones.js`).
 - **Member/wholesale:** 55% of retail on regular items, and 10% off the clearance
   price on clearance items. Approval-gated (`role=member`, `member_status=approved`).
   **Both are floored at the HIGHER of cost + 10% and $200 clear, and the floor is in
@@ -5525,7 +5525,7 @@ tests `quote-profit`, `sales-phase2`, `sales-api-access`.
 - **An address that cannot be measured is charged Zone A and FLAGGED**, never given an invented distance: the web invoice memo says
   "DELIVERY DISTANCE NOT VERIFIED — charged Zone A; check the address". **With no `GOOGLE_MAPS_SERVER_KEY` every order is in that state**, which
   is why the key matters. Staff correct the fee by hand if the address is farther.
-- **Our shipment is distance-priced; a marketplace seller's own shipment (lane C) stays the flat `DELIVERY_FEE` ($79)** — it does not ship
+- **Our shipment is distance-priced; a marketplace seller's own shipment (lane C) stays the flat `DELIVERY_FEE` ($95 since 2026-11-30; also what the assistant's `price_sale` adds)** — it does not ship
   from Pickering. `createVendorOrdersTx` still receives the flat fee in `feeCents`.
 - `/policies/shipping` reads the same `DELIVERY_ZONES`, so it shows the standard rate sheet; checkout shows the live (catalog) price.
 - **Free local delivery over $5,000 is APPLIED now** (`FREE_DELIVERY_OVER`, `freeDeliveryApplies`): goods after any discount, before tax and

@@ -177,7 +177,7 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     const r = await checkout([w.sku]);
     const o = await orderRow(r.orderNumber);
     await updateOrderStatus(o.id, 'confirmed');
-    equal(dollars(o.vendor_subtotal), 563.2);                    // 500 + the seller's 80% of the $79 delivery fee
+    equal(dollars(o.vendor_subtotal), 576);                      // 500 + the seller's 80% of the $95 delivery fee
     await cancelVendorOrder(w.v.id, (await vo(o.id)).id, { reasonCode: 'out_of_stock' });
     const o2 = await orderRow(r.orderNumber);
     equal(dollars(o2.vendor_subtotal), 0); equal(dollars(o2.vendor_hst), 0);
@@ -185,8 +185,8 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     equal(refund.reason, 'Seller could not fulfil');
     const after = await tbNow();
     equal(after.outOfBalance, 0);
-    // the 500 was never Sales, so the refund must not reduce Sales; the $79 delivery fee we still hold is now ours
-    equal(dollars(acct(after, '4000') - acct(before, '4000')), 79);
+    // the 500 was never Sales, so the refund must not reduce Sales; the $95 delivery fee we still hold is now ours
+    equal(dollars(acct(after, '4000') - acct(before, '4000')), 95);
     const stuck = dollars(acct(after, '2160') - acct(before, '2160'));
     assert(Math.abs(stuck) <= 0.03, `nothing should be left owed to a seller who cancelled (rounding aside), got ${stuck}`);
   });

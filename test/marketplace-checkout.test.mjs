@@ -65,11 +65,11 @@ test('with ordering OPEN: one order, one fee per shipment, vendor orders written
       const o = (await query('SELECT * FROM orders WHERE order_number = $1', [r.orderNumber])).rows[0];
       // goods 600 + 1000 + 1000; delivery = our shipment (Zone A in tests: no distance key) + the Lane C seller's flat fee
       const fee = Number(o.total) - Number(o.subtotal) - Number(o.hst);
-      equal(Number(o.subtotal), 2600); equal(Math.round(fee * 100), 9500 + 7900);
+      equal(Number(o.subtotal), 2600); equal(Math.round(fee * 100), 9500 + 9500);
       equal(o.status, 'pending_payment');
       const vos = (await query('SELECT lane, status, item_cents, lane_c_delivery_cents FROM vendor_orders WHERE order_id = $1 ORDER BY lane', [o.id])).rows;
       equal(vos.map((x) => x.lane).join(), 'A,C'); assert(vos.every((x) => x.status === 'awaiting_payment'), 'clocks not started');
-      equal(Number(vos[1].lane_c_delivery_cents), 6320);
+      equal(Number(vos[1].lane_c_delivery_cents), 7600);
       const items = (await query('SELECT sku, vendor_id FROM order_items WHERE order_id = $1 ORDER BY sku', [o.id])).rows;
       equal(items.filter((i) => i.vendor_id).length, 2);
       equal((await query(`SELECT count(*)::int AS n FROM marketplace_listings WHERE status = 'live' AND vendor_id = $1`, [s.v.id])).rows[0].n, 2);   // still on sale until paid
