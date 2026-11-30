@@ -4,6 +4,7 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { groupByModel } from '../../lib/group-units';
 import { bfGroups } from '../../lib/bf-hero';
+import { arrivalUnits } from '../../lib/arrivals';
 import { REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import { dealsSnapshot } from '../../lib/deals';
 import { describeCoupon, dayLabel, GIVEAWAY } from '../../lib/deals-config';
@@ -71,6 +72,7 @@ export default async function DealsPage() {
       {snap.active.map((d) => {
         const list = d.id === 'halloween' ? clearance
           : d.id === 'blackfriday' ? bfGroups(units).flatMap((g) => g.units)
+          : d.id === 'new-arrivals' ? arrivalUnits(units).slice(0, 24)
             : pick(d.skus);
         const ends = d.coupon?.endsAt || d.to;
         return (

@@ -9,6 +9,8 @@ import HeroVideo from '../components/HeroVideo';
 import Hero3D from '../components/Hero3D';
 import PoppyArt from '../components/PoppyArt';
 import BlackFridayHero from '../components/BlackFridayHero';
+import ArrivalsHero from '../components/ArrivalsHero';
+import { arrivalSlides } from '../lib/arrivals';
 import { dealsSnapshot } from '../lib/deals';
 import { heroFor, dayLabel } from '../lib/deals-config';
 
@@ -47,6 +49,9 @@ export default async function Home() {
   const units = await decorate(await getAvailable({ marketplace: true }), session);
   // Whatever is being promoted today. Any failure means the ordinary hero.
   const promo = heroFor(await dealsSnapshot().catch(() => null));
+  // Null (nothing from the new lot on the site) falls through to the plain promo hero.
+  const arrivals = promo?.scene === 'arrivals'
+    ? arrivalSlides(units, 'Free delivery over $1,500, within 50 km \u00b7 Dec 2\u20138') : null;
   // One card per model — four of the same fridge are one listing, not four tiles.
   const newest = newestModels(units, 12);
   const clearance = units.filter((u) => u.onClearance);
@@ -61,6 +66,8 @@ export default async function Home() {
     <div>
       {promo && promo.scene === 'blackfriday' ? (
         <BlackFridayHero promo={promo} units={units} />
+      ) : arrivals ? (
+        <ArrivalsHero slides={arrivals} cta={promo.cta} />
       ) : promo ? (
         <section className={'hero hero-promo' + (promo.video ? ' hero-has-video' : '') + (promo.scene ? ` hero-scene-${promo.scene}` : '')} style={promo.bg ? { '--hero-bg': `url(${promo.bg})` } : undefined}>
           {promo.video && <HeroVideo src={promo.video} />}

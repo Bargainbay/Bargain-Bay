@@ -4,6 +4,9 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { deliveryFeeForKm, deliveryTotal, freeDeliveryApplies, DELIVERY_ZONES } from '../lib/delivery-zones.js';
 
+// A day outside any delivery promotion, so these do not change with the calendar.
+const ORDINARY = new Date('2026-11-15T15:00:00Z');
+
 suite('delivery zones — the rate sheet');
 
 test('zones and their edges: 50 is Zone A, 50.1 is Zone B, 150 is Zone C', () => {
@@ -55,11 +58,25 @@ suite('delivery zones — free over $5,000');
 
 test('free local delivery: strictly over $5,000, never past 150 km, our shipment only', () => {
   const q = (km) => deliveryFeeForKm(km);
-  equal(freeDeliveryApplies(5000, q(30)), false, 'exactly $5,000 is not over');
-  equal(freeDeliveryApplies(5000.01, q(30)), true);
-  equal(freeDeliveryApplies(6000, q(140)), true, 'Zone C is local');
-  equal(freeDeliveryApplies(6000, q(170)), false, 'past 150 km is not local');
-  equal(freeDeliveryApplies(6000, q(null)), true, 'an unmeasured address is flagged elsewhere, not charged more');
+  equal(freeDeliveryApplies(5000, q(30), ORDINARY), false, 'exactly $5,000 is not over');
+  equal(freeDeliveryApplies(5000.01, q(30), ORDINARY), true);
+  equal(freeDeliveryApplies(6000, q(140), ORDINARY), true, 'Zone C is local');
+  equal(freeDeliveryApplies(6000, q(170), ORDINARY), false, 'past 150 km is not local');
+  equal(freeDeliveryApplies(6000, q(null), ORDINARY), true, 'an unmeasured address is flagged elsewhere, not charged more');
   equal(deliveryTotal([ours], 140, 79, { free: true }).total, 0);
   equal(deliveryTotal([ours, seller(1)], 140, 79, { free: true }).total, 79, 'the seller ships their own');
+});
+
+suite('new arrivals week: free delivery over $1,500 to Zone A');
+const day = (iso) => new Date(`${iso}T17:00:00Z`);   // noon Toronto
+const q = (km) => deliveryFeeForKm(km);
+test('only on Dec 2 to 8, only Zone A, only over $1,500', () => {
+  equal(freeDeliveryApplies(1500.01, q(30), day('2026-12-02')), true);
+  equal(freeDeliveryApplies(1500.01, q(30), day('2026-12-08')), true);
+  equal(freeDeliveryApplies(1500, q(30), day('2026-12-02')), false, 'exactly $1,500 is not over');
+  equal(freeDeliveryApplies(2000, q(30), day('2026-12-01')), false);
+  equal(freeDeliveryApplies(2000, q(30), day('2026-12-09')), false);
+  equal(freeDeliveryApplies(2000, q(80), day('2026-12-03')), false, 'Zone B pays');
+  equal(freeDeliveryApplies(6000, q(80), day('2026-12-03')), true, 'the ordinary rule still holds');
+  equal(freeDeliveryApplies(2000, q(30), new Date('2026-12-09T04:30:00Z')), true, '11:30pm on the 8th in Toronto');
 });

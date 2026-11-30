@@ -2235,3 +2235,45 @@ a.pq-btn { text-decoration: none; }
 /* Stock listed before it arrives (lib/coming-soon.js). */
 .clearance-badge.soon-badge { background: #1d4ed8; color: #fff; }
 .soon-box { border: 1px solid #1d4ed8; background: #eff6ff; color: #1e3a8a; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+
+/* ── New arrivals hero: three banners taking turns (2026-11-30) ─────────────────────────── */
+.arr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.arr-hero { margin: 18px 0; }
+.arr { position: relative; overflow: hidden; border-radius: 18px; }
+.arr-track { display: flex; transition: transform .6s ease; }
+.arr-slide { flex: 0 0 100%; min-width: 0; display: flex; align-items: stretch; min-height: 430px; font-family: var(--arr-sans), var(--font-head); }
+.arr-copy { flex: 0 0 52%; min-width: 0; padding: 38px 0 62px 42px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.arr-kicker { font-size: 13px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; }
+.arr .arr-title { font-family: inherit; text-transform: none; letter-spacing: -2px; font-weight: 900; font-size: clamp(40px, 6.2vw, 76px); line-height: .98; margin: 12px 0 0; color: inherit; }
+.arr-title em { font-style: normal; }
+.arr-sub { font-size: 17px; font-weight: 600; margin: 14px 0 0; }
+.arr-perk { font-size: 14px; font-weight: 800; margin: 14px 0 0; border: 2px solid currentColor; border-radius: 10px; padding: 8px 13px; }
+.arr-btn { margin-top: 18px; display: inline-block; border-radius: 10px; padding: 13px 24px; font-weight: 800; text-decoration: none; }
+.arr-shelf { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: #fff; margin: 22px 22px 62px 8px; border-radius: 14px; padding: 18px 12px; }
+.arr-shelf img { flex: 1 1 0; min-width: 0; width: 0; height: 100%; max-height: 270px; object-fit: contain; mix-blend-mode: multiply; }
+
+.arr-less { background: #fff; color: #111; border: 1px solid #e3e0d8; border-radius: 18px; }
+.arr-less .arr-kicker, .arr-less .arr-title em { color: #e0301e; }
+.arr-less .arr-btn { background: #111; color: #fff; }
+.arr-optional { background: #0c0c0c; color: #fff; }
+.arr-optional .arr-title { text-transform: uppercase; }
+.arr-optional .arr-kicker, .arr-optional .arr-title em, .arr-optional .arr-perk { color: #d7ff3e; }
+.arr-optional .arr-btn { background: #d7ff3e; color: #0c0c0c; }
+.arr-host { background: #4a0f1c; color: #f7ead2; }
+.arr .arr-host .arr-title { font-family: var(--arr-serif), Georgia, serif; font-weight: 700; letter-spacing: -.5px; font-size: clamp(36px, 5.2vw, 62px); line-height: 1.08; }
+.arr-host .arr-title em { font-style: italic; color: #f0c46b; }
+.arr-host .arr-kicker, .arr-host .arr-perk { color: #f0c46b; }
+.arr-host .arr-btn { background: #f0c46b; color: #3a0b15; }
+
+.arr-nav { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; color: #111; }
+.arr-nav-optional, .arr-nav-host { color: #fff; }
+.arr-nav button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 26px; line-height: 1; padding: 4px 10px; }
+.arr-nav .arr-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 2px solid currentColor; }
+.arr-nav .arr-dot.on { background: currentColor; }
+@media (max-width: 760px) {
+  .arr-slide { flex-direction: column; }
+  .arr-copy { flex: 0 0 auto; padding: 26px 22px 0; }
+  .arr-shelf { flex: 0 0 190px; margin: 18px 16px 60px; padding: 12px 8px; }
+  .arr .arr-title, .arr .arr-host .arr-title { font-size: clamp(34px, 11vw, 52px); }
+}
+@media (prefers-reduced-motion: reduce) { .arr-track { transition: none; } }
