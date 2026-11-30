@@ -8,6 +8,7 @@ import { startSharing, stopSharing, markNow, geoSupported } from '../lib/driver-
 import DriverFinish from './DriverFinish';
 import DriverPhotos from './DriverPhotos';
 import DriverShift from './DriverShift';
+import DriverRouteMap from './DriverRouteMap';
 import ReviewQr from './ReviewQr';
 import OrderNotes from './OrderNotes';
 import { LoadItem, LoadSheet, PhotoViewer, loadCount } from './DriverLoad';
@@ -394,6 +395,9 @@ export default function DriverStops({ initial, driverName }) {
           📦 Load checklist · {toLoad.loaded === toLoad.total ? `all ${toLoad.total} loaded ✓` : `${toLoad.loaded} of ${toLoad.total} loaded`}
         </button>
       )}
+
+      {/* The whole run at a glance, so a stop that is on the way is seen before it is driven past. */}
+      <DriverRouteMap date={date} stops={stops} online={online} />
 
       {stops.length === 0 && (
         <div className="drv-card"><p className="hint" style={{ margin: 0 }}>

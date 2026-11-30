@@ -411,6 +411,20 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
   the `abandoned_carts_handled` setting; a cart returns only if something new goes into it.
 
+## Route map and Optimize route (added 2026-11-30)
+- **A map is always on the dispatch Board and at the top of the driver app** (`components/RouteMap.jsx`,
+  `DayRouteMap`, `DriverRouteMap`; data `lib/route-map.js`, `GET /api/admin/dispatch?view=route_map` and
+  `/api/driver/route`, which shows a driver only their own stops). Unassigned stops show as "?" pins on the
+  board. Pins carry the numbers on the cards. The road line comes from the Routes API with
+  `GOOGLE_MAPS_SERVER_KEY` (`lib/route-geometry.js`), cached per run in the `route_geo_cache` setting.
+- **Optimize route** (`routeDay`; a button on every driver column): finished stops keep their numbers, the
+  stop the van is at stays next, the rest is ordered from there (else the last finished stop, else the base:
+  CDA's depot for a CDA run, otherwise the warehouse). A second crew member gets the run they ride on.
+  Windows are constraints, not tiers (`lib/route-order.js`): late costs far more than driving, and a window
+  that cannot be met is named. `dryRun: true` on the API works it out without saving. The old version put
+  any window starting after 10:00 last, started in Kitchener by default and ordered the empty "To assign"
+  column unless a driver was picked.
+
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 See `.env.example` for the full annotated list. The site builds and browses with none of them set.
 - `POSTGRES_URL` — accounts/orders/reservations/admin (Neon).

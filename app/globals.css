@@ -2345,3 +2345,14 @@ a.pq-btn { text-decoration: none; }
 .prose .g-review-list { padding-left: 0; }
 .g-review-source { font-size: 12px; color: var(--muted); }
 
+/* ── Route map (dispatch board and driver app) ─────────────────────────────────────────── */
+.route-panel { margin: 12px 0 16px; }
+.route-map { width: 100%; border-radius: 12px; border: 1px solid var(--line-soft); overflow: hidden; background: #eef1f4; }
+.route-map-off { display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+.route-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.route-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: 13px; cursor: pointer; }
+.route-chip.active { border-color: var(--charcoal); box-shadow: 0 0 0 1px var(--charcoal); }
+.route-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.drv-route-open { display: block; text-align: center; margin-top: 8px; text-decoration: none; }
+@media print { .route-panel { display: none; } }
+
