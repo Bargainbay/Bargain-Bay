@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { openBankSignIn, plaidPost as post } from './plaid-link';
 
 // Bank feed panel on the Financial dashboard. Three states, same shape as the
 // QuickBooks panel beside it:
@@ -8,29 +9,6 @@ import { useRouter } from 'next/navigation';
 //   - keys, no bank → "Connect a bank account" (opens Plaid Link)
 //   - connected    → each institution, when it last pulled, sync / disconnect
 //
-// Plaid Link is loaded from Plaid's CDN on demand rather than in the app shell:
-// it's a third-party script that only this panel needs, and only when an admin
-// is actually linking a bank.
-const LINK_JS = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js';
-
-function loadLink() {
-  return new Promise((resolve, reject) => {
-    if (typeof window === 'undefined') return reject(new Error('no window'));
-    if (window.Plaid) return resolve(window.Plaid);
-    const existing = document.querySelector(`script[src="${LINK_JS}"]`);
-    if (existing) {
-      existing.addEventListener('load', () => resolve(window.Plaid));
-      existing.addEventListener('error', () => reject(new Error('Could not load Plaid.')));
-      return;
-    }
-    const el = document.createElement('script');
-    el.src = LINK_JS;
-    el.onload = () => resolve(window.Plaid);
-    el.onerror = () => reject(new Error('Could not load Plaid.'));
-    document.head.appendChild(el);
-  });
-}
-
 export default function PlaidPanel({ status }) {
   const router = useRouter();
   const { configured, connected, institutions = [], lastSync, env } = status || {};
@@ -39,15 +17,6 @@ export default function PlaidPanel({ status }) {
   const [err, setErr] = useState('');
   // Account balances, read from Plaid once the panel is on screen.
   const [bal, setBal] = useState(null); // null = loading, { accounts, errors }
-
-  async function post(body) {
-    const res = await fetch('/api/admin/plaid', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error || 'That failed.');
-    return d;
-  }
 
   useEffect(() => {
     if (!connected) return undefined;
@@ -60,31 +29,25 @@ export default function PlaidPanel({ status }) {
   }, [connected, lastSync]);
 
   // itemId set = re-authenticating a connection whose bank login expired.
-  async function link(itemId = null) {
+  function link(itemId = null) {
     setBusy('link'); setErr(''); setMsg('');
-    try {
-      const [{ linkToken }, Plaid] = await Promise.all([post({ action: 'link_token', itemId }), loadLink()]);
-      const handler = Plaid.create({
-        token: linkToken,
-        onSuccess: async (publicToken) => {
-          setBusy('exchange');
-          try {
-            const d = await post({ action: 'exchange', publicToken });
-            const n = (d.sync?.added || 0);
-            setMsg(`Connected ${d.institution}. ${n} transaction${n === 1 ? '' : 's'} pulled in — set the HST on them below.`);
-            router.refresh();
-          } catch (e) { setErr(e.message); } finally { setBusy(''); }
-        },
-        onExit: (e) => {
-          setBusy('');
-          // A plain close isn't an error; a real failure is.
-          if (e && e.error_code) setErr(e.display_message || e.error_message || 'Bank connection cancelled.');
+    openBankSignIn({
+      itemId,
+      onWorking: () => setBusy('exchange'),
+      onDone: (d) => {
+        if (itemId) {
+          const n = d.added || 0;
+          setMsg(`Signed in to ${d.institution} again. ${n} new transaction${n === 1 ? '' : 's'} pulled in.`);
+          if (d.errors && d.errors.length) setErr(d.errors.join(' · '));
+        } else {
+          const n = d.sync?.added || 0;
+          setMsg(`Connected ${d.institution}. ${n} transaction${n === 1 ? '' : 's'} pulled in — set the HST on them below.`);
         }
-      });
-      handler.open();
-    } catch (e) {
-      setErr(e.message); setBusy('');
-    }
+        setBusy(''); router.refresh();
+      },
+      onError: (m) => { setErr(m); setBusy(''); },
+      onClose: () => setBusy('')
+    });
   }
 
   async function act(body, label) {

@@ -78,7 +78,7 @@ export default async function FinancialDashboardPage({ searchParams }) {
     <DashboardShell active="financial">
       <FinFoldBar />
       {bankroll
-        ? <Bankroll initial={bankroll} />
+        ? <Bankroll initial={bankroll} canLink={admin} />
         : <div className="panel"><b>Bankroll</b> could not load. If this is the first time, press <b>Run schema migration</b> on the admin page, then reload.</div>}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, margin: '18px 0 14px' }}>

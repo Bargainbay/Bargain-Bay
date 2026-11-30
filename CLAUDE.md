@@ -1984,6 +1984,12 @@ make visible.
 - **Invoices section** on the portal (`listClientInvoices`): invoices raised from that client's stops, balance owing, due, overdue.
 - Staff copy the link with **Copy client link** on the client row; an RS invoice page also links to it.
 
+### When the bank asks for a sign-in again (added 2026-11-30)
+`ITEM_LOGIN_REQUIRED` sets `needsReauth` on the item; the balance card at the top of `/admin/financial` shows **Sign in again** (admin only,
+`components/plaid-link.js`, shared with the bank feed panel). Plaid's update mode keeps the same token, so success posts `reconnected`
+(clear the flag, pull) and **never exchanges a token or resets the cursor** - a reset re-reads history in "details only" mode and the missed
+lines would not become expenses. A newly linked bank starts at `DETAILS_V` for the same reason.
+
 ## Dispatch — deliveries & service calls (added 2026-08-25)
 The daily run sheet used to be built by hand because the work comes from several
 client companies through several channels (email, spreadsheet, phone) and no one
