@@ -3,7 +3,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
 import { bestOrder, scoreOrder } from '../lib/route-order.js';
-import { routeDay } from '../lib/route-plan.js';
+import { routeDay, planRoute, departureTime } from '../lib/route-plan.js';
 import { runGeometry } from '../lib/route-geometry.js';
 import { storedPosition } from '../lib/route-map.js';
 import { decodePolyline } from '../lib/polyline.js';
@@ -77,12 +77,18 @@ test('optimizing a day keeps finished stops, keeps the current one next, and fin
     await query(`UPDATE jobs SET status = 'done' WHERE id = $1`, [finished.id]);
     await query(`UPDATE jobs SET status = 'arrived' WHERE id = $1`, [here.id]);
 
+    // Heading home is the last thing, however close home happens to be.
+    const home = await stop('Home', 'Toronto');
+    await query(`UPDATE jobs SET type = 'return_to_base' WHERE id = $1`, [home.id]);
+    await assignJob(home.id, { driverId: a, driver2Id: b, jobDate: '2030-01-07' });
+    await query('UPDATE jobs SET seq = 6 WHERE id = $1', [home.id]);
+
     const plan = await routeDay('2030-01-07', b);          // asked for by the second man
     equal(plan.driverId, a);
-    equal(plan.order.join(), [here.id, near.id, mid.id, far.id].join());
+    equal(plan.order.join(), [here.id, near.id, mid.id, far.id, home.id].join());
     const { rows } = await query('SELECT id, seq FROM jobs ORDER BY seq');
-    equal(rows.map((r) => r.id).join(), [finished.id, here.id, near.id, mid.id, far.id].join());
-    equal(rows.map((r) => r.seq).join(), '1,2,3,4,5');
+    equal(rows.map((r) => r.id).join(), [finished.id, here.id, near.id, mid.id, far.id, home.id].join());
+    equal(rows.map((r) => r.seq).join(), '1,2,3,4,5,6');
   } finally {
     if (key !== undefined) process.env.GOOGLE_MAPS_SERVER_KEY = key;
     done();
@@ -134,5 +140,41 @@ test('an empty or impossible stored position is ignored, and a stop saved withou
     equal(rows[0].lat, null);
     equal(rows[0].lng, null);
   } finally { done(); }
+});
+
+test('departure time is only ever a moment still to come, on Toronto clocks', () => {
+  const now = new Date('2030-01-07T15:00:00Z');
+  equal(departureTime('2030-01-07', { today: '2030-01-07', now }), null);
+  equal(departureTime('2030-01-07', { today: '2030-01-07', now, afterMinutes: 25 }), '2030-01-07T15:25:00.000Z');
+  equal(departureTime('2030-01-09', { today: '2030-01-07', now }), '2030-01-09T14:00:00.000Z');
+  equal(departureTime('2030-07-09', { today: '2030-01-07', now }), '2030-07-09T13:00:00.000Z');
+  equal(departureTime('2030-01-01', { today: '2030-01-07', now }), null);
+});
+
+test('drive times ask for traffic, and fall back to plain times rather than guessing', async () => {
+  const real = globalThis.fetch;
+  const key = process.env.GOOGLE_MAPS_SERVER_KEY;
+  process.env.GOOGLE_MAPS_SERVER_KEY = 'k';
+  const asked = [];
+  let refuseTraffic = false;
+  globalThis.fetch = async (_u, init) => {
+    const body = JSON.parse(init.body);
+    asked.push(body.routingPreference || 'plain');
+    if (refuseTraffic && body.routingPreference) return { ok: false };
+    const rows = body.origins.flatMap((_, i) => body.destinations.map((__, j) => ({ originIndex: i, destinationIndex: j, duration: '600s', distanceMeters: 5000, condition: 'ROUTE_EXISTS' })));
+    return { ok: true, json: async () => rows };
+  };
+  try {
+    const stops = [{ id: 1, address: '1 A St', city: 'Ajax' }];
+    equal((await planRoute(stops, 'warehouse')).traffic, true);
+    refuseTraffic = true;
+    const p = await planRoute(stops, 'warehouse');
+    equal(p.traffic, false);
+    equal(p.source, 'google');
+    equal(asked.join(), 'TRAFFIC_AWARE,TRAFFIC_AWARE,plain');
+  } finally {
+    globalThis.fetch = real;
+    if (key === undefined) delete process.env.GOOGLE_MAPS_SERVER_KEY; else process.env.GOOGLE_MAPS_SERVER_KEY = key;
+  }
 });
 

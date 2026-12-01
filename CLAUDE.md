@@ -414,12 +414,18 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 ## Route map and Optimize route (added 2026-11-30)
 - **A map is always on the dispatch Board and at the top of the driver app** (`components/RouteMap.jsx`,
   `DayRouteMap`, `DriverRouteMap`; data `lib/route-map.js`, `GET /api/admin/dispatch?view=route_map` and
-  `/api/driver/route`, which shows a driver only their own stops). Unassigned stops show as "?" pins on the
+  `/api/driver/route`, which shows a driver only their own stops). Drivers ALSO see where the other
+  drivers and tracked vans are (`/api/driver/live`, `crewPositions`: name, position and age only, last
+  12h; owner 2026-11-30), and their location chip says so. Keep it saying so. Unassigned stops show as "?" pins on the
   board. Pins carry the numbers on the cards. The road line comes from the Routes API with
   `GOOGLE_MAPS_SERVER_KEY` (`lib/route-geometry.js`), cached per run in the `route_geo_cache` setting.
 - **Optimize route** (`routeDay`; a button on every driver column): finished stops keep their numbers, the
   stop the van is at stays next, the rest is ordered from there (else the last finished stop, else the base:
-  CDA's depot for a CDA run, otherwise the warehouse). A second crew member gets the run they ride on.
+  CDA's depot for a CDA run, otherwise the warehouse). A second crew member gets the run they ride on. "Return to base" stays last and a load-at-base stop
+  first. At most 24 stops are ordered (the rest follow). It runs ONLY when pressed, and ignores a
+  transfer's pickup end. Drive times use traffic (`TRAFFIC_AWARE`: live today, forecast for 9am on a
+  later day; plain times if that fails) and both maps draw Google's traffic layer. The traffic matrix
+  is a dearer Google SKU, billed per stop PAIR on each press.
   Windows are constraints, not tiers (`lib/route-order.js`): late costs far more than driving, and a window
   that cannot be met is named. `dryRun: true` on the API works it out without saving. The old version put
   any window starting after 10:00 last, started in Kitchener by default and ordered the empty "To assign"

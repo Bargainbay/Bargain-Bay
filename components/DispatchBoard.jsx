@@ -967,8 +967,10 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
       setRouteMsg(driverId ? 'No open stops to order for that driver on this day.' : 'Nothing open under "To assign". Choose a driver first.');
     } else {
       setRouteMsg(`${who ? `${who}'s route` : 'Unassigned stops'}: ${p.order.map((id, i) => `${i + 1}. ${p.names?.[id] || id}`).join(' → ')}. `
-        + `${p.totalKm} km, about ${p.totalMin} min driving from ${p.startedFrom || p.base.name}${p.source === 'approx' ? ' (rough, city to city)' : ''}.`
+        + `${p.totalKm} km, about ${p.totalMin} min driving from ${p.startedFrom || p.base.name}`
+        + `${p.source === 'approx' ? ' (rough, city to city)' : p.traffic ? (board.date === torontoToday() ? ' with current traffic' : ' with expected traffic') : ' (traffic not available)'}.`
         + (p.late?.length ? ` Will miss the window for: ${p.late.map((l) => `${p.names?.[l.id] || l.id} (${l.minutes} min late)`).join(', ')}.` : '')
+        + (p.beyond?.length ? ` Too many stops to order at once: ${p.beyond.length} were left at the end.` : '')
         + (p.unplaced?.length ? ` Check the address, put last: ${p.unplaced.map((id) => p.names?.[id] || id).join(', ')}.` : ''));
     }
     await refresh();

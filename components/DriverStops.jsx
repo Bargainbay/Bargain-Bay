@@ -378,7 +378,7 @@ export default function DriverStops({ initial, driverName }) {
                 phone&apos;s settings if they&apos;ve asked you to.</>
             : geo.state === 'starting' || geo.state === 'searching'
               ? <>📍 Finding your location…</>
-              : <>📍 The office can see where you are while this app is open.</>}
+              : <>📍 The office and the other drivers can see where you are while this app is open.</>}
         </div>
       )}
       {err && <div className="error-box">{err}</div>}
@@ -397,7 +397,7 @@ export default function DriverStops({ initial, driverName }) {
       )}
 
       {/* The whole run at a glance, so a stop that is on the way is seen before it is driven past. */}
-      <DriverRouteMap date={date} stops={stops} online={online} />
+      <DriverRouteMap date={date} stops={stops} online={online} isToday={viewingToday} />
 
       {stops.length === 0 && (
         <div className="drv-card"><p className="hint" style={{ margin: 0 }}>

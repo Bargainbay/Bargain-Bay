@@ -40,7 +40,7 @@ function infoBox(stop, runName) {
 
 // `runs` from /api/.../route; `labels` { jobId: "3" } so pins match the numbers on the cards;
 // `live` [{ id, name, lat, lng, fresh }]; `showMe` draws this phone's own position.
-export default function RouteMap({ runs = [], labels = {}, live = [], only = null, showMe = false, height = 360 }) {
+export default function RouteMap({ runs = [], labels = {}, live = [], only = null, showMe = false, focus = null, height = 360 }) {
   const box = useRef(null);
   const map = useRef(null);
   const info = useRef(null);
@@ -61,6 +61,8 @@ export default function RouteMap({ runs = [], labels = {}, live = [], only = nul
         mapTypeControl: false, streetViewControl: false, fullscreenControl: true, gestureHandling: 'cooperative'
       });
       info.current = new g.InfoWindow();
+      // Live road traffic, drawn by Google over the map.
+      new g.TrafficLayer({ map: map.current });
       setReady(true);
     }).catch(() => { if (!dead) setFailed(true); });
     return () => { dead = true; };
@@ -118,7 +120,22 @@ export default function RouteMap({ runs = [], labels = {}, live = [], only = nul
       label: { text: String(p.name || '?').slice(0, 2), color: p.fresh ? '#fff' : '#555', fontSize: '10px', fontWeight: '700' },
       icon: { path: 'M -12,-9 L 12,-9 L 12,9 L -12,9 Z', fillColor: p.fresh ? '#0E223B' : '#fff', fillOpacity: 1, strokeColor: p.fresh ? '#fff' : GREY, strokeWeight: 2 }
     }));
-  }, [ready, live]);
+    // Nothing else on the map: frame the people instead, once.
+    if (!framed.current && !runs.some((r) => r.stops.some((s) => s.at)) && people.current.length) {
+      const b = new g.LatLngBounds();
+      people.current.forEach((m) => b.extend(m.getPosition()));
+      map.current.fitBounds(b, 48);
+      if (map.current.getZoom() > 13) map.current.setZoom(13);
+      framed.current = 'people';
+    }
+  }, [ready, live, runs]);
+
+  // "Show me where they are": somebody's name was tapped.
+  useEffect(() => {
+    if (!ready || !focus) return;
+    map.current.panTo({ lat: focus.lat, lng: focus.lng });
+    map.current.setZoom(14);
+  }, [ready, focus]);
 
   useEffect(() => {
     if (!ready || !showMe || !navigator.geolocation) return undefined;
