@@ -10,6 +10,7 @@ import { isFinalSale, DOA_REPORT_HOURS } from '../lib/return-rules';
 import { CallLink, TextLink } from './ContactButtons';
 import { GoogleRatingLine } from './GoogleReviews';
 import { PREORDER_TERMS } from '../lib/coming-soon-rules';
+import DeliveryCheck from './DeliveryCheck';
 
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -162,6 +163,7 @@ export default function ProductBuyPanel({ units, initialId }) {
         <div style={{ maxWidth: 360, marginTop: 14 }}>
           {buy}
           {!sel.sold && !sel.comingSoon && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
+          {!sel.sold && !sel.vesta && !sel.vendor && <DeliveryCheck key={sel.id} price={sel.price} />}
           <div className="contact-row">
             <CallLink className="btn">📞 Call us</CallLink>
             <TextLink className="btn" body={`Hi, I'm interested in the ${name} (${publicSku(sel.id)}): https://bargainbay.ca${productPath(sel.id)}`}>💬 Text about this</TextLink>

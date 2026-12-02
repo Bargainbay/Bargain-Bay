@@ -23,7 +23,9 @@ export async function POST(req) {
   const address = String(body.address || '').trim().slice(0, 200);
   const city = String(body.city || '').trim().slice(0, 100);
   const postal = String(body.postal || '').trim().slice(0, 12);
-  if (!address || !city) return NextResponse.json({ ok: false, error: 'Address and city are needed.' }, { status: 400 });
-  const q = await quoteDelivery({ address, city, postal });
+  // The product page asks with a postal code alone (an estimate); checkout sends the whole address.
+  const postalOnly = !address && !city && /^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postal);
+  if (!postalOnly && (!address || !city)) return NextResponse.json({ ok: false, error: 'Address and city are needed.' }, { status: 400 });
+  const q = await quoteDelivery(postalOnly ? { address: postal, city: 'Ontario', postal: '' } : { address, city, postal });
   return NextResponse.json({ ok: true, ...q });
 }

@@ -6174,3 +6174,19 @@ meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the we
 - Merchant Center (account 5585026654, bargain.bay.save@gmail.com) fetches `/api/merchant-feed` daily ("PRODUCTS SOURCE 2").
   `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is fetched daily too (local inventory source, connected
   2026-12-02 after removing the old Shopify data provider). Free local listings still needs Google's inventory verification.
+
+  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is built; connecting it in Merchant Center is a separate step.
+
+## Shop growth features (added 2026-12-02)
+- **Width filter** ("Fits up to N in. wide", /shop, `?width=`): `lib/widths.js`. A width is only one somebody STATED: title,
+  `data/model-specs.json`, `data/specs.json` (looked up per model, source kept). Never read off a model number. Units with
+  none are left out of the filter and counted on screen. New models go in `data/model-specs.json`.
+- **Arrival alerts** ("Alert me", /shop, product and local pages): `lib/stock-alerts.js`, `/api/cron/stock-alerts` (hourly,
+  9am-8pm Toronto). New = a SKU not seen when they asked. One message per contact per 20h, 6 months, unsubscribe/STOP wins,
+  nothing sent or marked outside production. Texts go from the marketing number.
+- **Delivery cost by postal code** on product pages: `components/DeliveryCheck.jsx` -> `/api/delivery-quote` (postal alone).
+- **Local pages** `/appliances/<town>` (`lib/local-areas.js`; give each true, specific text) and **guides** `/guides`
+  (`lib/guides.js`; no rule lives only there).
+- **Review follow-up**: one email 3-10 days after delivery, `lib/review-reminders.js`, `/api/cron/review-reminders`.
+  **OFF until `REVIEW_REMINDERS=on`.** Everyone is asked alike (no review gating).
+- Migration `0091_stock_alerts` (also created at runtime by `lib/growth-schema.js`).

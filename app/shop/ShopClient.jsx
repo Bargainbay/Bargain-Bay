@@ -5,6 +5,8 @@ import { COLLECTIONS, collectionFilter } from '../../lib/constants';
 import { PRICE_BANDS, filterUnits, facet } from '../../lib/shop-facets';
 import { groupByModel, shelfOf, SHELVES } from '../../lib/group-units';
 import { pageList } from '../../lib/paging';
+import { WIDTH_OPTIONS, fitsWidth } from '../../lib/widths';
+import StockAlertForm from '../../components/StockAlertForm';
 
 // 'Scratch & Dent' and 'Used' are retired but stay listed while live products
 // still carry them — dropping an option hides real stock from the filter.
@@ -16,7 +18,7 @@ const CONDITION_OPTIONS = [
 const SHELF_LABEL = { now: 'In stock now', soon: 'Coming soon', vesta: 'Vesta (new)' };
 const PAGE_SIZE = 24;
 
-export default function ShopClient({ units, initialCollection, initialQuery, initialShelf = '', initialPage = 1 }) {
+export default function ShopClient({ units, initialCollection, initialQuery, initialShelf = '', initialPage = 1, initialWidth = '' }) {
   const [q, setQ] = useState(initialQuery || '');
   const [collection, setCollection] = useState(initialCollection || '');
   const [cat, setCat] = useState('');
@@ -24,13 +26,14 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   const [cond, setCond] = useState('');
   const [band, setBand] = useState('');
   const [make, setMake] = useState('');
+  const [width, setWidth] = useState(WIDTH_OPTIONS.includes(Number(initialWidth)) ? String(initialWidth) : '');
   const [sort, setSort] = useState('newest');
   const [picked, setPicked] = useState(SHELVES.includes(initialShelf) ? initialShelf : '');
   const [page, setPage] = useState(initialPage);
   const [showFilters, setShowFilters] = useState(false);
   const top = useRef(null);
 
-  const f = { q, collection, cat, style, cond, band, make };
+  const f = { q, collection, cat, style, cond, band, make, width };
   const collections = COLLECTIONS.filter((c) => c.slug === collection || units.some(collectionFilter(c.slug)));
 
   // Filter individual units, split them into shelves, then collapse identical make+model into one
@@ -38,7 +41,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   // like a plain unit. Filters apply per-unit before grouping, so a condition/price filter can
   // shrink or split a model.
   const shelves = useMemo(() => {
-    const l = filterUnits(units, { q, collection, cat, style, cond, band, make });
+    const l = filterUnits(units, { q, collection, cat, style, cond, band, make, width });
     const out = {};
     for (const shelf of SHELVES) {
       // One card per make+model (lib/group-units — shared with the home page and clearance).
@@ -49,7 +52,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
       out[shelf] = g;
     }
     return out;
-  }, [units, q, collection, cat, style, cond, band, make, sort]);
+  }, [units, q, collection, cat, style, cond, band, make, width, sort]);
 
   const unitCount = (x) => shelves[x].reduce((n, g) => n + g.count, 0);
   // The tab the shopper chose; until they choose, the first one with something in it.
@@ -68,6 +71,11 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   const condCounts = new Map(facet(onShelf, f, 'cond', 'condition').map((o) => [o.value, o.count]));
   const makeOptions = facet(onShelf, f, 'make', 'make');
 
+  // How many units each width would show, and how many are left out because no width is listed.
+  const beforeWidth = filterUnits(onShelf, f, ['width']);
+  const widthCounts = WIDTH_OPTIONS.map((w) => ({ w, count: beforeWidth.filter((u) => fitsWidth(u.widthIn, w)).length }));
+  const noWidth = width ? beforeWidth.filter((u) => !u.widthIn).length : 0;
+
   // The tab and page live in the address too, so Back from a product returns to the same place.
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -81,10 +89,10 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
     top.current?.scrollIntoView({ block: 'start' });
   }
 
-  const anyFilter = !!(q || collection || cat || style || cond || band || make);
-  const clearAll = () => { setQ(''); setCollection(''); setCat(''); setStyle(''); setCond(''); setBand(''); setMake(''); setPage(1); };
+  const anyFilter = !!(q || collection || cat || style || cond || band || make || width);
+  const clearAll = () => { setQ(''); setCollection(''); setCat(''); setStyle(''); setCond(''); setBand(''); setMake(''); setWidth(''); setPage(1); };
 
-  const filterCount = [collection, cat, style, cond, band, make].filter(Boolean).length;
+  const filterCount = [collection, cat, style, cond, band, make, width].filter(Boolean).length;
 
   const colLabel = COLLECTIONS.find((c) => c.slug === collection)?.label;
 
@@ -130,6 +138,10 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
           <option value="">All brands</option>
           {makeOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
         </select>
+        <select value={width} onChange={(e) => setWidth(e.target.value)} aria-label="Width">
+          <option value="">Any width</option>
+          {widthCounts.filter((o) => o.count || String(o.w) === width).map((o) => <option key={o.w} value={o.w}>Fits up to {o.w}&quot; wide ({o.count})</option>)}
+        </select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
           <option value="newest">Sort: newest</option>
           <option value="lo">Price: low to high</option>
@@ -152,6 +164,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
         {groups.length !== totalUnits && ` · ${groups.length} model${groups.length === 1 ? '' : 's'}`}
         {pages > 1 && ` · page ${current} of ${pages}`}
       </div>
+      {noWidth > 0 && <p className="hint">{noWidth} unit{noWidth === 1 ? ' has' : 's have'} no listed width and {noWidth === 1 ? 'is' : 'are'} not shown. Text us the space you have and we&apos;ll check.</p>}
       {shelf === 'soon' && <p className="hint">Not here yet. You can pre-order; we contact you once it arrives and passes testing.</p>}
 
       {groups.length === 0 ? (
@@ -176,6 +189,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
           <button type="button" className="btn" disabled={current === pages} onClick={() => goTo(current + 1)}>Next →</button>
         </nav>
       )}
+      <StockAlertForm collection={collection} maxWidth={width} />
     </div>
   );
 }

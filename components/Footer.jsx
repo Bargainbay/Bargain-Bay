@@ -29,6 +29,8 @@ export default function Footer() {
             <a href="/refurbished">Refurbished</a>
             <a href="/cart">Cart</a>
             <a href="/track">Track your order</a>
+            <a href="/guides">Buying guides</a>
+            <a href="/appliances">Areas we serve</a>
             <a href="/marketplace">Marketplace</a>
             <a href="/marketplace/sell">Sell on Bargain Bay</a>
             <a href="/resellers">Wholesale for businesses</a>

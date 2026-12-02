@@ -7,6 +7,7 @@ import { specFor } from '../../lib/model-specs';
 import { unitKeywords } from '../../lib/keywords';
 import { styleFor } from '../../lib/styles';
 import { normalizeMake } from '../../lib/make';
+import { unitWidth } from '../../lib/widths-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,7 @@ export default async function ShopPage({ searchParams }) {
     ...u,
     make: normalizeMake(u.make),
     kw: unitKeywords(u, specFor(u)),
+    widthIn: unitWidth(u),
     // Subcategory ("type") for the shop filter — French Door, Front Load, etc.
     style: u.vesta ? u.style : styleFor(u, specFor(u))
   }));
@@ -35,6 +37,7 @@ export default async function ShopPage({ searchParams }) {
       units={enriched}
       initialCollection={sParams?.collection || ''}
       initialQuery={sParams?.q || ''}
+      initialWidth={sParams?.width || ''}
       initialShelf={sParams?.tab || ''}
       initialPage={Math.max(1, parseInt(sParams?.page, 10) || 1)}
     />

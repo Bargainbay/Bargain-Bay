@@ -14,6 +14,10 @@ import { VESTA_HOST } from '../../../lib/vesta';
 import { SITE_URL, jsonLd } from '../../../lib/site';
 import ProductBuyPanel from '../../../components/ProductBuyPanel';
 import PixelView from '../../../components/PixelView';
+import StockAlertForm from '../../../components/StockAlertForm';
+import { unitWidth } from '../../../lib/widths-server';
+import { collectionFilter } from '../../../lib/constants';
+import { ALERT_COLLECTIONS } from '../../../lib/stock-alert-rules';
 
 export const dynamic = 'force-dynamic';
 
@@ -116,7 +120,8 @@ export default async function Product({ params }) {
     .sort((a, b) => a.price - b.price);
 
   const explainer = withWarranty(explain(u), u.warrantyMonths);
-  const rows = specRows(u);
+  const rows = specRows({ ...u, widthIn: unitWidth(u) });
+  const alertKind = ALERT_COLLECTIONS.find((c) => collectionFilter(c.slug)(u))?.slug || '';
   const warrantyLabel = warrantyPhrase(u.warrantyMonths);
   const vendorName = u.vendor?.name;
 
@@ -174,6 +179,10 @@ export default async function Product({ params }) {
       <PixelView id={u.id} name={name} value={u.price} />
 
       <ProductBuyPanel units={units} initialId={u.id} />
+
+      {alertKind && !u.vesta && !u.marketplace && (
+        <StockAlertForm collection={alertKind} title={sold ? 'This one is gone. Get told when another arrives' : 'Want a different one? Get told when more arrive'} />
+      )}
 
       <div className="product-desc">
         {/* The photo grids that used to sit here — ours and RS Ops's — are now

@@ -2497,3 +2497,14 @@ a.pq-btn { text-decoration: none; }
   .builder-summary { position: static; max-height: none; }
   .builder-bar { display: block; position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 14px 64px 0 0; background: var(--charcoal); color: #fff; padding: 13px 16px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 13.5px; }
 }
+
+/* ---------- arrival alerts, delivery check, local pages ---------- */
+.stock-alert { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+.stock-alert-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.stock-alert-row select, .stock-alert-row input { flex: 1 1 160px; width: auto; min-width: 0; }
+.delivery-check { margin-top: 14px; font-size: 14px; }
+.delivery-check label { font-weight: 600; display: block; margin-bottom: 4px; }
+.delivery-check-row { display: flex; gap: 8px; }
+.delivery-check-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.delivery-check p { margin: 8px 0 0; }
+.chip-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }

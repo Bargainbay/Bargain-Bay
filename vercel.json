@@ -1,6 +1,14 @@
 {
   "crons": [
     {
+      "path": "/api/cron/stock-alerts",
+      "schedule": "50 * * * *"
+    },
+    {
+      "path": "/api/cron/review-reminders",
+      "schedule": "20 15 * * *"
+    },
+    {
       "path": "/api/cron/expire-reservations",
       "schedule": "0 6 * * *"
     },
