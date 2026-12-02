@@ -6172,4 +6172,5 @@ meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the we
 - **A new model needs an entry.** The sync buttons name models with no size (`report.noSpecs`).
 - The Google feed uses the PAGE's public price (`decorate`), and page `itemCondition` must match the feed's `g:condition`.
 - Merchant Center (account 5585026654, bargain.bay.save@gmail.com) fetches `/api/merchant-feed` daily ("PRODUCTS SOURCE 2").
-  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is built; connecting it in Merchant Center is a separate step.
+  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is fetched daily too (local inventory source, connected
+  2026-12-02 after removing the old Shopify data provider). Free local listings still needs Google's inventory verification.
