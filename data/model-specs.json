@@ -69,7 +69,11 @@
   ],
   "capacity": "5.7 cu ft",
   "finish": "Stainless Steel",
-  "fuel": "Induction"
+  "fuel": "Induction",
+  "width_in": 29.875,
+  "height_in": 37.375,
+  "depth_in": 29.5,
+  "source_url": "https://www.canadianappliance.ca/pdf/cafe/range/CCHS900P2MS1_specification-sheet.pdf"
  },
  "CCHS900P2MS1": {
   "configuration": "Slide-In Induction Range",
@@ -162,7 +166,13 @@
    "Removable oven rack",
    "MyCycle setting"
   ],
-  "capacity": "1.7 cu ft"
+  "capacity": "1.7 cu ft",
+  "width_in": 29.875,
+  "height_in": 16.3125,
+  "depth_in": 17.3125,
+  "source_url": "https://products-salsify.geappliances.com/image/upload/s--DSchVEYd--/ifo4rw2czugfinmgfori.pdf",
+  "finish": "Matte White",
+  "fuel": "Electric"
  },
  "CVW73012MSS": {
   "configuration": "Wall-Mount Chimney Hood",
@@ -493,7 +503,11 @@
   ],
   "capacity": "2.7 cu ft",
   "finish": "Stainless Steel",
-  "fuel": "Electric"
+  "fuel": "Electric",
+  "width_in": 23.42,
+  "height_in": 23.39,
+  "depth_in": 22.33,
+  "source_url": "https://www.canadianappliance.ca/product/Electrolux_EI24EW35LS_Single_Wall_Oven_Electrolux_EI24EW35LS.html"
  },
  "EI33AF80WS": {
   "configuration": "Single-Door All-Freezer",
@@ -692,7 +706,10 @@
    "StainStriker stain treatment",
    "Cleans carpets and upholstery"
   ],
-  "source_url": "https://secondshop.ca/products/carpetxpert%E2%84%A2-hairpro%C2%AE-pet-with-stainstriker%E2%84%A2"
+  "source_url": "https://www.sharkninja.com/shark-carpetxpert-hairpro-with-stainstriker/EX301.html",
+  "width_in": 13.23,
+  "height_in": 29.84,
+  "depth_in": 16.5
  },
  "F6PGR366S1": {
   "configuration": "Freestanding Professional Gas Range",
@@ -1378,7 +1395,10 @@
    "Removable dust cup",
    "Pet crevice tool, upholstery tool and storage clip included"
   ],
-  "source_url": "https://www.sharkninja.ca/shark-hz600c-ultralight-pet-pro-corded-stick-with-powerfins-and-self-cleaning-brushroll/HZ600C.html"
+  "source_url": "https://www.staples.ca/products/3108597-en-shark-hz600c-ultralight-pet-pro-corded-stick-vacuum",
+  "width_in": 8.84,
+  "height_in": 45.49,
+  "depth_in": 10.19
  },
  "IW4625CCOREFB": {
   "configuration": "Cordless Stick Vacuum with Auto-Empty Dock",
@@ -1837,7 +1857,11 @@
    "Recirculation and chimney extension kits sold separately"
   ],
   "finish": "Black Stainless Steel",
-  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/cooktops-and-hoods/hoods/03272018/NK30K7000WSA2.pdf"
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/cooktops-and-hoods/hoods/03272018/NK30K7000WSA2.pdf",
+  "width_in": 30,
+  "height_in": 25.4375,
+  "depth_in": 19.6875,
+  "fuel": "Electric"
  },
  "NZ30R5330RK": {
   "configuration": "30-inch Built-In Electric Cooktop",
@@ -2004,7 +2028,10 @@
    "Anti-hair-wrap brushroll",
    "Wi-Fi with voice control"
   ],
-  "source_url": "https://www.bestbuy.ca/en-ca/product/refurbished-excellent-shark-robot-vacuum-ur2360eeca-ultra-matrix-clean-self-empty-bagless-base-precision-lidar-mapping-anti-hair-wrap-brushroll/19362712"
+  "source_url": "https://www.rtings.com/robot-vacuum/reviews/shark/matrix-plus",
+  "width_in": 13.5,
+  "height_in": 4,
+  "depth_in": 13.5
  },
  "WD100CV": {
   "configuration": "Pedestal Washer",
@@ -2303,6 +2330,97 @@
   "capacity": "1.7 cu ft",
   "finish": "Fingerprint Resistant Stainless Steel",
   "fuel": "Electric",
-  "source_url": "https://ferniehearthandhome.com/products/whirlpool-30-inch-17-cu-ft-over-the-range-microwave-ywmh31017hz"
+  "source_url": "https://static.pcrichard.com/docs/WMH31017HB_Specifications-Sheet_01.pdf",
+  "width_in": 29.875,
+  "height_in": 17.125,
+  "depth_in": 16.75
+ },
+ "YMEDE300VF2": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with sensor drying for everyday family loads.",
+  "features": [
+   "IntelliDry sensor drying",
+   "8 drying cycles",
+   "5 temperature settings",
+   "Wrinkle Prevent option"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 31.5,
+  "capacity": "7.0 cu ft",
+  "fuel": "Electric",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/MEDE300VF.html"
+ },
+ "DVE53BB6700V": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch Bespoke electric dryer with Super Speed Dry, an AI Smart Dial and steam cycles.",
+  "features": [
+   "Super Speed Dry",
+   "AI Smart Dial",
+   "Steam Sanitize+",
+   "Sensor Dry",
+   "Wi-Fi connectivity",
+   "Reversible door"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.3125,
+  "capacity": "7.5 cu ft",
+  "finish": "Brushed Black",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/dryers/09252023/2022_DVE46BB6700_V8.pdf"
+ },
+ "S3CV": {
+  "configuration": "Steam Clothing Care Closet",
+  "summary": "A plug-in steam closet that refreshes clothes, reduces wrinkles and odours and gently dries delicates, with no plumbing needed.",
+  "features": [
+   "TrueSteam",
+   "Holds 3 hanging items",
+   "Gentle drying",
+   "Wi-Fi with LG ThinQ",
+   "No plumbing needed"
+  ],
+  "width_in": 17.5,
+  "height_in": 72.75,
+  "depth_in": 23,
+  "fuel": "Electric",
+  "source_url": "https://lg.com/us/business/download/resources/CT00021979/S3CW_LG_Builder_Spec_Sheet[20240207_060436].pdf"
+ },
+ "CDE06RPNDW2": {
+  "configuration": "Built-In Dual-Drawer Refrigerator",
+  "summary": "A 24-inch under-counter refrigerator with two soft-close drawers.",
+  "features": [
+   "Two soft-close drawers",
+   "Adjustable dividers",
+   "LED lighting",
+   "Temperature control from 34 to 45 F",
+   "Sabbath mode"
+  ],
+  "width_in": 23.875,
+  "height_in": 34.25,
+  "depth_in": 26,
+  "capacity": "5.7 cu ft",
+  "finish": "Matte White",
+  "fuel": "Electric",
+  "source_url": "https://static.pcrichard.com/docs/CDE06RP3ND1_Quick_Specs.pdf"
+ },
+ "FPEW307ZRFG": {
+  "configuration": "Single Electric Wall Oven",
+  "summary": "A 30-inch built-in electric wall oven with dual-fan convection and self-clean.",
+  "features": [
+   "Dual-fan convection",
+   "No-preheat baking",
+   "Temperature probe",
+   "Self-clean",
+   "Glide rack",
+   "Sabbath mode"
+  ],
+  "width_in": 30,
+  "height_in": 29,
+  "depth_in": 24.75,
+  "capacity": "5.1 cu ft",
+  "finish": "Smudge-Proof Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/single-wall-electric-oven/FPEW3077RF-product-specifications-sheet-english-1.pdf"
  }
 }
