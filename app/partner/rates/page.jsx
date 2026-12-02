@@ -81,7 +81,8 @@ export default async function RatesPage() {
           ['Haul away an old appliance', '$20 per item'],
           ['Internal move (same floor)', '$20 per item'],
           ['Fridge door removal', '$20 per item'],
-          ['Home door removal', '$20 per item']
+          ['Home door removal', '$20 per item'],
+          ['Handrail removal', '$40 additional']
         ]} />
       </Sec>
 
@@ -109,10 +110,10 @@ export default async function RatesPage() {
 
       <Sec id="limits" title="Good to know">
         <List items={[
-          'Appliances are moved to the same floor as the delivery only, and only if they fit through every doorway and hallway without removing railings or trim. This must be paid for in advance, as must any door removal.',
+          'Appliances are moved to the same floor as the delivery only, and only if they fit through every doorway and hallway without removing trim. This must be paid for in advance, as must any door or handrail removal.',
           'Only appliances of the same type as the one being delivered are moved or hauled away (a fridge for a fridge, a washer for a washer).',
           'Haul-away is only done when it has been paid for in advance. The old appliance must be disconnected, emptied and free of water or ice.',
-          'The team removes appliance doors or home doors only when door removal has been paid for in advance. It does not remove handrails, trim or cabinets, and does not install anything that needs a new electrical, plumbing or gas connection. Those upgrades must be done before delivery.',
+          'The team removes appliance doors, home doors or handrails only when that removal has been paid for in advance. It does not remove trim or cabinets, and does not install anything that needs a new electrical, plumbing or gas connection. Those upgrades must be done before delivery.',
           'An adult (18 or over) must be at home to sign for the delivery and approve where it is placed.',
           'The customer needs a clear path to where the appliance will go, and any existing appliance being removed must be ready to move. Tell us about narrow stairs, tight turns, elevators, buzzer codes or gated entries when booking.',
           'Deliveries may be moved because of severe weather or unsafe access. The team can decline a job that is unsafe.'
