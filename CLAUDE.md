@@ -311,7 +311,8 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 ## Pricing rules (don't break these)
 - **Every shown price ends in .49 or .99** (owner, 2026-12-02): `charmPrice` in `lib/constants.js`, nearest ending, never under cost or a
   consignment floor. Applied where our stock is read (`lib/inventory`), in `unitPrices` (public, member, typed), clearance and package
-  prices. NOT applied to: HST-in totals, delivery/add-on fees, retail strike-through, sellers' or Vesta prices, the tracker cells, or
+  prices. Delivery zones and online add-ons follow the same rule
+  ($94.99 / $139.99 / $224.99; catalog overrides are rounded too). NOT applied to: client billing rate sheets (`lib/delivery-rates.js`), HST-in totals, retail strike-through, sellers' or Vesta prices, the tracker cells, or
   existing invoices/quotes.
 - **HST 13%**, delivery from $95 / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (`lib/delivery-zones.js`).
 - **Member/wholesale:** 55% of retail on regular items, and 10% off the clearance

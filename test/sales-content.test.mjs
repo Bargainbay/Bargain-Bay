@@ -25,9 +25,9 @@ test('no unfilled blanks: the only braces are the four merge fields, and no [bra
 });
 
 test('the prices are the rate sheet: zones and install add-ons come from one place', () => {
-  equal(ZONES.map((z) => z.price), [95, 140, 225]);
+  equal(ZONES.map((z) => z.price), [94.99, 139.99, 224.99]);
   const shown = PRICE_LIST.map((x) => x.price).join(' | ');
-  assert(shown.includes('$20'), 'haul-away is on the list');
+  assert(shown.includes('$19.99'), 'haul-away is on the list');
   for (const key of ['laundry_install', 'laundry_stack', 'dishwasher_install', 'wall_oven_install', 'otr_install', 'gas_install']) {
     const a = ADDONS.find((x) => x.key === key);
     assert(a, `${key} exists in addons`);

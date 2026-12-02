@@ -96,7 +96,7 @@ export async function POST(req) {
           address: PICKUP_ADDRESS,
           hours: BUSINESS_HOURS,
           pickup: 'Free pickup at the Pickering warehouse, by appointment.',
-          delivery: `Priced by distance from Pickering: $95 within 50 km, $140 to 100 km, $225 to 150 km; farther is $2 per km extra. Free local delivery on orders over $5,000.`,
+          delivery: `Priced by distance from Pickering: $94.99 within 50 km, $139.99 to 100 km, $224.99 to 150 km; farther is $2 per km extra. Free local delivery on orders over $5,000.`,
           warranty: 'Every unit is tested and working, with a one-year warranty (3 months on refurbished units).',
           returns: returnsPolicyBrief(),
           email: SALES_EMAIL,

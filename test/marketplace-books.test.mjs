@@ -70,7 +70,7 @@ test('checkout remembers the seller\'s share of the order and the HST on it', as
     const o = await orderRow(r.orderNumber);
     equal(dollars(o.subtotal), 1599.99); equal(dollars(o.vendor_subtotal), 1000); equal(dollars(o.vendor_hst), 130);
     // 1600 + 95 delivery (Zone A, no distance key in tests) = 1695; HST 220.35; total 1915.35
-    equal(dollars(o.total), 1915.34); equal(dollars(o.hst), 220.35);
+    equal(dollars(o.total), 1915.33); equal(dollars(o.hst), 220.35);
     equal(Number((await vo(o.id)).hst_cents), 13000);
   });
 });
@@ -85,10 +85,10 @@ test('REVENUE: our dashboards count our own sales only; the seller\'s 1,000 and 
     await updateOrderStatus(o.id, 'confirmed');
     const after = await dashboardData();
     // ours: 600 + 95 delivery = 695, plus our HST 90.35 (the dashboard KPI is tax-inclusive)
-    equal(dollars(after.kpis.revenue - before.kpis.revenue), 785.34);
+    equal(dollars(after.kpis.revenue - before.kpis.revenue), 785.33);
     equal(after.kpis.unitsSold - before.kpis.unitsSold, 1);                 // one of OUR units, not two
     const pnl = await profitAndLoss('year');
-    assert(pnl.current.ownRevenue >= 694.99, 'our own revenue is in the P&L');
+    assert(pnl.current.ownRevenue >= 694.98, 'our own revenue is in the P&L');
   });
 });
 
@@ -100,7 +100,7 @@ test('THE LEDGER: the invoice credits Sales and HST only for our part, and holds
     const before = await tbNow();
     const r = await checkout([w.own, w.sku]);
     const after = await tbNow();
-    equal(dollars(acct(after, '4000') - acct(before, '4000')), 694.99);       // 600 + 95 delivery
+    equal(dollars(acct(after, '4000') - acct(before, '4000')), 694.98);       // 600 + 95 delivery
     equal(dollars(acct(after, '2000') - acct(before, '2000')), 90.35);     // 13% of 695 — not of 1,679
     equal(dollars(acct(after, '2160') - acct(before, '2160')), 1130);      // 1,000 + 130 HST held for the seller
     equal(after.outOfBalance, 0);
@@ -178,7 +178,7 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     const r = await checkout([w.sku]);
     const o = await orderRow(r.orderNumber);
     await updateOrderStatus(o.id, 'confirmed');
-    equal(dollars(o.vendor_subtotal), 576);                      // 500 + the seller's 80% of the $95 delivery fee
+    equal(dollars(o.vendor_subtotal), 575.99);                      // 500 + the seller's 80% of the $95 delivery fee
     await cancelVendorOrder(w.v.id, (await vo(o.id)).id, { reasonCode: 'out_of_stock' });
     const o2 = await orderRow(r.orderNumber);
     equal(dollars(o2.vendor_subtotal), 0); equal(dollars(o2.vendor_hst), 0);
@@ -187,7 +187,7 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     const after = await tbNow();
     equal(after.outOfBalance, 0);
     // the 500 was never Sales, so the refund must not reduce Sales; the $95 delivery fee we still hold is now ours
-    equal(dollars(acct(after, '4000') - acct(before, '4000')), 95);
+    equal(dollars(acct(after, '4000') - acct(before, '4000')), 94.99);
     const stuck = dollars(acct(after, '2160') - acct(before, '2160'));
     assert(Math.abs(stuck) <= 0.03, `nothing should be left owed to a seller who cancelled (rounding aside), got ${stuck}`);
   });

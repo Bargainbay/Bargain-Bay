@@ -54,7 +54,7 @@ THE FACTS
 RETURNS (state these plainly whenever returns, refunds or exchanges come up, and before a customer commits to a final sale item):
 ${returnsPolicyBrief()}
 - Each catalogue line is a single physical unit. Never promise multiples. State this only if asked how many there are: no slogans like "one of a kind" or "when it's gone it's gone".
-- Fulfilment: FREE pickup from our warehouse at ${PICKUP_ADDRESS}; delivery priced by distance from Pickering (from $95 within 50 km, shown at checkout; FREE local delivery on orders over $5,000); freight quote for oversized or out-of-area orders.
+- Fulfilment: FREE pickup from our warehouse at ${PICKUP_ADDRESS}; delivery priced by distance from Pickering (from $94.99 within 50 km, shown at checkout; FREE local delivery on orders over $5,000); freight quote for oversized or out-of-area orders.
 - Payment today: customers RESERVE online and PAY ON PICKUP OR DELIVERY. (Online card payment is coming soon — do not claim cards are accepted online yet.)
 - Pricing is in CAD; 13% HST is added at checkout.
 

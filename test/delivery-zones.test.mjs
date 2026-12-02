@@ -10,33 +10,33 @@ const ORDINARY = new Date('2026-11-15T15:00:00Z');
 suite('delivery zones — the rate sheet');
 
 test('zones and their edges: 50 is Zone A, 50.1 is Zone B, 150 is Zone C', () => {
-  equal(deliveryFeeForKm(0).fee, 95); equal(deliveryFeeForKm(50).fee, 95); equal(deliveryFeeForKm(50).zone, 'A');
-  equal(deliveryFeeForKm(50.1).fee, 140); equal(deliveryFeeForKm(100).fee, 140);
-  equal(deliveryFeeForKm(100.1).fee, 225); equal(deliveryFeeForKm(150).fee, 225); equal(deliveryFeeForKm(150).zone, 'C');
+  equal(deliveryFeeForKm(0).fee, 94.99); equal(deliveryFeeForKm(50).fee, 94.99); equal(deliveryFeeForKm(50).zone, 'A');
+  equal(deliveryFeeForKm(50.1).fee, 139.99); equal(deliveryFeeForKm(100).fee, 139.99);
+  equal(deliveryFeeForKm(100.1).fee, 224.99); equal(deliveryFeeForKm(150).fee, 224.99); equal(deliveryFeeForKm(150).zone, 'C');
   equal(deliveryFeeForKm(68.4).verified, true);
 });
 
 test('past 150 km: Zone C plus $2 for each km begun beyond it', () => {
-  equal(deliveryFeeForKm(150.1).fee, 227);
-  equal(deliveryFeeForKm(180).fee, 285);
+  equal(deliveryFeeForKm(150.1).fee, 226.99);
+  equal(deliveryFeeForKm(180).fee, 284.99);
   equal(deliveryFeeForKm(180).zone, 'beyond');
 });
 
 test('an unknown distance is Zone A and FLAGGED, never a guessed zone', () => {
   for (const km of [null, undefined, '', NaN, -5, 'far']) {
     const r = deliveryFeeForKm(km);
-    equal(r.fee, 95); equal(r.verified, false); equal(r.km, null);
+    equal(r.fee, 94.99); equal(r.verified, false); equal(r.km, null);
   }
 });
 
 test('the owner\'s catalog price wins; a blank price or a switched-off zone keeps the sheet', () => {
-  const o = { 'Delivery – Zone B': { price: 150, active: true } };
-  equal(deliveryFeeForKm(70, o).fee, 150);
-  equal(deliveryFeeForKm(30, o).fee, 95, 'other zones untouched');
-  equal(deliveryFeeForKm(70, { 'Delivery – Zone B': { price: null, active: true } }).fee, 140);
-  equal(deliveryFeeForKm(70, { 'Delivery – Zone B': { price: 999, active: false } }).fee, 999, 'a price is a price; "off" does not make delivery free');
-  equal(deliveryFeeForKm(120, { 'Delivery – Zone C': { price: 250, active: true } }).fee, 250);
-  equal(deliveryFeeForKm(160, { 'Delivery – Zone C': { price: 250, active: true } }).fee, 270, 'the per-km charge rides on the catalog Zone C price');
+  const o = { 'Delivery – Zone B': { price: 149.99, active: true } };
+  equal(deliveryFeeForKm(70, o).fee, 149.99);
+  equal(deliveryFeeForKm(30, o).fee, 94.99, 'other zones untouched');
+  equal(deliveryFeeForKm(70, { 'Delivery – Zone B': { price: null, active: true } }).fee, 139.99);
+  equal(deliveryFeeForKm(70, { 'Delivery – Zone B': { price: 999, active: false } }).fee, 998.99, 'a price is a price; "off" does not make delivery free');
+  equal(deliveryFeeForKm(120, { 'Delivery – Zone C': { price: 249.99, active: true } }).fee, 249.99);
+  equal(deliveryFeeForKm(160, { 'Delivery – Zone C': { price: 249.99, active: true } }).fee, 269.99, 'the per-km charge rides on the catalog Zone C price');
 });
 
 suite('delivery zones — shipments');

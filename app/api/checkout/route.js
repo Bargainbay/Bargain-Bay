@@ -264,7 +264,7 @@ export async function POST(req) {
     deliveryQuote = await quoteDelivery({ address, city, postal });
     const ship = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) });
     deliveryFee = ship.total;
-    // Free delivery still shows as a $95 delivery, with that much off our dearest appliance: the total is unchanged.
+    // Free delivery still shows as a $94.99 delivery, with that much off our dearest appliance: the total is unchanged.
     // A seller's unit is never repriced; with none of our own the delivery stays a $0 line.
     if (ship.free) {
       includedLabel = freeDeliveryLabel(freeDeliveryOver(deliveryQuote));

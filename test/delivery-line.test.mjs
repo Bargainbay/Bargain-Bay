@@ -27,7 +27,7 @@ test('sales dated before the rule stay editable', () => {
 
 test('picking Delivery adds the $95 line once; Pickup takes back only an untouched one', () => {
   const rows = withDeliveryLine([unit]);
-  equal(rows.length, 2); equal(rows[1].amount, '95'); equal(withDeliveryLine(rows).length, 2);
+  equal(rows.length, 2); equal(rows[1].amount, '94.99'); equal(withDeliveryLine(rows).length, 2);
   equal(withoutAutoDeliveryLine(rows).length, 1);
   equal(withoutAutoDeliveryLine([unit, { ...rows[1], amount: '140' }]).length, 2);
 });
