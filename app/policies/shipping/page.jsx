@@ -1,3 +1,4 @@
+import DeliveryScope from '../../../components/DeliveryScope';
 import { DELIVERY_ZONES, PER_KM_BEYOND } from '../../../lib/delivery-zones';
 
 export const metadata = { title: 'Shipping & Delivery Policy — Bargain Bay' };
@@ -38,8 +39,8 @@ export default function ShippingPage() {
       </table>
       <ul>
         <li><b>Free local delivery on orders over $5,000</b> (goods, after any discount, before tax) to addresses within 150 km of Pickering. Beyond 150 km the per-km charge still applies.</li>
-        <li>Delivery is to your door/ground floor. We are not responsible for installation, hookup (water/gas/electrical), or removal of old units unless arranged in advance.</li>
       </ul>
+      <DeliveryScope />
 
       <h2>Freight &amp; out-of-area (150 km+)</h2>
       <p>

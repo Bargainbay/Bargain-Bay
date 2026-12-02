@@ -4,6 +4,7 @@ import { getCart, removeFromCart, clearCart, onCartChange } from '../../lib/cart
 import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, CARD_PAYMENTS_ENABLED, ETRANSFER_EMAIL } from '../../lib/constants';
 import { priceAddons } from '../../lib/addons';
 import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver, DELIVERY_ZONES } from '../../lib/delivery-zones';
+import DeliveryScope from '../../components/DeliveryScope';
 import CheckoutAddOns from '../../components/CheckoutAddOns';
 import { shipmentCount, notPickable } from '../../lib/marketplace-rules';
 import { loadGoogleMaps, placesReady, mapsKey } from '../../lib/maps';
@@ -335,9 +336,10 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                 <input type="radio" name="deliveryMethod" value="delivery" checked={method === 'delivery'} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'delivery', paymentMethod: 'etransfer' }))} />
                 <span>
                   <b>Delivery — {freeShip ? `FREE over ${money(freeDeliveryOver(zone || { zone: 'A' }))}` : zone ? `${money(zone.fee)} · ${zone.label}` : zoneBusy ? 'pricing your address…' : `from ${money(DELIVERY_ZONES[0].fee)}, priced by distance`}{shipments > 1 ? ` (+ ${money(DELIVERY_FEE)} per seller shipment)` : ''}</b>
-                  <span className="sub" style={{ display: 'block' }}>Priced by driving distance from our Pickering warehouse once you enter your address. To your door / ground floor.</span>
+                  <span className="sub" style={{ display: 'block' }}>Priced by driving distance from our Pickering warehouse once you enter your address. Room-of-choice delivery. Installation, haul-away and door removal are extra.</span>
                 </span>
               </label>
+              {method === 'delivery' && <DeliveryScope />}
               {method === 'delivery' && <CheckoutAddOns items={items} selection={addonSel} onChange={setAddonSel} priceOverrides={addonOverrides} />}
               {method === 'delivery' && (
                 <div style={{ marginTop: 12 }}>

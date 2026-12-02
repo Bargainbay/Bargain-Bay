@@ -8,6 +8,7 @@ import { jobsForInvoice, takeJobFor } from '../../../../lib/client-portal';
 import { linkToken } from '../../../../lib/links';
 import { warrantyLabel, PICKUP_ADDRESS, returnTermsFor, ETRANSFER_EMAIL, isQuickSaleEmail } from '../../../../lib/constants';
 import { withModels } from '../../../../lib/line-models';
+import { DELIVERY_SCOPE } from '../../../../lib/delivery-scope';
 import { modelNote } from '../../../../lib/stock-match';
 
 export const dynamic = 'force-dynamic';
@@ -209,6 +210,15 @@ function render(invoice, B) {
     if (paid) {
       doc.moveDown(0.5).font('Helvetica').fontSize(10).fillColor(ink)
         .text(`Paid${invoice.paid_at ? ` on ${fmtDate(invoice.paid_at)}` : ''}${invoice.payment_method ? ` - ${invoice.payment_method}` : ''}. Thank you!`, L, doc.y, { width: W });
+    }
+    if (delivery && status !== 'void' && status !== 'refunded') {
+      ensure(110);
+      doc.moveDown(0.6).font('Helvetica-Bold').fontSize(10).fillColor(ink).text(DELIVERY_SCOPE.title, L, doc.y, { width: W });
+      doc.font('Helvetica').fontSize(9).text(DELIVERY_SCOPE.included, L, doc.y, { width: W });
+      doc.font('Helvetica-Bold').text(DELIVERY_SCOPE.extrasIntro, L, doc.y + 3, { width: W });
+      doc.font('Helvetica');
+      for (const x of DELIVERY_SCOPE.extras) doc.text('- ' + x, L + 8, doc.y, { width: W - 8 });
+      doc.text(DELIVERY_SCOPE.book, L, doc.y + 3, { width: W });
     }
     ensure(30);
     doc.moveDown(0.6).font('Helvetica-Bold').fontSize(9).fillColor(ink).text(returnTermsFor(invoice.created_at).note, L, doc.y, { width: W });

@@ -9,6 +9,7 @@ import { query } from '../../../lib/db';
 import { clientPortalPath, jobsForInvoice, takeJobFor } from '../../../lib/client-portal';
 import { linkToken } from '../../../lib/links';
 import RsInvoiceDocument from '../../../components/RsInvoiceDocument';
+import DeliveryScope from '../../../components/DeliveryScope';
 import { brandFor } from '../../../lib/brands';
 import { money, SALES_EMAIL, ETRANSFER_EMAIL, warrantyLabel,
          publicSku, BUSINESS_NAME, BUSINESS_LEGAL, BUSINESS_ADDRESS, HST_NUMBER, PICKUP_ADDRESS, SERVICE_EMAIL, returnTermsFor, isQuickSaleEmail } from '../../../lib/constants';
@@ -173,6 +174,8 @@ export default async function InvoicePage({ params, searchParams }) {
           Reply to your invoice email and we&apos;ll arrange it.
         </div>
       )}
+
+      {delivery && !voided && !refunded && <div style={{ marginBottom: 14 }}><DeliveryScope /></div>}
 
       <div className="panel">
         <h2>Items</h2>

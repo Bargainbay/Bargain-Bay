@@ -4,6 +4,7 @@ import { getQuoteByNumber } from '../../../lib/quotes';
 import { getSession, isAdmin } from '../../../lib/auth';
 import { verifyLinkToken } from '../../../lib/links';
 import { money, SALES_EMAIL } from '../../../lib/constants';
+import DeliveryScope from '../../../components/DeliveryScope';
 import AcceptQuote from '../../../components/AcceptQuote';
 
 export const dynamic = 'force-dynamic';
@@ -114,6 +115,7 @@ export default async function QuotePage({ params, searchParams }) {
         {cash != null && <div className="summary-row total" style={{ color: 'var(--ok)' }}><span>Cash deal (all-in)</span><span>{money(cash)}</span></div>}
         {quote.free_delivery && <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--ok)', fontWeight: 600 }}>✓ Free local delivery included</p>}
         {quote.memo && <p style={{ margin: '10px 0 0', fontSize: 13.5, color: 'var(--muted)' }}>{quote.memo}</p>}
+        <DeliveryScope />
         <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
           Prices in CAD. Subject to availability. RS Solutions Inc. — GST/HST # 708490016 RT0001.
         </p>
