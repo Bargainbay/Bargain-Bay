@@ -5481,6 +5481,19 @@ dashboard still SHOWS them under net profit.
 Consequence: until marked, the books' bank figure still includes that money; direct stock purchases with no invoice
 claim no HST until the invoice is uploaded.
 
+## Monthly P&L by week (added 2026-12-02)
+`/admin/monthly-pnl` (ADMIN; nav tab and Reports hub), `lib/monthly-pnl.js`, `lib/monthly-pnl-math.js` (no imports),
+`/api/admin/monthly-pnl`, migration `0091_expense_for_month` (the table also creates itself), `test/monthly-pnl.test.mjs`.
+- **The owner's layout:** Profit 1 = product revenue - cost of goods + delivery income - delivery costs; Profit 2 = less
+  labour; Profit 3 = less everything else, plus bank money labelled "Scrap or other sale". Weeks are Monday-Sunday cut to
+  the month, shown once started. Read live; nothing is stored or refreshed.
+- Sales and delivery income come from `dailyPnl()`; **costs are what was really paid** (`expenses`, HST included, recurring
+  templates left out, `notOperatingCost` categories excluded). Unsorted bank money is NOT in it and is warned about.
+- **A late bill is moved with `expense_for_month`**, never by changing the expense's date. It leaves the paid month
+  ("Paid this month for other months") and counts in its own ("Paid outside the month" column).
+- Dividend check: $2,500 a week each; tax 12.2% (accountant to confirm) and $221.80/week loan principal come off.
+  `MONTH_TARGETS` holds the agreed December 2026 targets; add a month there or it shows no target column.
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 
