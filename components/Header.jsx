@@ -50,7 +50,7 @@ export default function Header({ promo = null, categories = null }) {
             <a href="/shop">Shop</a>
             <a href="/deals" className="nav-clearance">Deals</a>
             <a href="/clearance" className="nav-clearance">Clearance</a>
-            <a href="/like-new" className="nav-likenew">Like New</a>
+            <a href="/new-arrivals" className="nav-likenew">New Arrivals</a>
             <a href="/refurbished" className="nav-refurb">Refurbished</a>
             <a href="/bundles" className="nav-clearance">Packages</a>
             <a href="/contact">Contact</a>
