@@ -34,6 +34,7 @@ test('PROFIT 1, 2 AND 3, WITH LATE BILLS COUNTED IN THEIR OWN MONTH', () => {
     income: [{ day: '2026-12-08', amount: 40 }]
   });
   const [w1, w2] = r.weeks;
+  equal(w1.days, 6); equal(w2.days, 3, 'the week in progress counts only the days it has had'); equal(r.total.days, 9);
   equal(w1.profit1, 645); equal(w1.profit2, 545); equal(w1.profit3, 545);
   equal(w1.profit3Clocked, 495, 'wages worked, not wages paid');
   equal(w2.profit3, 40);

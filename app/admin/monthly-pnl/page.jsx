@@ -12,7 +12,7 @@ export const metadata = { title: 'Monthly P&L by week — Bargain Bay' };
 
 const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 const short = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-const signed = (v) => (v < 0 ? `(${money(-v)})` : money(v));
+const signed = (v) => (Math.abs(v) < 0.005 ? money(0) : v < 0 ? `(${money(-v)})` : money(v));
 const R = { textAlign: 'right', whiteSpace: 'nowrap' };
 
 export default async function MonthlyPnlPage({ searchParams }) {
@@ -36,7 +36,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
     <tr key={key || label} style={strong ? { fontWeight: 800, background: 'var(--okbg)' } : undefined}>
       <td>{label}</td>
       {cols.map((c) => <td key={c.key} style={{ ...R, color: strong && get(c) < 0 ? 'var(--danger)' : undefined }}>{signed(get(c))}</td>)}
-      {t && <td style={{ ...R, color: 'var(--muted)' }}>{target == null ? '' : money(target)}</td>}
+      {t && <td style={{ ...R, color: 'var(--muted)' }}>{target == null ? '' : signed(target)}</td>}
     </tr>
   );
   const title = (label) => (<tr key={label}><td colSpan={cols.length + (t ? 2 : 1)} style={{ fontWeight: 700 }}>{label}</td></tr>);
