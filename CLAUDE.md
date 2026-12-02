@@ -6121,3 +6121,10 @@ Owner's ask: after past cash erosion, a running total of how much of what we tak
 while the person has a typed bank payment still waiting (10 days either side), or a bank payment is typed within 6 days of
 transfers already counted. Amounts need not match: one week was typed as $725 and also counted as the two transfers that
 made it up. Both screens ask, then resend `confirmDouble: true`. A new caller of `addPayment` must handle `needsConfirm`.
+
+## Phone layout (2026-12-02)
+The block at the end of `app/globals.css` ("Phones: header, menus and filters"). At <=760px `.header-actions` is
+`display: contents` and the staff/vendor buttons (`.hdr-portals`) take their own row: in one row they squeezed the
+logo to zero width and pushed the cart and menu off screen. **Test the header SIGNED IN as staff at 375px.**
+`components/AdminNavShell.jsx` folds the portal tabs behind one button on phones; `/shop` filters sit behind
+"Filters & sort".

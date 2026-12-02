@@ -1,3 +1,4 @@
+import AdminNavShell from './AdminNavShell';
 import ClockPill from './ClockPill';
 import HubLink from './HubLink';
 import NavSignOut from './NavSignOut';
@@ -103,7 +104,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
        { key: 'financial', label: 'Expenses', href: '/admin/financial' }]
     : (salesOnly ? all.filter((i) => i.sales) : all);
   return (
-    <nav className="admin-nav">
+    <AdminNavShell current={items.find((i) => i.key === active)?.label} collapse={items.length > 4}>
       <span className="admin-nav-title">{dispatchOnly ? 'Dispatch Portal' : booksOnly ? 'Books' : salesOnly ? 'Sales Portal' : 'Owner Portal'}</span>
       <div className="admin-nav-links">
         {salesOnly && !dispatchOnly && !booksOnly && <HubLink active={active} />}
@@ -122,13 +123,13 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
         {/* One box over customers, orders, invoices, and quotes (GET → /admin/search).
             Not for an accountant, and not for a coordinator: it reaches surfaces
             their role doesn't cover. */}
-        {!booksOnly && !dispatchOnly && <form action="/admin/search" style={{ marginLeft: 'auto' }}>
+        {!booksOnly && !dispatchOnly && <form action="/admin/search" className="admin-nav-search" style={{ marginLeft: 'auto' }}>
           <input name="q" placeholder="Search customer / BB- / INV- / Q-…" aria-label="Search everything"
             style={{ width: 220, padding: '5px 10px', fontSize: 13 }} />
         </form>}
         {/* The clock, for anyone on the team list; hides itself for everyone else. */}
         {!booksOnly && <ClockPill alone={dispatchOnly} />}
       </div>
-    </nav>
+    </AdminNavShell>
   );
 }

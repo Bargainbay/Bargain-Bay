@@ -27,6 +27,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   const [sort, setSort] = useState('newest');
   const [picked, setPicked] = useState(SHELVES.includes(initialShelf) ? initialShelf : '');
   const [page, setPage] = useState(initialPage);
+  const [showFilters, setShowFilters] = useState(false);
   const top = useRef(null);
 
   const f = { q, collection, cat, style, cond, band, make };
@@ -83,6 +84,8 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   const anyFilter = !!(q || collection || cat || style || cond || band || make);
   const clearAll = () => { setQ(''); setCollection(''); setCat(''); setStyle(''); setCond(''); setBand(''); setMake(''); setPage(1); };
 
+  const filterCount = [collection, cat, style, cond, band, make].filter(Boolean).length;
+
   const colLabel = COLLECTIONS.find((c) => c.slug === collection)?.label;
 
   return (
@@ -90,7 +93,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
       <h1>{colLabel || 'Shop all inventory'}</h1>
 
       {/* Changing any filter starts again from the first page. */}
-      <div className="filters" onChange={() => setPage(1)}>
+      <div className={'filters shop-filters' + (showFilters ? ' open' : '')} onChange={() => setPage(1)}>
         <input
           type="search"
           placeholder="Search make, model, size, feature…"
@@ -98,6 +101,10 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
           onChange={(e) => setQ(e.target.value)}
           aria-label="Search inventory"
         />
+        {/* Phones only: seven dropdowns filled the whole first screen. */}
+        <button type="button" className="btn filters-toggle" aria-expanded={showFilters} onClick={() => setShowFilters((o) => !o)}>
+          {showFilters ? 'Hide filters' : `Filters & sort${filterCount ? ` (${filterCount})` : ''}`}
+        </button>
         <select value={collection} onChange={(e) => { setCollection(e.target.value); setCat(''); setStyle(''); }} aria-label="Collection">
           <option value="">All collections</option>
           {collections.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}

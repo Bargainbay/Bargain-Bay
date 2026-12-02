@@ -62,7 +62,10 @@ export default function Header({ promo = null, categories = null }) {
             <TextLink className="btn hdr-contact" aria-label={`Text ${SALES_PHONE}`}>
               <span aria-hidden="true">💬</span><span className="hdr-contact-label">Text</span>
             </TextLink>
-            {/* One click back to wherever they work — nobody should have to type a URL. */}
+            {/* One click back to wherever they work — nobody should have to type a URL.
+                On a phone this group drops to its own row (globals.css): in one row
+                it pushed the logo and the menu off the screen. */}
+            {(portals.staff || portals.vendor) && <div className="hdr-portals">
             {portals.staff && <a href="/admin" className="btn primary" style={{ padding: '7px 12px' }}>← {portals.admin ? 'Admin dashboard' : 'Sales portal'}</a>}
             {portals.staff && (
               <button type="button" className="btn" style={{ padding: '7px 12px', fontWeight: 700, background: retail ? '#fff4d6' : undefined }}
@@ -75,6 +78,7 @@ export default function Header({ promo = null, categories = null }) {
               </button>
             )}
             {portals.vendor && <a href="/vendor" className="btn primary" style={{ padding: '7px 12px' }}>Vendor portal</a>}
+            </div>}
             <a href={user ? '/account' : '/login'} className="btn" style={{ padding: '7px 12px' }}>
               {user ? (user.name ? user.name.split(' ')[0] : 'Account') : 'Login'}
             </a>

@@ -2360,3 +2360,47 @@ a.pq-btn { text-decoration: none; }
 .disp-route-controls .btn { white-space: nowrap; }
 .drv-crew { margin-top: 8px; }
 
+
+/* ── Phones: header, menus and filters (2026-12-02) ──────────────────────────────────────── */
+.hdr-portals { display: contents; }
+.admin-nav-toggle, .filters-toggle { display: none; }
+
+@media (max-width: 760px) {
+  .announce { font-size: 12px; line-height: 1.4; padding: 5px 10px; }
+
+  /* The account buttons become items of the row itself, so the staff / vendor
+     buttons can take a second line instead of squeezing the logo to nothing. */
+  .header-row { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px; }
+  .header-row .logo { flex-shrink: 0; margin-right: auto; }
+  .header-row .logo img { height: 42px; }
+  .header-actions { display: contents; }
+  .header-row .btn { padding: 7px 10px !important; font-size: 13px; min-height: 38px; white-space: nowrap; }
+  .hdr-portals { display: flex; flex: 1 0 100%; order: 2; gap: 6px; }
+  .header-row .hdr-portals .btn { flex: 1 1 auto; font-size: 11px; line-height: 1.2; min-height: 32px; padding: 4px 8px !important; white-space: normal; text-align: center; }
+  .cart-link { margin-right: 4px; }
+  .menu-btn { min-width: 40px; min-height: 40px; padding: 0; }
+
+  /* A long menu under a sticky header has to scroll on its own. */
+  .main-nav { gap: 0; max-height: calc(100dvh - 190px); overflow-y: auto; box-shadow: 0 14px 24px rgba(0,0,0,.12); }
+  .main-nav a { padding: 11px 0; font-size: 15px; }
+  .cats-row { scrollbar-width: none; }
+  .cats-row::-webkit-scrollbar { display: none; }
+
+  /* Owner / sales portal */
+  .admin-nav { gap: 8px; }
+    .admin-nav-title { margin-right: auto; }
+  .admin-nav-toggle { display: inline-flex; order: -1; max-width: 62%; }
+  .admin-nav-title { order: -2; }
+  .admin-nav-links { flex: 1 0 100%; gap: 8px; }
+  .admin-nav.collapsible:not(.open) .admin-nav-link { display: none; }
+  .admin-nav.open .admin-nav-link { flex: 1 1 calc(50% - 8px); padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--card); }
+  .admin-nav.open .admin-nav-link.active { border-color: var(--charcoal); }
+  .admin-nav-search { flex: 1 1 160px; margin-left: 0 !important; }
+  .admin-nav-search input { width: 100% !important; font-size: 16px !important; }
+
+  .shop-filters .filters-toggle { display: inline-flex; flex: 1 0 100%; min-height: 42px; }
+  .shop-filters:not(.open) select { display: none; }
+
+  h1 { font-size: 22px; }
+  main.wrap { padding-top: 16px; }
+}
