@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { loadGrades } from '../../../../lib/grade-pricing';
-import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, applyReturnedStatusToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, sheetsConfigured } from '../../../../lib/sheets';
+import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, applyReturnedStatusToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, setTrackerConditions, sheetsConfigured } from '../../../../lib/sheets';
 import { correctConsignmentCost } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +55,8 @@ export async function POST(req) {
   // { returnedStatus: { dryRun?: true (default) } }: add "Returned to Vendor" to the Status dropdown and
   // keep those units' product cost out of Total Cost and the per-lot sums.
   const returnedRule = b.returnedStatus && typeof b.returnedStatus === 'object' ? b.returnedStatus : null;
+  // The Condition cell: [{ sku, condition }]. Changes what a unit lists at on the next sync.
+  const conditions = Array.isArray(b.conditions) ? b.conditions : [];
   const typedPrices = b.typedPrices === true;
   const listRule = b.vendorListRule && typeof b.vendorListRule === 'object' ? b.vendorListRule : null;
   const vendorUplift = b.vendorUplift && typeof b.vendorUplift === 'object' ? b.vendorUplift : null;
@@ -99,6 +101,7 @@ export async function POST(req) {
     }
     const invoiceRes = invoices.length ? await setTrackerInvoice(invoices, { force: !!b.force }) : null;
     const correctionRes = corrections.length ? await correctTrackerUnit(corrections) : null;
+    const conditionRes = conditions.length ? await setTrackerConditions(conditions) : null;
     const typedRes = typedPrices ? await typedPriceReport() : null;
     const upliftRes = vendorUplift
       ? await applyVendorUpliftToTracker({ dryRun: vendorUplift.dryRun !== false, revert: !!vendorUplift.revert, vendorKey: String(vendorUplift.vendor || 'abi').toLowerCase() })
@@ -117,7 +120,7 @@ export async function POST(req) {
       gradeRes.gradesKnown = Object.keys(grades).length;
     }
     return NextResponse.json({
-      ok: true, returnedStatus: returnedRes, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
+      ok: true, conditions: conditionRes, returnedStatus: returnedRes, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
       unsoldMissing: unsoldRes.missing, costsUpdated: costRes, invoices: invoiceRes, corrections: correctionRes, vendorUplift: upliftRes, typedPrices: typedRes
     });
   } catch (e) {

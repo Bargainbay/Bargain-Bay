@@ -5,7 +5,7 @@ import { DEALS, heroFor, bannerFor } from '../lib/deals-config.js';
 import { PROMO_FREE_DELIVERY } from '../lib/delivery-zones.js';
 
 const u = (id, category, price, compareAt = 1000, extra = {}) =>
-  ({ id, category, price, compareAt, condition: 'Like New', image: `/x/${id}.jpg`, title: category, ...extra });
+  ({ id, category, price, compareAt, condition: 'New Scratch & Dent', image: `/x/${id}.jpg`, title: category, ...extra });
 
 suite('new arrivals banners');
 test('three slides, counted from the lot only, claiming the smallest saving', () => {
@@ -30,5 +30,5 @@ test('the promo and the delivery rule run the same days, and the hero follows it
   equal(d.to, PROMO_FREE_DELIVERY.to);
   const snap = { active: [{ ...d, coupon: null }], giveaway: false };
   equal(heroFor(snap).scene, 'arrivals');
-  equal(bannerFor(snap).href, '/like-new');
+  equal(bannerFor(snap).href, '/new-arrivals');
 });

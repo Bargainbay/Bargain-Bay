@@ -3,10 +3,10 @@ import { suite, test, equal, assert } from './_harness.mjs';
 import { pickEmailDeals } from '../lib/campaign-design.js';
 import { arrivalUnits, cheapestOfEachKind } from '../lib/arrivals.js';
 
-const u = (id, category, extra = {}) => ({ id, make: 'LG', model: id, category, price: 600, compareAt: 1000, condition: 'Like New', comingSoon: true, image: `/m/${id}.jpg`, title: category, ...extra });
+const u = (id, category, extra = {}) => ({ id, make: 'LG', model: id, category, price: 600, compareAt: 1000, condition: 'New Scratch & Dent', comingSoon: true, image: `/m/${id}.jpg`, title: category, ...extra });
 
 suite('new arrivals email');
-test('the ordinary picker leaves Like New out; the arrivals one shows the lot only', () => {
+test('the ordinary picker leaves coming-soon units out; the arrivals one shows the lot only', () => {
   const units = [u('S-ORD116275-001', 'Refrigerator'), u('S-ORD116275-002', 'Range'), u('OTHER-1', 'Dryer')];
   equal(pickEmailDeals(units).length, 0);
   const deals = pickEmailDeals(arrivalUnits(units), { allow: () => true });

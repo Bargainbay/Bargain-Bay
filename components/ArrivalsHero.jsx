@@ -8,7 +8,7 @@ const serif = Playfair_Display({ subsets: ['latin'], weight: ['700'], style: ['n
 export default function ArrivalsHero({ slides, cta }) {
   return (
     <section className={`arr-hero ${heavy.variable} ${serif.variable}`} aria-label="New arrivals">
-      <h1 className="arr-sr">Like New appliances, just arrived</h1>
+      <h1 className="arr-sr">New scratch and dent appliances, just arrived</h1>
       <ArrivalsSlides slides={slides} href={cta.href} label={cta.label} />
     </section>
   );
