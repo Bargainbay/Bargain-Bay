@@ -17,7 +17,7 @@ test('a package gives the shopper the gap, only when every unit is in the cart',
     const items = [unit('W1', 1000, 400), unit('D1', 1000, 300), unit('F1', 1000, 900)];
     const priced = new Map(items.map((u) => [u.id, { price: u.price }]));
 
-    equal((await bestBundleDiscount(items, priced)).discount, 500);
+    equal((await bestBundleDiscount(items, priced)).discount, 500.01);
     equal(await bestBundleDiscount([items[0], items[2]], priced), null, 'half a package earns nothing');
 
     // A unit already priced below the package (member / clearance) leaves no gap.

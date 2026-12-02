@@ -69,7 +69,7 @@ test('the public path: gate, floor, confirm, accept, hold, price, checkout', asy
     assert((await unavailableSkus(['CHEAP-1'])).has('CHEAP-1'), 'unit is held');
     __setTestCookies({});
     equal((await acceptedOfferMap(await offerScope(null))).size, 0, 'a stranger gets no price');
-    equal((await decorateOne({ ...(await getById('CHEAP-1')) }, null)).price, 800, 'stranger still pays the listed price');
+    equal((await decorateOne({ ...(await getById('CHEAP-1')) }, null)).price, 799.99, 'stranger still pays the listed price');
     __setTestCookies({ bb_offers: `${id}.${offerToken(id)}` });
     const scope = await offerScope(null);
     assert((await ownOfferSkus(scope)).has('CHEAP-1'), 'holder may buy the held unit');

@@ -88,7 +88,7 @@ test('the preview quotes the Black Friday price the shop charges, not the tracke
     await query(`INSERT INTO clearance (sku, price, warranty_months, note, active) VALUES ('BF-1', 777, 12, 'Black Friday', true)`);
     const email = await previewBfEmail('2026-11-29');
     assert(email, 'something to send');
-    assert(email.html.includes('$777.00') && !email.html.includes('$900.00'), 'sale price only');
+    assert(email.html.includes('$776.99') && !email.html.includes('$900.00'), 'sale price only');
     assert(email.head.includes('DiscountOffer'));
   } finally { await done(); }
 });

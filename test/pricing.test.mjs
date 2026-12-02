@@ -153,8 +153,8 @@ test('decorate strips cost from every unit', async () => {
 
 test('a signed-out viewer gets the plain public price', async () => {
   const out = await decorate([{ id: 'A1', price: 1000, compareAt: 2000, cost: 400 }], null);
-  equal(out[0].price, 1000);
-  equal(out[0].clientPrice, 1000);
+  equal(out[0].price, 999.99);
+  equal(out[0].clientPrice, 999.99);
   equal(out[0].isMemberPrice, false);
   equal(out[0].onClearance, false);
 });

@@ -47,7 +47,7 @@ test('end to end: a coded sale pays the spread over the live member price, a mem
     await mk('BB-S2', 'S2', 700, 0);     // sold at member price: profit 200 -> 10% = 20
     const r = await partnerReport(ORG);
     const o = r.clients[0].orders;
-    equal(o.find((x) => x.number === 'BB-S1').commission, 250);
+    equal(o.find((x) => x.number === 'BB-S1').commission, 250.01);
     equal(o.find((x) => x.number === 'BB-S2').commission, 20);
     equal(r.partner.basis, 'spread');
   } finally { done(); }

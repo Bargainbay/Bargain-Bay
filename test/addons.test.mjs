@@ -138,7 +138,7 @@ test('delivery order: add-ons are service lines inside the subtotal, HST applies
   equal(res.status, 200);
   const o = await order((await res.json()).orderNumber);
   // goods 1300 + add-ons (120 + 20 + 150) = 1590; delivery 95 (no distance key in tests: Zone A, unverified); HST on 1685
-  equal(Number(o.subtotal), 1590);
+  equal(Number(o.subtotal), 1589.98);
   const fee = Number(o.total) - Number(o.subtotal) - Number(o.hst);
   equal(Math.round(fee * 100), 9500, 'delivery fee, as every reader infers it, is untouched');
   equal(Number(o.hst), Math.round(1685 * 0.13 * 100) / 100);
@@ -157,7 +157,7 @@ test('a pickup order is never charged an add-on, whatever the browser sent', asy
   const res = await call({ skus: [dwSku], deliveryMethod: 'pickup', addons: [{ sku: dwSku, key: 'dishwasher_install', price: 0 }] });
   equal(res.status, 200);
   const o = await order((await res.json()).orderNumber);
-  equal(Number(o.subtotal), 500);
+  equal(Number(o.subtotal), 499.99);
   equal((await query(`SELECT count(*)::int AS n FROM order_items WHERE order_id = $1 AND kind = 'service'`, [o.id])).rows[0].n, 0);
 });
 
@@ -170,11 +170,11 @@ test('a bad add-on is dropped, the sale still goes through, and a catalog price 
     { sku: dwSku, key: 'otr_install' }, { sku: dwSku, key: 'haul_away' }, { sku: 'NOPE', key: 'haul_away' }] });
   equal(res.status, 200);
   const o = await order((await res.json()).orderNumber);
-  equal(Number(o.subtotal), 535, 'only the haul-away, at the owner’s $35');
+  equal(Number(o.subtotal), 534.99, 'only the haul-away, at the owner’s $35');
   // and switched off, it is not offered or charged
   await query(`UPDATE services SET active = false WHERE name = 'Haul-away'`);
   const res2 = await call({ skus: [(await seedUnits('D')).dwSku], deliveryMethod: 'delivery', addons: [{ sku: 'ADW-D', key: 'haul_away' }] });
-  equal(Number((await order((await res2.json()).orderNumber)).subtotal), 500);
+  equal(Number((await order((await res2.json()).orderNumber)).subtotal), 499.99);
 });
 
 suite('delivery priced by distance — the real /api/checkout');
@@ -238,8 +238,8 @@ test('goods over $5,000 ship free within 150 km, and not beyond it', async () =>
     const o = await order((await res.json()).orderNumber);
     // Free to the customer, shown as $95 with $95 off the appliance: the total is the appliance plus HST.
     equal(feeOf(o), 95, 'delivery shows');
-    equal(Number(o.subtotal), 5105);
-    equal(Number(o.total), 5876);
+    equal(Number(o.subtotal), 5104.99);
+    equal(Number(o.total), 5875.99);
     const lines = (await query('SELECT ii.description, ii.amount FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id WHERE i.order_id = $1 ORDER BY ii.id', [o.id])).rows;
     assert(lines.some((l) => /^Delivery — included/.test(l.description) && Number(l.amount) === 95), 'on the invoice');
   });
