@@ -6,6 +6,7 @@ import ChatWidget from './ChatWidget';
 import TeamAssistant from './TeamAssistant';
 import CartCapture from './CartCapture';
 import RefCapture from './RefCapture';
+import PairPrompt from './PairPrompt';
 import StackTables from './StackTables';
 import { DASHBOARD_ROUTES } from '../lib/dashboards';
 
@@ -41,6 +42,7 @@ export default function SiteChrome({ children, promo = null, categories = null }
       <ChatWidget />
       <CartCapture />
       <RefCapture />
+      <PairPrompt />
     </>
   );
 }

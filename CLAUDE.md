@@ -5494,6 +5494,19 @@ claim no HST until the invoice is uploaded.
 - Dividend check: $2,500 a week each; tax 12.2% (accountant to confirm) and $221.80/week loan principal come off.
   `MONTH_TARGETS` holds the agreed December 2026 targets; add a month there or it shows no target column.
 
+## Build your own package, and "goes well with this" (added 2026-12-02)
+`lib/build-bundle-rules.js` (pure), `lib/build-bundle.js`, `/bundle` (the builder; the old quote request is a fold under it),
+`components/{PackageBuilder,PairPrompt,PairSuggestions,SaveLadder,BuildRulesPanel}.jsx`, `/api/build-quote` (public preview),
+`/api/admin/build-bundle` (ADMIN; panel on `/admin/bundles`), `test/build-bundle.test.mjs`. No migration (settings key `build_bundle`).
+- **Defaults (editable): 2 pieces 5%, 3 8%, 4 10%, 5+ 12%, matching brand +3%, a unit counts from $200.** A "piece" is a DIFFERENT
+  kind of appliance; one unit per kind (the dearest) is discounted. Accessories and small appliances never count.
+- **One discount per order**: competes with a typed code, automatic promotion and curated package, in `/api/checkout` and
+  `/api/coupon` (order code `BUILD-<pieces>`). Floors are cost, cost + 20% consigned; member prices, accepted offers, sellers',
+  Vesta and (unless switched on) clearance units earn nothing.
+- The builder's package IS the cart. The prompt opens off the `bb_added` event from `AddToCartButton`; the cart shows
+  "complete your kitchen/laundry" and now shows the automatic discount in its total.
+- Unreadable rules = no discount (never the defaults).
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 

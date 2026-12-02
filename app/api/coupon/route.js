@@ -3,6 +3,7 @@ import { getMany } from '../../../lib/inventory';
 import { resolvePrices } from '../../../lib/pricing';
 import { getSession, normalizeEmail } from '../../../lib/auth';
 import { bestBundleDiscount } from '../../../lib/bundles';
+import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits } from '../../../lib/coupons';
 import { round2 } from '../../../lib/constants';
 
@@ -48,6 +49,10 @@ export async function POST(req) {
   if (!code) {
     const auto = await bestAutoCoupon(items, priced, { email });
     const pkg = await bestBundleDiscount(items, priced);
+    const built = await bestBuildDiscount(items, priced);
+    if (built && built.discount > Math.max(auto?.discount || 0, pkg?.discount || 0)) {
+      return NextResponse.json({ ok: true, auto: true, discount: built.discount, code: built.code, label: built.label });
+    }
     if (pkg && (!auto || pkg.discount > auto.discount)) {
       return NextResponse.json({ ok: true, auto: true, discount: pkg.discount, capped: pkg.capped, code: pkg.code, label: 'Package price' });
     }

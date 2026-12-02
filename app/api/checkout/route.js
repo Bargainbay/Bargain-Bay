@@ -23,6 +23,7 @@ import { readAttribution, ensureAttributionColumns } from '../../../lib/attribut
 import { createAndSendInvoice, recordInvoicePayment } from '../../../lib/invoices';
 import { getStoreCredit, spendStoreCredit, normalizeCreditCode } from '../../../lib/store-credit';
 import { bestBundleDiscount } from '../../../lib/bundles';
+import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, releaseCouponForOrder, ensureCouponSchema } from '../../../lib/coupons';
 import { upsertCustomer } from '../../../lib/customers';
 import { attachPartnerForOrder } from '../../../lib/referral-partners';
@@ -223,10 +224,22 @@ export async function POST(req) {
   } catch (e) {
     console.error('bundle check failed (continuing without)', e.message);
   }
+  // The shopper's own package (different appliances bought together) competes on the same terms.
+  let buildLabel = '';
+  try {
+    const built = await bestBuildDiscount(items.filter((u) => !u.marketplace), priced);
+    if (built && built.discount > discount) {
+      if (coupon && coupon.commissionPct > 0) attributeTo = coupon;
+      coupon = null; discount = built.discount; couponError = null;
+      bundleCodeUsed = built.code; buildLabel = built.label;
+    }
+  } catch (e) {
+    console.error('build-package check failed (continuing without)', e.message);
+  }
   // What the order and invoice record as the code: a real coupon's, or the package's.
   const appliedCode = coupon ? coupon.code : bundleCodeUsed;
   const promoLabel = bundleCodeUsed
-    ? 'Package price'
+    ? (buildLabel || 'Package price')
     : coupon
       ? (coupon.autoApply ? `Automatic discount (${coupon.code})` : `Promo code ${coupon.code}`)
       : '';

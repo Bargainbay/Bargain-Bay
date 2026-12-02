@@ -26,6 +26,8 @@ export default function AddToCartButton({ sku, available = true, small = false, 
         addToCart(sku);
         addToCartPixel({ id: sku, name, value: price });
         setAdded(true);
+        // Opens the "goes well with this" prompt (components/PairPrompt.jsx).
+        window.dispatchEvent(new CustomEvent('bb_added', { detail: sku }));
       }}
     >
       {label}

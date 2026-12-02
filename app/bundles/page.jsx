@@ -21,7 +21,7 @@ export default async function BundlesPage() {
       <h1 style={{ color: 'var(--charcoal)' }}>Packages — buy together, save more</h1>
       <p style={{ color: 'var(--muted)', maxWidth: 640 }}>
         Matched pairs and whole-room sets at one package price. Each unit is tested with a {WARRANTY_SUMMARY}.
-        Need something else? <a href="/bundle">Build your own bundle</a>.
+        <a href="/bundle" style={{ textDecoration: 'underline' }}>Build your own package</a> and save more with every piece you add.
       </p>
       {!bundles.length && <p>No packages right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}
       <div className="grid">

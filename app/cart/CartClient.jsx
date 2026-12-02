@@ -5,6 +5,9 @@ import { productPath, money, round2, HST_RATE, DELIVERY_FEE } from '../../lib/co
 import ConditionPill from '../../components/ConditionPill';
 import { isFinalSale } from '../../lib/return-rules';
 import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
+import useBuildQuote from '../../components/useBuildQuote';
+import SaveLadder from '../../components/SaveLadder';
+import PairSuggestions from '../../components/PairSuggestions';
 
 export default function CartClient({ catalog, member }) {
   const [skus, setSkus] = useState(null); // null = not hydrated yet
@@ -22,12 +25,27 @@ export default function CartClient({ catalog, member }) {
     return onCartChange(setSkus);
   }, []);
 
+  // The discount the cart earns on its own (a package or automatic promotion); checkout decides again.
+  const [auto, setAuto] = useState(null);
+  const cartKey = (skus || []).join(',');
+  useEffect(() => {
+    if (!cartKey) { setAuto(null); return undefined; }
+    let live = true;
+    fetch('/api/coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto: true, skus: cartKey.split(',') }) })
+      .then((r) => r.json())
+      .then((d) => { if (live) setAuto(d?.ok && d.auto ? d : null); })
+      .catch(() => { if (live) setAuto(null); });
+    return () => { live = false; };
+  }, [cartKey]);
+  const build = useBuildQuote(skus);
+
   if (skus === null) return <p>Loading your cart…</p>;
 
   const items = skus.map((sku) => catalog.find((u) => u.id === sku)).filter(Boolean);
   const subtotal = round2(items.reduce((a, u) => a + Number(u.price), 0));
-  const hst = round2(subtotal * HST_RATE);
-  const total = round2(subtotal + hst);
+  const discount = Math.min(Number(auto?.discount) || 0, subtotal);
+  const hst = round2((subtotal - discount) * HST_RATE);
+  const total = round2(subtotal - discount + hst);
 
   if (items.length === 0) {
     return (
@@ -78,9 +96,18 @@ export default function CartClient({ catalog, member }) {
               </div>
             </div>
           ))}
+          {build?.suggestions?.length > 0 && (
+            <div className="panel" style={{ marginTop: 18 }}>
+              <h2>{build.rules.enabled && !build.memberPricing ? `Complete your ${build.room} and save more` : `Complete your ${build.room}`}</h2>
+              {!build.memberPricing && <SaveLadder rules={build.rules} quote={build.quote} />}
+              <PairSuggestions suggestions={build.suggestions} limit={3} perKind={2} />
+              <a href="/bundle" className="btn block">Build your own package</a>
+            </div>
+          )}
         </div>
         <div className="summary-card">
           <div className="summary-row"><span>Subtotal ({items.length} item{items.length > 1 ? 's' : ''})</span><span>{money(subtotal)}</span></div>
+          {discount > 0 && <div className="summary-row" style={{ color: 'var(--ok)' }}><span>{String(auto.code || '').startsWith('BU') ? 'Package saving' : 'Automatic discount'}</span><span>−{money(discount)}</span></div>}
           <div className="summary-row"><span>HST (13%)</span><span>{money(hst)}</span></div>
           <div className="summary-row"><span>Pickup / delivery</span><span>chosen at checkout</span></div>
           <div className="summary-row total"><span>Total</span><span>{money(total)}</span></div>
