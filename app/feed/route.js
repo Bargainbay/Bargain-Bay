@@ -1,4 +1,4 @@
-import { productPath } from '../../lib/constants';
+import { productPath, charmPrice } from '../../lib/constants';
 // app/feed/route.js — Meta product feed at /feed (CSV).
 // Point Commerce Manager at https://<your-domain>/feed as a SCHEDULED feed.
 // Reuses the SAME data the storefront renders: catalog + clearance markdowns,
@@ -52,7 +52,7 @@ export async function GET() {
   const units = cleared.map((u) => {
     const info = floors.get(u.id);
     if (!info) return u;
-    return { ...u, price: Math.max(u.price, info.floor || 0) };
+    return { ...u, price: charmPrice(Math.max(u.price, info.floor || 0), info.floor || 0) };
   });
   const blocked = await unavailableSkus();          // sold / reserved units
 
