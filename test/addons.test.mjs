@@ -14,6 +14,7 @@ import { loadAddonOverrides } from '../lib/addon-prices.js';
 import { saveService, addStarterServices, listServices } from '../lib/sales-services.js';
 import { isHaulAwayLine, isInstallLine } from '../lib/constants.js';
 import { POST } from '../app/api/checkout/route.js';
+import { saveBuildRules } from '../lib/build-bundle.js';
 
 const unit = (id, category, extra = {}) => ({ id, category, make: 'LG', model: 'X1', title: `${category} ${id}`, ...extra });
 const fridge = unit('F1', 'Refrigerator');
@@ -129,6 +130,8 @@ const order = async (num) => (await query('SELECT * FROM orders WHERE order_numb
 
 test('delivery order: add-ons are service lines inside the subtotal, HST applies, the delivery fee is untouched, the invoice matches', async () => {
   await sharedCheckoutDb(); await query('DELETE FROM services');
+  // A fridge and a dishwasher earn the build-your-own saving; this test is about add-ons.
+  await saveBuildRules({ enabled: false });
   const { dwSku, frSku } = await seedUnits('A');
   const res = await call({ skus: [dwSku, frSku], deliveryMethod: 'delivery', addons: [
     { sku: dwSku, key: 'dishwasher_install' }, { sku: dwSku, key: 'haul_away' }, { sku: frSku, key: 'fridge_waterline_new' }] });
@@ -145,6 +148,7 @@ test('delivery order: add-ons are service lines inside the subtotal, HST applies
   assert(lines.some((l) => isHaulAwayLine(l.kind, l.title)) && lines.some((l) => isInstallLine(l.kind, l.title)));
   const inv = (await query(`SELECT total FROM invoices WHERE order_id = $1`, [o.id])).rows;
   equal(inv.length, 1); equal(Number(inv[0].total), Number(o.total));
+  await saveBuildRules({});
 });
 
 test('a pickup order is never charged an add-on, whatever the browser sent', async () => {
