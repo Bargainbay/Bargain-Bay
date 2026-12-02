@@ -2,6 +2,7 @@
 // checkout with a seller's unit in the cart and then read every place revenue is reported.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { sharedCheckoutDb } from './shared-checkout-db.mjs';
+import { withoutDeliveryPromo } from './no-delivery-promo.mjs';
 import { query } from '../lib/db.js';
 import { createApplication, grantVendorUser } from '../lib/vendors.js';
 import { decideApplication } from './approved-vendor.mjs';
@@ -24,7 +25,7 @@ const KEYS = ['MARKETPLACE_STOREFRONT', 'MARKETPLACE_ORDERING', 'MARKETPLACE_BOO
 async function open(fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   Object.assign(process.env, { MARKETPLACE_STOREFRONT: '1', MARKETPLACE_ORDERING: '1', MARKETPLACE_BOOKS_READY: '1' });
-  try { return await fn(); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
+  try { return await withoutDeliveryPromo(fn); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
 }
 let ip = 200; let seq = 0;
 const checkout = async (skus, extra = {}) => {

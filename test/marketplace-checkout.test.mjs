@@ -2,6 +2,7 @@
 // Card payments are off, so this is the offline (e-transfer) path the shop actually runs.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { sharedCheckoutDb } from './shared-checkout-db.mjs';
+import { withoutDeliveryPromo } from './no-delivery-promo.mjs';
 import { query } from '../lib/db.js';
 import { createApplication } from '../lib/vendors.js';
 import { decideApplication } from './approved-vendor.mjs';
@@ -15,7 +16,7 @@ async function withFlags(vars, fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   for (const k of KEYS) delete process.env[k];
   Object.assign(process.env, vars);
-  try { return await fn(); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
+  try { return await withoutDeliveryPromo(fn); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
 }
 const db = sharedCheckoutDb;
 let ip = 0;
