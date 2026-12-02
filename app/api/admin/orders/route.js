@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 // Later pages of the board, and the date-filtered window.
 //
-// The board's first paint is server-rendered; this is what "Load 200 more" and
+// The board's first paint is server-rendered; this is what the pager and
 // the From/To filter call. Same gate as the PATCH below (staff — the people who
 // take the orders are the people who work them), and the same loader the page
 // itself uses, so a row fetched here carries the items, POD photos and warehouse

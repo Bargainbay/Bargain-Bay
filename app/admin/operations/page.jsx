@@ -110,7 +110,7 @@ export default async function OperationsPage() {
           Each fold remembers itself, and all of them start shut — a page that
           opens as ten bars is the point. */}
       <OpsFoldBar />
-      <OpsSection id="orders" title="Orders" count={orders.length}>
+      <OpsSection id="orders" title="Orders" count={total}>
         <AdminOrders initialOrders={orders} total={total} byStatus={byStatus} pageSize={pageSize} drivers={drivers} reps={reps} />
       </OpsSection>
 
