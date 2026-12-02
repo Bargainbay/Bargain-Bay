@@ -6144,3 +6144,15 @@ logo to zero width and pushed the cart and menu off screen. **Test the header SI
 Portal and dashboard tables (`table.admin` with a `<thead>`) become one card per row under 700px
 (`components/StackTables.jsx` labels the cells; `data-nostack` opts out). Product pages pin price + Add to cart
 to the bottom on phones (`.buy-bar` in `ProductBuyPanel`).
+
+## Descriptions, features and size, by model (added 2026-12-02)
+`data/model-specs.json` (by MODEL, spelled as the tracker spells it) + `lib/model-specs.js` (`specFor`, `dimensions`,
+`productName`), `test/model-specs.test.mjs`. Feeds the product page (description, Features, Size and dimensions), its
+meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the website chat, shop search and the FB captions.
+- **Only confirmed facts; every size keeps its `source_url`.** No size on file -> the page asks the shopper to call. Never
+  copy a similar model's dimensions: a wrong width sends a fridge back from the doorway.
+- Copy is by model: never price, condition or warranty in it.
+- **A new model needs an entry.** The sync buttons name models with no size (`report.noSpecs`).
+- The Google feed uses the PAGE's public price (`decorate`), and page `itemCondition` must match the feed's `g:condition`.
+- Merchant Center (account 5585026654, bargain.bay.save@gmail.com) fetches `/api/merchant-feed` daily ("PRODUCTS SOURCE 2").
+  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is built; connecting it in Merchant Center is a separate step.

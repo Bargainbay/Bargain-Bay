@@ -7,6 +7,8 @@ import { openToOffers } from '../../../lib/member-offers';
 import { getSession } from '../../../lib/auth';
 import { isUnavailable } from '../../../lib/reservations';
 import { conditionCopy, leadSentence, specRows, seoDescription, warrantyPhrase, withWarranty } from '../../../lib/specs';
+import { specFor, dimensions, productName } from '../../../lib/model-specs';
+import { SALES_PHONE_TEL, SALES_PHONE } from '../../../lib/constants';
 import { marketplaceConditionCopy } from '../../../lib/marketplace-storefront';
 import { VESTA_HOST } from '../../../lib/vesta';
 import { SITE_URL, jsonLd } from '../../../lib/site';
@@ -16,7 +18,11 @@ import PixelView from '../../../components/PixelView';
 export const dynamic = 'force-dynamic';
 
 const CONDITION_SCHEMA = {
+  // Matches the condition the Google feed states: Google rejects a listing whose page disagrees.
   'New in Box': 'https://schema.org/NewCondition',
+  'New Open Box': 'https://schema.org/NewCondition',
+  'New Scratch & Dent': 'https://schema.org/NewCondition',
+  'Scratch & Dent': 'https://schema.org/NewCondition',
   'Like New': 'https://schema.org/RefurbishedCondition',
   'Refurbished': 'https://schema.org/RefurbishedCondition'
 };
@@ -25,15 +31,20 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const u = await getById(decodeURIComponent(id), { marketplace: true });
   if (!u) return { title: 'Not found' };
+  // The public price, as the page and the feed show it.
+  const shown = await decorateOne(u, null);
+  const name = productName(shown);
+  const withModel = name.toLowerCase().includes(String(u.model || '').toLowerCase()) ? name : `${name} ${u.model}`;
+  const title = `${withModel} (${u.condition}) | Bargain Bay`;
+  const description = seoDescription(shown);
+  const url = `${SITE_URL}${productPath(u.id)}`;
   return {
-    title: `${u.make} ${u.model} ${u.category} (${u.condition})`,
-    description: seoDescription(u),
-    alternates: { canonical: `${SITE_URL}${productPath(u.id)}` },
-    openGraph: {
-      title: `${u.make} ${u.model} ${u.category} (${u.condition}) | Bargain Bay`,
-      description: seoDescription(u),
-      images: [u.image]
-    }
+    // Absolute: the site-wide suffix is long enough to push the model off a search result.
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: 'Bargain Bay', type: 'website', images: [u.image] },
+    twitter: { card: 'summary_large_image', title, description, images: [u.image] }
   };
 }
 
@@ -65,7 +76,7 @@ function forPanel(x, sold) {
     make: x.make,
     model: x.model,
     category: x.category,
-    title: x.title || `${x.make} ${x.model}`,
+    title: x.vesta ? (x.title || `${x.make} ${x.model}`) : productName(x),
     condition: x.condition,
     explainer: withWarranty(explain(x), x.warrantyMonths),
     price: x.price,
@@ -109,12 +120,39 @@ export default async function Product({ params }) {
   const warrantyLabel = warrantyPhrase(u.warrantyMonths);
   const vendorName = u.vendor?.name;
 
+  const spec = specFor(u);
+  const size = dimensions(spec);
+  const name = u.vesta ? (u.title || `${u.make} ${u.model}`) : productName(u);
+  const url = `${SITE_URL}${productPath(u.id)}`;
+  const inches = (label) => {
+    const d = size.find((x) => x.label === label);
+    return d ? { '@type': 'QuantitativeValue', value: d.inches, unitCode: 'INH' } : undefined;
+  };
+  const properties = [
+    ['Type', spec?.configuration], ['Capacity', spec?.capacity], ['Fuel', spec?.fuel], ['Features', spec?.features?.join('; ')]
+  ].filter(([, v]) => v).map(([n, value]) => ({ '@type': 'PropertyValue', name: n, value }));
+  const gallery = u.vesta ? [] : [...modelGallery(u), ...(u.photos || []), ...(u.rsopsPhotos || [])].map((p) => p?.url).filter(Boolean);
+  const absolute = (src) => (src.startsWith('http') ? src : `${SITE_URL}${src}`);
+
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', SITE_URL], ['Shop', `${SITE_URL}/shop`], [name, url]]
+      .map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item }))
+  };
+
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: u.title || `${u.make} ${u.model}`,
-    image: u.image && u.image.startsWith('http') ? u.image : `${SITE_URL}${u.image}`,
-    description: `${leadSentence(u)} ${seoDescription(u)}`,
+    name,
+    image: [u.image, ...gallery].filter(Boolean).slice(0, 10).map(absolute),
+    description: `${spec?.summary || leadSentence(u)} ${seoDescription(u)}`,
+    category: u.category,
+    width: inches('Width'),
+    height: inches('Height'),
+    depth: inches('Depth'),
+    color: spec?.finish,
+    additionalProperty: properties.length ? properties : undefined,
     brand: { '@type': 'Brand', name: u.make },
     mpn: u.model,
     sku: publicSku(u.id),
@@ -125,14 +163,15 @@ export default async function Product({ params }) {
       priceCurrency: 'CAD',
       availability: sold || (u.vesta && !u.inStock) ? 'https://schema.org/OutOfStock' : u.comingSoon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: CONDITION_SCHEMA[u.condition] || 'https://schema.org/UsedCondition',
-      url: `${SITE_URL}${productPath(u.id)}`
+      url
     }
   };
 
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }} />
-      <PixelView id={u.id} name={u.title || `${u.make} ${u.model}`} value={u.price} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
+      <PixelView id={u.id} name={name} value={u.price} />
 
       <ProductBuyPanel units={units} initialId={u.id} />
 
@@ -142,7 +181,7 @@ export default async function Product({ params }) {
             Leaving them here as well would show every photograph twice and bury
             the spec table another screen down. */}
         <h2>{u.vesta ? 'About this product' : 'About this unit'}</h2>
-        {!u.vesta && <p>{leadSentence(u)}</p>}
+        {!u.vesta && <p>{spec?.summary || leadSentence(u)}</p>}
         {u.vesta ? (
           <>
             {u.vestaDescription && <p style={{ whiteSpace: 'pre-line' }}>{u.vestaDescription}</p>}
@@ -172,6 +211,37 @@ export default async function Product({ params }) {
             technicians before listing and is backed by a {warrantyLabel}. Free warehouse pickup,
             flat-fee local delivery, and freight options serve Pickering, Scarborough and the GTA.
           </p>
+        )}
+
+        {spec?.features?.length > 0 && (
+          <>
+            <h2>Features</h2>
+            <ul>{spec.features.map((x) => <li key={x}>{x}</li>)}</ul>
+          </>
+        )}
+
+        {!u.vesta && (
+          <>
+            <h2>Size and dimensions</h2>
+            {size.length > 0 ? (
+              <>
+                <table className="spec-table">
+                  <tbody>
+                    {size.map((d) => <tr key={d.label}><th>{d.label}</th><td>{d.inches} in ({d.cm} cm)</td></tr>)}
+                  </tbody>
+                </table>
+                <p>
+                  Manufacturer&apos;s overall size for this model. Measure your space and doorways, and leave the
+                  clearance the installation guide asks for. Not sure it fits? Call or text{' '}
+                  <a href={`tel:${SALES_PHONE_TEL}`}>{SALES_PHONE}</a>.
+                </p>
+              </>
+            ) : (
+              <p>
+                Call or text <a href={`tel:${SALES_PHONE_TEL}`}>{SALES_PHONE}</a> and we&apos;ll measure this one for you.
+              </p>
+            )}
+          </>
         )}
 
         <h2>Condition: {u.condition}</h2>

@@ -3,7 +3,11 @@ import { productPath, WARRANTY_SUMMARY } from '../../../lib/constants';
 // Connect in Merchant Center: Products → Feeds → Scheduled fetch →
 //   <SITE_URL>/api/merchant-feed  (daily). See README "Google Merchant Center".
 import { getAvailable } from '../../../lib/inventory';
-import { seoDescription, leadSentence } from '../../../lib/specs';
+import { leadSentence, conditionCopy, withWarranty, warrantyPhrase, listedWarrantyMonths } from '../../../lib/specs';
+import { specFor, sizeLine, dimensions, productName } from '../../../lib/model-specs';
+import { googleCategoryId } from '../../../lib/google-category';
+import { decorate } from '../../../lib/pricing';
+import { modelGallery } from '../../../lib/images';
 import { SITE_URL } from '../../../lib/site';
 import { feedShippingWeightKg } from '../../../lib/shipping';
 
@@ -38,27 +42,63 @@ function absoluteImage(img) {
   return img.startsWith('http') ? img : `${SITE_URL}${img}`;
 }
 
+function describe(u, spec) {
+  const size = sizeLine(spec);
+  return [
+    spec?.summary || leadSentence(u),
+    spec?.features?.length ? `Features: ${spec.features.join('; ')}.` : '',
+    size ? `Size: ${size}.` : '',
+    spec?.capacity ? `Capacity: ${spec.capacity}.` : '',
+    withWarranty(conditionCopy(u.condition), listedWarrantyMonths(u)),
+    `Condition: ${u.condition}, ${warrantyPhrase(listedWarrantyMonths(u))}. Pickup in Pickering; delivery in Scarborough and the GTA.`
+  ].filter(Boolean).join(' ').slice(0, 4900);
+}
+
+function item(u, img) {
+  const spec = specFor(u);
+  const extra = [...modelGallery(u), ...(u.photos || []), ...(u.rsopsPhotos || [])]
+    .map((p) => absoluteImage(p?.url)).filter((x) => x && x !== img);
+  const size = Object.fromEntries(dimensions(spec).map((d) => [d.label, d.inches]));
+  const name = productName(u);
+  const details = [
+    ['Type', spec?.configuration], ['Capacity', spec?.capacity], ['Fuel', spec?.fuel], ['Finish', spec?.finish],
+    ['Size', sizeLine(spec)]
+  ].filter(([, v]) => v);
+  const lines = [
+    `<g:id>${esc(u.id)}</g:id>`,
+    `<title>${esc(`${name.slice(0, 150 - u.condition.length - 3)} (${u.condition})`)}</title>`,
+    `<description>${esc(describe(u, spec))}</description>`,
+    `<link>${esc(`${SITE_URL}${productPath(u.id)}`)}</link>`,
+    `<g:image_link>${esc(img)}</g:image_link>`,
+    ...[...new Set(extra)].slice(0, 10).map((x) => `<g:additional_image_link>${esc(x)}</g:additional_image_link>`),
+    `<g:price>${Number(u.price).toFixed(2)} CAD</g:price>`,
+    `<g:shipping_weight>${feedShippingWeightKg(u)} kg</g:shipping_weight>`,
+    // Google calls depth "length".
+    size.Depth ? `<g:product_length>${size.Depth} in</g:product_length>` : '',
+    size.Width ? `<g:product_width>${size.Width} in</g:product_width>` : '',
+    size.Height ? `<g:product_height>${size.Height} in</g:product_height>` : '',
+    '<g:availability>in_stock</g:availability>',
+    `<g:condition>${gCondition(u.condition)}</g:condition>`,
+    u.make ? `<g:brand>${esc(u.make)}</g:brand>` : '',
+    u.model ? `<g:mpn>${esc(u.model)}</g:mpn>` : '',
+    `<g:identifier_exists>${u.make && u.model ? 'yes' : 'no'}</g:identifier_exists>`,
+    `<g:google_product_category>${googleCategoryId(u.category)}</g:google_product_category>`,
+    `<g:product_type>${esc(`Appliances > ${u.category}`)}</g:product_type>`,
+    ...(spec?.features || []).slice(0, 10).map((x) => `<g:product_highlight>${esc(String(x).slice(0, 150))}</g:product_highlight>`),
+    ...details.map(([n, v]) => `<g:product_detail><g:attribute_name>${n}</g:attribute_name><g:attribute_value>${esc(v)}</g:attribute_value></g:product_detail>`)
+  ].filter(Boolean);
+  return `    <item>\n      ${lines.join('\n      ')}\n    </item>`;
+}
+
 export async function GET() {
-  const units = (await getAvailable()).filter((u) => !u.comingSoon); // not here yet, not advertised
+  // The PUBLIC price the product page shows (clearance, floors, promos): Google drops a product
+  // whose feed price differs from its page.
+  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon), null); // not here yet, not advertised
 
   const items = units
     .map((u) => ({ u, img: absoluteImage(u.image) }))
     .filter(({ img }) => img) // skip units that only have SVG placeholders
-    .map(({ u, img }) => `    <item>
-      <g:id>${esc(u.id)}</g:id>
-      <title>${esc(`${u.title || `${u.make} ${u.model}`} (${u.condition})`)}</title>
-      <description>${esc(`${leadSentence(u)} ${seoDescription(u)}`)}</description>
-      <link>${esc(`${SITE_URL}${productPath(u.id)}`)}</link>
-      <g:image_link>${esc(img)}</g:image_link>
-      <g:price>${Number(u.price).toFixed(2)} CAD</g:price>
-      <g:shipping_weight>${feedShippingWeightKg(u)} kg</g:shipping_weight>
-      <g:availability>in_stock</g:availability>
-      <g:condition>${gCondition(u.condition)}</g:condition>
-      <g:brand>${esc(u.make)}</g:brand>
-      <g:mpn>${esc(u.model)}</g:mpn>
-      <g:google_product_category>Home &amp; Garden &gt; Household Appliances</g:google_product_category>
-      <g:identifier_exists>true</g:identifier_exists>
-    </item>`)
+    .map(({ u, img }) => item(u, img))
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

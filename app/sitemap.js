@@ -20,7 +20,10 @@ export default async function sitemap() {
     url: `${SITE_URL}${productPath(u.id)}`,
     lastModified: now,
     changeFrequency: 'weekly',
-    priority: 0.8
+    priority: 0.8,
+    ...(u.image && !u.image.endsWith('.svg')
+      ? { images: [(u.image.startsWith('http') ? u.image : `${SITE_URL}${u.image}`).replace(/&/g, '&amp;')] }
+      : {})
   }));
   return [...staticPages, ...collections, ...products];
 }

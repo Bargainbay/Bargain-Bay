@@ -3,7 +3,7 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { COLLECTIONS, WARRANTY_SUMMARY } from '../../lib/constants';
 import ShopClient from './ShopClient';
-import specs from '../../data/specs.json';
+import { specFor } from '../../lib/model-specs';
 import { unitKeywords } from '../../lib/keywords';
 import { styleFor } from '../../lib/styles';
 import { normalizeMake } from '../../lib/make';
@@ -26,9 +26,9 @@ export default async function ShopPage({ searchParams }) {
   const enriched = units.map((u) => ({
     ...u,
     make: normalizeMake(u.make),
-    kw: unitKeywords(u, specs[u.id]),
+    kw: unitKeywords(u, specFor(u)),
     // Subcategory ("type") for the shop filter — French Door, Front Load, etc.
-    style: u.vesta ? u.style : styleFor(u, specs[u.id])
+    style: u.vesta ? u.style : styleFor(u, specFor(u))
   }));
   return (
     <ShopClient
