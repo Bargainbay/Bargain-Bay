@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getCart, onCartChange } from '../lib/cart';
 import { SALES_PHONE } from '../lib/constants';
 import { CallLink, TextLink } from './ContactButtons';
@@ -11,6 +11,18 @@ export default function Header({ promo = null, categories = null }) {
   const [open, setOpen] = useState(false);
   const [retail, setRetail] = useState(false);
   const [more, setMore] = useState(false);
+
+  // On a phone only the logo row and categories stay pinned: the announcement
+  // scrolls away (globals.css reads its height from this variable).
+  const head = useRef(null);
+  useEffect(() => {
+    const el = head.current;
+    const strip = el?.querySelector('.announce');
+    if (!strip || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => el.style.setProperty('--announce-h', `${strip.offsetHeight}px`));
+    ro.observe(strip);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     setCount(getCart().length);
@@ -24,7 +36,7 @@ export default function Header({ promo = null, categories = null }) {
   }, []);
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={head}>
       <div className="announce">
         {promo || (<>New lot just landed — tested &amp; working, <b>up to ~70% off retail</b>. <a href="/shop">Shop now →</a></>)}
       </div>

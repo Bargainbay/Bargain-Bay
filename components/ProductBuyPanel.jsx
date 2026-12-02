@@ -25,6 +25,13 @@ export default function ProductBuyPanel({ units, initialId }) {
   const off = pctOff(sel.price, sel.compareAt);
   const name = sel.title || `${sel.make} ${sel.model}`;
 
+  // The one buy button, shown in the column and again in the phone's pinned bar.
+  const buy = sel.vesta && !sel.inStock
+    ? <button className="btn block" disabled>Out of stock</button>
+    : (sel.marketplace || sel.vesta) && !sel.orderable
+    ? <button className="btn block" disabled>Ordering opens soon</button>
+    : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : undefined} />;
+
   function choose(u) {
     setId(u.id);
     if (typeof window !== 'undefined' && window.history?.replaceState) {
@@ -153,11 +160,7 @@ export default function ProductBuyPanel({ units, initialId }) {
         )}
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
-          {sel.vesta && !sel.inStock
-            ? <button className="btn block" disabled>Out of stock</button>
-            : (sel.marketplace || sel.vesta) && !sel.orderable
-            ? <button className="btn block" disabled>Ordering opens soon</button>
-            : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : undefined} />}
+          {buy}
           {!sel.sold && !sel.comingSoon && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
           <div className="contact-row">
             <CallLink className="btn">📞 Call us</CallLink>
@@ -193,6 +196,14 @@ export default function ProductBuyPanel({ units, initialId }) {
         </div>
 
         <a className="btn" href="/shop" style={{ marginTop: 18 }}>← Back to catalogue</a>
+      </div>
+      {/* Phones: the price and the button stay in reach while reading. */}
+      <div className="buy-bar">
+        <div>
+          <div className={'buy-bar-price' + (sel.onClearance ? ' price-clearance' : '')}>{money(sel.price)}</div>
+          {off > 0 && <div className="buy-bar-off">{off}% off retail</div>}
+        </div>
+        <div className="buy-bar-btn">{buy}</div>
       </div>
     </div>
   );

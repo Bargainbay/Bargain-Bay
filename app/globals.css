@@ -2404,3 +2404,60 @@ a.pq-btn { text-decoration: none; }
   h1 { font-size: 22px; }
   main.wrap { padding-top: 16px; }
 }
+
+.buy-bar { display: none; }
+@media (max-width: 760px) {
+  .site-header { top: calc(-1 * var(--announce-h, 0px)); }
+
+  /* Category row as chips big enough to hit with a thumb. */
+  .cats-row { gap: 8px; padding: 8px 0; }
+  .cats-row a { border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 7px 13px; font-size: 12px; }
+
+  /* Product cards: full-width button, one-line model. */
+  .card-body .btn { width: 100%; min-height: 40px; padding: 8px 6px; font-size: 12px; }
+  .card-model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Cart: the title gets the width; price and Remove sit under it. */
+  .cart-line { grid-template-columns: 72px minmax(0, 1fr); align-items: start; }
+  .cart-line .thumb { width: 72px; }
+  .cart-line > :last-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+  .cart-line > :last-child .btn { margin-top: 0 !important; min-height: 38px; }
+
+  /* Footer: link lists side by side instead of one very long column. */
+  .site-footer .cols { grid-template-columns: 1fr 1fr; gap: 20px 16px; padding: 28px 0 20px; }
+  .site-footer .cols > div:first-child { grid-column: 1 / -1; }
+  .site-footer a { padding: 7px 0; font-size: 13.5px; }
+  .site-footer .footer-logo { height: 48px; margin-bottom: 10px; }
+
+  .bb-chat-fab { width: 48px !important; height: 48px !important; }
+
+  /* Product page: price and Add to cart pinned to the bottom. */
+  .buy-bar {
+    display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.08);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .buy-bar-price { font-size: 20px; font-weight: 600; line-height: 1.15; }
+  .buy-bar-off { font-size: 12px; color: var(--ok); font-weight: 600; }
+  .buy-bar-btn { flex: 1; min-width: 0; }
+  .buy-bar-btn .btn { min-height: 44px; }
+  body:has(.buy-bar) .bb-chat-fab { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  body:has(.buy-bar) .site-footer { padding-bottom: 76px; }
+}
+
+/* Portal tables become one card per row (components/StackTables.jsx). Screen only:
+   printed reports keep their columns. */
+@media screen and (max-width: 700px) {
+  table.admin.stack { min-width: 0; display: block; }
+  table.admin.stack thead { display: none; }
+  table.admin.stack tbody, table.admin.stack tfoot { display: block; }
+  table.admin.stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; padding: 10px 12px; border-bottom: 2px solid var(--line); }
+  table.admin.stack tr[hidden] { display: none; }
+  table.admin.stack td { display: block; border: 0; padding: 4px 0; min-width: 0; overflow-wrap: anywhere; text-align: left !important; }
+  table.admin.stack td:first-child, table.admin.stack td[colspan] { grid-column: 1 / -1; }
+  table.admin.stack td:empty { display: none; }
+  table.admin.stack td[data-label]:not([data-label=""])::before {
+    content: attr(data-label); display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  }
+  table.admin.stack td input, table.admin.stack td select, table.admin.stack td textarea { max-width: 100%; }
+}

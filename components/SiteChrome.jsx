@@ -6,6 +6,7 @@ import ChatWidget from './ChatWidget';
 import TeamAssistant from './TeamAssistant';
 import CartCapture from './CartCapture';
 import RefCapture from './RefCapture';
+import StackTables from './StackTables';
 import { DASHBOARD_ROUTES } from '../lib/dashboards';
 
 // Decides the page chrome from the route:
@@ -26,12 +27,12 @@ export default function SiteChrome({ children, promo = null, categories = null }
   const crew = path.startsWith('/driver') ? <TeamAssistant placement="driver" />
     : PAPER.test(path) ? null : <TeamAssistant />;
   const isDash = DASHBOARD_ROUTES.some((r) => path === r || path.startsWith(r + '/'));
-  if (isDash) return <>{children}{crew}</>;
+  if (isDash) return <>{children}{crew}<StackTables /></>;
   // The workshop page is RS Solutions' own landing page: it draws its own header
   // and footer, and the storefront's cart, chat and cart-capture have no business on it.
   if (path === '/workshop') return <>{children}</>;
   const isPortal = path.startsWith('/admin') || path.startsWith('/driver') || path.startsWith('/clock') || path.startsWith('/sales') || path.startsWith('/team');
-  if (isPortal) return <><main className="wrap">{children}</main>{crew}</>;
+  if (isPortal) return <><main className="wrap">{children}</main>{crew}<StackTables /></>;
   return (
     <>
       <Header promo={promo} categories={categories} />

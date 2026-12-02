@@ -6128,3 +6128,6 @@ The block at the end of `app/globals.css` ("Phones: header, menus and filters").
 logo to zero width and pushed the cart and menu off screen. **Test the header SIGNED IN as staff at 375px.**
 `components/AdminNavShell.jsx` folds the portal tabs behind one button on phones; `/shop` filters sit behind
 "Filters & sort".
+Portal and dashboard tables (`table.admin` with a `<thead>`) become one card per row under 700px
+(`components/StackTables.jsx` labels the cells; `data-nostack` opts out). Product pages pin price + Add to cart
+to the bottom on phones (`.buy-bar` in `ProductBuyPanel`).
