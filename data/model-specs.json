@@ -2422,5 +2422,23 @@
   "finish": "Smudge-Proof Stainless Steel",
   "fuel": "Electric",
   "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/single-wall-electric-oven/FPEW3077RF-product-specifications-sheet-english-1.pdf"
+ },
+ "MLE27N4AWWC": {
+  "configuration": "Compact Ventless Heat Pump Dryer",
+  "summary": "A 24-inch compact front-load electric dryer with heat pump drying, so it needs no outside vent. Suited to condos, apartments and narrow closets.",
+  "features": [
+   "Ventless heat pump",
+   "Sensor Dry stops when laundry is dry",
+   "Wrinkle prevention",
+   "Delay start and child lock",
+   "4 temperature settings"
+  ],
+  "width_in": 23.4,
+  "height_in": 33.5,
+  "depth_in": 25.8,
+  "capacity": "4.4 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://econopluselectromenagers.ca/en/products/midea-24-4-4-pi-cu-secheuse-mle27n4awwc-blanc-boite-ouverte"
  }
 }
