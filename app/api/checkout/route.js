@@ -26,7 +26,8 @@ import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, releaseCouponForOrder, ensureCouponSchema } from '../../../lib/coupons';
 import { upsertCustomer } from '../../../lib/customers';
-import { attachPartnerForOrder } from '../../../lib/referral-partners';
+import { attachPartnerForOrder, isMemberReferralCode } from '../../../lib/referral-partners';
+import { getMembership } from '../../../lib/members';
 import { grantConsent } from '../../../lib/consent';
 import { recordWebOrderForMeta } from '../../../lib/meta-purchases';
 import { recordWebOrderForGoogle } from '../../../lib/google-purchases';
@@ -176,7 +177,11 @@ export async function POST(req) {
   let coupon = null;
   let discount = 0;
   let couponError = null;
-  if (couponCode) {
+  // A reseller already buys at reseller prices: a member's client code (their own or another's) does not stack on top.
+  const memberCodeRefused = !!(couponCode && session && await isMemberReferralCode(couponCode)
+    && (await getMembership(session.userId))?.member_status === 'approved');
+  if (memberCodeRefused) couponError = 'Client codes cannot be combined with reseller pricing.';
+  if (couponCode && !memberCodeRefused) {
     try {
       // A seller's units are never discounted by our codes: only our own stock counts.
       const own = items.filter((u) => !u.marketplace);
@@ -439,7 +444,7 @@ export async function POST(req) {
   // the CRM must never block a sale.
   // A buyer who used a referral partner's code or link is put under that partner (never moved if already under one).
   upsertCustomer({ email, name, phone, address, city, postal, userId })
-    .then(() => attachPartnerForOrder({ couponCode: appliedCode, email, name, phone, userId }))
+    .then(() => attachPartnerForOrder({ couponCode: appliedCode, typedCode: memberCodeRefused ? null : couponCode, email, name, phone, userId }))
     .catch((e) => console.error('customer upsert failed', e.message));
 
   // Express consent, if they ticked the box. Best-effort and AFTER the order is

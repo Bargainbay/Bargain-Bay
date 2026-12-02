@@ -13,7 +13,8 @@ import MemberPortal from '../../../components/MemberPortal';
 import MemberOffers from '../../../components/MemberOffers';
 import { myOffers } from '../../../lib/member-offers';
 import { recordVisit } from '../../../lib/member-prefs';
-import { getPartner } from '../../../lib/referral-partners';
+import { getPartner, ensureMemberPartner, partnerReport } from '../../../lib/referral-partners';
+import CopyLink from '../../../components/CopyLink';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Reseller dashboard — Bargain Bay' };
@@ -28,8 +29,11 @@ export default async function MemberDashboard() {
   const session = await getSession();
   if (!session) redirect('/login?next=/account/member');
   const m = hasDb() ? await getMembership(session.userId) : null;
-  const partner = await getPartner(session.email);
   if (!(m?.role === 'member' && m?.member_status === 'approved')) redirect('/resellers');
+  // Makes the code on first visit for anyone approved before codes were automatic.
+  await ensureMemberPartner(session.userId);
+  const partner = await getPartner(session.email);
+  const referrals = partner ? await partnerReport(partner.email).catch(() => null) : null;
 
   const [units, orders, invoices, quotes, offers] = await Promise.all([
     getAvailable().then((u) => decorate(u, session)).catch(() => []),
@@ -55,9 +59,20 @@ export default async function MemberDashboard() {
     <div style={{ maxWidth: 1000, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <h1 style={{ color: 'var(--charcoal)', margin: '10px 0' }}>{m.business_name || 'Reseller dashboard'}</h1>
-        <span>{partner && <a href="/partner" style={{ textDecoration: 'underline', fontSize: 14, fontWeight: 700, marginRight: 14 }}>Referral partner portal →</a>}<a href="/account" style={{ textDecoration: 'underline', fontSize: 14 }}>Profile &amp; settings</a></span>
+        <span>{partner && <a href="/partner" style={{ textDecoration: 'underline', fontSize: 14, fontWeight: 700, marginRight: 14 }}>My clients →</a>}<a href="/account" style={{ textDecoration: 'underline', fontSize: 14 }}>Profile &amp; settings</a></span>
       </div>
       <p className="hint" style={{ marginTop: 0 }}>Signed in as {session.email}. Your wholesale price applies in the shop and at checkout automatically.</p>
+
+      {referrals?.partner?.customerLink && (
+        <div className="panel" style={{ marginBottom: 14 }}>
+          <h2 style={{ marginTop: 0, color: 'var(--charcoal)', fontSize: 18 }}>Your client code: {referrals.partner.customerCode}</h2>
+          <p className="hint" style={{ marginTop: 0 }}>Send this link to your clients. It opens the shop with your code ready, for {referrals.partner.customerPct}% off. When they buy, it shows up here and you earn commission.</p>
+          <CopyLink link={referrals.partner.customerLink} />
+          <p style={{ fontSize: 14, marginBottom: 0 }}>
+            {referrals.clients.length} client{referrals.clients.length === 1 ? '' : 's'} · {referrals.totals.orders} order{referrals.totals.orders === 1 ? '' : 's'} · {money(referrals.totals.sales)} bought · commission earned {money(referrals.totals.earned)}, pending {money(referrals.totals.pending)} · <a href="/partner" style={{ textDecoration: 'underline', fontWeight: 700 }}>See your clients and their orders →</a>
+          </p>
+        </div>
+      )}
 
       <h2 style={{ color: 'var(--charcoal)' }}>Wholesale catalogue</h2>
       {catalogue.length === 0

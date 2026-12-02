@@ -6190,3 +6190,11 @@ meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the we
 - **Review follow-up**: one email 3-10 days after delivery, `lib/review-reminders.js`, `/api/cron/review-reminders`.
   **OFF until `REVIEW_REMINDERS=on`.** Everyone is asked alike (no review gating).
 - Migration `0091_stock_alerts` (also created at runtime by `lib/growth-schema.js`).
+
+## Every member is a referral partner (added 2026-12-02)
+`ensureMemberPartner` / `endMemberPartner` / `syncMemberPartners` at the foot of `lib/referral-partners.js`, `test/member-codes.test.mjs`. No migration.
+- An approved member gets a `referral_partners` row marked `granted_by = 'member-programme'`: made on approval, on their first visit to `/account/member`, and by the nightly pass. Own code from the business name, `/join/<code>/shop` link (5% off), `/partner` page.
+- **Deal (owner chose 2026-12-02):** 6% of sale price on a client's purchases, 8% when the client is an approved reseller, capped at 35% of profit. `generators` off, no team panel. **Members are never shown profit or cost** (page, statement, CSV).
+- Ending membership revokes only a programme-made grant; a hand-made partner is never touched, and one the owner revoked by hand stays off.
+- An approved member signed in cannot apply ANY member's client code on top of reseller pricing. A typed partner code still credits the partner when an automatic promotion beats it.
+- No owner "first sign-in" email for members; the partner portfolio hides members with no clients.

@@ -6,6 +6,8 @@ import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits } from '../../../lib/coupons';
 import { round2 } from '../../../lib/constants';
+import { isMemberReferralCode } from '../../../lib/referral-partners';
+import { getMembership } from '../../../lib/members';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -62,6 +64,10 @@ export async function POST(req) {
       code: auto.coupon.code,
       label: auto.coupon.kind === 'percent' ? `${auto.coupon.value}% off` : `$${auto.coupon.value.toFixed(2)} off`
     });
+  }
+
+  if (session && await isMemberReferralCode(code) && (await getMembership(session.userId))?.member_status === 'approved') {
+    return NextResponse.json({ ok: false, error: 'Client codes cannot be combined with reseller pricing.' }, { status: 200 });
   }
 
   const res = await validateCoupon(code, { subtotal, eligibleSubtotal: eligible, email, units: await typedCodeUnits(items, priced).catch(() => null) }).catch(() => null);
