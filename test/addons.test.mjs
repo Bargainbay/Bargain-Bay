@@ -12,7 +12,7 @@ import { query } from '../lib/db.js';
 import { ADDONS, addonsFor, priceAddons, addonPrice, starterRowsFromAddons } from '../lib/addons.js';
 import { loadAddonOverrides } from '../lib/addon-prices.js';
 import { saveService, addStarterServices, listServices } from '../lib/sales-services.js';
-import { isHaulAwayLine, isInstallLine } from '../lib/constants.js';
+import { isHaulAwayLine, isInstallLine, isDoorRemovalLine } from '../lib/constants.js';
 import { POST } from '../app/api/checkout/route.js';
 import { saveBuildRules } from '../lib/build-bundle.js';
 
@@ -26,23 +26,24 @@ suite('add-ons — the rate sheet, and who is offered what');
 
 test('prices are the Delivery Rate Sheet 2026', () => {
   const p = Object.fromEntries(ADDONS.map((a) => [a.key, a.price]));
-  equal(p, { haul_away: 20, laundry_install: 40, laundry_stack: 75, dishwasher_install: 120, wall_oven_install: 175,
+  equal(p, { haul_away: 20, fridge_door_removal: 20, home_door_removal: 20, laundry_install: 40, laundry_stack: 75, dishwasher_install: 120, wall_oven_install: 175,
     fridge_waterline_existing: 25, fridge_waterline_new: 150, gas_install: 250, otr_install: 125 });
 });
 
-test('every add-on is read by dispatch as an install or a haul-away', () => {
+test('every add-on is read by dispatch as an install, a haul-away or a door removal', () => {
   for (const a of ADDONS) {
     const text = `${a.name} — x (SKU)`;
-    assert(a.key === 'haul_away' ? isHaulAwayLine('service', text) : isInstallLine('service', text), a.key);
+    const read = a.key === 'haul_away' ? isHaulAwayLine : a.key.endsWith('door_removal') ? isDoorRemovalLine : isInstallLine;
+    assert(read('service', text), a.key);
   }
 });
 
 test('offered by kind of appliance, and only on a delivery order', () => {
   const keys = (u, m = 'delivery') => addonsFor(u, { deliveryMethod: m }).map((a) => a.key).sort().join();
-  equal(keys(dw), 'dishwasher_install,haul_away');
-  equal(keys(fridge), 'fridge_waterline_existing,fridge_waterline_new,haul_away');
-  equal(keys(washer), 'haul_away,laundry_install,laundry_stack');
-  equal(keys(range), 'gas_install,haul_away');
+  equal(keys(dw), 'dishwasher_install,haul_away,home_door_removal');
+  equal(keys(fridge), 'fridge_door_removal,fridge_waterline_existing,fridge_waterline_new,haul_away,home_door_removal');
+  equal(keys(washer), 'haul_away,home_door_removal,laundry_install,laundry_stack');
+  equal(keys(range), 'gas_install,haul_away,home_door_removal');
   equal(keys(unit('T1', 'Television')), '', 'a TV is offered nothing');
   equal(keys(dw, 'pickup'), '', 'nothing on a pickup order');
 });
@@ -79,7 +80,7 @@ test('the owner can change a price or switch one off in the catalog; a missing r
   equal(addonPrice(hv, { 'Haul-away': { price: 35, active: true } }), 35);
   equal(addonPrice(hv, { 'Haul-away': { price: null, active: true } }), 20, 'a blank catalog price falls back to the sheet');
   equal(addonPrice(hv, { 'Haul-away': { price: 35, active: false } }), null);
-  equal(addonsFor(dw, { priceOverrides: { 'Haul-away': { active: false } } }).map((a) => a.key).join(), 'dishwasher_install');
+  equal(addonsFor(dw, { priceOverrides: { 'Haul-away': { active: false } } }).map((a) => a.key).join(), 'home_door_removal,dishwasher_install');
 });
 
 suite('add-ons — the catalog');
