@@ -8,7 +8,8 @@ import { groupByModel, readyFirst } from '../../lib/group-units';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Refurbished Appliances — Inspected, Repaired & Bench-Tested | Bargain Bay',
+  alternates: { canonical: '/refurbished' },
+  title: 'Refurbished Appliances — Inspected, Repaired & Bench-Tested',
   description:
     'Refurbished appliances at Bargain Bay — professionally inspected, repaired where needed and bench-tested back to full working order, with a 3-month warranty. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.'
 };

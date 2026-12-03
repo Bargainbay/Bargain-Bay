@@ -1,7 +1,8 @@
 import DeliveryScope from '../../../components/DeliveryScope';
 import { DELIVERY_ZONES, PER_KM_BEYOND } from '../../../lib/delivery-zones';
 
-export const metadata = { title: 'Shipping & Delivery Policy — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/policies/shipping' }, title: 'Shipping & Delivery Policy' };
 
 export default function ShippingPage() {
   return (

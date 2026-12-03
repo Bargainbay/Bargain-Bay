@@ -28,7 +28,7 @@ export default async function Guide({ params }) {
           {s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
         </section>
       ))}
-      <p><a href={col ? `/shop?collection=${col.slug}` : '/shop'}>Shop {col ? col.label : 'all appliances'} →</a> · <a href={smsHref('Hi, I have a question about fit: ')}>Text us at {SALES_PHONE}</a> · <a href="/guides">All guides</a></p>
+      <p><a href={col ? `/category/${col.slug}` : '/shop'}>Shop {col ? col.label : 'all appliances'} →</a> · <a href={smsHref('Hi, I have a question about fit: ')}>Text us at {SALES_PHONE}</a> · <a href="/guides">All guides</a></p>
     </article>
   );
 }

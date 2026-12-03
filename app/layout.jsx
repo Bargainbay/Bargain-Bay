@@ -13,7 +13,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: 'Bargain Bay — Discount Appliances Pickering & Scarborough | Tested & Working',
-    template: '%s | Bargain Bay — Discount Appliances Pickering & Scarborough'
+    template: '%s | Bargain Bay'
   },
   description:
     `Name-brand appliances at liquidation prices — every unit tested & working with a ${WARRANTY_SUMMARY}. Pickup, delivery & freight serving Pickering, Durham Region, Scarborough and the GTA.`,

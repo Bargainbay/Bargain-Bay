@@ -1,13 +1,7 @@
-import { getAvailable } from '../../lib/inventory';
-import { getSession } from '../../lib/auth';
-import { decorate } from '../../lib/pricing';
+import { shopUnits } from '../../lib/shop-units';
 import { COLLECTIONS, WARRANTY_SUMMARY } from '../../lib/constants';
+import { categoryPath } from '../../lib/seo-pages';
 import ShopClient from './ShopClient';
-import { specFor } from '../../lib/model-specs';
-import { unitKeywords } from '../../lib/keywords';
-import { styleFor } from '../../lib/styles';
-import { normalizeMake } from '../../lib/make';
-import { unitWidth } from '../../lib/widths-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,21 +11,15 @@ export async function generateMetadata({ searchParams }) {
   const label = col ? col.label : 'Shop All Inventory';
   return {
     title: `${label} — Tested & Working`,
+    // A collection filter is the same list as its category page, which is the address to index.
+    alternates: { canonical: col ? categoryPath(col.slug) : '/shop' },
     description: `${label} at liquidation prices — tested & working, ${WARRANTY_SUMMARY}, in stock now. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.`
   };
 }
 
 export default async function ShopPage({ searchParams }) {
   const sParams = await searchParams;
-  const units = await decorate(await getAvailable({ marketplace: true }), await getSession());
-  const enriched = units.map((u) => ({
-    ...u,
-    make: normalizeMake(u.make),
-    kw: unitKeywords(u, specFor(u)),
-    widthIn: unitWidth(u),
-    // Subcategory ("type") for the shop filter — French Door, Front Load, etc.
-    style: u.vesta ? u.style : styleFor(u, specFor(u))
-  }));
+  const enriched = await shopUnits();
   return (
     <ShopClient
       units={enriched}

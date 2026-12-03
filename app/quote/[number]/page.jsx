@@ -8,7 +8,7 @@ import DeliveryScope from '../../../components/DeliveryScope';
 import AcceptQuote from '../../../components/AcceptQuote';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Quote — Bargain Bay' };
+export const metadata = { title: 'Quote' };
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' }) : null);
 const num = (v) => Number(v) || 0;

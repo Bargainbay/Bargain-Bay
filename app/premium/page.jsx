@@ -9,7 +9,8 @@ import { PREMIUM_BRANDS, premiumRank } from '../../lib/premium-brands';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Premium Brand Appliances — Bertazzoni, Fulgor Milano, JennAir, Café & more | Bargain Bay',
+  alternates: { canonical: '/premium' },
+  title: 'Premium Brand Appliances — Bertazzoni, Fulgor Milano, JennAir, Café & more',
   description:
     `High-end kitchen appliances from the finest brands at liquidation prices. Tested and backed by a ${WARRANTY_SUMMARY}. Pickup, delivery and freight serving Pickering, Scarborough and the GTA.`
 };

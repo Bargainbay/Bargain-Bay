@@ -1,4 +1,5 @@
-export const metadata = { title: 'Terms of Service — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/policies/terms' }, title: 'Terms of Service' };
 
 export default function TermsPage() {
   return (

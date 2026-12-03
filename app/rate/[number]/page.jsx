@@ -1,7 +1,7 @@
 import RatingForm from '../../../components/RatingForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Rate your order — Bargain Bay' };
+export const metadata = { title: 'Rate your order' };
 
 export default async function RatePage({ params, searchParams }) {
   const { number } = await params;

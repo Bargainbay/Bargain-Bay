@@ -9,7 +9,8 @@ import AffiliateDashboard from '../../components/AffiliateDashboard';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Earn commission selling appliances — Bargain Bay Affiliates',
+  alternates: { canonical: '/affiliate' },
+  title: 'Earn commission selling appliances',
   description: `Share Bargain Bay's discounted appliances your way and earn ${AFFILIATE_DEFAULT_PCT}% of every sale made with your code.`
 };
 

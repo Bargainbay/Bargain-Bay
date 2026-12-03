@@ -6,7 +6,7 @@ export async function generateMetadata({ params }) {
   const p = POLICY_BY_SLUG[(await params).slug];
   if (!p) return { title: 'Not found' };
   return {
-    title: `${p.title} — Bargain Bay Marketplace`, description: p.summary,
+    title: `${p.title} — Marketplace`, description: p.summary,
     // A draft is not in force: keep it out of search engines.
     robots: isPublished(p) ? undefined : { index: false, follow: false }
   };

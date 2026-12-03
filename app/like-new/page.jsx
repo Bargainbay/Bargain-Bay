@@ -8,7 +8,8 @@ import { groupByModel, readyFirst } from '../../lib/group-units';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Like New Appliances — Certified Tested | Bargain Bay',
+  alternates: { canonical: '/like-new' },
+  title: 'Like New Appliances — Certified Tested',
   description:
     'Like New appliances at Bargain Bay: certified tested and fully working, may show small signs of use, with a one-year warranty. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.'
 };

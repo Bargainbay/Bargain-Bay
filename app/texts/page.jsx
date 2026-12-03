@@ -1,7 +1,8 @@
 import SmsSubscribe from '../../components/SmsSubscribe';
 import { safeNext } from '../../lib/oauth';
 
-export const metadata = { title: 'Deals by text — Bargain Bay', description: 'Subscribe to Bargain Bay appliance deals by text message.' };
+export const metadata = {
+  alternates: { canonical: '/texts' }, title: 'Deals by text', description: 'Subscribe to Bargain Bay appliance deals by text message.' };
 
 // Also the skippable step a new Google / Microsoft account lands on (?welcome=1&next=/path).
 export default async function TextsPage({ searchParams }) {

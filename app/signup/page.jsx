@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import SignupForm from './SignupForm';
 import { oauthProviders } from '../../lib/oauth';
 
-export const metadata = { title: 'Create Account — Bargain Bay' };
+export const metadata = { title: 'Create Account' };
 
 export const dynamic = 'force-dynamic';
 

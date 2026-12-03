@@ -3,7 +3,8 @@ import { CallLink, TextLink } from '../../../components/ContactButtons';
 import GoogleReviews from '../../../components/GoogleReviews';
 import { SALES_PHONE, callHref } from '../../../lib/constants';
 
-export const metadata = { title: 'Contact Us — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/contact' }, title: 'Contact Us' };
 
 export default function ContactPage() {
   return (

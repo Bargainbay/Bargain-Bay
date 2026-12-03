@@ -12,6 +12,6 @@ export default async function CategoryLinks() {
     empty = await emptyCollections();
   } catch { /* show the whole row */ }
   return COLLECTIONS.filter((c) => !empty.includes(c.slug)).map((c) => (
-    <a key={c.slug} href={`/shop?collection=${c.slug}`}>{c.label}</a>
+    <a key={c.slug} href={`/category/${c.slug}`}>{c.label}</a>
   ));
 }

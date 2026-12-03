@@ -14,7 +14,7 @@ import ProductCard from '../../components/ProductCard';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Deals — This Week at Bargain Bay',
+  title: 'Deals This Week',
   description:
     `This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a ${WARRANTY_SUMMARY}.`,
   alternates: { canonical: '/deals' }

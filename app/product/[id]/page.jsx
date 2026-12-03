@@ -13,6 +13,8 @@ import { SALES_PHONE_TEL, SALES_PHONE } from '../../../lib/constants';
 import { marketplaceConditionCopy } from '../../../lib/marketplace-storefront';
 import { VESTA_HOST } from '../../../lib/vesta';
 import { SITE_URL, jsonLd } from '../../../lib/site';
+import { brandPath, modelPath } from '../../../lib/seo-pages';
+import { returnPolicySchema } from '../../../lib/return-schema';
 import ProductBuyPanel from '../../../components/ProductBuyPanel';
 import PixelView from '../../../components/PixelView';
 import StockAlertForm from '../../../components/StockAlertForm';
@@ -184,6 +186,8 @@ export default async function Product({ params }) {
       priceCurrency: 'CAD',
       availability: sold || (u.vesta && !u.inStock) ? 'https://schema.org/OutOfStock' : u.comingSoon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: CONDITION_SCHEMA[u.condition] || 'https://schema.org/UsedCondition',
+      // Ours only: a seller's or Vesta's returns are not ours to state here.
+      hasMerchantReturnPolicy: u.vendor || u.vesta || u.marketplace ? undefined : returnPolicySchema(u, SITE_URL),
       url
     }
   };
@@ -267,6 +271,14 @@ export default async function Product({ params }) {
               </p>
             )}
           </>
+        )}
+
+        {(modelPath(u) || brandPath(u.make)) && (
+          <p>
+            {modelPath(u) && <a href={modelPath(u)}>More about the {u.make} {u.model}</a>}
+            {modelPath(u) && !u.vesta && ' · '}
+            {!u.vesta && brandPath(u.make) && <a href={brandPath(u.make)}>All {u.make} appliances</a>}
+          </p>
         )}
 
         <h2>Condition: {u.condition}</h2>

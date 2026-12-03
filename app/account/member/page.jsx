@@ -17,7 +17,7 @@ import { getPartner, ensureMemberPartner, partnerReport } from '../../../lib/ref
 import CopyLink from '../../../components/CopyLink';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Reseller dashboard — Bargain Bay' };
+export const metadata = { title: 'Reseller dashboard' };
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '—');
 const DONE = new Set(['cancelled', 'refunded']);

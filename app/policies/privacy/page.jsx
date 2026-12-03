@@ -1,4 +1,5 @@
-export const metadata = { title: 'Privacy Policy — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/policies/privacy' }, title: 'Privacy Policy' };
 
 export default function PrivacyPage() {
   return (

@@ -18,7 +18,7 @@ const CONDITION_OPTIONS = [
 const SHELF_LABEL = { now: 'In stock now', soon: 'Coming soon', vesta: 'Vesta (new)' };
 const PAGE_SIZE = 24;
 
-export default function ShopClient({ units, initialCollection, initialQuery, initialShelf = '', initialPage = 1, initialWidth = '' }) {
+export default function ShopClient({ units, initialCollection, initialQuery, initialShelf = '', initialPage = 1, initialWidth = '', intro = '' }) {
   const [q, setQ] = useState(initialQuery || '');
   const [collection, setCollection] = useState(initialCollection || '');
   const [cat, setCat] = useState('');
@@ -99,6 +99,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   return (
     <div>
       <h1>{colLabel || 'Shop all inventory'}</h1>
+      {intro && collection === initialCollection && <p className="hint">{intro}</p>}
 
       {/* Changing any filter starts again from the first page. */}
       <div className={'filters shop-filters' + (showFilters ? ' open' : '')} onChange={() => setPage(1)}>

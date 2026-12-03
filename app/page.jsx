@@ -110,7 +110,7 @@ export default async function Home() {
             </p>
             <div className="btn-row">
               <a href="/shop" className="btn accent">Shop all appliances</a>
-              <a href="/shop?collection=under-500" className="btn">Deals under $500</a>
+              <a href="/category/under-500" className="btn">Deals under $500</a>
             </div>
           </div>
         </section>
@@ -160,7 +160,7 @@ export default async function Home() {
           const count = units.filter(collectionFilter(c.slug)).length;
           if (!count) return null; // no tile for an empty category
           return (
-            <a key={c.slug} href={`/shop?collection=${c.slug}`} className="cat-tile">
+            <a key={c.slug} href={`/category/${c.slug}`} className="cat-tile">
               <span className="cat-thumb"><img src={tileImages[c.slug]} alt="" aria-hidden="true" loading="lazy" /></span>
               <span className="cat-label">{c.label}</span>
               <span className="count">{count} available</span>

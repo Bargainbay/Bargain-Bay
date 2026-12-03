@@ -1,12 +1,14 @@
-import { productPath } from '../lib/constants';
+import { productPath, COLLECTIONS, collectionFilter } from '../lib/constants';
+import { categoryPath, brandList, modelList } from '../lib/seo-pages';
+import { specFor } from '../lib/model-specs';
 import { LOCAL_AREAS } from '../lib/local-areas';
 import { GUIDES } from '../lib/guides';
-import { getAll } from '../lib/inventory';
+import { getAll, getCatalogueHistory } from '../lib/inventory';
 import { SITE_URL } from '../lib/site';
 
 export default async function sitemap() {
   const now = new Date();
-  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/vesta', '/giveaway', '/affiliate', '/resellers', '/contact', '/track', '/policies/returns', '/policies/shipping', '/policies/privacy', '/policies/terms', '/policies/contact'].map((p) => ({
+  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/vesta', '/giveaway', '/affiliate', '/resellers', '/contact', '/track', '/policies/returns', '/policies/shipping', '/policies/privacy', '/policies/terms', '/visit', '/brands'].map((p) => ({
     url: `${SITE_URL}${p}`,
     lastModified: now,
     changeFrequency: p === '' || p === '/shop' ? 'daily' : 'monthly',
@@ -18,13 +20,21 @@ export default async function sitemap() {
     changeFrequency: 'weekly',
     priority: 0.6
   }));
-  const collections = ['refrigerators', 'washers-dryers', 'dishwashers', 'ranges-ovens', 'microwaves-hoods', 'under-500'].map((c) => ({
-    url: `${SITE_URL}/shop?collection=${c}`,
+  const units = await getAll();
+  const collections = COLLECTIONS.filter((c) => units.some(collectionFilter(c.slug))).map((c) => ({
+    url: `${SITE_URL}${categoryPath(c.slug)}`,
     lastModified: now,
     changeFrequency: 'daily',
     priority: 0.7
   }));
-  const products = (await getAll()).map((u) => ({
+  const brands = brandList(units).map((b) => `/brands/${b.slug}`);
+  // In stock, or sold out with confirmed facts: the same rule the model page uses to be indexed.
+  const stocked = new Set(modelList(units).map((m) => m.slug));
+  const models = modelList(await getCatalogueHistory())
+    .filter((m) => stocked.has(m.slug) || specFor(m.units[0]))
+    .map((m) => `/models/${m.slug}`);
+  const lasting = [...brands, ...models].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 }));
+  const products = units.map((u) => ({
     url: `${SITE_URL}${productPath(u.id)}`,
     lastModified: now,
     changeFrequency: 'weekly',
@@ -33,5 +43,5 @@ export default async function sitemap() {
       ? { images: [(u.image.startsWith('http') ? u.image : `${SITE_URL}${u.image}`).replace(/&/g, '&amp;')] }
       : {})
   }));
-  return [...staticPages, ...content, ...collections, ...products];
+  return [...staticPages, ...content, ...collections, ...lasting, ...products];
 }

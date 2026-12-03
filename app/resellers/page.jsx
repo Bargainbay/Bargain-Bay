@@ -6,6 +6,7 @@ import MemberRequest from '../account/MemberRequest';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
+  alternates: { canonical: '/resellers' },
   title: 'Resellers & Businesses — Wholesale Appliances',
   description: 'Property managers, contractors and appliance resellers: apply for wholesale reseller pricing on tested open-box, scratch-and-dent and refurbished appliances in Durham Region and the GTA.'
 };

@@ -24,7 +24,8 @@ export default function Footer() {
           <div>
             <h4>Shop</h4>
             <a href="/shop">All inventory</a>
-            <a href="/shop?collection=under-500">Deals under $500</a>
+            <a href="/category/under-500">Deals under $500</a>
+            <a href="/brands">Shop by brand</a>
             <a href="/new-arrivals">New arrivals</a>
             <a href="/refurbished">Refurbished</a>
             <a href="/cart">Cart</a>

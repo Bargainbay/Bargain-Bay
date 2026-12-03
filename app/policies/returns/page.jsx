@@ -2,7 +2,8 @@ import {
   FINAL_SALE_OVER_PCT, DOA_REPORT_HOURS, CHANGE_OF_MIND_DAYS, REFUND_FEE_PCT, RETURN_RULES_DATE_WORDS
 } from '../../../lib/return-rules';
 
-export const metadata = { title: 'Returns & Refund Policy — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/policies/returns' }, title: 'Returns & Refund Policy' };
 
 export default function ReturnsPage() {
   return (

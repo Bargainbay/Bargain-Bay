@@ -12,7 +12,7 @@ import OrderLiveRefresh from '../../../components/OrderLiveRefresh';
 import { query } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Order Status — Bargain Bay' };
+export const metadata = { title: 'Order Status' };
 
 function timelineSteps(order) {
   const pickup = order.delivery_method !== 'delivery';

@@ -9,7 +9,8 @@ import { groupByModel, readyFirst } from '../../lib/group-units';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Clearance — Heavy Markdowns on Tested Appliances | Bargain Bay',
+  alternates: { canonical: '/clearance' },
+  title: 'Clearance — Heavy Markdowns on Tested Appliances',
   description:
     `Clearance appliances at Bargain Bay — heavily marked-down tested units. Every clearance appliance is bench-tested and backed by our ${WARRANTY_SUMMARY}. While they last.`
 };

@@ -9,7 +9,7 @@ import { money, REFURBISHED_WARRANTY_MONTHS } from '../../lib/constants';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Cyber Monday Appliance Deals | Bargain Bay',
+  title: 'Cyber Monday Appliance Deals',
   description:
     'Every appliance marked down for Cyber Monday at Bargain Bay. Tested and working, with a warranty.',
   alternates: { canonical: '/black-friday' }

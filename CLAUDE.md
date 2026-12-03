@@ -6216,3 +6216,9 @@ washer S-ORD116266-023 with dryer S-ORD116266-024). The cart adds the partner, r
 refuses the unit alone, and it is left out of the ad feeds. The Electrolux pair is listed in both directions, so neither sells alone. Price is the two units'
 prices (use `/admin/bundles` for a set discount). Staff cannot sell them apart either (owner, 2026-12-03): `setProblem` refuses an
 invoice (create or edit, so quote conversion and Sarah too), a quote and an order edit carrying only one of them.
+
+## Permanent search pages (added 2026-12-03)
+`lib/seo-pages.js` (pure), `/category/<collection>` (the shop grid; `/shop?collection=` canonicals to it), `/brands`, `/brands/<make>`,
+`/models/<make-model>` (built from `getCatalogueHistory()`, sold units included; noindex when no stock and no confirmed spec).
+Page titles: the layout adds "| Bargain Bay", so **never put the brand in a page's own title**. A new public page sets `alternates.canonical`.
+Product offers carry `lib/return-schema.js`, derived from `lib/return-rules` (final sale = no returns). Delivery is NOT in structured data: it is priced by distance.

@@ -1,6 +1,6 @@
 import { GUIDES } from '../../../lib/marketplace-guides';
 
-export const metadata = { title: 'Seller guides — Bargain Bay Marketplace', description: 'How to get started, photograph and pack appliances for the Bargain Bay marketplace.' };
+export const metadata = { title: 'Seller guides — Marketplace', description: 'How to get started, photograph and pack appliances for the Bargain Bay marketplace.' };
 
 export default function GuidesIndex() {
   return (

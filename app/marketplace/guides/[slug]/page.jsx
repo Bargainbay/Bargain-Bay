@@ -4,7 +4,7 @@ import { GUIDE_BY_SLUG } from '../../../../lib/marketplace-guides';
 
 export async function generateMetadata({ params }) {
   const g = GUIDE_BY_SLUG[(await params).slug];
-  return g ? { title: `${g.title} — Bargain Bay Marketplace`, description: g.summary } : { title: 'Not found' };
+  return g ? { title: `${g.title} — Marketplace`, description: g.summary } : { title: 'Not found' };
 }
 
 export default async function GuidePage({ params }) {

@@ -7,7 +7,8 @@ import { groupByModel } from '../../lib/group-units';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Vesta Kitchen — Range Hoods, Cooktops, Ranges & More | Bargain Bay',
+  alternates: { canonical: '/vesta' },
+  title: 'Vesta Kitchen — Range Hoods, Cooktops, Ranges & More',
   description:
     'The full Vesta Kitchen range at Bargain Bay: range hoods, cooktops, ranges, refrigerators, laundry and accessories, brand new. Delivery serving Pickering, Scarborough and the GTA.'
 };

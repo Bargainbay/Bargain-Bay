@@ -7,6 +7,7 @@ import { CallLink, TextLink } from '../../components/ContactButtons';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
+  alternates: { canonical: '/visit' },
   title: 'Book a pickup or viewing',
   description: 'Pick a time to see or collect an appliance at the Bargain Bay warehouse in Pickering.'
 };

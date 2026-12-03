@@ -48,7 +48,7 @@ export default async function AreaPage({ params }) {
         <section key={s.col.slug}>
           <h2>{s.col.label} for {area.name}{s.from ? `, from ${money(s.from)}` : ''}</h2>
           <div className="grid">{s.groups.map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}</div>
-          <p><a href={`/shop?collection=${s.col.slug}`}>See all {s.count} in {s.col.label} →</a></p>
+          <p><a href={`/category/${s.col.slug}`}>See all {s.count} in {s.col.label} →</a></p>
         </section>
       ))}
       <StockAlertForm />

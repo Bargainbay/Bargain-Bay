@@ -9,7 +9,8 @@ import { groupByModel, readyFirst } from '../../lib/group-units';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'New Arrivals — New Scratch & Dent Appliances | Bargain Bay',
+  alternates: { canonical: '/new-arrivals' },
+  title: 'New Arrivals — New Scratch & Dent Appliances',
   description:
     'Just arrived at Bargain Bay: new scratch and dent appliances with a one-year warranty. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.'
 };

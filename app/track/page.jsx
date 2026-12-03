@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import TrackForm from './TrackForm';
 
-export const metadata = { title: 'Track Your Order — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/track' }, title: 'Track Your Order' };
 
 export default function TrackPage() {
   return (
