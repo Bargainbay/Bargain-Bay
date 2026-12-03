@@ -16,7 +16,7 @@ suite('lib/gtag — enquiry forms');
 test('an enquiry is reported by name only, from a public page', () => {
   const w = at('bargainbay.ca', '/bundle');
   gaEnquiry('quote_request');
-  assert.deepEqual(sent(w), [['event', 'quote_request', { page_location: 'https://bargainbay.ca/bundle' }]]);
+  assert.deepEqual(sent(w), [['event', 'quote_request', { page_location: 'https://bargainbay.ca/bundle', send_to: 'G-QL992BMC7Z' }]]);
 });
 
 test('private pages and unknown names send nothing', () => {

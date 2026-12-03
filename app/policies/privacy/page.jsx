@@ -44,6 +44,12 @@ export default function PrivacyPage() {
         phone number, with the sale amount and date, so we can tell whether an ad led to the sale. If you have
         unsubscribed from our emails or texts, you are left out.
       </p>
+      <p>
+        Our shop pages also carry Google&rsquo;s advertising tag. It may pick up an email address, phone number, name
+        or address that you type or see on those pages, even if you do not finish an order, and send Google a
+        scrambled copy so that visits and sales can be matched to our ads. We do not use it to build personalised
+        ad audiences.
+      </p>
 
       <h2>Business bank data</h2>
       <p>
