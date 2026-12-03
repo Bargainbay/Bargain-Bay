@@ -103,7 +103,7 @@ export default function AdminOffers({ initial, admin = false }) {
                 ? <><span className="status-chip" style={{ background: '#e8eefc', color: '#1d3a8a' }}>Retail customer</span> {o.name} ({o.email}{o.phone ? `, ${o.phone}` : ''}) <span className="status-chip">{o.verified_at ? 'email confirmed' : 'email NOT confirmed'}</span> </>
                 : <><span className="status-chip" style={{ background: '#e3f6ea', color: '#136a3a' }}>Reseller</span> {o.business_name || o.email} </>}offered <b>{money(o.amount)}</b> · their price {money(o.list_price)}
               {o.cost != null && <> · cost {money(o.cost)} · margin at offer <b style={{ color: margin < 0 ? 'var(--warn)' : undefined }}>{money(margin)}</b></>}
-              {o.agreed_price != null && <> · agreed {money(o.agreed_price)}</>}
+              {o.agreed_price != null && <> · {o.status === 'countered' ? 'our counter' : 'agreed'} {money(o.agreed_price)}</>}
             </div>
             {o.note && <div style={{ fontSize: 13.5, marginTop: 4, color: 'var(--muted)' }}>“{o.note}”</div>}
             {admin && o.status === 'expired' && o.agreed_price != null && (
