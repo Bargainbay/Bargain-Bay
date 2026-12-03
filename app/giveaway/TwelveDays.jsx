@@ -3,18 +3,18 @@
 import { BUSINESS_LEGAL, BUSINESS_NAME, BUSINESS_ADDRESS, PICKUP_ADDRESS, SALES_EMAIL, INSTAGRAM_URL } from '../../lib/constants';
 
 const PRIZES = [
-  ['Sun Dec 13', 'Keurig K-Mini coffee maker', 90],
-  ['Mon Dec 14', 'Instant Pot', 100],
+  ['Sun Dec 13', 'Keurig K-Mini Mate coffee maker', 90],
+  ['Mon Dec 14', 'Instant Pot Duo', 100],
   ['Tue Dec 15', 'Ninja blender', 100],
   ['Wed Dec 16', 'Ninja air fryer', 130],
   ['Thu Dec 17', 'JBL Flip speaker', 130],
-  ['Fri Dec 18', 'Nespresso Vertuo Pop', 130],
+  ['Fri Dec 18', 'Nespresso Vertuo Pop+', 130],
   ['Sat Dec 19', 'Ninja Creami', 170],
   ['Sun Dec 20', 'Apple AirPods', 180],
   ['Mon Dec 21', '32-inch smart TV', 180],
   ['Tue Dec 22', 'Cuisinart stand mixer', 200],
   ['Wed Dec 23', 'Shark cordless vacuum', 230],
-  ['Thu Dec 24', 'Grand prize: LG Styler steam closet, mirror door (new scratch & dent)', 1167]
+  ['Thu Dec 24', 'Grand prize: LG Styler steam closet, model S3RFBN (new scratch & dent)', 749]
 ];
 
 const link = { textDecoration: 'underline' };
