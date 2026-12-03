@@ -1,0 +1,101 @@
+// The 12 Days of Giveaways (Dec 13-24, 2026). Entry happens on Instagram, so this
+// page is the prize list and the rules the posters point to. No form.
+import { BUSINESS_LEGAL, BUSINESS_NAME, BUSINESS_ADDRESS, PICKUP_ADDRESS, SALES_EMAIL, INSTAGRAM_URL } from '../../lib/constants';
+
+const PRIZES = [
+  ['Sun Dec 13', 'Keurig K-Mini coffee maker', 90],
+  ['Mon Dec 14', 'Instant Pot', 100],
+  ['Tue Dec 15', 'Ninja blender', 100],
+  ['Wed Dec 16', 'Ninja air fryer', 130],
+  ['Thu Dec 17', 'JBL Flip speaker', 130],
+  ['Fri Dec 18', 'Nespresso Vertuo Pop', 130],
+  ['Sat Dec 19', 'Ninja Creami', 170],
+  ['Sun Dec 20', 'Apple AirPods', 180],
+  ['Mon Dec 21', '32-inch smart TV', 180],
+  ['Tue Dec 22', 'Cuisinart stand mixer', 200],
+  ['Wed Dec 23', 'Shark cordless vacuum', 230],
+  ['Thu Dec 24', 'Grand prize: LG Styler steam closet, mirror door (new scratch & dent)', 1167]
+];
+
+const link = { textDecoration: 'underline' };
+
+export default function TwelveDays() {
+  return (
+    <div className="narrow">
+      <section className="clearance-hero">
+        <div>
+          <span className="clearance-kicker">Giveaway · no purchase necessary</span>
+          <h1>The 12 Days of Giveaways</h1>
+          <p>
+            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. To enter, follow{' '}
+            <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a> and comment on that day&apos;s post.
+          </p>
+        </div>
+      </section>
+
+      <section className="panel" style={{ marginTop: 18 }}>
+        <h2 style={{ marginTop: 0 }}>The prizes</h2>
+        <ul>
+          {PRIZES.map(([day, name, value]) => (
+            <li key={day}><b>{day}:</b> {name} (about ${value.toLocaleString('en-CA')})</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="giveaway-rules panel" id="rules" style={{ marginTop: 28 }}>
+        <h2 style={{ marginTop: 0 }}>Official contest rules</h2>
+        <p><b>No purchase necessary.</b> Buying something does not improve your chances.</p>
+
+        <h2>1. Who can enter</h2>
+        <p>
+          Residents of Ontario who are 18 or older. Employees of {BUSINESS_LEGAL} (operating as {BUSINESS_NAME}) and
+          their households are not eligible.
+        </p>
+
+        <h2>2. Contest period</h2>
+        <p>
+          December 13 to December 24, 2026, Eastern Time. Each day is its own draw, open from the time that day&apos;s
+          post goes up until 11:59 pm the same day.
+        </p>
+
+        <h2>3. How to enter</h2>
+        <p>
+          Follow @bargainbayinc on Instagram and comment on that day&apos;s giveaway post. One entry per person per day.
+          Extra comments, extra accounts and automated entries do not count.
+        </p>
+
+        <h2>4. Prizes</h2>
+        <p>
+          One prize per day, as listed above, with its approximate retail value in Canadian dollars. A prize has no cash
+          value and may be replaced with one of equal or greater value if it becomes unavailable. Winners collect free
+          from {PICKUP_ADDRESS} within 30 days; delivery is at the winner&apos;s cost. The winner is responsible for any
+          installation and for any taxes owing on the prize.
+        </p>
+
+        <h2>5. The draws</h2>
+        <p>
+          Each day&apos;s winner is selected at random from that day&apos;s eligible entries on the following day (the
+          December 24 draw is held on December 26). Odds depend on the number of eligible entries. The winner is
+          contacted by direct message from @bargainbayinc and must reply within 48 hours, or the prize is forfeited and
+          another entry is drawn. We never ask a winner for payment, passwords or card details.
+        </p>
+
+        <h2>6. Your information</h2>
+        <p>
+          We use your Instagram username and anything you send us only to run this contest and contact the winner. A
+          winner&apos;s first name and city may be announced with their consent.
+        </p>
+
+        <h2>7. General</h2>
+        <p>
+          By entering you agree to these rules. We may cancel or change the contest if it cannot run as planned because
+          of fraud or technical problems. This contest is governed by the laws of Ontario and Canada. It is not
+          sponsored, endorsed or administered by, or associated with, Facebook, Instagram or Meta.
+        </p>
+
+        <h2>Sponsor</h2>
+        <p>{BUSINESS_LEGAL}, {BUSINESS_ADDRESS}. Questions: <a href={`mailto:${SALES_EMAIL}`} style={link}>{SALES_EMAIL}</a>.</p>
+      </section>
+    </div>
+  );
+}

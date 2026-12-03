@@ -3,14 +3,18 @@ import { entryIdFromParam, entryStatus } from '../../lib/giveaway';
 import { BUSINESS_LEGAL, BUSINESS_NAME, BUSINESS_ADDRESS, PICKUP_ADDRESS, SALES_EMAIL, INSTAGRAM_URL } from '../../lib/constants';
 import GiveawayForm from './GiveawayForm';
 import GiveawayChecklist from './GiveawayChecklist';
+import TwelveDays from './TwelveDays';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Win a SMEG Countertop Oven: Halloween Giveaway',
-  description: 'Enter to win a SMEG countertop oven from Bargain Bay, and show us your best Halloween costume for bonus entries. No purchase necessary. Ontario residents 18+.',
+  title: 'The 12 Days of Giveaways',
+  description: 'A new prize every day from December 13 to 24, with an LG Styler on Christmas Eve. No purchase necessary. Ontario residents 18+.',
   alternates: { canonical: '/giveaway' }
 };
+
+// Last day the 12 Days page shows (winners have been drawn and collected by then).
+const TWELVE_DAYS_UNTIL = '2027-01-31';
 
 export default async function GiveawayPage({ searchParams }) {
   const sp = (await searchParams) || {};
@@ -22,6 +26,7 @@ export default async function GiveawayPage({ searchParams }) {
   // A link from an earlier giveaway shows this one's form, not somebody's old checklist.
   const entry = found && found.giveaway === GIVEAWAY.id ? found : null;
   const { date } = torontoParts();
+  if (date <= TWELVE_DAYS_UNTIL) return <TwelveDays />;
   const notYet = date < GIVEAWAY.from;
 
   return (
