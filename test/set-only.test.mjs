@@ -1,6 +1,6 @@
 import { test } from './_harness.mjs';
 import assert from 'node:assert/strict';
-import { SOLD_WITH, withPartners, missingPartners } from '../lib/set-only.js';
+import { SOLD_WITH, withPartners, missingPartners, setProblem } from '../lib/set-only.js';
 import { addToCart, removeFromCart, getCart } from '../lib/cart.js';
 
 const [washer, dryer] = Object.entries(SOLD_WITH)[0];
@@ -26,4 +26,11 @@ test('adding one half brings the other; removing either removes both', () => {
       assert.deepEqual(getCart(), []);
     }
   } finally { delete globalThis.window; delete globalThis.localStorage; }
+});
+
+test('staff documents with half a pair are refused, whole pairs and other units pass', () => {
+  assert.match(setProblem([washer, 'X-1']), /only sold as a set/);
+  assert.match(setProblem([dryer.toLowerCase()]), /only sold as a set/);
+  assert.equal(setProblem([washer, dryer]), '');
+  assert.equal(setProblem(['X-1', null]), '');
 });
