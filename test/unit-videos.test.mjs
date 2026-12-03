@@ -53,3 +53,16 @@ test('one video per unit, only from its own folder, and replacing removes the ol
     equal((await videosBySku(['SS-1-001'])).size, 0);
   } finally { done(); }
 });
+
+test('the RS Ops door refuses anyone without the shared key', async () => {
+  const route = await import('../app/api/ops/unit-videos/route.js');
+  const had = process.env.RSOPS_INTAKE_KEY;
+  process.env.RSOPS_INTAKE_KEY = 'test-key';
+  try {
+    const req = (headers) => new Request('http://x/api/ops/unit-videos', { headers });
+    equal((await route.GET(req({}))).status, 401);
+    equal((await route.POST(new Request('http://x/api/ops/unit-videos', { method: 'POST', headers: { 'x-rsops-key': 'wrong' }, body: '{}' }))).status, 401);
+  } finally {
+    if (had === undefined) delete process.env.RSOPS_INTAKE_KEY; else process.env.RSOPS_INTAKE_KEY = had;
+  }
+});

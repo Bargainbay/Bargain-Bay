@@ -1230,7 +1230,9 @@ Owner: photos can hide dents; a walk-around video leaves no room for error.
   through a function. 250 MB cap. **iPhone HEVC is refused** with the camera setting to change.
 - The player route **must keep answering byte ranges** (iPhone requires them), 4 MB per request.
 - Product page: slide 2 of the gallery plus a "Watch the video of this exact unit" button. Not in feeds, cards or checkout.
-- Videos are excluded from the off-site Blob backup. RS Ops has no video capture (other repo).
+- Videos are excluded from the off-site Blob backup.
+- RS Ops has its own **Videos** tab (sales and floor) over `/api/ops/unit-videos` (`RSOPS_INTAKE_KEY`); it stores nothing.
+  RS Ops keeps a copy of `lib/video-rules.js`: keep the two in step.
 
 ## Internal notes and extras on orders and stops (added 2026-10-29)
 `lib/order-notes.js`, migration `0044_order_notes` (**run Run schema migration after deploy**), `components/OrderNotes.jsx`,
