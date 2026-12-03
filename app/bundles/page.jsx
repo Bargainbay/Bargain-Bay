@@ -5,6 +5,17 @@ import { liveBundles } from '../../lib/bundles';
 import { money, productPath, WARRANTY_SUMMARY } from '../../lib/constants';
 import AddBundleButton from '../../components/AddBundleButton';
 
+// 2-piece first, and cheapest first inside each size.
+function groupBySize(bundles) {
+  const m = new Map();
+  for (const b of [...bundles].sort((x, y) => x.units.length - y.units.length || x.price - y.price)) {
+    const n = b.units.length;
+    if (!m.has(n)) m.set(n, []);
+    m.get(n).push(b);
+  }
+  return [...m];
+}
+
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Appliance Packages — Washer & Dryer Pairs and Kitchen Bundles',
@@ -24,27 +35,39 @@ export default async function BundlesPage() {
         <a href="/bundle" style={{ textDecoration: 'underline' }}>Build your own package</a> and save more with every piece you add.
       </p>
       {!bundles.length && <p>No packages right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}
-      <div className="grid">
-        {bundles.map((b) => (
-          <div key={b.id} className="card">
-            <span className="off-badge">Save {money(b.save)}</span>
-            <div className="card-body">
-              <div className="card-title">{b.title}</div>
-              {b.blurb && <div className="card-model">{b.blurb}</div>}
-              <ul style={{ paddingLeft: 18, margin: '8px 0', fontSize: 14 }}>
-                {b.units.map((u) => (
-                  <li key={u.id}><a href={productPath(u.id)}>{u.title || `${u.make} ${u.model}`}</a> <span style={{ color: 'var(--muted)' }}>{u.condition}</span></li>
-                ))}
-              </ul>
-              <div className="price-row">
-                <span className="price">{money(b.price)}</span>
-                <span className="compare">{money(b.regular)}</span>
+      {groupBySize(bundles).map(([size, list]) => (
+        <section key={size}>
+          <h2 style={{ color: 'var(--charcoal)', margin: '24px 0 10px' }}>{size}-piece packages</h2>
+          <div className="grid">
+            {list.map((b) => (
+              <div key={b.id} className="card">
+                <span className="off-badge">Save {money(b.save)}</span>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: 4, padding: '40px 8px 8px', background: '#fff' }}>
+                  {b.units.map((u) => (
+                    <a key={u.id} href={productPath(u.id)}>
+                      <img src={u.image} alt={u.title || `${u.make} ${u.model}`} loading="lazy" style={{ width: '100%', height: 130, objectFit: 'contain', display: 'block' }} />
+                    </a>
+                  ))}
+                </div>
+                <div className="card-body">
+                  <div className="card-title">{b.title}</div>
+                  {b.blurb && <div className="card-model">{b.blurb}</div>}
+                  <ul style={{ paddingLeft: 18, margin: '8px 0', fontSize: 14 }}>
+                    {b.units.map((u) => (
+                      <li key={u.id}><a href={productPath(u.id)}>{u.title || `${u.make} ${u.model}`}</a> <span style={{ color: 'var(--muted)' }}>{u.condition}</span></li>
+                    ))}
+                  </ul>
+                  <div className="price-row">
+                    <span className="price">{money(b.price)}</span>
+                    <span className="compare">{money(b.regular)}</span>
+                  </div>
+                  <div style={{ marginTop: 'auto', paddingTop: 8 }}><AddBundleButton skus={b.skus} /></div>
+                </div>
               </div>
-              <div style={{ marginTop: 'auto', paddingTop: 8 }}><AddBundleButton skus={b.skus} /></div>
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </section>
+      ))}
     </div>
   );
 }
