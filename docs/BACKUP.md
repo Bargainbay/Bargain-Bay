@@ -107,6 +107,9 @@ recover from.
 
 ## Vercel Blob
 
+Unit videos (`videos/`) are deliberately NOT in the hourly off-site copy: they are too large for it and
+can be filmed again while the unit is still here.
+
 Holds, keyed from Postgres:
 
 | Prefix | What |

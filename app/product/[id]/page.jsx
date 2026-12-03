@@ -100,6 +100,7 @@ function forPanel(x, sold) {
     // along with its price and condition.
     photos: x.photos || [],
     rsopsPhotos: x.rsopsPhotos || [],
+    video: x.video || null,
     sold: !!sold
   };
 }

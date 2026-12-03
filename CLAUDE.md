@@ -1221,6 +1221,17 @@ card is then a category placeholder AND `/feed` skips the unit entirely
 form; the first drop-off shipped exactly this way and was noticed days later.
 It **warns, never blocks** — the unit is perfectly sellable without one.
 
+## A video of every unit (added 2026-12-03)
+`lib/unit-videos.js` / `lib/video-rules.js` (no imports) / `lib/video-queue.js`, table `unit_videos` (migration 0092),
+`/api/admin/unit-videos` (staff), public player `/api/video/<id>`, `components/{UnitVideo,VideoQueue}.jsx`.
+Owner: photos can hide dents; a walk-around video leaves no room for error.
+- Filmed on a phone from `/admin/photos` ("To film" list, or "Find a unit"). One video per unit; a new one replaces it.
+- The file uploads **straight from the browser to the private Blob store** (client upload token); it never passes
+  through a function. 250 MB cap. **iPhone HEVC is refused** with the camera setting to change.
+- The player route **must keep answering byte ranges** (iPhone requires them), 4 MB per request.
+- Product page: slide 2 of the gallery plus a "Watch the video of this exact unit" button. Not in feeds, cards or checkout.
+- Videos are excluded from the off-site Blob backup. RS Ops has no video capture (other repo).
+
 ## Internal notes and extras on orders and stops (added 2026-10-29)
 `lib/order-notes.js`, migration `0044_order_notes` (**run Run schema migration after deploy**), `components/OrderNotes.jsx`,
 `/api/admin/order-notes` (anyone with dispatch access: sales, coordinator, owner), driver notes via `PATCH /api/driver/jobs`

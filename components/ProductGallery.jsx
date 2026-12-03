@@ -39,6 +39,7 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
   useEffect(() => { setI(0); }, [key]);
 
   const touch = useRef(null);
+  const [broken, setBroken] = useState(false);
   // On a phone the thumbnails are one sliding row: keep the current one in view.
   // scrollTo on the strip itself, never scrollIntoView, which also moves the page.
   useEffect(() => {
@@ -51,14 +52,17 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
   const safe = Math.min(i, n - 1);
   const cur = images[safe];
   const go = (d) => setI((safe + d + n) % n);
-  const firstReal = images.findIndex((x) => x.kind !== 'stock' && x.kind !== 'vesta');
-  const realCount = images.filter((x) => x.kind !== 'stock' && x.kind !== 'vesta').length;
+  const isReal = (x) => x.kind !== 'stock' && x.kind !== 'vesta' && x.kind !== 'video';
+  const firstReal = images.findIndex(isReal);
+  const realCount = images.filter(isReal).length;
+  const videoAt = images.findIndex((x) => x.kind === 'video');
+  const isVideo = cur.kind === 'video';
 
   return (
     <div>
       <div
         className="product-img"
-        onTouchStart={(e) => { touch.current = e.changedTouches[0].clientX; }}
+        onTouchStart={(e) => { touch.current = isVideo ? null : e.changedTouches[0].clientX; }} // a drag on a video is the scrub bar
         onTouchEnd={(e) => {
           if (touch.current == null) return;
           const dx = e.changedTouches[0].clientX - touch.current;
@@ -66,21 +70,30 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
       >
-        {badge}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+        {!isVideo && badge}
+        {isVideo ? (
+          <video key={cur.url} className="gal-video" src={`${cur.url}#t=0.1`} controls playsInline preload="metadata"
+            aria-label={`Video of this exact unit: ${alt}`} onError={() => setBroken(true)} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+        )}
         {n > 1 && (
           <>
             <button type="button" className="gal-arrow gal-prev" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
             <button type="button" className="gal-arrow gal-next" onClick={() => go(1)} aria-label="Next photo">›</button>
-            <span className="gal-count">{safe + 1} / {n}</span>
+            {!isVideo && <span className="gal-count">{safe + 1} / {n}</span>} {/* it would sit on the video controls */}
           </>
         )}
       </div>
 
       {/* The caption is load-bearing, not decoration — see the note above. */}
       <div className="gal-caption">
-        {cur.kind === 'vesta'
+        {isVideo
+          ? (broken
+            ? <>This video would not play here. <a href={cur.url} download>Download it</a> to watch.</>
+            : 'Video of this exact unit. Press play to look over every side.')
+          : cur.kind === 'vesta'
           ? 'Photo from Vesta Kitchen.'
           : cur.kind === 'stock'
           ? 'Manufacturer photo — the same model, not this unit.'
@@ -91,6 +104,10 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
               : 'Photo of this exact unit, taken at our warehouse.'}
       </div>
 
+      {videoAt >= 0 && !isVideo && (
+        <button type="button" className="gal-watch" onClick={() => setI(videoAt)}>▶ Watch the video of this exact unit</button>
+      )}
+
       {/* With a dozen manufacturer pictures first, the real ones need their own way in. */}
       {firstReal > 1 && safe < firstReal && (
         <button type="button" className="gal-jump" onClick={() => setI(firstReal)}>
@@ -98,9 +115,11 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
         </button>
       )}
 
-      <div style={{ margin: '4px 0 8px' }}>
-        <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
-      </div>
+      {!isVideo && (
+        <div style={{ margin: '4px 0 8px' }}>
+          <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
+        </div>
+      )}
 
       {n > 1 && (
         <div className="gal-thumbs" ref={strip} role="tablist" aria-label="Photos">
@@ -110,8 +129,8 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
               type="button"
               role="tab"
               aria-selected={idx === safe}
-              aria-label={im.kind === 'stock' ? `Manufacturer photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
-              className={'gal-thumb' + (idx === safe ? ' active' : '')}
+              aria-label={im.kind === 'video' ? 'Video of this unit' : im.kind === 'stock' ? `Manufacturer photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
+              className={'gal-thumb' + (im.kind === 'video' ? ' gal-thumb-video' : '') + (idx === safe ? ' active' : '')}
               onClick={() => setI(idx)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

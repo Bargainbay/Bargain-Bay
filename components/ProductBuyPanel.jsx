@@ -62,6 +62,8 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
     ...(sel.photos || []).map((p, n) => ({ url: p.url, kind: 'own', label: `photo ${n + 1}` })),
     ...(sel.rsopsPhotos || []).map((p) => ({ url: p.url, kind: 'rsops', label: p.slot || 'inspection' }))
     ].filter((x, n, all) => x.url && all.findIndex((y) => y.url === x.url) === n);
+  // The video of this exact unit sits right after the stock picture, so it is never buried behind the other angles.
+  if (sel.video && !sel.vesta) slides.splice(Math.min(1, slides.length), 0, { url: sel.video.url, kind: 'video', label: 'video', thumb: sel.image });
 
   return (
     <div className="product-layout">

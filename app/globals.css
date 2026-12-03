@@ -308,6 +308,10 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
   .gal-thumbs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .gal-thumb { flex-shrink: 0; }
 }
+.gal-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.gal-watch { display: block; width: 100%; margin-top: 8px; padding: 11px 14px; min-height: 44px; border: 0; border-radius: 10px; background: var(--charcoal); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.gal-thumb-video { position: relative; }
+.gal-thumb-video::after { content: '▶'; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff; font-size: 20px; border-radius: inherit; }
 .gal-jump { background: none; border: 0; padding: 6px 2px 0; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer; color: var(--ink); }
 .product-price { font-size: 30px; font-weight: 600; color: var(--taupe-dark); }
 .savings { color: var(--ok); font-weight: 600; font-size: 14px; }
