@@ -65,6 +65,7 @@ export default async function BundlesPage() {
                   </ul>
                   <div className="price-row">
                     <span className="price">{money(b.price)}</span>
+                    <span style={{ color: 'var(--muted)', fontSize: 13 }}>+ HST</span>
                     <span style={{ color: 'var(--muted)', fontSize: 13 }}>Retail</span> <span className="compare">{money(b.retail)}</span>
                   </div>
                   <div style={{ marginTop: 'auto', paddingTop: 8 }}><AddBundleButton skus={b.skus} /></div>

@@ -108,6 +108,7 @@ export default function CartClient({ catalog, member }) {
         <div className="summary-card">
           <div className="summary-row"><span>Subtotal ({items.length} item{items.length > 1 ? 's' : ''})</span><span>{money(subtotal)}</span></div>
           {discount > 0 && <div className="summary-row" style={{ color: 'var(--ok)' }}><span>{String(auto.code || '').startsWith('BU') ? 'Package saving' : 'Automatic discount'}</span><span>−{money(discount)}</span></div>}
+          {discount > 0 && <div className="summary-row" style={{ fontWeight: 600 }}><span>Your price before tax</span><span>{money(round2(subtotal - discount))}</span></div>}
           <div className="summary-row"><span>HST (13%)</span><span>{money(hst)}</span></div>
           <div className="summary-row"><span>Pickup / delivery</span><span>chosen at checkout</span></div>
           <div className="summary-row total"><span>Total</span><span>{money(total)}</span></div>

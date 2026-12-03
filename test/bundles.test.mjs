@@ -58,3 +58,17 @@ test('the storefront lists a package only while all its units are for sale and i
     equal((await liveBundles([u('W1', 800), u('D1', 800)])).length, 0, 'no saving: not shown');
   } finally { done(); }
 });
+
+test('where the build-your-own saving beats the package price, the card shows what the cart charges', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    for (const id of ['F1', 'R1']) await client.query('INSERT INTO products (sku, make, model, price, cost, active) VALUES ($1,$2,$3,$4,$5,true)', [id, 'X', id, 1000, 100]);
+    await saveBundle({ title: 'Barely a deal', price: 1980, skus: ['F1', 'R1'] });
+    const [live] = await liveBundles([
+      { id: 'F1', price: 1000, make: 'X', category: 'Refrigerator' },
+      { id: 'R1', price: 1000, make: 'X', category: 'Range' }
+    ]);
+    assert(live.price < 1979, `build saving wins: ${live.price}`);
+    equal(live.save, Math.round((2000 - live.price) * 100) / 100);
+  } finally { done(); }
+});
