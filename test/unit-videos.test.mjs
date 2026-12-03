@@ -66,3 +66,21 @@ test('the RS Ops door refuses anyone without the shared key', async () => {
     if (had === undefined) delete process.env.RSOPS_INTAKE_KEY; else process.env.RSOPS_INTAKE_KEY = had;
   }
 });
+
+test('RS Ops: a unit on the bench can be filmed before it lists; the Videos tab cannot', async () => {
+  const { done } = await withTestDb();
+  const route = await import('../app/api/ops/unit-videos/route.js');
+  const had = process.env.RSOPS_INTAKE_KEY;
+  process.env.RSOPS_INTAKE_KEY = 'test-key';
+  try {
+    const save = async (floor) => (await (await route.POST(new Request('http://x/api/ops/unit-videos', {
+      method: 'POST', headers: { 'x-rsops-key': 'test-key' },
+      body: JSON.stringify({ action: 'save', sku: 'SS-9-001', pathname: 'videos/SS-9-002/a.mp4', ...(floor ? { floor: true } : {}) })
+    }))).json()).error;
+    assert(/available inventory list/.test(await save(false)), 'not listed: refused from the Videos tab');
+    assert(/does not belong/.test(await save(true)), 'from the bench it gets past the listing check, and the folder rule still holds');
+  } finally {
+    done();
+    if (had === undefined) delete process.env.RSOPS_INTAKE_KEY; else process.env.RSOPS_INTAKE_KEY = had;
+  }
+});

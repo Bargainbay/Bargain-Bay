@@ -1233,6 +1233,7 @@ Owner: photos can hide dents; a walk-around video leaves no room for error.
 - Videos are excluded from the off-site Blob backup.
 - RS Ops has its own **Videos** tab (sales and floor) over `/api/ops/unit-videos` (`RSOPS_INTAKE_KEY`); it stores nothing.
   RS Ops keeps a copy of `lib/video-rules.js`: keep the two in step.
+  Its cleaning job and unit page also film (`floor: true` on that route: the unit need not be on sale yet; the video waits by SKU).
 
 ## Internal notes and extras on orders and stops (added 2026-10-29)
 `lib/order-notes.js`, migration `0044_order_notes` (**run Run schema migration after deploy**), `components/OrderNotes.jsx`,
