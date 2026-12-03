@@ -30,6 +30,15 @@ test('a hold takes the unit off sale, is capped at 48 hours, and carries who pla
   } finally { await done(); }
 });
 
+test('an admin can set a unit aside for weeks, never past the admin ceiling', async () => {
+  const { done } = await withTestDb();
+  try {
+    await seedUnit('U1'); await seedUnit('U2');
+    equal((await holdForRep('U1', { hours: 24 * 60 }, owner)).hours, 24 * 60);
+    equal((await holdForRep('U2', { hours: 99999 }, owner)).hours, 24 * 90);
+  } finally { await done(); }
+});
+
 test('a held, unknown or sold unit cannot be held again', async () => {
   const { done } = await withTestDb();
   try {
