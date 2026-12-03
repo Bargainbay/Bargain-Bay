@@ -8,7 +8,7 @@ import { decorateOne } from '../lib/pricing.js';
 import { getById } from '../lib/inventory.js';
 import {
   submitPublicOffer, confirmOffer, decideOffer, offerToken, offerScope, acceptedOfferMap, ownOfferSkus,
-  consumeOffers, openToOffers, setOfferMode, offerByLink, withdrawOffer
+  consumeOffers, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer
 } from '../lib/member-offers.js';
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET || 'offers-test-secret';
@@ -96,6 +96,11 @@ test('counter, floor on the counter, decline, withdraw, and the per-unit overrid
     const a = (await submitPublicOffer(guest())).id;
     await confirmOffer(a, offerToken(a));
     await rejects(() => decideOffer(a, 'counter', { price: 480 }, ADMIN), 'floor');
+    const queue = await listOffersAdmin();
+    equal(queue[0].cost, 400, 'the admin queue carries cost');
+    const seen = offersForSales(queue)[0];
+    assert(!('cost' in seen) && !('tracker_price' in seen) && !('ip' in seen), 'sales see no cost or IP');
+    equal(seen.email, 'pat@example.com', 'sales can reach the buyer');
     equal((await decideOffer(a, 'counter', { price: 600 }, ADMIN)).status, 'countered');
     assert(!(await unavailableSkus(['CHEAP-1'])).has('CHEAP-1'), 'a counter holds nothing');
     await decideOffer(a, 'decline', {}, ADMIN);   // a countered offer can still be declined

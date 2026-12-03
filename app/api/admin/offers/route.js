@@ -1,25 +1,27 @@
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin } from '../../../../lib/auth';
+import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import { hasDb } from '../../../../lib/db';
-import { listOffersAdmin, decideOffer, reactivateOffer, openOfferCount, getOfferModes, setOfferMode, OfferError } from '../../../../lib/member-offers';
+import { listOffersAdmin, decideOffer, reactivateOffer, openOfferCount, offersForSales, getOfferModes, setOfferMode, OfferError } from '../../../../lib/member-offers';
 
 export const dynamic = 'force-dynamic';
 
-// ADMIN only: the queue shows cost and margin, which sales logins are not allowed to see.
-async function gate() {
+// Sales READ the queue (cost and margin stripped). Answering an offer and the per-unit override are ADMIN only.
+async function gate(allowed = isAdmin) {
   const session = await getSession();
   if (!session) return { res: NextResponse.json({ error: 'Not signed in' }, { status: 401 }) };
-  if (!isAdmin(session)) return { res: NextResponse.json({ error: 'Not authorized' }, { status: 403 }) };
+  if (!allowed(session)) return { res: NextResponse.json({ error: 'Not authorized' }, { status: 403 }) };
   if (!hasDb()) return { res: NextResponse.json({ error: 'Database not configured' }, { status: 503 }) };
   return { session };
 }
 
 export async function GET(req) {
-  const g = await gate(); if (g.res) return g.res;
+  const g = await gate(isStaff); if (g.res) return g.res;
+  const admin = isAdmin(g.session);
   const sp = new URL(req.url).searchParams;
-  if (sp.get('modes')) return NextResponse.json({ modes: await getOfferModes() });
+  if (sp.get('modes') && admin) return NextResponse.json({ modes: await getOfferModes() });
   if (sp.get('count')) return NextResponse.json({ pending: await openOfferCount() });
-  return NextResponse.json({ offers: await listOffersAdmin({ status: sp.get('status') || 'open' }) });
+  const offers = await listOffersAdmin({ status: sp.get('status') || 'open' });
+  return NextResponse.json({ offers: admin ? offers : offersForSales(offers) });
 }
 
 export async function POST(req) {

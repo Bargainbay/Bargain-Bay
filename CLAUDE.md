@@ -6222,3 +6222,7 @@ invoice (create or edit, so quote conversion and Sarah too), a quote and an orde
 `/models/<make-model>` (built from `getCatalogueHistory()`, sold units included; noindex when no stock and no confirmed spec).
 Page titles: the layout adds "| Bargain Bay", so **never put the brand in a page's own title**. A new public page sets `alternates.canonical`.
 Product offers carry `lib/return-schema.js`, derived from `lib/return-rules` (final sale = no returns). Delivery is NOT in structured data: it is priced by distance.
+
+## Who sees offers and abandoned carts (added 2026-12-03)
+Sales logins have both tabs. `/admin/offers` is READ-ONLY for them: cost, tracker price and IP are stripped server-side (`offersForSales`),
+and accept / counter / decline / force-open stay ADMIN on the API. `/admin/abandoned-carts` is the dashboard's carts panel on its own page (staff).

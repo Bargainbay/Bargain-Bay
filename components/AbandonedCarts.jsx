@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 const STATE = { available: ['still for sale', 'var(--charcoal)'], sold: ['SOLD', '#b3261e'], held: ['held by someone', '#a15c00'], gone: ['no longer listed', '#b3261e'] };
 
-export default function AbandonedCarts() {
+export default function AbandonedCarts({ page = false }) {
   const [hours, setHours] = useState(4);
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +30,8 @@ export default function AbandonedCarts() {
     return () => { live = false; };
   }, [hours, reload]);
 
-  if (!d || !d.carts) return null;
+  // On the dashboard this stays out of the way until it has something; on its own page it must say what is happening.
+  if (!d || !d.carts) return page ? <div className="panel">{d === null ? 'Loading carts… if this stays, reload the page.' : d.error || 'Could not load carts.'}</div> : null;
   const carts = d.carts;
 
   return (
