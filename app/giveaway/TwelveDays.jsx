@@ -30,8 +30,9 @@ export default function TwelveDays() {
           <h1>The 12 Days of Giveaways</h1>
           <p>
             A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. To enter, follow us on{' '}
-            <a href={INSTAGRAM_URL} style={link}>Instagram</a> and <a href={FACEBOOK_URL} style={link}>Facebook</a>,
-            subscribe on <a href={YOUTUBE_URL} style={link}>YouTube</a>, and comment on that day&apos;s Instagram post.
+            <a href={INSTAGRAM_URL} style={link}>Instagram</a> and comment on that day&apos;s post. Get bonus entries by
+            following us on <a href={FACEBOOK_URL} style={link}>Facebook</a> and subscribing on{' '}
+            <a href={YOUTUBE_URL} style={link}>YouTube</a>.
           </p>
         </div>
       </section>
@@ -63,11 +64,14 @@ export default function TwelveDays() {
 
         <h2>3. How to enter</h2>
         <p>
-          Follow <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a>, follow the{' '}
-          <a href={FACEBOOK_URL} style={link}>Bargain Bay Facebook page</a>, subscribe to{' '}
-          <a href={YOUTUBE_URL} style={link}>Bargain Bay Appliances on YouTube</a>, and comment on that day&apos;s
-          Instagram giveaway post. All four are required. Before winning, the person drawn may be asked to show that
-          they follow and subscribe, for example with a screenshot. One entry per person per day. Extra comments, extra
+          Follow <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a> and comment on that day&apos;s
+          giveaway post. That is one entry, and it is all you need.
+        </p>
+        <p>
+          <b>Bonus entries (optional):</b> follow the <a href={FACEBOOK_URL} style={link}>Bargain Bay Facebook page</a>{' '}
+          for one extra entry, and subscribe to <a href={YOUTUBE_URL} style={link}>Bargain Bay Appliances on YouTube</a>{' '}
+          for another. Send a screenshot to @bargainbayinc by direct message; each bonus then counts in every daily draw
+          you enter from that day on. The most anyone can have in one daily draw is three entries. Extra comments, extra
           accounts and automated entries do not count.
         </p>
 
