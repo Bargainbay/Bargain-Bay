@@ -5341,6 +5341,9 @@ RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mj
 Mirrors ca.vesta.kitchen's public `/products.json` into its OWN table and merges it into the storefront readers
 that pass `{ marketplace: true }`, exactly like seller units: never the feeds, Sarah, pickers or the tracker.
 SKUs are `VS-<shopify id>`; they are NOT one-of-a-kind so reservations skip them.
+- **Invoices and quotes CAN pick them** (2026-12-03): `stockForInvoicing` appends the mirror. They are not
+  one-of-a-kind (repeatable on lines, never held or written to the tracker), and we hold no cost, so the
+  cost box shows on a Vesta line (kept through edits).
 - **Imported:** each product's base variant, every image Vesta publishes, Vesta's price and compare-at.
   **Not imported:** the 63 `warranty` add-ons and placeholder prices (under $5 or $9,000+).
 - **Browsing is on** (`VESTA_STOREFRONT=off` hides it); **buying is off** until `VESTA_ORDERING=1`, and only

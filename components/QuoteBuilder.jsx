@@ -259,7 +259,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
               </button>
             </div>
           ) : (it.description.trim() || Number(it.amount) > 0) && (
-            <LineStock inventory={inventory} exclude={new Set(items.map((x) => x.sku).filter(Boolean))}
+            <LineStock inventory={inventory} exclude={new Set(items.map((x) => x.sku).filter((s) => s && !/^VS-\d+$/.test(s)))}
               initial={it.description}
               onPick={(u) => setItems((xs) => xs.map((x, j) => (j === i
                 ? { ...x, sku: u.id, description: u.description, retail: u.retail ? String(u.retail) : x.retail, amount: x.amount || (u.price > 0 ? String(u.price) : '') }

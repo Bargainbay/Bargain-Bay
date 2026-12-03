@@ -23,11 +23,15 @@ const PLACEHOLDER = {
 function searchStock(stock, q, exclude) {
   return searchStockUnits(stock, q, { exclude, limit: 8 });
 }
+// Vesta's SKUs (lib/vesta.js, spelled out so the browser never pulls in ./db).
+const isVesta = (sku) => /^VS-\d+$/.test(String(sku || ''));
+
 export default function InvoiceLines({ items, setItems, showCost = false, services = [], stock = [], taxInclusive = false }) {
   const setItem = (i, k, v) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
   const patchItem = (i, patch) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, ...patch } : it)));
-  // A unit already on another line can't be picked twice.
-  const onLines = new Set(items.map((it) => it.sku).filter(Boolean));
+  // A unit already on another line can't be picked twice. A Vesta item is not
+  // one-of-a-kind, so it can be.
+  const onLines = new Set(items.map((it) => it.sku).filter((s) => s && !isVesta(s)));
   // minPrice rides along with the unit: consigned stock (a vendor's drop-off)
   // may not be sold under cost + 20%, and the rep has to see the line before
   // they quote a number, not after the save is refused.
@@ -99,7 +103,7 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
           ) : (
             <span className={'pill inv-tag' + (isCreditLine(it.kind) ? ' is-credit' : '')}>{TAG[it.kind]}</span>
           )}
-          {isUnitLine(it.kind) && !it.sku && showCost && (
+          {isUnitLine(it.kind) && (!it.sku || isVesta(it.sku)) && showCost && (
             <input className="inv-cost" type="number" inputMode="decimal" min="0" step="0.01"
               value={it.cost ?? ''} onChange={(e) => setItem(i, 'cost', e.target.value)}
               placeholder="cost" title="Your cost for this unit (for margin) — fill in for a unit that isn't in inventory" />

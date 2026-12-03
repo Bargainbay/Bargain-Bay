@@ -66,7 +66,7 @@ export default async function QuotesPage({ searchParams }) {
     // for a unit the website knows; a unit still in cleaning simply has none.
     const retailOf = new Map(catalog.map((u) => [String(u.id).toUpperCase(), Number(u.compareAt) || 0]));
     inventory = (await stockForInvoicing({ catalog }))
-      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || 0 }));
+      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || u.retail || 0 }));
   } catch { inventory = []; }
 
   // Live profit is for sales logins and the owner only. Nobody else is even sent the services' internal costs.

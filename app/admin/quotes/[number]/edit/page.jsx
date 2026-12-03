@@ -63,7 +63,7 @@ export default async function EditQuotePage({ params }) {
     // for a unit the website knows; a unit still in cleaning simply has none.
     const retailOf = new Map(catalog.map((u) => [String(u.id).toUpperCase(), Number(u.compareAt) || 0]));
     inventory = (await stockForInvoicing({ catalog }))
-      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || 0 }));
+      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || u.retail || 0 }));
   } catch { inventory = []; }
 
   const initial = {
