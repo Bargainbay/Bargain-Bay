@@ -74,19 +74,35 @@ export default function TwelveDays() {
 
         <h2>5. The draws</h2>
         <p>
-          Each day&apos;s winner is selected at random from that day&apos;s eligible entries on the following day (the
+          Each day&apos;s potential winner is selected at random from that day&apos;s eligible entries on the following day (the
           December 24 draw is held on December 26). Odds depend on the number of eligible entries. The winner is
           contacted by direct message from @bargainbayinc and must reply within 48 hours, or the prize is forfeited and
           another entry is drawn. We never ask a winner for payment, passwords or card details.
         </p>
 
-        <h2>6. Your information</h2>
+        <h2>6. Skill-testing question</h2>
         <p>
-          We use your Instagram username and anything you send us only to run this contest and contact the winner. A
-          winner&apos;s first name and city may be announced with their consent.
+          Before being declared a winner, the person selected must correctly answer, without help, a time-limited
+          arithmetic skill-testing question. If the answer is wrong or not given in time, the prize is forfeited and
+          another entry is drawn.
         </p>
 
-        <h2>7. General</h2>
+        <h2>7. Release of liability</h2>
+        <p>
+          Before receiving a prize, the winner may be asked to sign a declaration confirming they meet these rules. By
+          entering and by accepting a prize, you release {BUSINESS_LEGAL}, its owners and staff, and Meta Platforms from
+          any claim, loss or injury arising from the contest or from the prize or its use, to the extent the law allows.
+          Prizes carry only the manufacturer&apos;s or seller&apos;s warranty that comes with them.
+        </p>
+
+        <h2>8. Your information, name and photo</h2>
+        <p>
+          We use your Instagram username and anything you send us only to run this contest and contact the winner. We
+          will announce a winner&apos;s first name and city, or post their photo or video, only if they agree in writing
+          (a direct message is enough). Saying no does not affect the prize.
+        </p>
+
+        <h2>9. General</h2>
         <p>
           By entering you agree to these rules. We may cancel or change the contest if it cannot run as planned because
           of fraud or technical problems. This contest is governed by the laws of Ontario and Canada. It is not
