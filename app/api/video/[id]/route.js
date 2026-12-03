@@ -29,7 +29,8 @@ export async function GET(req, { params }) {
         'Accept-Ranges': 'bytes',
         ...(contentRange ? { 'Content-Range': contentRange } : {}),
         ...(length ? { 'Content-Length': length } : {}),
-        'Cache-Control': 'public, max-age=3600'
+        // `private`: the shared CDN kept a DELETED video playing for up to an hour under `public`.
+        'Cache-Control': 'private, max-age=600'
       }
     });
   } catch (e) {
