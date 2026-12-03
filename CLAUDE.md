@@ -6239,3 +6239,9 @@ Product offers carry `lib/return-schema.js`, derived from `lib/return-rules` (fi
 ## Who sees offers and abandoned carts (added 2026-12-03)
 Sales logins have both tabs. On `/admin/offers` they accept, counter and decline (owner, 2026-12-03; floors still enforced in `decideOffer`);
 cost, tracker price and IP are stripped server-side (`offersForSales`). Force open/closed and reactivating a lapsed offer stay ADMIN. `/admin/abandoned-carts` is the dashboard's carts panel on its own page (staff).
+
+## Sign-up codes for rssolutions.ca (added 2026-12-03)
+`POST /api/ops/rs-signup-code` (header `x-meta-leads-key` = `META_LEADS_KEY`) texts a six-digit code from the OPERATIONS
+number for the workshop sign-up form on rssolutions.ca, which has no Twilio. Canadian/US `+1` numbers only; the wording is
+fixed here, so the key cannot send arbitrary texts. 422 = the number cannot receive it; 503 = our fault (the website then
+accepts the sign-up marked unverified).
