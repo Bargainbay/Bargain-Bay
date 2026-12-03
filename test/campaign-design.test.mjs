@@ -1,6 +1,6 @@
 // Marketing emails are designed (photos, prices, buttons) and carry Gmail's Promotions markup.
 import { suite, test, assert, equal } from './_harness.mjs';
-import { emailImage, pickEmailDeals, renderCampaignBody, promoAnnotations } from '../lib/campaign-design.js';
+import { emailImage, pickEmailDeals, renderCampaignBody, promoAnnotations, packageDeals } from '../lib/campaign-design.js';
 import { emailHtml } from '../lib/campaigns.js';
 
 const u = (i, extra = {}) => ({ id: `U${i}`, make: 'LG', model: `M${i}`, category: ['Range', 'Refrigerator', 'Washer'][i % 3], price: 900 + i, compareAt: 1500, image: `/model-photos/M${i}.jpg`, condition: 'New Open Box', ...extra });
@@ -41,4 +41,15 @@ test('the sent document puts the markup in the head, keeps the unsubscribe link 
   const html = emailHtml('', { name: '<img> Smith', email: 'a@b.ca', consentBasis: 'express' }, 'Hi {{name}}', '<script type="application/ld+json">[]</script>');
   assert(html.indexOf('ld+json') < html.indexOf('</head>'));
   assert(html.includes('/unsubscribe?') && html.includes('Hi &lt;img&gt;'));
+});
+
+test('a packages email lists cheapest first, with every photo, and marks final sale', () => {
+  const b = (id, price, units) => ({ id, title: `Set ${id} (2 piece)`, price, regular: price + 100, save: 100, units });
+  const list = packageDeals([b(1, 2000, [u(1, { compareAt: 1000 }), u(2, { compareAt: 1000 })]), b(2, 900, [u(3), u(4)])]);
+  equal(list.map((x) => x.id).join(), '2,1');
+  equal(list[0].name, 'Set 2');
+  assert(list[0].finalSale && !list[1].finalSale);
+  const body = renderCampaignBody({ headline: 'Packages', packages: list });
+  equal((body.match(/GET THIS PACKAGE/g) || []).length, 2);
+  assert(body.includes('/model-photos/M4.jpg') && body.includes('Final sale'));
 });
