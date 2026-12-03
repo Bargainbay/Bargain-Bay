@@ -21,7 +21,7 @@ export const metadata = {
   openGraph: {
     siteName: 'Bargain Bay',
     type: 'website',
-    images: ['/bargain-bay-hero-wide.jpg?v=pickering']
+    images: ['/bargain-bay-hero-wide.jpg?v=dark']
   }
 };
 
