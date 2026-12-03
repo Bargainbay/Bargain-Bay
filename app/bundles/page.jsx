@@ -41,7 +41,7 @@ export default async function BundlesPage() {
           <div className="grid">
             {list.map((b) => (
               <div key={b.id} className="card">
-                <span className="off-badge">Save {money(b.save)}</span>
+                <span className="off-badge">Save {money(b.retailSave)}</span>
                 <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: 4, padding: '40px 8px 8px', background: '#fff' }}>
                   {b.units.map((u) => (
                     <a key={u.id} href={productPath(u.id)}>
@@ -59,7 +59,7 @@ export default async function BundlesPage() {
                   </ul>
                   <div className="price-row">
                     <span className="price">{money(b.price)}</span>
-                    <span className="compare">{money(b.regular)}</span>
+                    <span style={{ color: 'var(--muted)', fontSize: 13 }}>Retail</span> <span className="compare">{money(b.retail)}</span>
                   </div>
                   <div style={{ marginTop: 'auto', paddingTop: 8 }}><AddBundleButton skus={b.skus} /></div>
                 </div>

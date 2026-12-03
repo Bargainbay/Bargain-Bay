@@ -52,6 +52,8 @@ test('the storefront lists a package only while all its units are for sale and i
     await saveBundle({ title: 'Pair', price: 1800, skus: ['W1', 'D1'] });
     const u = (id, price) => ({ id, price });
     equal((await liveBundles([u('W1', 1000), u('D1', 1000)])).length, 1);
+    const [live] = await liveBundles([{ ...u('W1', 1000), compareAt: 1500 }, u('D1', 1000)]);
+    equal(live.retailSave, 700, 'savings are against retail');
     equal((await liveBundles([u('W1', 1000)])).length, 0, 'one sold: package gone');
     equal((await liveBundles([u('W1', 800), u('D1', 800)])).length, 0, 'no saving: not shown');
   } finally { done(); }

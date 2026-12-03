@@ -44,7 +44,7 @@ test('the sent document puts the markup in the head, keeps the unsubscribe link 
 });
 
 test('a packages email lists cheapest first, with every photo, and marks final sale', () => {
-  const b = (id, price, units) => ({ id, title: `Set ${id} (2 piece)`, price, regular: price + 100, save: 100, units });
+  const b = (id, price, units) => ({ id, title: `Set ${id} (2 piece)`, price, regular: price + 100, save: 100, retail: price + 900, retailSave: 900, units });
   const list = packageDeals([b(1, 2000, [u(1, { compareAt: 1000 }), u(2, { compareAt: 1000 })]), b(2, 900, [u(3), u(4)])]);
   equal(list.map((x) => x.id).join(), '2,1');
   equal(list[0].name, 'Set 2');
@@ -52,4 +52,5 @@ test('a packages email lists cheapest first, with every photo, and marks final s
   const body = renderCampaignBody({ headline: 'Packages', packages: list });
   equal((body.match(/GET THIS PACKAGE/g) || []).length, 2);
   assert(body.includes('/model-photos/M4.jpg') && body.includes('Final sale'));
+  assert(list[0].was === 1800 && list[0].save === 900 && body.includes('Retail <s>'));
 });
