@@ -18,6 +18,8 @@ const PRIZES = [
 ];
 
 const link = { textDecoration: 'underline' };
+const FACEBOOK_URL = 'https://www.facebook.com/p/Bargain-Bay-61579767775594/';
+const YOUTUBE_URL = 'https://www.youtube.com/@BargainBayAppliances';
 
 export default function TwelveDays() {
   return (
@@ -27,8 +29,9 @@ export default function TwelveDays() {
           <span className="clearance-kicker">Giveaway · no purchase necessary</span>
           <h1>The 12 Days of Giveaways</h1>
           <p>
-            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. To enter, follow{' '}
-            <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a> and comment on that day&apos;s post.
+            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. To enter, follow us on{' '}
+            <a href={INSTAGRAM_URL} style={link}>Instagram</a> and <a href={FACEBOOK_URL} style={link}>Facebook</a>,
+            subscribe on <a href={YOUTUBE_URL} style={link}>YouTube</a>, and comment on that day&apos;s Instagram post.
           </p>
         </div>
       </section>
@@ -60,8 +63,12 @@ export default function TwelveDays() {
 
         <h2>3. How to enter</h2>
         <p>
-          Follow @bargainbayinc on Instagram and comment on that day&apos;s giveaway post. One entry per person per day.
-          Extra comments, extra accounts and automated entries do not count.
+          Follow <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a>, follow the{' '}
+          <a href={FACEBOOK_URL} style={link}>Bargain Bay Facebook page</a>, subscribe to{' '}
+          <a href={YOUTUBE_URL} style={link}>Bargain Bay Appliances on YouTube</a>, and comment on that day&apos;s
+          Instagram giveaway post. All four are required. Before winning, the person drawn may be asked to show that
+          they follow and subscribe, for example with a screenshot. One entry per person per day. Extra comments, extra
+          accounts and automated entries do not count.
         </p>
 
         <h2>4. Prizes</h2>
@@ -90,7 +97,7 @@ export default function TwelveDays() {
         <h2>7. Release of liability</h2>
         <p>
           Before receiving a prize, the winner may be asked to sign a declaration confirming they meet these rules. By
-          entering and by accepting a prize, you release {BUSINESS_LEGAL}, its owners and staff, and Meta Platforms from
+          entering and by accepting a prize, you release {BUSINESS_LEGAL}, its owners and staff, Meta Platforms and Google from
           any claim, loss or injury arising from the contest or from the prize or its use, to the extent the law allows.
           Prizes carry only the manufacturer&apos;s or seller&apos;s warranty that comes with them.
         </p>
@@ -106,7 +113,7 @@ export default function TwelveDays() {
         <p>
           By entering you agree to these rules. We may cancel or change the contest if it cannot run as planned because
           of fraud or technical problems. This contest is governed by the laws of Ontario and Canada. It is not
-          sponsored, endorsed or administered by, or associated with, Facebook, Instagram or Meta.
+          sponsored, endorsed or administered by, or associated with, Facebook, Instagram, Meta, YouTube or Google.
         </p>
 
         <h2>Sponsor</h2>
