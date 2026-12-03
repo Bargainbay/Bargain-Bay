@@ -2440,5 +2440,21 @@
   "finish": "White",
   "fuel": "Electric",
   "source_url": "https://econopluselectromenagers.ca/en/products/midea-24-4-4-pi-cu-secheuse-mle27n4awwc-blanc-boite-ouverte"
+ },
+ "WRFF3536SZ00": {
+  "configuration": "French Door Refrigerator with Water and Ice Dispenser",
+  "summary": "A 36-inch freestanding French door refrigerator with an in-door water and ice dispenser, sized for a family kitchen.",
+  "features": [
+   "French doors over a bottom freezer",
+   "In-door water and ice dispenser",
+   "Door ajar alarm"
+  ],
+  "width_in": 35.79,
+  "height_in": 70.04,
+  "depth_in": 36.79,
+  "capacity": "29.58 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://assets.coastappliances.com/product-assets/whirlpool/refrigerators-and-freezers/WRFF3536SZ/WRFF3536SZ-spec.pdf"
  }
 }
