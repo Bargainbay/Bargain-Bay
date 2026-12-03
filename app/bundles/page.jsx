@@ -32,8 +32,14 @@ export default async function BundlesPage() {
       <h1 style={{ color: 'var(--charcoal)' }}>Packages — buy together, save more</h1>
       <p style={{ color: 'var(--muted)', maxWidth: 640 }}>
         Matched pairs and whole-room sets at one package price. Each unit is tested with a {WARRANTY_SUMMARY}.
-        <a href="/bundle" style={{ textDecoration: 'underline' }}>Build your own package</a> and save more with every piece you add.
       </p>
+      <a href="/bundle" className="clearance-banner likenew-banner">
+        <span className="clearance-banner-txt">
+          <strong>Bundle &amp; Save — build your own package</strong>
+          <span className="clearance-banner-sub">Pick the appliances you want and save more with every piece you add.</span>
+        </span>
+        <span className="clearance-banner-cta">Start building →</span>
+      </a>
       {!bundles.length && <p>No packages right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}
       {groupBySize(bundles).map(([size, list]) => (
         <section key={size}>
