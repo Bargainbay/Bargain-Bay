@@ -2691,6 +2691,13 @@ the person doing it. **It is jobs now** (`lib/driver-jobs.js`), and the old
 order-based `/api/driver/{deliveries,start,pod}` + `DriverDeliveries` /
 `PodCapture` are deleted.
 
+- **Each stop shows what the customer was charged** (`components/DriverInvoice.jsx`):
+  Delivery / Installation / Haul-away / Door removal with the amount or "NOT on
+  invoice", then every invoice line and the totals, paid invoices included
+  (`lib/stop-invoices.js`, never cost). The reading is `lib/invoice-charges.js`,
+  matched on line text. A stop tag or cash-at-the-door note that points the other
+  way reads "Check with office", never "not on invoice". Only invoices linked to
+  the stop's order are seen. The packing slip still shows no prices.
 - **Sign-in is a text message.** The office adds a driver by NAME + MOBILE
   (`addDriverByPhone`); they get an SMS, tap it once, and that phone is signed in
   for 180 days. No signup, no password — that friction is what kept drivers on

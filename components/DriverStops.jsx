@@ -11,6 +11,7 @@ import DriverShift from './DriverShift';
 import DriverRouteMap from './DriverRouteMap';
 import ReviewQr from './ReviewQr';
 import OrderNotes from './OrderNotes';
+import DriverInvoice from './DriverInvoice';
 import { LoadItem, LoadSheet, PhotoViewer, loadCount } from './DriverLoad';
 
 // The driver's day. Designed for one hand, in a van, in the sun: big targets,
@@ -619,6 +620,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
         <div className="drv-svc">{stop.services.map((k) => SERVICE_LABEL[k] || k).join(' · ')}</div>
       )}
       {stop.notes && <div className="drv-note">{stop.notes}</div>}
+      <DriverInvoice stop={stop} cashNote={cash ? cash.note : ''} />
       {!preview && (
         <>
           <button type="button" className="drv-btn small" onClick={() => setNotesOpen((v) => !v)}>

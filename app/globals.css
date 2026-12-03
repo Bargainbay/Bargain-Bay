@@ -1199,6 +1199,17 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
 .drv-svc { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
 .drv-note { margin-top: 6px; font-size: 14px; color: var(--muted); font-style: italic; }
 .drv-ref { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+/* What the customer was charged: read at the door, often shown to them. */
+.drv-inv { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; color: var(--charcoal); }
+.drv-inv-h { font-weight: 700; }
+.drv-inv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.drv-inv-row > span:last-child { text-align: right; font-weight: 700; flex: 0 0 auto; max-width: 55%; }
+.drv-inv-h + .drv-inv-row { margin-top: 8px; }
+.drv-inv-row.is-none { color: var(--muted); }
+.drv-inv-row.is-none > span:last-child { color: var(--danger, #b3261e); }
+.drv-inv-row.is-refunded .drv-inv-desc { text-decoration: line-through; }
+.drv-inv-why { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.drv-inv summary { cursor: pointer; font-weight: 600; padding: 12px 0 4px; border-top: 1px solid var(--line); }
 .drv-doneline { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--charcoal); }
 /* The clock, where the person running it can see it. A driver who can see the
    minutes ticking is a driver who remembers to tap Done. */
