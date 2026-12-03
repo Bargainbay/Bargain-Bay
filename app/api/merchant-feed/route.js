@@ -10,6 +10,7 @@ import { decorate } from '../../../lib/pricing';
 import { modelGallery } from '../../../lib/images';
 import { SITE_URL } from '../../../lib/site';
 import { feedShippingWeightKg } from '../../../lib/shipping';
+import { partnerOf } from '../../../lib/set-only';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,7 +94,7 @@ function item(u, img) {
 export async function GET() {
   // The PUBLIC price the product page shows (clearance, floors, promos): Google drops a product
   // whose feed price differs from its page.
-  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon), null); // not here yet, not advertised
+  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon && !partnerOf(u.id)), null); // not here yet, not advertised
 
   const items = units
     .map((u) => ({ u, img: absoluteImage(u.image) }))

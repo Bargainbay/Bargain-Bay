@@ -4,6 +4,7 @@ import { money, pctOff, PICKUP_ADDRESS, productPath, publicSku } from '../lib/co
 import { warrantyPhrase } from '../lib/specs';
 import ConditionPill from './ConditionPill';
 import AddToCartButton from './AddToCartButton';
+import { partnerOf } from '../lib/set-only';
 import MakeOffer from './MakeOffer';
 import ProductGallery from './ProductGallery';
 import { isFinalSale, DOA_REPORT_HOURS } from '../lib/return-rules';
@@ -19,19 +20,25 @@ const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // each already decorated for this viewer. Picking a unit swaps the photo,
 // price, condition and Add-to-Cart live — no page reload — and rewrites the
 // URL to the chosen unit so the page stays shareable/bookmarkable.
-export default function ProductBuyPanel({ units, initialId }) {
+export default function ProductBuyPanel({ units, initialId, partners = {} }) {
   const [id, setId] = useState(initialId);
   const sel = units.find((u) => u.id === id) || units[0];
   const multi = units.length > 1;
   const off = pctOff(sel.price, sel.compareAt);
   const name = sel.title || `${sel.make} ${sel.model}`;
 
+  // A set-only unit (lib/set-only.js): what it must be bought with, if that is still for sale.
+  const needs = partnerOf(sel.id);
+  const partner = needs ? partners[needs] : null;
+
   // The one buy button, shown in the column and again in the phone's pinned bar.
   const buy = sel.vesta && !sel.inStock
     ? <button className="btn block" disabled>Out of stock</button>
     : (sel.marketplace || sel.vesta) && !sel.orderable
     ? <button className="btn block" disabled>Ordering opens soon</button>
-    : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : undefined} />;
+    : needs && !sel.sold && !partner
+    ? <button className="btn block" disabled>Sold as a set — call us</button>
+    : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : needs ? 'Add the set to cart' : undefined} />;
 
   function choose(u) {
     setId(u.id);
@@ -81,6 +88,14 @@ export default function ProductBuyPanel({ units, initialId }) {
           <span className={'product-price' + (sel.onClearance ? ' price-clearance' : '')}>{money(sel.price)}</span>
           {sel.compareAt > sel.price && <span className="compare" style={{ fontSize: 16 }}>{money(sel.compareAt)}</span>}
         </div>
+        {needs && !sel.sold && (
+          <div className="final-sale-note">
+            <b>Sold only as a set with its dryer.</b>{' '}
+            {partner
+              ? <><a href={productPath(partner.id)}>{partner.name}</a> is {money(partner.price)}. <b>Set total {money(sel.price + partner.price)}</b> + HST.</>
+              : <>The dryer is not available right now.</>}
+          </div>
+        )}
         {off > 0 && <div className="savings">You save {money(sel.compareAt - sel.price)} ({off}% off retail)</div>}
         {sel.isMemberPrice && <div className="member-was">Member price · client price {money(sel.clientPrice)}</div>}
         <div className="hint">+ 13% HST at checkout · prices in CAD</div>
@@ -162,7 +177,7 @@ export default function ProductBuyPanel({ units, initialId }) {
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
           {buy}
-          {!sel.sold && !sel.comingSoon && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
+          {!sel.sold && !sel.comingSoon && !needs && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
           {!sel.sold && !sel.vesta && !sel.vendor && <DeliveryCheck key={sel.id} price={sel.price} />}
           <div className="contact-row">
             <CallLink className="btn">📞 Call us</CallLink>

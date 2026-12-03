@@ -11,6 +11,7 @@ import { unavailableSkus } from '../../lib/reservations';
 import { hasRealImage, imageFor } from '../../lib/images';
 import { seoDescription, warrantyPhrase, listedWarrantyMonths } from '../../lib/specs';
 import { SITE_URL } from '../../lib/site';
+import { partnerOf } from '../../lib/set-only';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -59,6 +60,7 @@ export async function GET() {
   const rows = units
     .filter((u) => hasRealImage(u)) // Meta rejects placeholder SVG art
     .filter((u) => !u.comingSoon)    // never advertise stock that has not arrived
+    .filter((u) => !partnerOf(u.id)) // set-only: its own price is not one anybody can pay
     .map((u) => {
       const current = u.price; // public, clearance-aware price
       const regular = u.compareAt && u.compareAt > current ? u.compareAt : current;

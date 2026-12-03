@@ -1,6 +1,7 @@
 import { money, pctOff, productPath } from '../lib/constants';
 import ConditionPill from './ConditionPill';
 import AddToCartButton from './AddToCartButton';
+import { partnerOf } from '../lib/set-only';
 
 // Server-safe card; the add-to-cart button inside is a client component.
 // When `count` > 1 the card represents a model group: it shows the cheapest
@@ -43,13 +44,14 @@ export default function ProductCard({ unit, count = 1 }) {
           {!grouped && unit.compareAt > unit.price && <span className="compare">{money(unit.compareAt)}</span>}
           {!grouped && unit.compareAt > unit.price && <span className="save-tag">{off >= 40 ? `${off}% off` : `Save ${money(Math.round(unit.compareAt - unit.price)).replace(/\.00$/, '')}`}</span>}
         </div>
+        {partnerOf(unit.id) && <div className="member-tag">Sold only as a set with its dryer</div>}
         {unit.isMemberPrice && <div className="member-tag">Member price</div>}
         <div style={{ marginTop: 'auto', paddingTop: 8 }}>
           {grouped
             ? <a className="btn block" href={href}>View {count} units →</a>
             : (unit.vendor || unit.vesta) && !unit.orderable
               ? <a className="btn block" href={href}>View details →</a>
-              : <AddToCartButton sku={unit.id} small price={unit.price} name={name} label={unit.comingSoon ? 'Pre-order' : undefined} />}
+              : <AddToCartButton sku={unit.id} small price={unit.price} name={name} label={unit.comingSoon ? 'Pre-order' : partnerOf(unit.id) ? 'Add set to cart' : undefined} />}
         </div>
       </div>
     </div>

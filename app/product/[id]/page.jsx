@@ -18,6 +18,7 @@ import StockAlertForm from '../../../components/StockAlertForm';
 import { unitWidth } from '../../../lib/widths-server';
 import { collectionFilter } from '../../../lib/constants';
 import { ALERT_COLLECTIONS } from '../../../lib/stock-alert-rules';
+import { partnerOf } from '../../../lib/set-only';
 
 export const dynamic = 'force-dynamic';
 
@@ -119,6 +120,17 @@ export default async function Product({ params }) {
     .map((x) => ({ ...x, openToOffers: open.has(String(x.id).toUpperCase()) }))
     .sort((a, b) => a.price - b.price);
 
+  // Partners of any set-only unit on this page, priced for this viewer, only while still for sale.
+  const partners = {};
+  for (const x of units) {
+    const sku = partnerOf(x.id);
+    if (!sku) continue;
+    const p = await getById(sku);
+    if (!p || p.active === false || (await isUnavailable(sku))) continue;
+    const d = await decorateOne(p, session);
+    partners[sku] = { id: sku, price: d.price, name: productName(d) };
+  }
+
   const explainer = withWarranty(explain(u), u.warrantyMonths);
   const rows = specRows({ ...u, widthIn: unitWidth(u) });
   const alertKind = ALERT_COLLECTIONS.find((c) => collectionFilter(c.slug)(u))?.slug || '';
@@ -178,7 +190,7 @@ export default async function Product({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
       <PixelView id={u.id} name={name} value={u.price} />
 
-      <ProductBuyPanel units={units} initialId={u.id} />
+      <ProductBuyPanel units={units} initialId={u.id} partners={partners} />
 
       {alertKind && !u.vesta && !u.marketplace && (
         <StockAlertForm collection={alertKind} title={sold ? 'This one is gone. Get told when another arrives' : 'Want a different one? Get told when more arrive'} />

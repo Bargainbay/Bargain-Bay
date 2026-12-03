@@ -22,6 +22,7 @@ import { sendOrderEmails, sendEmail } from '../../../lib/email';
 import { readAttribution, ensureAttributionColumns } from '../../../lib/attribution';
 import { createAndSendInvoice, recordInvoicePayment } from '../../../lib/invoices';
 import { getStoreCredit, spendStoreCredit, normalizeCreditCode } from '../../../lib/store-credit';
+import { missingPartners } from '../../../lib/set-only';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, releaseCouponForOrder, ensureCouponSchema } from '../../../lib/coupons';
@@ -142,6 +143,11 @@ export async function POST(req) {
       { error: 'Some items are no longer in the catalogue.', unavailable: skus.filter((s) => !found.has(s)) },
       { status: 409 }
     );
+  }
+
+  // Set-only units (lib/set-only.js): never sold without their partner.
+  if (missingPartners(skus).length) {
+    return NextResponse.json({ error: 'This washer is only sold as a set with its matching dryer. Please add both to your cart.' }, { status: 409 });
   }
 
   // Fast pre-check (the transaction below is the authoritative race-safe gate).
