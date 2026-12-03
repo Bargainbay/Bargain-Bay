@@ -24,8 +24,7 @@ export default async function OffersPage() {
       <AdminNav active="offers" salesOnly={!admin} />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 8px' }}>Offers</h1>
       <p className="hint">Each offer says whether it came from a reseller or a retail customer. Accepting holds the unit at the agreed price: 4 hours for a reseller, 24 hours for a retail customer. Once they check out, an order not paid within 12 hours is cancelled, its invoice voided and the unit relisted. Offers under the floor are refused when they are made and again here.</p>
-      {!admin && <p className="hint">You can see every offer and contact the buyer. Accepting, countering and declining is done by an admin.</p>}
-      <AdminOffers initial={offers} canDecide={admin} />
+      <AdminOffers initial={offers} admin={admin} />
     </div>
   );
 }

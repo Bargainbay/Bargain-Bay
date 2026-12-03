@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { money } from '../lib/constants';
 
-// `canDecide` is false for a sales login: they read the queue and ring the buyer, an admin answers (the API enforces it).
-export default function AdminOffers({ initial, canDecide = false }) {
+// Sales answer offers too. `admin` adds the per-unit override and reactivating a lapsed offer (the API enforces it).
+export default function AdminOffers({ initial, admin = false }) {
   const [status, setStatus] = useState('open');
   const [rows, setRows] = useState(initial);
   const [msg, setMsg] = useState('');
@@ -65,7 +65,7 @@ export default function AdminOffers({ initial, canDecide = false }) {
 
   return (
     <div>
-      {canDecide && <details className="panel" style={{ marginBottom: 12 }} onToggle={(e) => { if (e.currentTarget.open && !modes) loadModes(); }}>
+      {admin && <details className="panel" style={{ marginBottom: 12 }} onToggle={(e) => { if (e.currentTarget.open && !modes) loadModes(); }}>
         <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Force a unit open or closed to offers</summary>
         <p className="hint">By default a unit is open when its price has room above the floor. Here you can force one open (the floor still applies) or closed.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -106,7 +106,7 @@ export default function AdminOffers({ initial, canDecide = false }) {
               {o.agreed_price != null && <> · agreed {money(o.agreed_price)}</>}
             </div>
             {o.note && <div style={{ fontSize: 13.5, marginTop: 4, color: 'var(--muted)' }}>“{o.note}”</div>}
-            {canDecide && o.status === 'expired' && o.agreed_price != null && (
+            {admin && o.status === 'expired' && o.agreed_price != null && (
               <div style={{ marginTop: 10 }}>
                 <button className="btn" onClick={() => { if (confirm(`Reactivate this offer at ${money(o.agreed_price)}? The unit is held again and the buyer is emailed.`)) decide(o, null, null, 'reactivate'); }}>Reactivate</button>
               </div>
@@ -114,7 +114,7 @@ export default function AdminOffers({ initial, canDecide = false }) {
             {o.status === 'countered' && (
               <div style={{ fontSize: 13.5, marginTop: 8 }}>Waiting on the buyer to take our counter of <b>{money(o.agreed_price)}</b>.</div>
             )}
-            {waiting && canDecide && (
+            {waiting && (
               <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 {o.status === 'open' && <button className="btn" onClick={() => decide(o, 'accept')} disabled={busy === o.id || !o.verified_at}>Accept {money(o.amount)}</button>}
                 <input id={`counter-${o.id}`} type="number" step="0.01" placeholder="Counter $" value={counter[o.id] || ''} style={{ width: 110 }}
@@ -125,7 +125,7 @@ export default function AdminOffers({ initial, canDecide = false }) {
                 <button className="btn" onClick={() => decide(o, 'decline')} disabled={busy === o.id}>Decline</button>
               </div>
             )}
-            {waiting && canDecide && !o.verified_at && <div className="hint" style={{ marginTop: 6 }}>They haven&apos;t confirmed their email yet, so only Decline is possible.</div>}
+            {waiting && !o.verified_at && <div className="hint" style={{ marginTop: 6 }}>They haven&apos;t confirmed their email yet, so only Decline is possible.</div>}
             {note[o.id] && <div role="status" className={note[o.id].ok ? undefined : 'error-box'} style={{ marginTop: 8, fontSize: 13.5, color: note[o.id].ok ? '#136a3a' : undefined }}>{note[o.id].text}</div>}
           </div>
         );

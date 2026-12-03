@@ -64,7 +64,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Who has applied to buy wholesale, who is approved, and what each has bought. Admin: approving
     // one changes what the storefront charges them.
     { key: 'resellers', label: 'Resellers', href: '/admin/resellers' },
-    // Prices offered on a unit. Sales see the queue (no cost); only an admin accepts, counters or declines.
+    // Prices offered on a unit. Sales and admins accept, counter or decline; sales see no cost.
     { key: 'offers', label: 'Offers', href: '/admin/offers', sales: true },
     // Carts left behind by people we can identify, to phone and clear. Also on the Sales dashboard.
     { key: 'carts', label: 'Abandoned carts', href: '/admin/abandoned-carts', sales: true },

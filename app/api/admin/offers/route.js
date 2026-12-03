@@ -5,7 +5,8 @@ import { listOffersAdmin, decideOffer, reactivateOffer, openOfferCount, offersFo
 
 export const dynamic = 'force-dynamic';
 
-// Sales READ the queue (cost and margin stripped). Answering an offer and the per-unit override are ADMIN only.
+// Staff read the queue and ANSWER offers (accept / counter / decline; the floor is enforced in decideOffer). Cost and margin are
+// stripped for sales. The per-unit override and reactivating a lapsed offer are ADMIN only.
 async function gate(allowed = isAdmin) {
   const session = await getSession();
   if (!session) return { res: NextResponse.json({ error: 'Not signed in' }, { status: 401 }) };
@@ -25,8 +26,9 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
-  const g = await gate(); if (g.res) return g.res;
+  const g = await gate(isStaff); if (g.res) return g.res;
   let b; try { b = await req.json(); } catch { b = {}; }
+  if ((b.action === 'mode' || b.action === 'reactivate') && !isAdmin(g.session)) return NextResponse.json({ error: 'Only an admin can do that.' }, { status: 403 });
   if (b.action === 'mode') {
     try { return NextResponse.json(await setOfferMode(b.sku, b.mode || null, g.session)); }
     catch (e) { return NextResponse.json({ error: e.message || 'Could not save.' }, { status: 400 }); }
