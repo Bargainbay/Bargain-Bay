@@ -5,25 +5,25 @@ import { addToCart, removeFromCart, getCart } from '../lib/cart.js';
 
 const [washer, dryer] = Object.entries(SOLD_WITH)[0];
 
-test('the washer never stands alone in a cart or an order', () => {
+test('neither half of the pair stands alone in a cart or an order', () => {
+  assert.equal(SOLD_WITH[dryer], washer);
   assert.deepEqual(withPartners([washer]), [washer, dryer]);
-  assert.deepEqual(withPartners([dryer]), [dryer]);
+  assert.deepEqual(withPartners([dryer]), [dryer, washer]);
   assert.deepEqual(missingPartners([washer]), [washer]);
+  assert.deepEqual(missingPartners([dryer]), [dryer]);
   assert.deepEqual(missingPartners([washer, dryer]), []);
-  assert.deepEqual(missingPartners([dryer]), []);
 });
 
-test('adding the washer brings the dryer; removing the dryer removes the washer', () => {
+test('adding one half brings the other; removing either removes both', () => {
   let store = '[]';
   globalThis.window = { dispatchEvent() {} };
   globalThis.localStorage = { getItem: () => store, setItem: (_k, v) => { store = v; } };
   try {
-    addToCart(washer);
-    assert.deepEqual(getCart(), [washer, dryer]);
-    removeFromCart(dryer);
-    assert.deepEqual(getCart(), []);
-    addToCart(washer);
-    removeFromCart(washer);
-    assert.deepEqual(getCart(), [dryer]);
+    for (const [add, drop] of [[washer, dryer], [dryer, washer], [washer, washer]]) {
+      addToCart(add);
+      assert.deepEqual([...getCart()].sort(), [washer, dryer].sort());
+      removeFromCart(drop);
+      assert.deepEqual(getCart(), []);
+    }
   } finally { delete globalThis.window; delete globalThis.localStorage; }
 });

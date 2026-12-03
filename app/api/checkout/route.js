@@ -147,7 +147,7 @@ export async function POST(req) {
 
   // Set-only units (lib/set-only.js): never sold without their partner.
   if (missingPartners(skus).length) {
-    return NextResponse.json({ error: 'This washer is only sold as a set with its matching dryer. Please add both to your cart.' }, { status: 409 });
+    return NextResponse.json({ error: 'This washer and dryer are only sold as a set. Please add both to your cart.' }, { status: 409 });
   }
 
   // Fast pre-check (the transaction below is the authoritative race-safe gate).

@@ -44,7 +44,7 @@ export default function ProductCard({ unit, count = 1 }) {
           {!grouped && unit.compareAt > unit.price && <span className="compare">{money(unit.compareAt)}</span>}
           {!grouped && unit.compareAt > unit.price && <span className="save-tag">{off >= 40 ? `${off}% off` : `Save ${money(Math.round(unit.compareAt - unit.price)).replace(/\.00$/, '')}`}</span>}
         </div>
-        {partnerOf(unit.id) && <div className="member-tag">Sold only as a set with its dryer</div>}
+        {partnerOf(unit.id) && <div className="member-tag">Sold only as a washer &amp; dryer set</div>}
         {unit.isMemberPrice && <div className="member-tag">Member price</div>}
         <div style={{ marginTop: 'auto', paddingTop: 8 }}>
           {grouped

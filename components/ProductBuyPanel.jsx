@@ -90,10 +90,10 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
         </div>
         {needs && !sel.sold && (
           <div className="final-sale-note">
-            <b>Sold only as a set with its dryer.</b>{' '}
+            <b>Sold only as a washer and dryer set.</b>{' '}
             {partner
               ? <><a href={productPath(partner.id)}>{partner.name}</a> is {money(partner.price)}. <b>Set total {money(sel.price + partner.price - partner.off)}</b> + HST{partner.off > 0 ? `, a ${money(partner.off)} package saving applied at checkout` : ''}.</>
-              : <>The dryer is not available right now.</>}
+              : <>The other half of the set is not available right now.</>}
           </div>
         )}
         {off > 0 && <div className="savings">You save {money(sel.compareAt - sel.price)} ({off}% off retail)</div>}

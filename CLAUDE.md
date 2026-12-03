@@ -6210,5 +6210,5 @@ meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the we
 ## Set-only units (added 2026-12-03)
 `lib/set-only.js` `SOLD_WITH` maps a SKU that may not be bought on its own to the partner it needs (first: Electrolux
 washer S-ORD116266-023 with dryer S-ORD116266-024). The cart adds the partner, removing the partner removes both, checkout
-refuses the unit alone, and it is left out of the ad feeds. The partner stays buyable by itself. Price is the two units'
+refuses the unit alone, and it is left out of the ad feeds. The Electrolux pair is listed in both directions, so neither sells alone. Price is the two units'
 prices (use `/admin/bundles` for a set discount). Staff invoices and quotes are not restricted.
