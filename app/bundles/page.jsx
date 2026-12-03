@@ -40,7 +40,7 @@ export default async function BundlesPage() {
           <h2 style={{ color: 'var(--charcoal)', margin: '24px 0 10px' }}>{size}-piece packages</h2>
           <div className="grid">
             {list.map((b) => (
-              <div key={b.id} className="card">
+              <div key={b.id} id={`package-${b.id}`} className="card" style={{ scrollMarginTop: 90 }}>
                 <span className="off-badge">Save {money(b.retailSave)}</span>
                 <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: 4, padding: '40px 8px 8px', background: '#fff' }}>
                   {b.units.map((u) => (
