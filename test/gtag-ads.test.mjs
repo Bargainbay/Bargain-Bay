@@ -17,7 +17,8 @@ test('the Ads tag is set up on public pages with a cleaned address', () => {
   const q = visit('/checkout');
   const ads = q.find((a) => a[0] === 'config' && a[1] === ADS_ID);
   assert.equal(ads[2].page_location, 'https://bargainbay.ca/checkout?gclid=x');
-  assert.equal(ads[2].allow_ad_personalization_signals, false);
+  const denied = q.findIndex((a) => a[0] === 'consent' && a[2].ad_personalization === 'denied');
+  assert.ok(denied >= 0 && denied < q.indexOf(ads), 'personalisation is refused before the Ads tag is set up');
   const placed = q.find((a) => a[1] === 'order_placed');
   assert.equal(placed[2].send_to, GA_ID);
 });
