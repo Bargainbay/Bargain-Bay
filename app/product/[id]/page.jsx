@@ -1,7 +1,8 @@
 import { productPath, publicSku } from '../../../lib/constants';
 import { notFound } from 'next/navigation';
 import { getById, getSiblings } from '../../../lib/inventory';
-import { decorateOne, decorate } from '../../../lib/pricing';
+import { decorateOne, decorate, resolvePrices } from '../../../lib/pricing';
+import { bestBundleDiscount } from '../../../lib/bundles';
 import { modelGallery } from '../../../lib/images';
 import { openToOffers } from '../../../lib/member-offers';
 import { getSession } from '../../../lib/auth';
@@ -128,7 +129,10 @@ export default async function Product({ params }) {
     const p = await getById(sku);
     if (!p || p.active === false || (await isUnavailable(sku))) continue;
     const d = await decorateOne(p, session);
-    partners[sku] = { id: sku, price: d.price, name: productName(d) };
+    // What the pair really costs: a live package on /admin/bundles comes off at checkout, so quote it here too.
+    const pair = [await getById(x.id), p].filter(Boolean);
+    const pkg = pair.length === 2 ? await bestBundleDiscount(pair, await resolvePrices(pair, session)) : null;
+    partners[sku] = { id: sku, price: d.price, name: productName(d), off: pkg?.discount || 0 };
   }
 
   const explainer = withWarranty(explain(u), u.warrantyMonths);
