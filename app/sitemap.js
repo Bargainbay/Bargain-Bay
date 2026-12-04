@@ -5,6 +5,7 @@ import { LOCAL_AREAS } from '../lib/local-areas';
 import { GUIDES } from '../lib/guides';
 import { getAll, getCatalogueHistory } from '../lib/inventory';
 import { SITE_URL } from '../lib/site';
+import { vestaUnits } from '../lib/vesta';
 
 export default async function sitemap() {
   const now = new Date();
@@ -34,7 +35,9 @@ export default async function sitemap() {
     .filter((m) => stocked.has(m.slug) || specFor(m.units[0]))
     .map((m) => `/models/${m.slug}`);
   const lasting = [...brands, ...models].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 }));
-  const products = units.map((u) => ({
+  // Vesta's pages are added to the product list only: they do not shape our brand, model or category pages.
+  const vesta = (await vestaUnits()).filter((u) => u.vestaImages.length).map((u) => ({ id: u.id, image: u.vestaImages[0] }));
+  const products = [...units, ...vesta].map((u) => ({
     url: `${SITE_URL}${productPath(u.id)}`,
     lastModified: now,
     changeFrequency: 'weekly',

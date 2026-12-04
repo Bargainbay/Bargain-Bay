@@ -11,6 +11,8 @@ import { modelGallery } from '../../../lib/images';
 import { SITE_URL } from '../../../lib/site';
 import { feedShippingWeightKg } from '../../../lib/shipping';
 import { partnerOf } from '../../../lib/set-only';
+import { availableSets } from '../../../lib/google-sets';
+import { vestaUnits } from '../../../lib/vesta';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,16 +93,68 @@ function item(u, img) {
   return `    <item>\n      ${lines.join('\n      ')}\n    </item>`;
 }
 
+// One entry for a locked pair. Its price is what the listed unit's page states in its structured data.
+function setItem({ a, b, title, price }) {
+  const img = absoluteImage(a.image);
+  if (!img) return null;
+  const second = absoluteImage(b.image);
+  const lines = [
+    `<g:id>${esc(a.id)}</g:id>`,
+    `<title>${esc(`${title} (${a.condition})`.slice(0, 150))}</title>`,
+    `<description>${esc(`Sold together as a set: the price is for both machines. ${a.make} ${a.model} and ${b.make} ${b.model}, ${a.condition}. ${warrantyPhrase(listedWarrantyMonths(a))}. Pickup in Pickering; delivery in Scarborough and the GTA.`)}</description>`,
+    `<link>${esc(`${SITE_URL}${productPath(a.id)}`)}</link>`,
+    `<g:image_link>${esc(img)}</g:image_link>`,
+    second ? `<g:additional_image_link>${esc(second)}</g:additional_image_link>` : '',
+    `<g:price>${price.toFixed(2)} CAD</g:price>`,
+    `<g:shipping_weight>${feedShippingWeightKg(a) + feedShippingWeightKg(b)} kg</g:shipping_weight>`,
+    '<g:availability>in_stock</g:availability>',
+    `<g:condition>${gCondition(a.condition)}</g:condition>`,
+    a.make ? `<g:brand>${esc(a.make)}</g:brand>` : '',
+    '<g:identifier_exists>no</g:identifier_exists>',
+    '<g:is_bundle>yes</g:is_bundle>',
+    `<g:google_product_category>${googleCategoryId(a.category)}</g:google_product_category>`,
+    '<g:product_type>Appliances &gt; Washer &amp; Dryer Set</g:product_type>'
+  ].filter(Boolean);
+  return `    <item>\n      ${lines.join('\n      ')}\n    </item>`;
+}
+
+// Vesta's range, same rows as the Meta feed: only what can be bought here (ordering on, in stock) and pictured.
+function vestaItem(u) {
+  const [img, ...more] = u.vestaImages;
+  const category = ['Massage Chair', 'Small Appliance'].includes(u.category) ? '' : googleCategoryId(u.category);
+  const lines = [
+    `<g:id>${esc(u.id)}</g:id>`,
+    `<title>${esc((/^vesta\b/i.test(u.title) ? u.title : `Vesta ${u.title}`).slice(0, 150))}</title>`,
+    `<description>${esc((u.vestaDescription || u.title).slice(0, 4900))}</description>`,
+    `<link>${esc(`${SITE_URL}${productPath(u.id)}`)}</link>`,
+    `<g:image_link>${esc(img)}</g:image_link>`,
+    ...more.slice(0, 10).map((x) => `<g:additional_image_link>${esc(x)}</g:additional_image_link>`),
+    `<g:price>${Number(u.price).toFixed(2)} CAD</g:price>`,
+    `<g:shipping_weight>${feedShippingWeightKg(u)} kg</g:shipping_weight>`,
+    '<g:availability>in_stock</g:availability>',
+    '<g:condition>new</g:condition>',
+    '<g:brand>Vesta</g:brand>',
+    '<g:identifier_exists>no</g:identifier_exists>',
+    category ? `<g:google_product_category>${category}</g:google_product_category>` : '',
+    `<g:product_type>${esc(`Appliances > ${u.category}`)}</g:product_type>`
+  ].filter(Boolean);
+  return `    <item>\n      ${lines.join('\n      ')}\n    </item>`;
+}
+
 export async function GET() {
   // The PUBLIC price the product page shows (clearance, floors, promos): Google drops a product
   // whose feed price differs from its page.
-  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon && !partnerOf(u.id)), null); // not here yet, not advertised
+  const available = await getAvailable();
+  const units = await decorate(available.filter((u) => !u.comingSoon && !partnerOf(u.id)), null); // not here yet, not advertised
 
-  const items = units
-    .map((u) => ({ u, img: absoluteImage(u.image) }))
-    .filter(({ img }) => img) // skip units that only have SVG placeholders
-    .map(({ u, img }) => item(u, img))
-    .join('\n');
+  const items = [
+    ...units
+      .map((u) => ({ u, img: absoluteImage(u.image) }))
+      .filter(({ img }) => img) // skip units that only have SVG placeholders
+      .map(({ u, img }) => item(u, img)),
+    ...(await availableSets(available)).map(setItem).filter(Boolean),
+    ...(await vestaUnits()).filter((u) => u.orderable && u.vestaImages.length).map(vestaItem)
+  ].join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">

@@ -5,12 +5,17 @@ import { getAvailable } from '../../../lib/inventory';
 import { decorate } from '../../../lib/pricing';
 import { GOOGLE_STORE_CODE } from '../../../lib/constants';
 import { partnerOf } from '../../../lib/set-only';
+import { availableSets } from '../../../lib/google-sets';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   // Coming soon stock is not here yet. Sellers' and Vesta units are never in this read.
-  const units = await decorate((await getAvailable()).filter((u) => !u.comingSoon && !partnerOf(u.id)), null);
+  const available = await getAvailable();
+  const units = [
+    ...await decorate(available.filter((u) => !u.comingSoon && !partnerOf(u.id)), null),
+    ...(await availableSets(available)).map((s) => ({ id: s.a.id, price: s.price }))
+  ];
   const clean = (v) => String(v).replace(/[\t\r\n]+/g, ' ');
   const rows = units.map((u) => [u.id, GOOGLE_STORE_CODE, 'in_stock', 1, `${Number(u.price).toFixed(2)} CAD`].map(clean).join('\t'));
   return new Response(['id\tstore_code\tavailability\tquantity\tprice', ...rows].join('\n') + '\n', {

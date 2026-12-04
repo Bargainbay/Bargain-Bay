@@ -23,7 +23,7 @@ import StockAlertForm from '../../../components/StockAlertForm';
 import { unitWidth } from '../../../lib/widths-server';
 import { collectionFilter } from '../../../lib/constants';
 import { ALERT_COLLECTIONS } from '../../../lib/stock-alert-rules';
-import { partnerOf } from '../../../lib/set-only';
+import { partnerOf, SET_LISTINGS } from '../../../lib/set-only';
 
 export const dynamic = 'force-dynamic';
 
@@ -170,10 +170,14 @@ export default async function Product({ params }) {
   // Delivery is stated for our own units only, and not for one that has not arrived.
   const shipping = u.vendor || u.vesta || u.marketplace || u.comingSoon ? undefined : shippingSchema(await loadZoneOverrides());
 
+  // The unit a locked pair is listed under states the pair's price, as the Google feed does.
+  const mate = SET_LISTINGS[u.id] ? partners[partnerOf(u.id)] : null;
+  const offerPrice = mate ? Number(u.price) + Number(mate.price) - Number(mate.off) : Number(u.price);
+
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: schemaName(name),
+    name: schemaName(mate ? SET_LISTINGS[u.id].title : name),
     image: [u.image, ...gallery].filter(Boolean).slice(0, 10).map(absolute),
     description: `${spec?.summary || leadSentence(u)} ${seoDescription(u)}`,
     category: u.category,
@@ -188,7 +192,7 @@ export default async function Product({ params }) {
     offers: {
       ...(u.vendor ? { seller: { '@type': 'Organization', name: u.vendor.name } } : {}),
       '@type': 'Offer',
-      price: Number(u.price).toFixed(2),
+      price: offerPrice.toFixed(2),
       priceCurrency: 'CAD',
       availability: sold || (u.vesta && !u.inStock) ? 'https://schema.org/OutOfStock' : u.comingSoon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: CONDITION_SCHEMA[u.condition] || 'https://schema.org/UsedCondition',

@@ -5354,6 +5354,8 @@ RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mj
 
 ## Vesta Kitchen's range (added 2026-10-26)
 `lib/vesta.js`, migration 0039 (`vesta_products`), `/api/cron/vesta` (daily) + `/api/admin/vesta` (sync now).
+**Since 2026-12-04 orderable, pictured Vesta units ARE in the Meta feed and the Google product feed, and Vesta
+pages are in the sitemap (owner). They stay out of the local-inventory feed: they are not in our warehouse.**
 Mirrors ca.vesta.kitchen's public `/products.json` into its OWN table and merges it into the storefront readers
 that pass `{ marketplace: true }`, exactly like seller units: never the feeds, Sarah, pickers or the tracker.
 SKUs are `VS-<shopify id>`; they are NOT one-of-a-kind so reservations skip them.
