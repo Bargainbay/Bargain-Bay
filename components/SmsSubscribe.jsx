@@ -26,8 +26,9 @@ export default function SmsSubscribe({ where = 'website', defaultPhone = '', var
     } catch { setErr('Network error. Please try again.'); } finally { setBusy(false); }
   }
 
+  // data-nosnippet: Google was using this box's consent wording as the description in search results.
   return (
-    <div className={`sms-sub sms-sub-${variant} noprint`}>
+    <div className={`sms-sub sms-sub-${variant} noprint`} data-nosnippet="">
       <strong>Get Bargain Bay deals by text</strong>
       <p className="sms-sub-lead">Text subscribers hear about the markdowns.</p>
       {done ? (
