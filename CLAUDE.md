@@ -6270,3 +6270,10 @@ accepts the sign-up marked unverified).
 (1-bit black logo). Replaces the hand-written floor sticker: PUBLIC price and retail from the same read the site uses (no session), model, condition,
 SKU; the Sold to / Invoice / Delivery lines stay blank. No retail on file = blank box. Printer: Zebra ZD421, 4x6 direct thermal. `?skus=A,B` pre-ticks.
 Not tried on the real printer when shipped.
+
+## Sort money — the one sorting list (added 2026-12-04)
+`/admin/categorize` is the to-do list (`components/SortInbox.jsx`, `lib/sort-queue.js`, `lib/sort-suggest.js`,
+`/api/admin/sort-queue`); `?view=all` is the old searchable table. It holds BOTH queues: unsorted bank transfers
+(`bank_activity`, in no profit figure) and expense rows nobody has confirmed. Cards are one per named payee, or one per
+sender tag (SALA/SUPP/EXP) when unnamed. A suggestion needs 70% agreement in the payee's history; nothing is applied
+without a press. Undo puts a transfer back into `bank_activity`. Filing a supplier payment marks no invoice paid.
