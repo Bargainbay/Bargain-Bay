@@ -5,7 +5,7 @@ import { query } from '../lib/db.js';
 import { upsertExpense } from '../lib/finance.js';
 import { recordActivity } from '../lib/bank-activity.js';
 import { sortQueue, sortItems, undoSort, nameItems } from '../lib/sort-queue.js';
-import { cleanBankText, transferTag, supplierCategoryFor } from '../lib/sort-suggest.js';
+import { cleanBankText, transferTag, supplierCategoryFor, suggestFor } from '../lib/sort-suggest.js';
 import { candidateNames } from '../lib/interac-names.js';
 
 const transfer = (id, over = {}) => recordActivity({
@@ -21,6 +21,7 @@ test('TD\'S DOUBLED "VIEW MORE" TEXT IS CLEANED, AND THE SENDER\'S TAG IS READ',
   equal(t, 'SEND E-TFR ***KSu SUPP');
   equal(transferTag(t), 'SUPP');
   equal(transferTag('SEND E-TFR ***hPn'), '');
+  equal(suggestFor({ named: true, who: 'Ravi', bankDesc: '', current: '' }, { category: 'Receipt payback', count: 3, total: 10 }), null, 'mixed history says nothing');
   equal(supplierCategoryFor('SECONDSHOP INC.', ['Supplier Payment - Other', 'Supplier Payment Secondshop']), 'Supplier Payment Secondshop');
 });
 

@@ -197,16 +197,23 @@ function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onS
 
       {open && (
         <div style={{ borderTop: '1px solid var(--line)', padding: '12px 16px 16px' }}>
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 12, maxHeight: 230, overflowY: 'auto' }}>
             {card.items.map((i) => (
-              <label key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '3px 0', fontSize: 13, color: 'var(--charcoal)', opacity: 1, textTransform: 'none', letterSpacing: 0, margin: 0 }}>
-                {card.items.length > 1 && <input type="checkbox" checked={!off.has(i.key)} onChange={() => setOff((s) => { const n = new Set(s); if (n.has(i.key)) n.delete(i.key); else n.add(i.key); return n; })} />}
-                <span style={{ whiteSpace: 'nowrap', color: 'var(--charcoal)' }}>{day(i.date)}</span>
-                <span style={{ ...muted, flex: 1, overflowWrap: 'anywhere' }}>{[i.bankDesc, i.memo, i.note].filter(Boolean).join(' · ') || 'The bank sent nothing more'}</span>
-                <b style={{ color: 'var(--charcoal)' }}>{money(i.amount)}</b>
-              </label>
+              <div key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '4px 0', fontSize: 13, color: 'var(--charcoal)' }}>
+                {card.items.length > 1 && <input type="checkbox" aria-label={`Include ${money(i.amount)} on ${day(i.date)}`} style={{ width: 17, height: 17, flex: '0 0 auto', margin: 0 }} checked={!off.has(i.key)} onChange={() => setOff((s) => { const n = new Set(s); if (n.has(i.key)) n.delete(i.key); else n.add(i.key); return n; })} />}
+                <span style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}>{day(i.date)}</span>
+                <span style={{ ...muted, flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}>{[i.bankDesc, i.memo, i.note.replace(/^Recipient from Interac.*$/, '')].filter(Boolean).join(' · ') || 'The bank sent nothing more'}</span>
+                <b style={{ flex: '0 0 auto' }}>{money(i.amount)}</b>
+              </div>
             ))}
           </div>
+          {card.items.length > 1 && (
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+              <b>{chosen.length} of {card.items.length} ticked · {money(chosen.reduce((t, i) => t + i.amount, 0))}</b>
+              <button style={chip(false)} onClick={() => setOff(off.size ? new Set() : new Set(card.items.map((i) => i.key)))}>{off.size ? 'Tick all' : 'Untick all'}</button>
+              <span style={muted}>Different things? Tick only the ones that match.</span>
+            </div>
+          )}
 
           {!named && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
