@@ -278,7 +278,7 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - Business portfolio: **Bargain Bay - Shopify**, `business_id=1324307745784770`.
 - Pixel / Dataset: **"Bargain Bay's Online Data"**, ID `1485393316082981` → this is `NEXT_PUBLIC_FB_PIXEL_ID`.
 - Catalog (owned, NOT Shopify-managed): **"Bargain Bay - Vercel feed"**, Catalog ID `4715561388714620`. Scheduled hourly data feed pulling `https://bargainbay.ca/feed`, currency CAD. Pixel is connected to this catalog.
-- Commerce account: "Bargain bay", ID `1061914982830967`.
+- Commerce account (Facebook + Instagram shop): "Bargain Bay", ID `1211523878112561`, on the owned catalog above (created 2026-12-03). The old Shopify-fed account `1061914982830967` was permanently deactivated that day: it was why the shop went stale. **Never attach the shop to a Shopify catalog.** The shop's checkout link is `/meta-checkout?products=SKU:1&coupon=CODE` (`app/meta-checkout`, `lib/meta-checkout.js`).
 - Two **Shopify-managed** catalogs also exist (partner-controlled) — do NOT use them for ads; that's exactly the problem we left behind.
 
 ## Google Analytics / Google Ads (added 2026-11-30)
