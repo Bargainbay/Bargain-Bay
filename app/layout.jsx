@@ -1,10 +1,12 @@
 import './globals.css';
+import './christmas.css';
 import SiteChrome from '../components/SiteChrome';
 import EnvBanner from '../components/EnvBanner';
 import MetaPixel from '../components/MetaPixel';
 import GoogleTag from '../components/GoogleTag';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
+import ChristmasSeason from '../components/ChristmasSeason';
 import CategoryLinks from '../components/CategoryLinks';
 import { SALES_EMAIL, SALES_PHONE_TEL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
 import { SITE_URL, jsonLd } from '../lib/site';
@@ -77,7 +79,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: jsonLd(storeSchema) }}
         />
         <EnvBanner />
-        <SiteChrome promo={<PromoBar />} categories={<CategoryLinks />}>{children}</SiteChrome>
+        <SiteChrome promo={<PromoBar />} categories={<CategoryLinks />} season={<ChristmasSeason />}>{children}</SiteChrome>
       </body>
     </html>
   );

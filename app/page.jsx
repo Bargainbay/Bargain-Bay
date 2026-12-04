@@ -9,6 +9,7 @@ import ProductCard from '../components/ProductCard';
 import HeroVideo from '../components/HeroVideo';
 import Hero3D from '../components/Hero3D';
 import PoppyArt from '../components/PoppyArt';
+import TreeArt from '../components/TreeArt';
 import BlackFridayHero from '../components/BlackFridayHero';
 import ArrivalsHero from '../components/ArrivalsHero';
 import { arrivalSlides } from '../lib/arrivals';
@@ -87,6 +88,7 @@ export default async function Home() {
             {promo.showEnds !== false && <span className="hero-ends">Ends {dayLabel(promo.ends)}</span>}
           </div>
           {promo.scene === 'remembrance' && <PoppyArt />}
+          {promo.scene === 'xmas' && <TreeArt />}
           {promo.scene && promo.image && (
             <Hero3D scene={promo.scene} image={promo.image} alt={promo.imageAlt} badge={promo.badge} />
           )}

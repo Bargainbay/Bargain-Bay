@@ -4,7 +4,7 @@ import { getCart, onCartChange } from '../lib/cart';
 import { SALES_PHONE } from '../lib/constants';
 import { CallLink, TextLink } from './ContactButtons';
 
-export default function Header({ promo = null, categories = null }) {
+export default function Header({ promo = null, categories = null, season = null }) {
   const [count, setCount] = useState(0);
   const [user, setUser] = useState(null);
   const [portals, setPortals] = useState({});
@@ -105,6 +105,7 @@ export default function Header({ promo = null, categories = null }) {
           <a href="/bundles">Washer &amp; Dryer Sets</a>
         </div>
       </div>
+      {season}
     </header>
   );
 }

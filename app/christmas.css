@@ -1,0 +1,63 @@
+/* The Christmas look. EVERYTHING here is scoped to the page carrying .xmas-lights (components/ChristmasSeason.jsx,
+   shop header only, on the dates in lib/deals-config CHRISTMAS), so admin, driver and client pages never change and
+   it switches itself off. To remove for good: delete this file, ChristmasSeason and its prop. */
+
+:root:has(.xmas-lights) {
+  --charcoal: #14432f;       /* pine: buttons, headings, announcement bar */
+  --charcoal-soft: #1c5a40;
+  --charcoal-deep: #0d2e20;  /* footer */
+  --taupe: #b3262b;          /* cranberry: badges, cart count */
+  --taupe-dark: #9c1f26;     /* prices and link hovers */
+  --bg: #fbf7ef;
+  --line: #d9b978;           /* warm gold rules */
+  --line-soft: #ecdfc4;
+  --tint: #f4ecdc;
+}
+
+/* The string of lights. Hangs just below the header and takes no space. */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 100%; height: 14px; pointer-events: none;
+  background: linear-gradient(#2f4a3a, #2f4a3a) top / 100% 1.5px no-repeat;
+}
+.xmas-lights::before, .xmas-lights::after {
+  content: ''; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 112px 14px;
+  animation: xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+.xmas-lights::before { background-image:
+  radial-gradient(ellipse 4px 6px at 14px 7px, #e0373a 90%, transparent 100%),
+  radial-gradient(ellipse 4px 6px at 70px 7px, #2f9e5f 90%, transparent 100%); }
+.xmas-lights::after { animation-delay: -1.2s; background-image:
+  radial-gradient(ellipse 4px 6px at 42px 7px, #f2b02f 90%, transparent 100%),
+  radial-gradient(ellipse 4px 6px at 98px 7px, #3b7fd1 90%, transparent 100%); }
+@keyframes xmas-twinkle { from { opacity: 1; } to { opacity: .4; } }
+
+/* Santa hat on the header logo. */
+:root:has(.xmas-lights) .site-header .logo { position: relative; }
+:root:has(.xmas-lights) .site-header .logo::before {
+  content: ''; position: absolute; z-index: 1; left: -9px; top: -4px; width: 28px; height: 24px; pointer-events: none;
+  transform: rotate(-22deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 27C7 14 15 4 25 4c6 0 10 4 11 11-4-4-7-4-9-2 2 4 3 9 3 14z' fill='%23c0262c'/%3E%3Crect x='2' y='24' width='31' height='8' rx='4' fill='%23fff' stroke='%23ddd3c9'/%3E%3Ccircle cx='35' cy='16' r='4.5' fill='%23fff' stroke='%23ddd3c9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Home hero: pine instead of brown, and light snow over it (the home page's heroes only). */
+:root:has(.xmas-lights) .hero:not(.hero-promo) { background: linear-gradient(115deg, #0d2e20 0%, #14432f 55%, #8d2027 125%); }
+:root:has(.xmas-lights) .hero, :root:has(.xmas-lights) .arr-hero { position: relative; }
+:root:has(.xmas-lights) .hero::after, :root:has(.xmas-lights) .arr-hero::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; opacity: .55;
+  background-image: radial-gradient(2px 2px at 20px 30px, #fff 60%, transparent 61%),radial-gradient(1.5px 1.5px at 90px 80px, rgba(255,255,255,.9) 60%, transparent 61%),radial-gradient(2.5px 2.5px at 160px 20px, rgba(255,255,255,.8) 60%, transparent 61%),radial-gradient(1.5px 1.5px at 130px 140px, rgba(255,255,255,.85) 60%, transparent 61%),radial-gradient(2px 2px at 50px 170px, rgba(255,255,255,.7) 60%, transparent 61%);
+  background-size: 200px 200px; animation: xmas-snow 14s linear infinite;
+}
+@keyframes xmas-snow { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 40px 200px, -30px 200px, 20px 200px, -40px 200px, 30px 200px; } }
+
+/* 12 Days hero (scene "xmas"). */
+.hero-promo.hero-scene-xmas { background-image: radial-gradient(ellipse at 76% 50%, #1f6a47 0%, #123d2a 45%, #08221a 100%); }
+.hero-scene-xmas .hero-kicker { background: rgba(224,55,58,.35); }
+.tree-art { position: relative; z-index: 1; flex: 0 0 auto; width: 280px; height: 338px; margin-right: 8%; align-self: center; filter: drop-shadow(0 14px 26px rgba(0,0,0,.45)); }
+.tree-bauble { animation: xmas-twinkle 1.8s ease-in-out infinite alternate; }
+@media (max-width: 760px) { .tree-art { width: 150px; height: 181px; margin: 6px auto 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights::before, .xmas-lights::after, .tree-bauble { animation: none; }
+  :root:has(.xmas-lights) .hero::after, :root:has(.xmas-lights) .arr-hero::after { animation: none; }
+}
+@media print { .xmas-lights { display: none; } }

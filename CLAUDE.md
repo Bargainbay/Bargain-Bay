@@ -5537,6 +5537,13 @@ claim no HST until the invoice is uploaded.
   "complete your kitchen/laundry" and now shows the automatic discount in its total.
 - Unreadable rules = no discount (never the defaults).
 
+## Christmas 2026 look and the 12 Days promo (added 2026-12-04)
+`app/christmas.css` + `components/ChristmasSeason.jsx` (switch) + `components/TreeArt.jsx`. Every colour change is keyed on
+`:root:has(.xmas-lights)`, and that element renders only in the SHOP header (not `/invoice`, never admin/driver/client pages)
+between the `CHRISTMAS` dates in `lib/deals-config.js` (Dec 4 to Jan 1, Toronto), so it switches itself off. The
+`twelve-days` deal (Dec 4-24) is the banner's second link while New Arrivals runs and takes the homepage hero from Dec 9.
+The Christmas PRICES are clearance rows with no end date and are NOT removed by any of this.
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 

@@ -20,7 +20,7 @@ import { DASHBOARD_ROUTES } from '../lib/dashboards';
 // role check is needed here. Not on pages that exist to be printed.
 const PAPER = /\/(print|labels|price-stickers|pod|packing-slip)(\/|$)/;
 
-export default function SiteChrome({ children, promo = null, categories = null }) {
+export default function SiteChrome({ children, promo = null, categories = null, season = null }) {
   const path = usePathname() || '';
   // A client's delivery page is RS Solutions' own, for people outside the company:
   // no storefront header, no crew assistant, no chat.
@@ -36,7 +36,8 @@ export default function SiteChrome({ children, promo = null, categories = null }
   if (isPortal) return <><main className="wrap">{children}</main>{crew}<StackTables /></>;
   return (
     <>
-      <Header promo={promo} categories={categories} />
+      {/* No Christmas dress on invoices: some are RS Solutions' own. */}
+      <Header promo={promo} categories={categories} season={path.startsWith('/invoice') ? null : season} />
       <main className="wrap">{children}</main>
       <Footer />
       <ChatWidget />

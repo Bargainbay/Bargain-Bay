@@ -6,7 +6,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import {
   DEALS, DROPS, GIVEAWAY, GIVEAWAYS, isRunning, isUpcoming, dropFor, giveawayOpen,
-  describeCoupon, bannerFor, heroFor, torontoParts, ticketsOf, BONUS, MAX_TICKETS, GIVEAWAY_EMAIL_TEXT
+  describeCoupon, bannerFor, heroFor, christmasOn, torontoParts, ticketsOf, BONUS, MAX_TICKETS, GIVEAWAY_EMAIL_TEXT
 } from '../lib/deals-config.js';
 import { bfGroups } from '../lib/bf-hero.js';
 import {
@@ -125,6 +125,28 @@ test('with no giveaway the soonest deal shows, with its live code', () => {
 test('nothing running means no promo hero, so the page shows the ordinary one', () => {
   equal(heroFor({ giveaway: false, active: [] }), null);
   equal(heroFor(null), null);
+});
+
+suite('lib/deals-config: Christmas 2026');
+
+test('the Christmas look switches itself on and off on Toronto days', () => {
+  assert(!christmasOn(at('2026-12-03T17:00:00Z')));
+  assert(christmasOn(at('2026-12-04T17:00:00Z')));
+  assert(christmasOn(at('2027-01-02T04:30:00Z')), '11:30pm Jan 1 Toronto');
+  assert(!christmasOn(at('2027-01-02T05:30:00Z')));
+});
+test('while new arrivals runs, the 12 Days rides along as the banner second link', () => {
+  const snap = { active: [DEALS.find((d) => d.id === 'new-arrivals'), DEALS.find((d) => d.id === 'twelve-days')], giveaway: false };
+  equal(heroFor(snap).scene, 'arrivals');
+  equal(bannerFor(snap).extra.href, '/giveaway');
+});
+test('from Dec 9 the 12 Days has the hero and the banner', () => {
+  const d = deal('twelve-days');
+  assert(isRunning(d, at('2026-12-09T17:00:00Z')) && isRunning(d, at('2026-12-24T17:00:00Z')) && !isRunning(d, at('2026-12-25T17:00:00Z')));
+  const snap = { active: [{ ...d, coupon: null }], giveaway: false };
+  equal(heroFor(snap).scene, 'xmas');
+  equal(heroFor(snap).secondary.href, '/clearance');
+  equal(bannerFor(snap).href, '/giveaway');
 });
 
 suite('lib/giveaway: one inbox, one ticket');
