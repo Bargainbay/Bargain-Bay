@@ -2480,5 +2480,28 @@
   "depth_in": 14.49,
   "finish": "Dark Grey",
   "source_url": "https://us.tcl.com/products/qm8k-series-qd-mini-led-qled-4k-uhd-smart-tv-with-google-tv"
+ },
+ "QN75Q8FAAFXZC": {
+  "configuration": "75-Inch QLED 4K Smart TV",
+  "summary": "A 75-inch Samsung Q8F QLED 4K TV with quantum dot colour and the Q4 AI processor to upscale what you watch. Its slim design, four HDMI inputs and up to 144Hz refresh suit movies, sports and gaming, with Samsung's Tizen smart platform built in.",
+  "features": [
+   "75-inch class (74.5 in viewable) QLED 4K, 3840 x 2160",
+   "Quantum dot colour with Q4 AI processor and 4K AI upscaling",
+   "120Hz refresh rate, up to 144Hz (Motion Xcelerator 144Hz)",
+   "Quantum HDR+, HDR10+ and Filmmaker Mode",
+   "Gaming: Auto Game Mode, VRR, FreeSync Premium and Gaming Hub",
+   "20W 2-channel sound with Object Tracking Sound Lite and Q-Symphony",
+   "Tizen smart TV with Bixby and Alexa built in; works with Google Assistant; Apple AirPlay",
+   "4 HDMI inputs (eARC), 2 USB, optical audio out, antenna input",
+   "Wi-Fi 5, Ethernet and Bluetooth 5.3",
+   "AirSlim design, wall mounting VESA 400 x 400",
+   "Without the stand: 66 in W x 37.8 in H x 1.05 in D, 64 lb. With the stand: 65.5 lb",
+   "Stand footprint: 49.35 in wide x 12.9 in deep"
+  ],
+  "width_in": 66.01,
+  "height_in": 40.06,
+  "depth_in": 12.9,
+  "finish": "Black",
+  "source_url": "https://www.samsung.com/ca/tvs/qled-tv/q8f-75-inch-qled-4k-smart-tv-qn75q8faafxzc/"
  }
 }
