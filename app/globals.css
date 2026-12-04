@@ -195,6 +195,14 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 .cat-tile:hover .cat-thumb img { transform: scale(1.04); }
 .cat-label { padding: 0 14px; }
 .cat-tile .count { padding: 0 14px; font-size: 11.5px; color: var(--muted); font-weight: 400; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+/* Phones: two categories per row, so New arrivals isn't screens away. */
+@media (max-width: 600px) {
+  .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat-tile { font-size: 12px; letter-spacing: .03em; padding-bottom: 11px; }
+  .cat-thumb { height: 112px; }
+  .cat-label, .cat-tile .count { padding: 0 10px; }
+  .cat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 .trust-strip {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
