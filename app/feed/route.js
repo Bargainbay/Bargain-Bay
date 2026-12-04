@@ -12,6 +12,7 @@ import { hasRealImage, imageFor } from '../../lib/images';
 import { seoDescription, warrantyPhrase, listedWarrantyMonths } from '../../lib/specs';
 import { SITE_URL } from '../../lib/site';
 import { partnerOf } from '../../lib/set-only';
+import { setAsideSkus } from '../../lib/rep-holds';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -56,11 +57,13 @@ export async function GET() {
     return { ...u, price: charmPrice(Math.max(u.price, info.floor || 0), info.floor || 0) };
   });
   const blocked = await unavailableSkus();          // sold / reserved units
+  const setAside = await setAsideSkus();            // long admin holds (giveaway prizes)
 
   const rows = units
     .filter((u) => hasRealImage(u)) // Meta rejects placeholder SVG art
     .filter((u) => !u.comingSoon)    // never advertise stock that has not arrived
     .filter((u) => !partnerOf(u.id)) // set-only: its own price is not one anybody can pay
+    .filter((u) => !setAside.has(u.id)) // set aside for weeks: Meta flags a long "out of stock" as a product issue
     .map((u) => {
       const current = u.price; // public, clearance-aware price
       const regular = u.compareAt && u.compareAt > current ? u.compareAt : current;
