@@ -15,6 +15,8 @@ import { VESTA_HOST } from '../../../lib/vesta';
 import { SITE_URL, jsonLd } from '../../../lib/site';
 import { brandPath, modelPath } from '../../../lib/seo-pages';
 import { returnPolicySchema } from '../../../lib/return-schema';
+import { schemaName, shippingSchema } from '../../../lib/product-schema';
+import { loadZoneOverrides } from '../../../lib/delivery-fee';
 import ProductBuyPanel from '../../../components/ProductBuyPanel';
 import PixelView from '../../../components/PixelView';
 import StockAlertForm from '../../../components/StockAlertForm';
@@ -165,10 +167,13 @@ export default async function Product({ params }) {
       .map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item }))
   };
 
+  // Delivery is stated for our own units only, and not for one that has not arrived.
+  const shipping = u.vendor || u.vesta || u.marketplace || u.comingSoon ? undefined : shippingSchema(await loadZoneOverrides());
+
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name,
+    name: schemaName(name),
     image: [u.image, ...gallery].filter(Boolean).slice(0, 10).map(absolute),
     description: `${spec?.summary || leadSentence(u)} ${seoDescription(u)}`,
     category: u.category,
@@ -189,6 +194,7 @@ export default async function Product({ params }) {
       itemCondition: CONDITION_SCHEMA[u.condition] || 'https://schema.org/UsedCondition',
       // Ours only: a seller's or Vesta's returns are not ours to state here.
       hasMerchantReturnPolicy: u.vendor || u.vesta || u.marketplace ? undefined : returnPolicySchema(u, SITE_URL),
+      shippingDetails: shipping,
       url
     }
   };
