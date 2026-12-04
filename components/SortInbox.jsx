@@ -48,7 +48,6 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   const [search, setSearch] = useState('');
   const [openKey, setOpenKey] = useState(null);
   const [skipped, setSkipped] = useState(() => new Set());
-  const [maybe, setMaybe] = useState({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState(null);
@@ -105,7 +104,6 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   };
   const findNames = () => run(async () => {
     const r = await api({ action: 'find_names' });
-    setMaybe(r.maybe || {});
     const n = Object.keys(r.maybe || {}).length;
     setToast({ text: `${r.named ? `Named ${r.named} from Interac's emails.` : 'No new certain names.'}${n ? ` ${n} more have possible names shown on their cards.` : ''}` });
     await load();
@@ -130,7 +128,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         {PERIODS.map(([k, label]) => <button key={k} style={chip(period === k)} onClick={() => setPeriod(k)}>{label}</button>)}
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or amount" style={{ ...field, flex: '1 1 160px' }} />
-        <button style={chip(false)} disabled={busy} onClick={findNames} title="Reads Interac's confirmation emails to fill in who each e-transfer went to">Find missing names</button>
+        <button style={chip(false)} disabled={busy} onClick={findNames} title="Reads Interac's confirmation emails to fill in who each e-transfer went to">{busy ? 'Working…' : 'Find missing names'}</button>
       </div>
 
       {err && <div className="error-box" style={{ marginBottom: 10 }}>{err}</div>}
@@ -138,7 +136,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       {all > 0 && !cards.length && <div style={{ ...box, padding: 18 }}>Nothing matches.</div>}
 
       {cards.map((c) => (
-        <Card key={c.key} card={c} open={c.key === open} busy={busy} categories={data.categories} maybe={maybe}
+        <Card key={c.key} card={c} open={c.key === open} busy={busy} categories={data.categories} maybe={data.maybe || {}}
           onOpen={() => setOpenKey(c.key)} onSort={sort} onName={rename} onSplit={split} onAddCategory={addCategory}
           onSkip={() => { setSkipped((s) => new Set(s).add(c.key)); setOpenKey(null); }} />
       ))}

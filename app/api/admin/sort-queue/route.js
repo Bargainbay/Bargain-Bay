@@ -6,9 +6,13 @@ import { sortQueue, sortItems, undoSort, nameItems } from '../../../../lib/sort-
 import { splitActivity } from '../../../../lib/bank-activity';
 import { addCustomCategory } from '../../../../lib/finance';
 import { nameTransfersFromEmail, possibleRecipients } from '../../../../lib/interac-names';
+import { setSetting } from '../../../../lib/settings';
+
+const MAYBE_KEY = 'sort_possible_names';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 120;
 
 export async function GET() {
   const session = await getSession();
@@ -41,6 +45,7 @@ export async function POST(req) {
       const named = await nameTransfersFromEmail();
       if (!named.ok) return NextResponse.json({ error: named.reason || 'Could not read the emails.' }, { status: 502 });
       const maybe = await possibleRecipients().catch(() => ({}));
+      await setSetting(MAYBE_KEY, maybe).catch(() => {});
       out = { named: named.named?.length || 0, maybe };
     } else return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
     return NextResponse.json({ ok: true, ...out });
