@@ -6247,3 +6247,9 @@ cost, tracker price and IP are stripped server-side (`offersForSales`). Force op
 number for the workshop sign-up form on rssolutions.ca, which has no Twilio. Canadian/US `+1` numbers only; the wording is
 fixed here, so the key cannot send arbitrary texts. 422 = the number cannot receive it; 503 = our fault (the website then
 accepts the sign-up marked unverified).
+
+## Price stickers, 4 x 6 (added 2026-12-04)
+`/admin/price-stickers` (staff, nav "Price stickers"), `lib/price-tag.js`, `components/{PriceTag,PriceTags}.jsx`, `public/bargain-bay-logo-print.png`
+(1-bit black logo). Replaces the hand-written floor sticker: PUBLIC price and retail from the same read the site uses (no session), model, condition,
+SKU; the Sold to / Invoice / Delivery lines stay blank. No retail on file = blank box. Printer: Zebra ZD421, 4x6 direct thermal. `?skus=A,B` pre-ticks.
+Not tried on the real printer when shipped.

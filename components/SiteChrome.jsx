@@ -18,7 +18,7 @@ import { DASHBOARD_ROUTES } from '../lib/dashboards';
 // The crew's assistant rides on every portal page. It asks the server who is
 // signed in and renders nothing for anyone who isn't a driver or staff, so no
 // role check is needed here. Not on pages that exist to be printed.
-const PAPER = /\/(print|labels|pod|packing-slip)(\/|$)/;
+const PAPER = /\/(print|labels|price-stickers|pod|packing-slip)(\/|$)/;
 
 export default function SiteChrome({ children, promo = null, categories = null }) {
   const path = usePathname() || '';

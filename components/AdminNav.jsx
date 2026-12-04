@@ -34,6 +34,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     { key: 'unit-costs', label: 'Unit costs', href: '/sales/catalog', sales: true },
     // Ready-to-post Facebook Marketplace listings (title, caption, photos) for every unit on sale.
     { key: 'fb-listings', label: 'Facebook', href: '/admin/fb-listings', sales: true },
+    // 4 x 6 price stickers for the units on the floor, printed on the Zebra.
+    { key: 'price-stickers', label: 'Price stickers', href: '/admin/price-stickers', sales: true },
     // The daily call list. Opens for a rep, an admin, or a sales associate who is on the list.
     { key: 'my-leads', label: 'My leads', href: '/sales/leads', sales: true },
     // Warm leads sent by partners' lead generators: claim one, work it. Sales and reps (it is the customer's sale).

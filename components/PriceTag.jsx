@@ -1,0 +1,61 @@
+import { PICKUP_ADDRESS, SALES_PHONE } from '../lib/constants';
+
+// One 4 x 6 in price sticker, laid out like the hand-written one. Black only: it prints on a thermal printer.
+export const PRICE_TAG_CSS = `
+  .ptag { width: 4in; height: 6in; box-sizing: border-box; padding: .14in .16in; background: #fff; color: #000; overflow: hidden; display: flex; flex-direction: column; gap: .1in; font-family: Arial, Helvetica, sans-serif; outline: 1px dashed #bbb; }
+  .ptag * { box-sizing: border-box; margin: 0; padding: 0; }
+  .ptag .head { display: flex; align-items: center; gap: .12in; border-bottom: 1.5pt solid #000; padding-bottom: .09in; }
+  .ptag .head img { width: 1.3in; height: auto; }
+  .ptag .biz { font-size: 8.5pt; line-height: 1.35; }
+  .ptag .biz b { display: block; font-size: 15pt; white-space: nowrap; }
+  .ptag .prices { display: flex; gap: .12in; }
+  .ptag .box { border: 1.5pt solid #000; border-radius: .12in; }
+  .ptag .price { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
+  .ptag .price h4 { font-size: 9pt; line-height: 1.15; height: .4in; display: flex; align-items: center; justify-content: center; border-bottom: 1.5pt solid #000; padding: 0 .05in; }
+  .ptag .price p { height: .62in; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19pt; white-space: nowrap; }
+  .ptag .price p.is-big { font-size: 16pt; }
+  .ptag .what { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .07in; padding: .08in .1in; overflow: hidden; }
+  .ptag .name { font-size: 15pt; font-weight: 700; line-height: 1.15; max-height: 3.45em; overflow: hidden; }
+  .ptag .name.is-long { font-size: 12pt; }
+  .ptag .model { font-size: 13pt; font-weight: 700; overflow-wrap: anywhere; }
+  .ptag .small { font-size: 8pt; }
+  .ptag .pair { display: flex; gap: .12in; }
+  .ptag .fill { flex: 1; height: .92in; padding: .08in .1in; font-size: 10pt; font-weight: 700; }
+  .ptag .line { border-bottom: 1pt solid #000; height: .29in; }
+  .ptag .last { height: .94in; padding: .1in .12in; font-size: 11pt; font-weight: 700; }
+  .ptag .row { display: flex; align-items: flex-end; gap: .08in; height: .35in; }
+  .ptag .row span { flex: 1; border-bottom: 1pt solid #000; }
+`;
+
+export default function PriceTag({ tag }) {
+  return (
+    <div className="ptag">
+      <div className="head">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/bargain-bay-logo-print.png" alt="Bargain Bay" />
+        <div className="biz">
+          <b>BARGAIN BAY</b>
+          bargainbay.ca<br />{SALES_PHONE}<br />
+          {PICKUP_ADDRESS.split(',')[0]},<br />{PICKUP_ADDRESS.split(',').slice(1).join(',').trim()}
+        </div>
+      </div>
+      <div className="prices">
+        <div className="box price"><h4>MARKET PRICE</h4><p className={tag.market.length > 8 ? 'is-big' : ''}>{tag.market ? `$${tag.market}` : ''}</p></div>
+        <div className="box price"><h4>BARGAIN BAY<br />PRICE</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
+      </div>
+      <div className="box what">
+        <div className={'name' + (tag.name.length > 48 ? ' is-long' : '')}>{tag.name}</div>
+        {tag.model && <div className="model">Model: {tag.model}</div>}
+        <div className="small">{[tag.condition, tag.sku].filter(Boolean).join(' · ')}</div>
+      </div>
+      <div className="pair">
+        <div className="box fill">SOLD TO:<div className="line" /><div className="line" /></div>
+        <div className="box fill">INVOICE #:<div className="line" /><div className="line" /></div>
+      </div>
+      <div className="box last">
+        <div className="row">DELIVERY DATE:<span /></div>
+        <div className="row">SOLD AT:<span /></div>
+      </div>
+    </div>
+  );
+}
