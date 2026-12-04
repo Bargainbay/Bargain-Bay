@@ -25,18 +25,21 @@ test('TD\'S DOUBLED "VIEW MORE" TEXT IS CLEANED, AND THE SENDER\'S TAG IS READ',
   equal(supplierCategoryFor('SECONDSHOP INC.', ['Supplier Payment - Other', 'Supplier Payment Secondshop']), 'Supplier Payment Secondshop');
 });
 
-test('BOTH QUEUES ARE IN ONE LIST; UNNAMED TRANSFERS ARE NEVER LUMPED TOGETHER', async () => {
+test('BOTH QUEUES ARE IN ONE LIST; UNNAMED TRANSFERS ARE ONLY PILED BY THE TAG THE SENDER TYPED', async () => {
   const { done } = await withTestDb();
   try {
     await transfer('a', { description: 'SEND E-TFR ***hPn', amount: -1000 });
     await transfer('b', { description: 'SEND E-TFR ***G4g', amount: -100 });
+    await transfer('s1', { description: 'SEND E-TFR ***aaa SALA', amount: -300 });
+    await transfer('s2', { description: 'SEND E-TFR ***bbb SALA', amount: -400 });
     await transfer('in', { amount: 500 });
     await transfer('p', { pending: true });
     await upsertExpense({ incurredOn: '2026-11-27', category: 'Tools / supplies', vendor: 'Tesco', amount: 200, tax: null, extId: 'plaid:t', source: 'plaid', catSource: 'guess' });
     const q = await sortQueue();
-    equal(q.cards.length, 3);
-    equal(q.cards.filter((c) => c.kind === 'bank').length, 2);
-    equal(q.cards[2].suggest.category, 'Tools / supplies');
+    equal(q.cards.length, 4);
+    equal(q.cards.filter((c) => c.kind === 'bank').length, 3);
+    equal(q.cards.find((c) => c.items.length === 2).suggest.category, 'Wages');
+    equal(q.cards[3].suggest.category, 'Tools / supplies');
   } finally { done(); }
 });
 

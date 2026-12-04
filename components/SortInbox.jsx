@@ -164,7 +164,7 @@ function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onS
   const first = card.items[0];
   const chosen = card.items.filter((i) => !off.has(i.key));
   const named = first.named;
-  const title = named ? first.who : /e-?\s?(tfr|transfer)/i.test(first.bankDesc) ? 'E-transfer, name not known' : first.bankDesc || 'Bank transfer';
+  const title = named ? first.who : card.items.length > 1 ? `E-transfers tagged ${first.tag}, no name` : /e-?\s?(tfr|transfer)/i.test(first.bankDesc) ? 'E-transfer, name not known' : first.bankDesc || 'Bank transfer';
   const dates = card.items.length === 1 ? day(first.date) : `${card.items.length} payments, ${day(card.items[card.items.length - 1].date)} to ${day(first.date)}`;
   const tags = [...new Set(card.items.map((i) => i.tag).filter(Boolean))];
   const isBank = card.kind === 'bank';
