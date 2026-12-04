@@ -70,6 +70,13 @@
 :root:has(.xmas-lights) .card .clearance-badge, :root:has(.xmas-lights) .card .off-badge { top: 14px; }
 /* Room for the badge, so it never sits on a tall appliance. */
 :root:has(.xmas-lights) .card .thumb img { padding-top: 42px; }
+/* Phone tiles are small: a smaller badge and thinner margins, or the appliance shrinks to nothing. */
+@media (max-width: 480px) {
+  :root:has(.xmas-lights) .card .clearance-badge, :root:has(.xmas-lights) .card .off-badge { top: 10px; left: 6px; padding: 1px 6px; line-height: 1.4; }
+  :root:has(.xmas-lights) .card .off-badge { left: auto; right: 6px; }
+  :root:has(.xmas-lights) .card .clearance-badge:not(.bf-badge):not(.soon-badge)::after { font-size: 9.5px; }
+  :root:has(.xmas-lights) .card .thumb img { padding: 28px 2px 2px; }
+}
 /* Everything on markdown right now is Christmas pricing. Black Friday and "Coming soon" badges keep their own words. */
 :root:has(.xmas-lights) .card .clearance-badge:not(.bf-badge):not(.soon-badge) { font-size: 0; background: #b3262b; color: #fff; box-shadow: 0 0 0 1.5px #f2d98a; }
 :root:has(.xmas-lights) .card .clearance-badge:not(.bf-badge):not(.soon-badge)::after { content: '\1F384  Christmas price'; font-size: 11px; }
