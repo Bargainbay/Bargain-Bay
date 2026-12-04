@@ -1859,6 +1859,10 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
 }
 .check-line { display: flex !important; gap: 9px; align-items: flex-start; font-weight: 400 !important; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
 .check-line input { width: auto !important; margin-top: 2px; flex: 0 0 auto; }
+.giveaway-enter { display: grid; gap: 8px; margin-top: 14px; }
+.giveaway-enter > .btn { text-align: center; font-size: 17px; padding: 14px; }
+.giveaway-enter-bonus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.giveaway-enter-bonus .btn { text-align: center; }
 .giveaway-ad { margin-top: 18px; }
 .giveaway-ad video { width: 100%; max-height: 70vh; border-radius: var(--radius); background: #000; display: block; }
 

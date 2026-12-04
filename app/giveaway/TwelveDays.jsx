@@ -1,6 +1,7 @@
 // The 12 Days of Giveaways (Dec 13-24, 2026). Entry happens on Instagram, so this
 // page is the prize list and the rules the posters point to. No form.
 import { BUSINESS_LEGAL, BUSINESS_NAME, BUSINESS_ADDRESS, PICKUP_ADDRESS, SALES_EMAIL, INSTAGRAM_URL } from '../../lib/constants';
+import GiveawayEnter from '../../components/GiveawayEnter';
 
 const PRIZES = [
   ['Sun Dec 13', 'Keurig K-Mini Mate coffee maker', 90],
@@ -16,6 +17,9 @@ const PRIZES = [
   ['Wed Dec 23', 'Shark cordless vacuum', 230],
   ['Thu Dec 24', 'Grand prize: LG Styler steam closet, model S3RFBN (new scratch & dent)', 749]
 ];
+
+// The reel to share and comment on. The profile until its own link is filled in.
+const REEL_URL = INSTAGRAM_URL;
 
 const link = { textDecoration: 'underline' };
 const FACEBOOK_URL = 'https://www.facebook.com/p/Bargain-Bay-61579767775594/';
@@ -36,6 +40,8 @@ export default function TwelveDays() {
           </p>
         </div>
       </section>
+
+      <GiveawayEnter instagram={REEL_URL} facebook={FACEBOOK_URL} youtube={YOUTUBE_URL} />
 
       <section className="panel" style={{ marginTop: 18 }}>
         <h2 style={{ marginTop: 0 }}>The prizes</h2>
