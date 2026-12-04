@@ -2456,5 +2456,29 @@
   "finish": "Stainless Steel",
   "fuel": "Electric",
   "source_url": "https://assets.coastappliances.com/product-assets/whirlpool/refrigerators-and-freezers/WRFF3536SZ/WRFF3536SZ-spec.pdf"
+ },
+ "75QM8K": {
+  "configuration": "75-Inch QD-Mini LED 4K Google TV",
+  "summary": "A 75-inch 4K TV from TCL's QM8K series, with QD-Mini LED backlighting and quantum dot colour for bright, high-contrast HDR. The 144Hz panel and four HDMI inputs suit sports and gaming, Google TV has the streaming apps built in, and the audio is by Bang & Olufsen.",
+  "features": [
+   "75-inch class (74.5 in viewable) 4K Ultra HD, 3840 x 2160",
+   "QD-Mini LED backlight with QLED quantum dot colour",
+   "CrystGlow WHVA panel, 144Hz native refresh rate with VRR",
+   "HDR up to 5,000 nits (manufacturer rating)",
+   "Dolby Vision IQ, HDR10+, HDR10 and HLG; IMAX Enhanced; Filmmaker Mode",
+   "TCL AIPQ PRO processor",
+   "Gaming: Auto Game Mode and AMD FreeSync Premium Pro",
+   "Audio by Bang & Olufsen with Dolby Atmos",
+   "Google TV with Google Cast, Apple AirPlay 2; works with Alexa, Google Assistant and Apple HomeKit",
+   "Wi-Fi 6 and Ethernet",
+   "4 HDMI inputs (1 eARC), USB 3.0 and USB 2.0, optical audio out, antenna input",
+   "Wall mounting: VESA 400 x 400",
+   "Without the stand: 65.28 in W x 37.36 in H x 2.01 in D, 62.6 lb. With the stand: 67 lb"
+  ],
+  "width_in": 65.28,
+  "height_in": 38.82,
+  "depth_in": 14.49,
+  "finish": "Dark Grey",
+  "source_url": "https://us.tcl.com/products/qm8k-series-qd-mini-led-qled-4k-uhd-smart-tv-with-google-tv"
  }
 }
