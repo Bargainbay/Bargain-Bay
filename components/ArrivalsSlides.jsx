@@ -6,6 +6,10 @@ import TreeArt from './TreeArt';
 
 const MS = 5000;
 
+// "1-year warranty" must not break at its hyphen on a narrow phone.
+const keepTogether = (text) => text.split(/(1-year warranty)/).map((part, k) => (
+  k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part));
+
 export default function ArrivalsSlides({ slides, href, label }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -42,7 +46,7 @@ export default function ArrivalsSlides({ slides, href, label }) {
             <div className="arr-copy">
               <span className="arr-kicker">{s.kicker}</span>
               <h2 className="arr-title">{s.line1}<br /><em>{s.line2}</em></h2>
-              <p className="arr-sub">{s.sub}</p>
+              <p className="arr-sub">{keepTogether(s.sub)}</p>
               <p className="arr-perk">{s.perk}</p>
               <a href={s.href || href} className="arr-btn" tabIndex={k === i ? 0 : -1}>{s.label || label}</a>
             </div>
