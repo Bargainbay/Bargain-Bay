@@ -98,7 +98,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
 
   return (
     <div>
-      <h1>{colLabel || 'Shop all inventory'}</h1>
+      <h1 className="shop-title">{colLabel || 'Shop all inventory'}</h1>
       {intro && collection === initialCollection && <p className="hint">{intro}</p>}
 
       {/* Changing any filter starts again from the first page. */}

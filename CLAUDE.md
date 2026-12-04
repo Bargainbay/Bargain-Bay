@@ -5544,6 +5544,8 @@ claim no HST until the invoice is uploaded.
 `:root:has(.xmas-lights)`, and that element renders only in the SHOP header (not `/invoice`, never admin/driver/client pages)
 between the `CHRISTMAS` dates in `lib/deals-config.js` (Dec 4 to Jan 1, Toronto), so it switches itself off. The
 `twelve-days` deal (Dec 4-24) is the banner's second link while New Arrivals runs and takes the homepage hero from Dec 9.
+Product cards and the shop title are dressed there too; in season the card's "Clearance" badge READS "Christmas price"
+(CSS only; revisit if non-Christmas markdowns are added).
 The Christmas PRICES are clearance rows with no end date and are NOT removed by any of this.
 
 ## What is NOT in this repo
