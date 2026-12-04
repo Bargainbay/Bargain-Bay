@@ -4,6 +4,7 @@ import SiteChrome from '../components/SiteChrome';
 import EnvBanner from '../components/EnvBanner';
 import MetaPixel from '../components/MetaPixel';
 import GoogleTag from '../components/GoogleTag';
+import VisitorTools from '../components/VisitorTools';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
 import ChristmasSeason from '../components/ChristmasSeason';
@@ -73,6 +74,7 @@ export default function RootLayout({ children }) {
       <body>
         <MetaPixel />
         <GoogleTag />
+        <VisitorTools />
         <AttributionTracker />
         <script
           type="application/ld+json"

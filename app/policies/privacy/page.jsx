@@ -1,3 +1,5 @@
+import { CLARITY_ID, TIKTOK_PIXEL_ID } from '../../../lib/visitor-tools';
+
 export const metadata = {
   alternates: { canonical: '/policies/privacy' }, title: 'Privacy Policy' };
 
@@ -50,6 +52,20 @@ export default function PrivacyPage() {
         scrambled copy so that visits and sales can be matched to our ads. We do not use it to build personalised
         ad audiences.
       </p>
+
+      {CLARITY_ID && (
+        <p>
+          We use Microsoft Clarity to see how our shop pages are used, including recordings of clicks, scrolling and
+          page visits and heatmaps made from them. What you type into forms is masked. Microsoft processes this data
+          under its own privacy statement.
+        </p>
+      )}
+      {TIKTOK_PIXEL_ID && (
+        <p>
+          Our shop pages carry TikTok&rsquo;s advertising pixel, which tells TikTok which pages and products were
+          viewed or added to a cart so that we can measure our TikTok ads.
+        </p>
+      )}
 
       <h2>Business bank data</h2>
       <p>
