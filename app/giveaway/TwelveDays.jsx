@@ -18,8 +18,8 @@ const PRIZES = [
   ['Thu Dec 24', 'Grand prize: LG Styler steam closet, model S3RFBN (new scratch & dent)', 749]
 ];
 
-// The reel to share and comment on. The profile until its own link is filled in.
-const REEL_URL = INSTAGRAM_URL;
+// The reel to share and comment on.
+const REEL_URL = 'https://www.instagram.com/bargainbayinc/reel/DgiMRtNmQ5M/';
 
 const link = { textDecoration: 'underline' };
 const FACEBOOK_URL = 'https://www.facebook.com/p/Bargain-Bay-61579767775594/';
