@@ -4,6 +4,7 @@ import { getCart, removeFromCart, onCartChange } from '../../lib/cart';
 import { productPath, money, round2, HST_RATE, DELIVERY_FEE } from '../../lib/constants';
 import ConditionPill from '../../components/ConditionPill';
 import { isFinalSale } from '../../lib/return-rules';
+import { freeDeliveryLine } from '../../lib/delivery-zones';
 import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 import useBuildQuote from '../../components/useBuildQuote';
 import SaveLadder from '../../components/SaveLadder';
@@ -115,7 +116,7 @@ export default function CartClient({ catalog, member }) {
           {member && <div className="hint" style={{ marginTop: 8, color: '#0B6B3A', fontWeight: 600 }}>✓ Reseller pricing applied</div>}
           <a href="/checkout" className="btn primary block" style={{ marginTop: 14 }}>Checkout</a>
           <div className="hint" style={{ marginTop: 10 }}>
-            Free warehouse pickup, or delivery priced by distance from Pickering (free over $5,000; shown at checkout, plus HST).
+            Free warehouse pickup, or delivery priced by distance from Pickering ({freeDeliveryLine()}; shown at checkout, plus HST).
           </div>
         </div>
       </div>

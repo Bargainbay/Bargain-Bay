@@ -2,7 +2,7 @@
 // What must hold: the rate-sheet zones and their edges, the owner's catalog overrides, an
 // unknown distance is Zone A AND flagged (never an invented distance), seller shipments stay flat.
 import { suite, test, assert, equal } from './_harness.mjs';
-import { deliveryFeeForKm, deliveryTotal, freeDeliveryApplies, DELIVERY_ZONES } from '../lib/delivery-zones.js';
+import { deliveryFeeForKm, deliveryTotal, freeDeliveryApplies, freeDeliveryLine, freeDeliveryKm, DELIVERY_ZONES } from '../lib/delivery-zones.js';
 
 // A day outside any delivery promotion, so these do not change with the calendar.
 const ORDINARY = new Date('2026-11-15T15:00:00Z');
@@ -79,4 +79,15 @@ test('only on Dec 2 to 8, only Zone A, only over $1,500', () => {
   equal(freeDeliveryApplies(2000, q(80), day('2026-12-03')), false, 'Zone B pays');
   equal(freeDeliveryApplies(6000, q(80), day('2026-12-03')), true, 'the ordinary rule still holds');
   equal(freeDeliveryApplies(2000, q(30), new Date('2026-12-09T04:30:00Z')), true, '11:30pm on the 8th in Toronto');
+});
+
+suite('free delivery wording');
+
+test('no threshold is shown without its distance, during the offer and after', () => {
+  const during = new Date('2026-12-04T15:00:00Z');
+  const after = new Date('2026-12-09T15:00:00Z');
+  equal(freeDeliveryLine(during), 'free over $1,500 within 50 km until Dec 8, or over $5,000 within 150 km');
+  equal(freeDeliveryLine(after), 'free over $5,000 within 150 km');
+  equal(freeDeliveryKm({ zone: 'A' }, during), 50);
+  equal(freeDeliveryKm({ zone: 'A' }, after), 150);
 });
