@@ -35,7 +35,7 @@ const post = (body) => api('/api/admin/categorize', { method: 'POST', headers: {
 export default function CategorizeWorkspace({ categories = [] }) {
   const [meta, setMeta] = useState({ stats: null, accounts: [] });
   const [mode, setMode] = useState('payees');
-  const [f, setF] = useState({ status: 'review', q: '', from: '', to: '', account: '', category: '', min: '', max: '', sort: 'date' });
+  const [f, setF] = useState({ status: 'all', q: '', from: '', to: '', account: '', category: '', min: '', max: '', sort: 'date' });
   const [data, setData] = useState({ rows: [], groups: [], total: 0, gross: 0, capped: false });
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
@@ -175,11 +175,10 @@ export default function CategorizeWorkspace({ categories = [] }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, margin: '0 0 6px' }}>
-        <h1 style={{ margin: 0 }}>Categorize transactions</h1>
+        <h2 style={{ margin: 0 }}>All transactions</h2>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button className="dash-filter" disabled={busy} onClick={lookupRecipients}
             title="Reads Interac's confirmation emails and fills in who each e-transfer went to">Find e-transfer recipients</button>
-          <a href="/admin/financial" className="hint">← Financial health</a>
         </div>
       </div>
       {stats && (

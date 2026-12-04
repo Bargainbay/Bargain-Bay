@@ -179,10 +179,10 @@ export default async function FinancialDashboardPage({ searchParams }) {
       {plaid.connected && (
         <div className="panel" style={{ marginTop: 18, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 320px' }}>
-            <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Categorize transactions</h2>
-            <p className="hint" style={{ margin: '4px 0 0' }}>Go through the bank feed by payee, see who each one went to and the memo, and sort many at once.</p>
+            <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Sort money</h2>
+            <p className="hint" style={{ margin: '4px 0 0' }}>One list of everything still waiting to be sorted. Tap what it was.</p>
           </div>
-          <a className="btn accent" href="/admin/categorize">Open the categorizer →</a>
+          <a className="btn accent" href="/admin/categorize">Sort money →</a>
         </div>
       )}
 

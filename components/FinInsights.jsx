@@ -88,7 +88,7 @@ export default async function FinInsights({ period, periodLabel, bankroll, admin
             { h: 'Amount', r: true, f: (r) => (r.strong ? <strong>{money(r.value)}</strong> : money(r.value)), neg: (r) => r.strong && r.value < 0 }
           ]} />
           {p.unsorted && p.unsorted.total > 0 && (
-            <p className="hint" style={red}>{money(p.unsorted.total)} left the bank in {p.unsorted.count} e-transfers that are not sorted into anything, so none of it is in these costs. Any of it that was a bill or wages makes net profit lower. Sort them under <a href="/admin/financial#live" style={{ textDecoration: 'underline' }}>Bankroll, Live transactions</a>.</p>
+            <p className="hint" style={red}>{money(p.unsorted.total)} left the bank in {p.unsorted.count} e-transfers that are not sorted into anything, so none of it is in these costs. Any of it that was a bill or wages makes net profit lower. <a href="/admin/categorize" style={{ textDecoration: 'underline' }}>Sort them</a>.</p>
           )}
           {p.owed && (p.owed.total > 0 || p.owed.thisWeek > 0) && (
             <p className="hint">Not in these figures yet: {money(p.owed.total)} wages owed through last week and {money(p.owed.thisWeek)} earned this week. Once all of it is paid, net profit is that much lower.</p>
