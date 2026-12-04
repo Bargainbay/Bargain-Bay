@@ -124,6 +124,35 @@
 :root:has(.xmas-lights) .spec-table { border-color: #d9b978; }
 :root:has(.xmas-lights) .spec-table th { background: #fbf3e2; }
 
+/* Home hero slideshow. The 12 Days slide stands on its own; the arrivals slides change colour for the season. */
+.arr-twelve { background: radial-gradient(ellipse at 74% 45%, #1f6a47 0%, #123d2a 48%, #08221a 100%); color: #fff; }
+.arr-twelve .arr-kicker, .arr-twelve .arr-title em, .arr-twelve .arr-perk { color: #f2d98a; }
+.arr-twelve .arr-btn { background: #c0262c; color: #fff; }
+.arr .arr-twelve .arr-shelf { background: none; gap: 14px; align-items: flex-end; }
+.arr .arr-twelve .arr-shelf .tree-art { flex: 0 1 220px; width: 220px; height: auto; max-height: 290px; margin: 0; }
+.arr .arr-twelve .arr-shelf img { flex: 0 0 120px; width: 120px; height: 250px; background: #fff; border-radius: 12px; padding: 8px; object-fit: cover; mix-blend-mode: normal; box-shadow: 0 0 0 2px #d1a84f, 0 12px 24px rgba(0,0,0,.4); }
+.arr-nav-twelve { color: #fff; }
+:root:has(.xmas-lights) .arr-slide { position: relative; }
+:root:has(.xmas-lights) .arr-slide::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, #c0262c 0 10px, #fff 10px 18px, #14432f 18px 28px, #fff 28px 36px);
+}
+:root:has(.xmas-lights) .arr-less { background: linear-gradient(120deg, #fffdf8, #f8ecd2); color: #14432f; border-color: #d9b978; }
+:root:has(.xmas-lights) .arr-less .arr-kicker, :root:has(.xmas-lights) .arr-less .arr-title em { color: #b3262b; }
+:root:has(.xmas-lights) .arr-less .arr-btn { background: #b3262b; }
+:root:has(.xmas-lights) .arr-optional { background: radial-gradient(ellipse at 30% 40%, #8f1c22 0%, #5a1016 55%, #2c070b 100%); }
+:root:has(.xmas-lights) .arr-optional .arr-kicker, :root:has(.xmas-lights) .arr-optional .arr-title em, :root:has(.xmas-lights) .arr-optional .arr-perk { color: #f2d98a; }
+:root:has(.xmas-lights) .arr-optional .arr-btn { background: #f2d98a; color: #3a0b15; }
+:root:has(.xmas-lights) .arr-host { background: radial-gradient(ellipse at 30% 40%, #1f6a47 0%, #123d2a 55%, #08221a 100%); }
+:root:has(.xmas-lights) .arr-host .arr-btn { color: #08221a; }
+:root:has(.xmas-lights) .arr-shelf { box-shadow: 0 0 0 2px #d1a84f; }
+:root:has(.xmas-lights) .arr .arr-twelve .arr-shelf { box-shadow: none; }
+@media (max-width: 760px) {
+  .arr .arr-twelve .arr-shelf { gap: 10px; }
+  .arr .arr-twelve .arr-shelf .tree-art { flex-basis: 140px; width: 140px; max-height: 170px; }
+  .arr .arr-twelve .arr-shelf img { flex-basis: 80px; width: 80px; height: 160px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-lights::before, .xmas-lights::after, .tree-bauble { animation: none; }
   :root:has(.xmas-lights) .card { transition: none; }

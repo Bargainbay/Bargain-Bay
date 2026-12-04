@@ -1,6 +1,6 @@
 // The new-arrivals banners claim only what the lot's live units support.
 import { suite, test, equal, assert } from './_harness.mjs';
-import { arrivalSlides } from '../lib/arrivals.js';
+import { arrivalSlides, giveawaySlide } from '../lib/arrivals.js';
 import { DEALS, heroFor, bannerFor } from '../lib/deals-config.js';
 import { PROMO_FREE_DELIVERY } from '../lib/delivery-zones.js';
 
@@ -31,4 +31,11 @@ test('the promo and the delivery rule run the same days, and the hero follows it
   const snap = { active: [{ ...d, coupon: null }], giveaway: false };
   equal(heroFor(snap).scene, 'arrivals');
   equal(bannerFor(snap).href, '/new-arrivals');
+});
+test('the giveaway slide goes to the rules page and never shows placeholder art', () => {
+  const g = giveawaySlide('/x/styler.jpg');
+  equal(g.href, '/giveaway');
+  equal(g.images.join(), '/x/styler.jpg');
+  equal(giveawaySlide('/stock/appliance.svg').images.length, 0);
+  assert(!/one of a kind|gone|hurry/i.test(JSON.stringify(g)));
 });

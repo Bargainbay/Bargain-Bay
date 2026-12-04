@@ -12,9 +12,10 @@ import PoppyArt from '../components/PoppyArt';
 import TreeArt from '../components/TreeArt';
 import BlackFridayHero from '../components/BlackFridayHero';
 import ArrivalsHero from '../components/ArrivalsHero';
-import { arrivalSlides } from '../lib/arrivals';
+import { arrivalSlides, giveawaySlide } from '../lib/arrivals';
+import { imageFor } from '../lib/images';
 import { dealsSnapshot } from '../lib/deals';
-import { heroFor, dayLabel } from '../lib/deals-config';
+import { heroFor, dayLabel, DEALS, isRunning } from '../lib/deals-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,10 @@ export default async function Home() {
   // Null (nothing from the new lot on the site) falls through to the plain promo hero.
   const arrivals = promo?.scene === 'arrivals'
     ? arrivalSlides(units, 'Free delivery over $1,500, within 50 km \u00b7 Dec 2\u20138') : null;
+  // While the 12 Days giveaway runs it leads the slideshow.
+  if (arrivals && isRunning(DEALS.find((d) => d.id === 'twelve-days'))) {
+    arrivals.unshift(giveawaySlide(imageFor({ model: 'S3RFBN', category: 'Dryer' })));
+  }
   // One card per model — four of the same fridge are one listing, not four tiles.
   const newest = newestModels(units, 12);
   const clearance = units.filter((u) => u.onClearance);

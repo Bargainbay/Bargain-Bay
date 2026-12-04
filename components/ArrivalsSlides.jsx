@@ -2,6 +2,7 @@
 // The New Arrivals slideshow: three banners that take turns. Autoplay pauses on hover, focus and touch, and is off
 // entirely for people who ask for reduced motion.
 import { useEffect, useRef, useState } from 'react';
+import TreeArt from './TreeArt';
 
 const MS = 5000;
 
@@ -43,9 +44,10 @@ export default function ArrivalsSlides({ slides, href, label }) {
               <h2 className="arr-title">{s.line1}<br /><em>{s.line2}</em></h2>
               <p className="arr-sub">{s.sub}</p>
               <p className="arr-perk">{s.perk}</p>
-              <a href={href} className="arr-btn" tabIndex={k === i ? 0 : -1}>{label}</a>
+              <a href={s.href || href} className="arr-btn" tabIndex={k === i ? 0 : -1}>{s.label || label}</a>
             </div>
-            <a className="arr-shelf" href={href} tabIndex={-1} aria-hidden="true">
+            <a className="arr-shelf" href={s.href || href} tabIndex={-1} aria-hidden="true">
+              {s.tree && <TreeArt />}
               {s.images.map((src) => <img key={src} src={src} alt="" loading={k === 0 ? 'eager' : 'lazy'} />)}
             </a>
           </div>
