@@ -29,10 +29,10 @@ export default function TwelveDays() {
           <span className="clearance-kicker">Giveaway · no purchase necessary</span>
           <h1>The 12 Days of Giveaways</h1>
           <p>
-            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. To enter, follow us on{' '}
-            <a href={INSTAGRAM_URL} style={link}>Instagram</a> and comment on that day&apos;s post. Get bonus entries by
-            following us on <a href={FACEBOOK_URL} style={link}>Facebook</a> and subscribing on{' '}
-            <a href={YOUTUBE_URL} style={link}>YouTube</a>.
+            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. Enter once and you are in
+            every draw: follow us on <a href={INSTAGRAM_URL} style={link}>Instagram</a>, share our 12 Days reel to your
+            Story and tag us, and tag three friends in the reel&apos;s comments. Get bonus entries on{' '}
+            <a href={FACEBOOK_URL} style={link}>Facebook</a> and <a href={YOUTUBE_URL} style={link}>YouTube</a>.
           </p>
         </div>
       </section>
@@ -58,20 +58,26 @@ export default function TwelveDays() {
 
         <h2>2. Contest period</h2>
         <p>
-          December 13 to December 24, 2026, Eastern Time. Each day is its own draw, open from the time that day&apos;s
-          post goes up until 11:59 pm the same day.
+          Entries open when our 12 Days reel is posted on December 10, 2026 and close at 11:59 pm Eastern Time on
+          December 24. There is one draw for each day from December 13 to 24.
         </p>
 
         <h2>3. How to enter</h2>
+        <p>On Instagram, do all three:</p>
+        <ul>
+          <li>follow <a href={INSTAGRAM_URL} style={link}>@bargainbayinc</a>;</li>
+          <li>share our 12 Days of Giveaways reel to your Story and tag @bargainbayinc (if your account is private, send us a screenshot by direct message);</li>
+          <li>comment on that reel and tag three different friends. Tag real people you know, not brands, celebrities or fake accounts.</li>
+        </ul>
         <p>
-          Follow <a href={INSTAGRAM_URL} style={link}>@bargainbayinc on Instagram</a> and comment on that day&apos;s
-          giveaway post. That is one entry, and it is all you need.
+          That is one entry, and you only do it once: it is included in that day&apos;s draw and every later draw. One
+          prize per person.
         </p>
         <p>
           <b>Bonus entries (optional):</b> follow the <a href={FACEBOOK_URL} style={link}>Bargain Bay Facebook page</a>{' '}
           for one extra entry, and subscribe to <a href={YOUTUBE_URL} style={link}>Bargain Bay Appliances on YouTube</a>{' '}
-          for another. Send a screenshot to @bargainbayinc by direct message; each bonus then counts in every daily draw
-          you enter from that day on. The most anyone can have in one daily draw is three entries. Extra comments, extra
+          for another. Send a screenshot to @bargainbayinc by direct message; each bonus then counts in every remaining daily
+          draw. The most anyone can have in one daily draw is three entries. Extra comments, extra
           accounts and automated entries do not count.
         </p>
 
@@ -85,8 +91,8 @@ export default function TwelveDays() {
 
         <h2>5. The draws</h2>
         <p>
-          Each day&apos;s potential winner is selected at random from that day&apos;s eligible entries on the following day (the
-          December 24 draw is held on December 26). Odds depend on the number of eligible entries. The winner is
+          Each day&apos;s potential winner is selected at random, on the following day, from all eligible entries received
+          by 11:59 pm on the draw&apos;s day (the December 24 draw is held on December 26). Odds depend on the number of eligible entries. The winner is
           contacted by direct message from @bargainbayinc and must reply within 48 hours, or the prize is forfeited and
           another entry is drawn. We never ask a winner for payment, passwords or card details.
         </p>
