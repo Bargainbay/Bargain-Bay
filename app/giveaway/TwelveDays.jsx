@@ -58,7 +58,7 @@ export default function TwelveDays() {
 
         <h2>2. Contest period</h2>
         <p>
-          Entries open when our 12 Days reel is posted on December 10, 2026 and close at 11:59 pm Eastern Time on
+          Entries open when our 12 Days reel is posted on December 4, 2026 and close at 11:59 pm Eastern Time on
           December 24. There is one draw for each day from December 13 to 24.
         </p>
 
