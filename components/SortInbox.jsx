@@ -48,6 +48,8 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   const [search, setSearch] = useState('');
   const [openKey, setOpenKey] = useState(null);
   const [skipped, setSkipped] = useState(() => new Set());
+  const [picked, setPicked] = useState(() => new Set());
+  const [bulkCat, setBulkCat] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState(null);
@@ -77,6 +79,18 @@ export default function SortInbox({ initialPeriod = 'all' }) {
     for (const c of data?.cards || []) for (const i of c.items) if (inPeriod(i.date, period, data.today)) { t[i.kind][0]++; t[i.kind][1] += i.amount; }
     return t;
   }, [data, period]);
+
+  // Several cards at once. Only what is on screen counts, so a filter or search never files something hidden.
+  const selected = cards.filter((c) => picked.has(c.key));
+  const selectedItems = selected.flatMap((c) => c.items);
+  const allPicked = cards.length > 0 && selected.length === cards.length;
+  const togglePick = (key) => setPicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const sortSelected = async () => {
+    if (!bulkCat || !selectedItems.length) return;
+    if (selectedItems.length > 500) { setErr('At most 500 lines at once. Narrow it with a search or a period.'); return; }
+    await sort(selectedItems, bulkCat);
+    setPicked(new Set()); setBulkCat('');
+  };
 
   async function run(fn) {
     setBusy(true); setErr('');
@@ -135,24 +149,46 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       {!all && <div style={{ ...box, padding: 28, textAlign: 'center' }}><div style={{ fontSize: 20, fontWeight: 800 }}>All sorted</div><div style={muted}>Nothing is waiting{period === 'all' ? '' : ' in this period'}.</div></div>}
       {all > 0 && !cards.length && <div style={{ ...box, padding: 18 }}>Nothing matches.</div>}
 
+      {cards.length > 1 && (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' }}>
+          <button style={chip(allPicked)} onClick={() => setPicked(allPicked ? new Set() : new Set(cards.map((c) => c.key)))}>{allPicked ? 'Clear selection' : `Select all ${cards.length} shown`}</button>
+          <span style={muted}>Or tick the box on any cards to file them together. Search first to narrow the list.</span>
+        </div>
+      )}
+
       {cards.map((c) => (
-        <Card key={c.key} card={c} open={c.key === open} busy={busy} categories={data.categories} maybe={data.maybe || {}}
+        <Card key={c.key} card={c} picked={picked.has(c.key)} onPick={() => togglePick(c.key)} open={c.key === open} busy={busy} categories={data.categories} maybe={data.maybe || {}}
           onOpen={() => setOpenKey(c.key)} onSort={sort} onName={rename} onSplit={split} onAddCategory={addCategory}
           onSkip={() => { setSkipped((s) => new Set(s).add(c.key)); setOpenKey(null); }} />
       ))}
 
-      {toast && (
-        <div role="status" style={{ position: 'sticky', bottom: 12, ...box, borderColor: '#2f9e6f', padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', boxShadow: '0 6px 20px rgba(0,0,0,.35)' }}>
-          <span style={{ flex: 1, minWidth: 200 }}>{toast.text}</span>
-          {toast.undo && <button style={chip(true)} disabled={busy} onClick={undo}>Undo</button>}
-          <button style={chip(false)} onClick={() => setToast(null)}>Close</button>
+      {(toast || selected.length > 0) && (
+        <div style={{ position: 'sticky', bottom: 12, zIndex: 5, display: 'grid', gap: 8 }}>
+          {toast && (
+            <div role="status" style={{ ...box, borderColor: '#2f9e6f', padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', boxShadow: '0 6px 20px rgba(0,0,0,.35)' }}>
+              <span style={{ flex: 1, minWidth: 200 }}>{toast.text}</span>
+              {toast.undo && <button style={chip(true)} disabled={busy} onClick={undo}>Undo</button>}
+              <button style={chip(false)} onClick={() => setToast(null)}>Close</button>
+            </div>
+          )}
+          {selected.length > 0 && (
+            <div style={{ ...box, borderColor: 'var(--charcoal)', padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', boxShadow: '0 6px 20px rgba(0,0,0,.45)' }}>
+              <b style={{ flex: '1 1 180px' }}>{selectedItems.length} line{selectedItems.length === 1 ? '' : 's'} selected · {money(selectedItems.reduce((t, i) => t + i.amount, 0))}</b>
+              <select aria-label="Category for the selected lines" value={bulkCat} onChange={(e) => setBulkCat(e.target.value)} style={{ ...field, flex: '1 1 200px', background: 'var(--card)' }}>
+                <option value="">File them all as…</option>
+                {data.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <button style={{ ...go, opacity: bulkCat ? 1 : 0.5 }} disabled={busy || !bulkCat} onClick={sortSelected}>{busy ? 'Saving…' : 'File'}</button>
+              <button style={chip(false)} onClick={() => setPicked(new Set())}>Clear</button>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onSplit, onAddCategory, onSkip }) {
+function Card({ card, picked, onPick, open, busy, categories, maybe, onOpen, onSort, onName, onSplit, onAddCategory, onSkip }) {
   const [off, setOff] = useState(() => new Set());
   const [group, setGroup] = useState('');
   const [find, setFind] = useState('');
@@ -179,7 +215,8 @@ function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onS
     <div style={{ ...box, marginBottom: 10, borderLeft: `4px solid ${isBank ? '#e5636b' : '#d9a441'}` }}>
       <div onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(); }}
         style={{ display: 'flex', gap: 12, padding: '14px 16px', cursor: open ? 'default' : 'pointer', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+        <input type="checkbox" aria-label={`Select ${title}`} checked={picked} onChange={onPick} onClick={(e) => e.stopPropagation()} style={{ width: 20, height: 20, flex: '0 0 auto', margin: 0, cursor: 'pointer' }} />
+        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
           <div style={{ fontWeight: 800, fontSize: 16, overflowWrap: 'anywhere' }}>{title}</div>
           <div style={{ ...muted, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span>{dates}</span>
