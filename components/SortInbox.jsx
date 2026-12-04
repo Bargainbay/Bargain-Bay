@@ -164,7 +164,7 @@ function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onS
   const first = card.items[0];
   const chosen = card.items.filter((i) => !off.has(i.key));
   const named = first.named;
-  const title = named ? first.who : 'E-transfer, name not known';
+  const title = named ? first.who : /e-?\s?(tfr|transfer)/i.test(first.bankDesc) ? 'E-transfer, name not known' : first.bankDesc || 'Bank transfer';
   const dates = card.items.length === 1 ? day(first.date) : `${card.items.length} payments, ${day(card.items[card.items.length - 1].date)} to ${day(first.date)}`;
   const tags = [...new Set(card.items.map((i) => i.tag).filter(Boolean))];
   const isBank = card.kind === 'bank';
@@ -199,11 +199,11 @@ function Card({ card, open, busy, categories, maybe, onOpen, onSort, onName, onS
         <div style={{ borderTop: '1px solid var(--line)', padding: '12px 16px 16px' }}>
           <div style={{ marginBottom: 12 }}>
             {card.items.map((i) => (
-              <label key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '3px 0', fontSize: 13 }}>
+              <label key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '3px 0', fontSize: 13, color: 'var(--charcoal)', opacity: 1, textTransform: 'none', letterSpacing: 0, margin: 0 }}>
                 {card.items.length > 1 && <input type="checkbox" checked={!off.has(i.key)} onChange={() => setOff((s) => { const n = new Set(s); if (n.has(i.key)) n.delete(i.key); else n.add(i.key); return n; })} />}
-                <span style={{ whiteSpace: 'nowrap' }}>{day(i.date)}</span>
+                <span style={{ whiteSpace: 'nowrap', color: 'var(--charcoal)' }}>{day(i.date)}</span>
                 <span style={{ ...muted, flex: 1, overflowWrap: 'anywhere' }}>{[i.bankDesc, i.memo, i.note].filter(Boolean).join(' · ') || 'The bank sent nothing more'}</span>
-                <b>{money(i.amount)}</b>
+                <b style={{ color: 'var(--charcoal)' }}>{money(i.amount)}</b>
               </label>
             ))}
           </div>
