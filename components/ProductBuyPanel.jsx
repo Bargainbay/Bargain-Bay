@@ -72,7 +72,9 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
         alt={name}
         badge={sel.comingSoon ? <span className="clearance-badge soon-badge product-clearance-badge">Coming soon</span> : sel.onClearance ? (sel.bf ? <span className="clearance-badge bf-badge product-clearance-badge">Cyber Monday Deal</span> : <span className="clearance-badge product-clearance-badge">Clearance</span>) : null}
       />
-      <div>
+      <div className="pl-info">
+        {/* Phones show this block above the photos (globals.css). */}
+        <div className="pl-head">
         <ConditionPill condition={sel.condition} />
         {sel.onClearance && <span className="pill clearance-pill" style={{ marginLeft: 8 }}>Clearance</span>}
         {sel.sold && <span className="pill sold" style={{ marginLeft: 8 }}>Sold / on hold</span>}
@@ -101,6 +103,7 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
         {off > 0 && <div className="savings">You save {money(sel.compareAt - sel.price)} ({off}% off retail)</div>}
         {sel.isMemberPrice && <div className="member-was">Member price · client price {money(sel.clientPrice)}</div>}
         <div className="hint">+ 13% HST at checkout · prices in CAD</div>
+        </div>
 
         {/* Why it is safe to buy, then the terms. */}
         <ul className="trust-box">
@@ -113,14 +116,6 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
             : <><b>Dead on arrival?</b> Tell us within {DOA_REPORT_HOURS} hours for an exchange</>}</span></li>
         </ul>
 
-        {isFinalSale(sel.price, sel.compareAt) && (
-          <div className="final-sale-note">
-            <b>Final sale</b> (more than 30% off retail): no returns, refunds or exchanges, apart from
-            {sel.comingSoon ? ' a unit that fails testing or is dead on arrival' : ' a unit that is dead on arrival'}.{' '}
-            <a href="/policies/returns">Returns policy</a>
-          </div>
-        )}
-
         {sel.comingSoon && (
           <div className="soon-box">
             <b>Pre-order. {sel.comingSoon.label}.</b> Order it now at this price. {PREORDER_TERMS} Its condition and
@@ -129,6 +124,11 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
         )}
 
         <div className="cond-box"><b>{sel.condition}:</b> {sel.explainer}</div>
+        {!sel.sold && !sel.comingSoon && !sel.vesta && !sel.vendor && !slides.some((x) => x.kind !== 'stock') && (
+          <TextLink className="ask-photos" body={`Hi, can you send me photos of the actual ${name} (${publicSku(sel.id)}), including any marks? https://bargainbay.ca${productPath(sel.id)}`}>
+            📷 Want to see this exact unit? Text us for photos
+          </TextLink>
+        )}
 
         <div className="meta-list">
           <div>Model #: <b style={{ color: 'var(--ink)' }}>{sel.model}</b></div>
@@ -179,6 +179,13 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
           {buy}
+          {isFinalSale(sel.price, sel.compareAt) && (
+            <div className="final-sale-note">
+              <b>Final sale</b> (more than 30% off retail): no returns, refunds or exchanges, apart from
+              {sel.comingSoon ? ' a unit that fails testing or is dead on arrival' : ' a unit that is dead on arrival'}.{' '}
+              <a href="/policies/returns">Returns policy</a>
+            </div>
+          )}
           {!sel.sold && !sel.comingSoon && !needs && sel.openToOffers && <MakeOffer key={sel.id} sku={sel.id} price={sel.price} />}
           {!sel.sold && !sel.vesta && !sel.vendor && <DeliveryCheck key={sel.id} price={sel.price} />}
           <div className="contact-row">

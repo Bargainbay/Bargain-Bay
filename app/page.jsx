@@ -123,6 +123,15 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Products come straight after the hero: on a phone they used to start four screens down. */}
+      <div className="section-head">
+        <h2>New arrivals</h2>
+        <a href="/shop">View all →</a>
+      </div>
+      <div className="grid">
+        {newest.map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+      </div>
+
       <GoogleReviews />
 
       {clearance.length > 0 && (
@@ -174,14 +183,6 @@ export default async function Home() {
             </a>
           );
         })}
-      </div>
-
-      <div className="section-head">
-        <h2>New arrivals</h2>
-        <a href="/shop">View all →</a>
-      </div>
-      <div className="grid">
-        {newest.map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
       </div>
 
       <div className="panel" style={{ marginTop: 32 }}>

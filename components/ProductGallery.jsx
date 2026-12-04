@@ -115,12 +115,6 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
         </button>
       )}
 
-      {!isVideo && (
-        <div style={{ margin: '4px 0 8px' }}>
-          <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
-        </div>
-      )}
-
       {n > 1 && (
         <div className="gal-thumbs" ref={strip} role="tablist" aria-label="Photos">
           {images.map((im, idx) => (
@@ -137,6 +131,11 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
               <img src={im.thumb || im.url} alt="" loading="lazy" onError={() => drop(im.url)} />
             </button>
           ))}
+        </div>
+      )}
+      {!isVideo && (
+        <div style={{ margin: '4px 0 8px' }}>
+          <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
         </div>
       )}
     </div>

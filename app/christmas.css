@@ -160,3 +160,9 @@
   :root:has(.xmas-lights) .hero::after, :root:has(.xmas-lights) .arr-hero::after { animation: none; }
 }
 @media print { .xmas-lights { display: none; } }
+
+/* Phones: no picture shelf in the hero. The real products, with prices, come straight after it. */
+@media (max-width: 760px) {
+  .arr .arr-slide .arr-shelf { display: none; }
+  .arr .arr-slide .arr-copy { padding-bottom: 48px; }
+}
