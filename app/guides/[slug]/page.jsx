@@ -18,7 +18,7 @@ export default async function Guide({ params }) {
   const col = COLLECTIONS.find((c) => c.slug === g.collection);
   return (
     <article className="prose">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.summary, publisher: { '@type': 'Organization', name: 'Bargain Bay' } }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.summary, ...(g.date ? { datePublished: g.date } : {}), publisher: { '@type': 'Organization', name: 'Bargain Bay' } }) }} />
       <h1>{g.title}</h1>
       <p>{g.summary}</p>
       {g.sections.map((s) => (

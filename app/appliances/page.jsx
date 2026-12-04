@@ -12,7 +12,7 @@ export default function Areas() {
     <div className="prose">
       <h1>Discount appliances near you</h1>
       <p>Pick up free at our Pickering warehouse (by appointment), or have it delivered.</p>
-      <ul>{LOCAL_AREAS.map((a) => <li key={a.slug}><a href={`/appliances/${a.slug}`}>Discount appliances in {a.name}</a></li>)}</ul>
+      <ul>{LOCAL_AREAS.map((a) => <li key={a.slug}><a href={`/appliances/${a.slug}`}>Discount appliances in {a.name}</a>: {a.nearby}</li>)}</ul>
     </div>
   );
 }

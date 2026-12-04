@@ -7,9 +7,13 @@ import { getAvailable } from '../../../lib/inventory';
 import { decorate } from '../../../lib/pricing';
 import { getSession } from '../../../lib/auth';
 import { groupByModel } from '../../../lib/group-units';
-import { COLLECTIONS, collectionFilter, money, PICKUP_ADDRESS, SALES_PHONE, callHref, WARRANTY_SUMMARY } from '../../../lib/constants';
-import { DELIVERY_ZONES } from '../../../lib/delivery-zones';
-import { SITE_URL } from '../../../lib/site';
+import { COLLECTIONS, collectionFilter, money, PICKUP_ADDRESS, SALES_PHONE, callHref, smsHref, WARRANTY_SUMMARY, BUSINESS_HOURS } from '../../../lib/constants';
+import { DELIVERY_ZONES, FREE_DELIVERY_OVER } from '../../../lib/delivery-zones';
+import { SITE_URL, jsonLd } from '../../../lib/site';
+import { guideBySlug } from '../../../lib/guides';
+import { brandList } from '../../../lib/seo-pages';
+import { DELIVERY_SCOPE } from '../../../lib/delivery-scope';
+import { FINAL_SALE_OVER_PCT, CHANGE_OF_MIND_DAYS, REFUND_FEE_PCT, DOA_REPORT_HOURS } from '../../../lib/return-rules';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,9 +38,21 @@ export default async function AreaPage({ params }) {
     const groups = groupByModel(list).sort((a, b) => a.minPrice - b.minPrice).slice(0, 4);
     return { col, count: list.length, from: groups[0]?.minPrice, groups };
   }).filter((s) => s.count);
+  const brands = brandList(units);
+  const guides = (area.guides || []).map(guideBySlug).filter(Boolean);
+  const url = `${SITE_URL}/appliances/${area.slug}`;
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Areas we serve', item: `${SITE_URL}/appliances` },
+      { '@type': 'ListItem', position: 3, name: area.name, item: url }
+    ] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: area.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+  ];
 
   return (
     <div>
+      {ld.map((d) => <script key={d['@type']} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <h1>Discount appliances in {area.name}</h1>
       <div className="prose">
         <p>{area.intro}</p>
@@ -51,6 +67,26 @@ export default async function AreaPage({ params }) {
           <p><a href={`/category/${s.col.slug}`}>See all {s.count} in {s.col.label} →</a></p>
         </section>
       ))}
+      <div className="prose">
+        <h2>Getting here from {area.name}</h2>
+        <p>{area.drive} {BUSINESS_HOURS}, pickup by appointment.</p>
+        <h2>{area.homesH}</h2>
+        <p>{area.homes}</p>
+        <h2>Delivery to {area.name}</h2>
+        <p>{DELIVERY_SCOPE.included} Local delivery is free on orders over {money(FREE_DELIVERY_OVER)} in goods, before tax, within {DELIVERY_ZONES[DELIVERY_ZONES.length - 1].maxKm} km.</p>
+        <p>{DELIVERY_SCOPE.extrasIntro}</p>
+        <ul>{DELIVERY_SCOPE.extras.map((x) => <li key={x}>{x}</li>)}</ul>
+        <h2>Warranty and returns</h2>
+        <p>Every appliance carries a {WARRANTY_SUMMARY}. Anything sold for more than {FINAL_SALE_OVER_PCT}% off retail is final sale. Other items can be returned within {CHANGE_OF_MIND_DAYS} days, uninstalled and unused, less a {REFUND_FEE_PCT}% restocking fee and return transport. A dead-on-arrival unit reported within {DOA_REPORT_HOURS} hours is eligible for exchange. <a href="/policies/returns">Full returns policy</a>.</p>
+        <h2>Questions from {area.name} shoppers</h2>
+        {area.faqs.map((f) => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
+        <p><a href={smsHref(`Hi, I am in ${area.name} and looking for: `)}>Text us what you are looking for</a></p>
+        {guides.length > 0 && <>
+          <h2>Before you buy</h2>
+          <ul>{guides.map((g) => <li key={g.slug}><a href={`/guides/${g.slug}`}>{g.title}</a></li>)}</ul>
+        </>}
+        {brands.length > 0 && <p>Brands in stock: {brands.map((b, i) => <span key={b.slug}>{i > 0 && ', '}<a href={`/brands/${b.slug}`}>{b.name}</a></span>)}.</p>}
+      </div>
       <StockAlertForm />
       <p className="chip-links">
         {LOCAL_AREAS.filter((a) => a.slug !== area.slug).map((a) => <a key={a.slug} className="btn" href={`/appliances/${a.slug}`}>{a.name}</a>)}
