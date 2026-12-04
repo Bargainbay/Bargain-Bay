@@ -14,10 +14,11 @@
   --tint: #f4ecdc;
 }
 
-/* The string of lights. Hangs just below the header and takes no space. */
+/* The string of lights: the header's own bottom strip. It takes its own space with a solid background, because hung
+   outside the header it sat on top of whatever text was scrolling past. */
 .xmas-lights {
-  position: absolute; left: 0; right: 0; top: 100%; height: 14px; pointer-events: none;
-  background: linear-gradient(#2f4a3a, #2f4a3a) top / 100% 1.5px no-repeat;
+  position: relative; height: 14px; pointer-events: none;
+  background: linear-gradient(#2f4a3a, #2f4a3a) top / 100% 1.5px no-repeat var(--bg);
 }
 .xmas-lights::before, .xmas-lights::after {
   content: ''; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 112px 14px;
