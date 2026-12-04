@@ -5362,8 +5362,9 @@ SKUs are `VS-<shopify id>`; they are NOT one-of-a-kind so reservations skip them
   cost box shows on a Vesta line (kept through edits).
 - **Imported:** each product's base variant, every image Vesta publishes, Vesta's price and compare-at.
   **Not imported:** the 63 `warranty` add-ons and placeholder prices (under $5 or $9,000+).
-- **Browsing is on** (`VESTA_STOREFRONT=off` hides it); **buying is off** until `VESTA_ORDERING=1`, and only
-  in-stock items are orderable. We hold no cost for these, so no member price, clearance or promo applies.
+- **Browsing is on** (`VESTA_STOREFRONT=off` hides it); **buying is ON since 2026-12-04** (owner; `VESTA_ORDERING=1` in
+  Vercel Production), and only in-stock items are orderable. **Orderable items are also in the Meta feed** (not Google's);
+  they leave it if ordering is switched off. Nothing tells Vesta about an order: the team orders it from them by hand. We hold no cost for these, so no member price, clearance or promo applies.
 - A feed that returns under half of what we hold retires nothing (a partial read must not delist the range).
 
 ## Facebook Marketplace listing kit (added 2026-11-05)

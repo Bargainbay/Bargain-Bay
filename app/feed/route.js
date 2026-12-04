@@ -15,6 +15,7 @@ import { partnerOf, SET_LISTINGS } from '../../lib/set-only';
 import { setFigures } from '../../lib/set-listing';
 import { resolvePrices } from '../../lib/pricing';
 import { bestBundleDiscount } from '../../lib/bundles';
+import { vestaUnits } from '../../lib/vesta';
 import { setAsideSkus } from '../../lib/rep-holds';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +48,31 @@ const esc = (v) => {
 };
 const fmt = (n) => `${Number(n).toFixed(2)} CAD`;
 const absImage = (u) => { const img = imageFor(u); return img && img.startsWith('http') ? img : `${SITE_URL}${img}`; };
+
+// Vesta's range, but only what a shopper can actually buy here: orderable (VESTA_ORDERING=1 and in stock at Vesta)
+// and pictured. Switch ordering off and these rows leave the catalogue by themselves. Vesta sets the price.
+async function vestaRows() {
+  return (await vestaUnits())
+    .filter((u) => u.orderable && u.vestaImages.length)
+    .map((u) => {
+      const regular = u.compareAt > u.price ? u.compareAt : u.price;
+      return {
+        id: u.id,
+        title: (/^vesta\b/i.test(u.title) ? u.title : `Vesta ${u.title}`).slice(0, 150),
+        description: (u.vestaDescription || u.title).slice(0, 5000),
+        availability: 'in stock',
+        condition: 'new',
+        price: fmt(regular),
+        sale_price: u.price < regular ? fmt(u.price) : '',
+        link: `${SITE_URL}${productPath(u.id)}`,
+        image_link: u.vestaImages[0],
+        brand: 'Vesta',
+        product_type: u.category || '',
+        google_product_category: ['Massage Chair', 'Small Appliance'].includes(u.category) ? '' : GPC_APPLIANCES,
+        additional_image_link: u.vestaImages.slice(1, 11).join(','),
+      };
+    });
+}
 
 // Pairs sold only as a set get ONE row, priced for both, pictured with both. No row once either has left.
 async function setRows(all, blocked, setAside) {
@@ -124,6 +150,7 @@ export async function GET() {
     });
 
   rows.push(...await setRows(all, blocked, setAside));
+  rows.push(...await vestaRows());
 
   const csv = [COLUMNS.join(','), ...rows.map((r) => COLUMNS.map((c) => esc(r[c])).join(','))].join('\n');
   return new Response(csv, {
