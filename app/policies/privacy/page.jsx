@@ -7,6 +7,7 @@ export default function PrivacyPage() {
   return (
     <div className="prose">
       <h1>Privacy Policy</h1>
+      <p style={{ fontSize: 13 }}><a href="/policies/privacy/fr" hrefLang="fr" style={{ textDecoration: 'underline' }}>Version française</a></p>
       <p>
         Bargain Bay (&quot;we,&quot; &quot;us,&quot; &quot;our&quot;), operated by RS Solutions, respects your
         privacy. This policy explains what personal information we collect when you visit or buy from our online

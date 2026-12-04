@@ -5549,6 +5549,9 @@ Product cards, product pages and the shop title are dressed there too; in season
 (CSS only; revisit if non-Christmas markdowns are added).
 The Christmas PRICES are clearance rows with no end date and are NOT removed by any of this.
 
+## French privacy and returns pages (added 2026-12-04)
+`/policies/privacy/fr` and `/policies/returns/fr` translate the English pages (Meta asks for French versions to show the full shop in Canada). **Change an English policy, change its French page**; `test/policies-fr.test.mjs` only catches added or removed sections and bullets, not reworded text. Not reviewed by a lawyer or a native translator.
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 

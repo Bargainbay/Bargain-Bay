@@ -9,6 +9,7 @@ export default function ReturnsPage() {
   return (
     <div className="prose">
       <h1>Returns &amp; Refund Policy</h1>
+      <p style={{ fontSize: 13 }}><a href="/policies/returns/fr" hrefLang="fr" style={{ textDecoration: 'underline' }}>Version française</a></p>
       <p style={{ fontSize: 13, color: 'var(--muted)' }}>
         Applies to purchases made on or after {RETURN_RULES_DATE_WORDS}. Earlier purchases keep the terms printed on
         their invoice.
