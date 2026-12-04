@@ -273,6 +273,7 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - `app/feed/route.js` — **Meta product feed (CSV) at `/feed`**. Reuses catalog + clearance + reservations + images. Columns: `id,title,description,availability,condition,price,sale_price,link,image_link,brand,product_type,google_product_category`. Clearance/discounts show as `sale_price` vs retail `price`. Placeholder-image units are skipped; sold/reserved → `out of stock`.
 - **THE RULE:** feed `id` == pixel `content_ids` == CAPI `contentIds` == the unit SKU. If they ever drift, dynamic/Advantage+ catalog ads break.
 - A unit under an admin hold longer than a rep may place (> 48h, e.g. a giveaway prize) is LEFT OUT of `/feed` (`setAsideSkus` in `lib/rep-holds.js`): listed as out of stock for weeks, Meta flags it as a product issue.
+- A set-only pair gets ONE feed row (`SET_LISTINGS` in `lib/set-only.js`), filed under one SKU of the pair, priced at both less any live package, second photo in `additional_image_link`. The cart adds the partner itself.
 - Note: there is also a pre-existing Google Shopping feed at `/api/merchant-feed` (RSS). `/feed` is the Meta-tuned one (adds `sale_price`).
 
 ### Live Meta asset IDs
