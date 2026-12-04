@@ -5,14 +5,14 @@ import { audit } from '../../../../lib/audit';
 import { sortQueue, sortItems, undoSort, nameItems } from '../../../../lib/sort-queue';
 import { splitActivity } from '../../../../lib/bank-activity';
 import { addCustomCategory } from '../../../../lib/finance';
-import { nameTransfersFromEmail, possibleRecipients } from '../../../../lib/interac-names';
+import { nameTransfersFromEmail, possibleRecipients, LOOK_BACK_DAYS } from '../../../../lib/interac-names';
 import { setSetting } from '../../../../lib/settings';
 
 const MAYBE_KEY = 'sort_possible_names';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 120;
+export const maxDuration = 200;
 
 export async function GET() {
   const session = await getSession();
@@ -42,7 +42,7 @@ export async function POST(req) {
     } else if (b.action === 'add_category') {
       out = { category: await addCustomCategory(b.name) };
     } else if (b.action === 'find_names') {
-      const named = await nameTransfersFromEmail();
+      const named = await nameTransfersFromEmail({ days: LOOK_BACK_DAYS });
       if (!named.ok) return NextResponse.json({ error: named.reason || 'Could not read the emails.' }, { status: 502 });
       const maybe = await possibleRecipients().catch(() => ({}));
       await setSetting(MAYBE_KEY, maybe).catch(() => {});
