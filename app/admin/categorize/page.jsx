@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession, canKeepBooks } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
-import { EXPENSE_CATEGORIES } from '../../../lib/finance';
+import { sortCategories } from '../../../lib/sort-queue';
 import DashboardShell from '../../../components/DashboardShell';
 import CategorizeWorkspace from '../../../components/CategorizeWorkspace';
 import SortInbox from '../../../components/SortInbox';
@@ -30,7 +30,7 @@ export default async function CategorizePage({ searchParams }) {
         <a href="/admin/categorize?view=all" className={`dash-filter${all ? ' active' : ''}`}>All transactions</a>
         <a href="/admin/financial" className="hint" style={{ marginLeft: 'auto' }}>← Financial health</a>
       </div>
-      {all ? <CategorizeWorkspace categories={EXPENSE_CATEGORIES} /> : <SortInbox initialPeriod={String(sp.period || 'all')} />}
+      {all ? <CategorizeWorkspace categories={await sortCategories()} /> : <SortInbox initialPeriod={String(sp.period || 'all')} />}
       </div>
     </DashboardShell>
   );

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { money } from '../lib/constants';
+import CategoryPicker from './CategoryPicker';
 
 // Categorise the bank feed at scale. Two ways of working, because a thousand
 // lines are a few dozen payees:
@@ -33,7 +34,7 @@ async function api(path, opts) {
 const post = (body) => api('/api/admin/categorize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 export default function CategorizeWorkspace({ categories = [] }) {
-  const [meta, setMeta] = useState({ stats: null, accounts: [] });
+  const [meta, setMeta] = useState({ stats: null, accounts: [], picks: [] });
   const [mode, setMode] = useState('payees');
   const [f, setF] = useState({ status: 'all', q: '', from: '', to: '', account: '', category: '', min: '', max: '', sort: 'date' });
   const [data, setData] = useState({ rows: [], groups: [], total: 0, gross: 0, capped: false });
@@ -61,7 +62,7 @@ export default function CategorizeWorkspace({ categories = [] }) {
   }, [f]);
 
   const loadMeta = useCallback(async () => {
-    try { const d = await api('/api/admin/categorize?view=meta'); setMeta({ stats: d.stats, accounts: d.accounts }); } catch { /* shown on the next load */ }
+    try { const d = await api('/api/admin/categorize?view=meta'); setMeta({ stats: d.stats, accounts: d.accounts, picks: d.picks || [] }); } catch { /* shown on the next load */ }
   }, []);
 
   const load = useCallback(async (more = false) => {
@@ -218,11 +219,8 @@ export default function CategorizeWorkspace({ categories = [] }) {
             {meta.accounts.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         )}
-        <select value={f.category} onChange={(e) => setFilter({ category: e.target.value })} style={inp}>
-          <option value="">Any category</option>
-          <option value="__none">No category</option>
-          {catList.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <CategoryPicker ariaLabel="Filter by category" categories={catList} picks={meta.picks} value={f.category} onChange={(c) => setFilter({ category: c })}
+          extras={[['', 'Any category'], ['__none', 'No category']]} style={inp} />
         <input type="number" min="0" placeholder="Min $" value={f.min} onChange={(e) => setFilter({ min: e.target.value })} style={{ ...inp, width: 80 }} />
         <input type="number" min="0" placeholder="Max $" value={f.max} onChange={(e) => setFilter({ max: e.target.value })} style={{ ...inp, width: 80 }} />
         {mode === 'lines' && (
@@ -257,7 +255,7 @@ export default function CategorizeWorkspace({ categories = [] }) {
             {data.capped && ' · showing the newest 5,000 lines'}
           </p>
           {data.groups.map((g) => (
-            <GroupCard key={g.key} g={g} catList={catList} busy={busy} qs={qs}
+            <GroupCard key={g.key} g={g} catList={catList} picks={meta.picks} busy={busy} qs={qs}
               onApply={(o) => apply({ ids: g.ids, ...o, label: g.label })} onAnnotate={annotate} />
           ))}
         </div>
@@ -281,7 +279,7 @@ export default function CategorizeWorkspace({ categories = [] }) {
               </thead>
               <tbody>
                 {data.rows.map((r, i) => (
-                  <LineRow key={r.id} r={r} i={i} checked={sel.has(r.id)} onToggle={toggle} catList={catList} busy={busy}
+                  <LineRow key={r.id} r={r} i={i} checked={sel.has(r.id)} onToggle={toggle} catList={catList} picks={meta.picks} busy={busy}
                     onCategory={(category) => apply({ ids: [r.id], category })} onAnnotate={annotate} onAgain={() => reviewAgain([r.id])} />
                 ))}
               </tbody>
@@ -297,10 +295,7 @@ export default function CategorizeWorkspace({ categories = [] }) {
         <div style={{ position: 'sticky', bottom: 0, marginTop: 14, padding: '10px 12px', background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 10, boxShadow: '0 -4px 14px rgba(0,0,0,.18)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', zIndex: 5 }}>
           <b>{sel.size} selected</b>
           {selRows.length === sel.size && <span style={muted}>{money(selTotal)}</span>}
-          <select value={bulk.category} onChange={(e) => setBulk({ ...bulk, category: e.target.value })} style={inp}>
-            <option value="">Category…</option>
-            {catList.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <CategoryPicker ariaLabel="Category for the selected lines" categories={catList} picks={meta.picks} value={bulk.category} onChange={(category) => setBulk({ ...bulk, category })} style={inp} />
           <select value={bulk.taxMode} onChange={(e) => setBulk({ ...bulk, taxMode: e.target.value })} style={inp}>
             {TAX.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
@@ -317,7 +312,7 @@ export default function CategorizeWorkspace({ categories = [] }) {
 }
 
 // One payee, every line from them.
-function GroupCard({ g, catList, busy, qs, onApply, onAnnotate }) {
+function GroupCard({ g, catList, picks, busy, qs, onApply, onAnnotate }) {
   const [category, setCategory] = useState(g.suggest || (g.current && g.current !== 'Other' ? g.current : ''));
   const [taxMode, setTaxMode] = useState('');
   const [makeRule, setMakeRule] = useState(g.canRule);
@@ -348,10 +343,7 @@ function GroupCard({ g, catList, busy, qs, onApply, onAnnotate }) {
           )}
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} style={inp}>
-            <option value="">Category…</option>
-            {catList.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <CategoryPicker ariaLabel={`Category for ${g.label}`} categories={catList} picks={picks} value={category} onChange={setCategory} style={inp} />
           <select value={taxMode} onChange={(e) => setTaxMode(e.target.value)} style={inp}>
             {TAX.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
@@ -400,7 +392,7 @@ function GroupCard({ g, catList, busy, qs, onApply, onAnnotate }) {
 }
 
 // One transaction, with everything the bank said about it.
-function LineRow({ r, i, checked, onToggle, catList, busy, onCategory, onAnnotate, onAgain }) {
+function LineRow({ r, i, checked, onToggle, catList, picks, busy, onCategory, onAnnotate, onAgain }) {
   const [open, setOpen] = useState(false);
   const [who, setWho] = useState(r.payeeOverride);
   const [memo, setMemo] = useState(r.userNote);
@@ -441,10 +433,8 @@ function LineRow({ r, i, checked, onToggle, catList, busy, onCategory, onAnnotat
           <div style={muted}>{r.tax == null ? 'HST not set' : r.tax > 0 ? `HST ${money(r.tax)}` : 'no HST'}</div>
         </td>
         <td style={{ minWidth: 190 }}>
-          <select value={r.category || ''} disabled={busy} onChange={(e) => e.target.value && onCategory(e.target.value)} style={{ ...inp, maxWidth: 200 }}>
-            <option value="">{r.category ? r.category : 'Category…'}</option>
-            {catList.filter((c) => c !== r.category).map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <CategoryPicker ariaLabel={`Category for ${r.label}`} categories={catList} picks={picks} value={r.category || ''} disabled={busy}
+            onChange={(c) => { if (c !== r.category) onCategory(c); }} style={{ ...inp, maxWidth: 200 }} />
           {!r.reviewed && r.suggest && r.suggest !== r.category && (
             <div><button className="dash-filter" style={{ fontSize: 11, marginTop: 3 }} disabled={busy} onClick={() => onCategory(r.suggest)}>→ {r.suggest}</button></div>
           )}

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { money } from '../lib/constants';
 import { TAG_WORDS } from '../lib/sort-suggest';
+import CategoryPicker, { CategoryButtons } from './CategoryPicker';
 
 // One list of everything waiting to be sorted, biggest first. One card is open at a time; pressing a category
 // sorts it, the next card opens, and Undo is right there. Nothing needs a dropdown or a Save button.
@@ -10,22 +11,6 @@ const back = (iso, n) => { const t = new Date(`${iso}T12:00:00Z`); t.setUTCDate(
 const mondayOf = (iso) => back(iso, (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7);
 const PERIODS = [['all', 'Everything'], ['week', 'This week'], ['month', 'This month'], ['older', 'Before this month']];
 const inPeriod = (d, p, today) => p === 'week' ? d >= mondayOf(today) : p === 'month' ? d >= `${today.slice(0, 7)}-01` : p === 'older' ? d < `${today.slice(0, 7)}-01` : true;
-
-// Plain-words buttons. Each picks categories out of the real list, so nothing here can invent one.
-const GROUPS = [
-  ['Stock from a supplier', (c) => /^\s*supplier payment/i.test(c)],
-  ['Wages', (c) => /^(wages|commission)$|contractor|tech$/i.test(c)],
-  ['Fuel', (c) => /^fuel/i.test(c)],
-  ['Truck & delivery', (c) => /^(truck|delivery|product pick up|garbage)/i.test(c)],
-  ['Rent & bills', (c) => /^(rent|utilities|insurance|software)/i.test(c)],
-  ['Ads', (c) => /advertising|marketing|indeed/i.test(c)],
-  ['Parts & supplies', (c) => /tools|parts|repair|meals/i.test(c)],
-  ['Bank fees & loans', (c) => /fees|interest|loan/i.test(c)],
-  ['Owner draw', (c) => /^owner draw/i.test(c)],
-  ['Not a cost', (c) => /refund|receipt payback|passed on|auction hold/i.test(c)]
-];
-const shortName = (c, group) => group === 'Stock from a supplier' ? c.replace(/^\s*supplier payment[\s-]*/i, '') || c
-  : group === 'Owner draw' ? c.replace(/^owner draw[\s-]*/i, '') || 'Unnamed' : c;
 
 const box = { background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 14 };
 const chip = (on) => ({ padding: '9px 14px', borderRadius: 999, border: `1px solid ${on ? 'var(--charcoal)' : 'var(--line)'}`, background: on ? 'var(--charcoal)' : 'transparent', color: on ? 'var(--card)' : 'var(--charcoal)', fontSize: 14, cursor: 'pointer', fontWeight: 600 });
@@ -157,7 +142,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       )}
 
       {cards.map((c) => (
-        <Card key={c.key} card={c} picked={picked.has(c.key)} onPick={() => togglePick(c.key)} open={c.key === open} busy={busy} categories={data.categories} maybe={data.maybe || {}}
+        <Card key={c.key} card={c} picked={picked.has(c.key)} onPick={() => togglePick(c.key)} open={c.key === open} busy={busy} categories={data.categories} picks={data.picks} maybe={data.maybe || {}}
           onOpen={() => setOpenKey(c.key)} onSort={sort} onName={rename} onSplit={split} onAddCategory={addCategory}
           onSkip={() => { setSkipped((s) => new Set(s).add(c.key)); setOpenKey(null); }} />
       ))}
@@ -174,10 +159,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
           {selected.length > 0 && (
             <div style={{ ...box, borderColor: 'var(--charcoal)', padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', boxShadow: '0 6px 20px rgba(0,0,0,.45)' }}>
               <b style={{ flex: '1 1 180px' }}>{selectedItems.length} line{selectedItems.length === 1 ? '' : 's'} selected · {money(selectedItems.reduce((t, i) => t + i.amount, 0))}</b>
-              <select aria-label="Category for the selected lines" value={bulkCat} onChange={(e) => setBulkCat(e.target.value)} style={{ ...field, flex: '1 1 200px', background: 'var(--card)' }}>
-                <option value="">File them all as…</option>
-                {data.categories.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              <CategoryPicker ariaLabel="Category for the selected lines" categories={data.categories} picks={data.picks} value={bulkCat} onChange={setBulkCat} placeholder="File them all as…" style={{ flex: '1 1 200px' }} />
               <button style={{ ...go, opacity: bulkCat ? 1 : 0.5 }} disabled={busy || !bulkCat} onClick={sortSelected}>{busy ? 'Saving…' : 'File'}</button>
               <button style={chip(false)} onClick={() => setPicked(new Set())}>Clear</button>
             </div>
@@ -188,10 +170,8 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   );
 }
 
-function Card({ card, picked, onPick, open, busy, categories, maybe, onOpen, onSort, onName, onSplit, onAddCategory, onSkip }) {
+function Card({ card, picked, onPick, open, busy, categories, picks, maybe, onOpen, onSort, onName, onSplit, onAddCategory, onSkip }) {
   const [off, setOff] = useState(() => new Set());
-  const [group, setGroup] = useState('');
-  const [find, setFind] = useState('');
   const [name, setName] = useState('');
   const [remember, setRemember] = useState(true);
   const [parts, setParts] = useState(null);
@@ -205,9 +185,6 @@ function Card({ card, picked, onPick, open, busy, categories, maybe, onOpen, onS
   const supplier = /^\s*supplier payment/i.test(card.suggest?.category || '');
   const pick = (category) => onSort(chosen, category, { remember: !isBank && named && remember, who: named ? first.who : '' });
   const names = [...new Set(card.items.flatMap((i) => maybe[i.key] || []))];
-  const shown = find.trim()
-    ? categories.filter((c) => c.toLowerCase().includes(find.trim().toLowerCase()))
-    : group ? categories.filter(GROUPS.find((g) => g[0] === group)[1]) : [];
   const total = Math.round(first.amount * 100) / 100;
   const left = parts ? Math.round((total - parts.reduce((t, p) => t + (Number(p.amount) || 0), 0)) * 100) / 100 : 0;
 
@@ -267,25 +244,12 @@ function Card({ card, picked, onPick, open, busy, categories, maybe, onOpen, onS
           )}
           {supplier && <p style={{ ...muted, margin: '0 0 12px' }}>Filing a stock payment does not mark any supplier invoice paid. <a href="/admin/financial" style={{ textDecoration: 'underline' }}>Mark paid is on the Financial page.</a></p>}
 
-          <div style={{ ...muted, marginBottom: 6 }}>{card.suggest ? 'Or it was:' : 'What was it?'}</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {GROUPS.filter(([, match]) => categories.some(match)).map(([label, match]) => {
-              const only = categories.filter(match);
-              return <button key={label} style={chip(group === label)} disabled={busy} onClick={() => { setFind(''); if (only.length === 1) pick(only[0]); else setGroup(group === label ? '' : label); }}>{label}</button>;
-            })}
-          </div>
-          {shown.length > 0 && (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, padding: 10, borderRadius: 10, border: '1px dashed var(--line)' }}>
-              {shown.map((c) => <button key={c} style={chip(false)} disabled={busy || !chosen.length} onClick={() => pick(c)}>{find ? c : shortName(c, group)}</button>)}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
-            <input value={find} onChange={(e) => { setFind(e.target.value); setGroup(''); }} placeholder="Search all categories" style={{ ...field, flex: '1 1 180px' }} />
+          <div style={{ ...muted, fontWeight: 700, marginBottom: 8 }}>{card.suggest ? 'Or it was:' : 'What was it?'}</div>
+          <CategoryButtons categories={categories} picks={picks} onPick={pick} disabled={busy || !chosen.length}>
             <button style={chip(false)} disabled={busy} onClick={async () => { const c = await onAddCategory(); if (c) pick(c); }}>+ New category</button>
             {isBank && card.items.length === 1 && <button style={chip(!!parts)} onClick={() => setParts(parts ? null : [{ category: '', amount: '' }, { category: '', amount: '' }])}>Split it</button>}
             <button style={chip(false)} onClick={onSkip}>Skip for now</button>
-          </div>
+          </CategoryButtons>
           {!isBank && named && (
             <label style={{ ...muted, display: 'block', marginTop: 10 }}>
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> File future payments to {first.who} the same way
@@ -296,10 +260,7 @@ function Card({ card, picked, onPick, open, busy, categories, maybe, onOpen, onS
             <div style={{ marginTop: 12 }}>
               {parts.map((p, n) => (
                 <div key={n} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-                  <select value={p.category} onChange={(e) => setParts(parts.map((x, i) => (i === n ? { ...x, category: e.target.value } : x)))} style={{ ...field, flex: '1 1 200px', background: 'var(--card)' }}>
-                    <option value="">Category…</option>
-                    {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <CategoryPicker ariaLabel={`Category for part ${n + 1}`} categories={categories} picks={picks} value={p.category} onChange={(c) => setParts(parts.map((x, i) => (i === n ? { ...x, category: c } : x)))} style={{ flex: '1 1 200px' }} />
                   <input type="number" step="0.01" min="0" value={p.amount} onChange={(e) => setParts(parts.map((x, i) => (i === n ? { ...x, amount: e.target.value } : x)))} placeholder="Amount" style={{ ...field, width: 120 }} />
                 </div>
               ))}
