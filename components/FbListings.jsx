@@ -46,7 +46,7 @@ function Card({ l, posted, toggle }) {
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <strong style={{ fontSize: 15 }}>{l.title}</strong>
         <label style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
-          <input type="checkbox" checked={posted} onChange={() => toggle(l.sku)} /> Posted
+          <input type="checkbox" style={{ width: 'auto' }} checked={posted} onChange={() => toggle(l.sku)} /> Posted
         </label>
       </div>
       <div style={{ fontSize: 12, color: '#666', margin: '2px 0 8px' }}>{l.sku} · {l.category} · ${l.price.toLocaleString('en-CA')} CAD</div>
@@ -107,7 +107,7 @@ export default function FbListings({ listings }) {
           {cats.map((c) => <option key={c}>{c}</option>)}
         </select>
         <label style={{ fontSize: 13, alignSelf: 'center' }}>
-          <input type="checkbox" checked={hidePosted} onChange={(e) => setHidePosted(e.target.checked)} /> Hide posted
+          <input type="checkbox" style={{ width: 'auto' }} checked={hidePosted} onChange={(e) => setHidePosted(e.target.checked)} /> Hide posted
         </label>
       </div>
       {shown.map((l) => <Card key={l.sku} l={l} posted={!!posted[l.sku]} toggle={toggle} />)}

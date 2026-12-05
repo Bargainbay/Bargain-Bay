@@ -156,7 +156,7 @@ export default async function MarketingDashboardPage({ searchParams }) {
             <ol style={{ color: 'var(--muted)', fontSize: 13, lineHeight: 1.7, marginTop: 6 }}>
               <li>Create a Meta developer app with Marketing API access.</li>
               <li>Get your Ad Account ID (<code>act_…</code>) and a long-lived token with <code>ads_read</code>.</li>
-              <li>Set <code>META_ADS_ACCESS_TOKEN</code> and <code>META_AD_ACCOUNTS</code> (e.g. <code>act_111:rs_solutions,act_222:bargain_bay</code>) in Vercel, then redeploy.</li>
+              <li>Set <code>META_ADS_ACCESS_TOKEN</code> and <code>META_AD_ACCOUNTS</code> (e.g. <code style={{ overflowWrap: 'anywhere' }}>act_111:rs_solutions,act_222:bargain_bay</code>) in Vercel, then redeploy.</li>
             </ol>
           </div>
         )}

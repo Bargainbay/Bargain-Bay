@@ -36,7 +36,7 @@ export default async function ResourcesPage() {
 
       <div className="panel" style={{ overflowX: 'auto' }}>
         <h2 style={{ marginTop: 0, fontSize: 16 }}>Call order</h2>
-        <table className="admin" style={{ minWidth: 520 }}>
+        <table className="admin">
           <thead><tr><th>#</th><th>Segment</th><th>Why</th><th></th></tr></thead>
           <tbody>
             {SEGMENT_PITCHES.map((s) => (
@@ -76,7 +76,7 @@ export default async function ResourcesPage() {
 
       <div className="panel">
         <h2 style={{ marginTop: 0, fontSize: 16 }}>Price list (2026 rate sheet)</h2>
-        <table className="admin" style={{ minWidth: 480 }}>
+        <table className="admin" style={{ minWidth: 0 }}>
           <tbody>{PRICE_LIST.map((p) => <tr key={p.item}><td>{p.item}</td><td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><b>{p.price}</b></td></tr>)}</tbody>
         </table>
       </div>
