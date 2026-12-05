@@ -1,9 +1,11 @@
 // The Manager answering the phone: the owner (or Ravi) ringing in at any time.
 //
 // Point a Twilio number's "A call comes in" webhook (HTTP POST) at
-//   https://bargainbay.ca/api/manager/inbound            (General Manager)
-//   https://bargainbay.ca/api/manager/inbound?dept=delivery   (Delivery Manager)
-//   https://bargainbay.ca/api/manager/inbound?dept=sales      (Sales Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound            (General Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound?dept=delivery   (Delivery Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound?dept=sales      (Sales Manager)
+// The host matters: the signature is checked against callBaseUrl() (the RS
+// dispatch host), so a webhook set to any other host is refused with a 403.
 // One number is enough — the caller can say "put me through to delivery" and the
 // Manager changes hats. Separate numbers per department are optional.
 //
