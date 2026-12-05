@@ -27,12 +27,16 @@ export async function POST(req) {
       send({ role: 'assistant', content: '' });
       // Looking something up takes a moment: fill it, so the line does not sound dead.
       const fillers = ['Hang on. ', 'Let me look. ', 'Yeah, one sec. ', 'Okay, checking. '];
-      const filler = setTimeout(() => send({ content: fillers[Math.floor(Math.random() * fillers.length)] }), 4000);
+      // A silent pause first, well before ElevenLabs gives up and asks again; words if it drags.
+      const pause = setTimeout(() => send({ content: '... ' }), 1200);
+      const filler = setTimeout(() => send({ content: fillers[Math.floor(Math.random() * fillers.length)] }), 5000);
       let r;
       try { r = await realtimeTurn(callId, body.messages); }
       catch (e) { console.error('realtime turn failed', e?.message || e); r = { say: 'Something went wrong at my end. Nothing was changed.' }; }
+      clearTimeout(pause);
       clearTimeout(filler);
-      if (r.say) send({ content: r.say });
+      // Never an empty answer: ElevenLabs treats that as a failure and drops the call.
+      if (r.say || !r.done) send({ content: r.say || '... ' });
       if (r.done) await markEnded(callId, r.status || 'done').catch(() => {});
       if (r.done && canHangUp) {
         send({ tool_calls: [{ index: 0, id: `call_${callId}`, type: 'function', function: { name: 'end_call', arguments: JSON.stringify({ reason: 'finished' }) } }] });

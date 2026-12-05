@@ -6330,3 +6330,6 @@ The turn-by-turn voice is Twilio speech recognition + ElevenLabs speech (Polly f
 - `mark_handled` removes something from the list for good (`{done: count}` in `manager_snoozes`; returns only if the count grows). For e-transfers it runs `clearFlagged`.
 - E-transfer flags are raised only when an invoice still owes that exact amount (`owingFlags`).
 - Realtime voice settings are `voiceSettings()` (lib/realtime.js); apply to the live agent with `realtime_tune` on /api/admin/manager-elite.
+- **The realtime brain must NEVER answer with nothing.** ElevenLabs asks again for the same words while the first answer is still
+  being worked out; an empty reply ends the call ("custom_llm generation failed"). A repeat now waits for the first answer, and the
+  route sends a silent "... " at 1.2s and a spoken filler at 5s.

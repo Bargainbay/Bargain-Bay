@@ -29,6 +29,23 @@ test('a repeat is not a new turn, revised words drop a pending action, and the c
   } finally { if (had === undefined) delete process.env.ELEVENLABS_API_KEY; else process.env.ELEVENLABS_API_KEY = had; done(); }
 });
 
+suite('realtime: asked twice while still thinking');
+test('the second ask waits for the first answer instead of replying with nothing', async () => {
+  const { done } = await withTestDb();
+  try {
+    await ensureManagerSchema();
+    const { rows: [c] } = await query(`INSERT INTO manager_calls (to_number, trigger, status) VALUES ('+1','inbound','answered') RETURNING id`);
+    let ran = 0; let release; const gate = new Promise((r) => { release = r; });
+    const turn = async () => { ran += 1; await gate; return { say: 'the answer' }; };
+    const said = [{ role: 'user', content: 'yeah that is fine' }];
+    const first = realtimeTurn(c.id, said, { turn });
+    for (let i = 0; i < 50 && !ran; i++) await new Promise((r) => setTimeout(r, 20));
+    const second = realtimeTurn(c.id, said, { turn, waitMs: 5000 });
+    setTimeout(release, 400);
+    equal((await first).say, 'the answer'); equal((await second).say, 'the answer'); equal(ran, 1);
+  } finally { done(); }
+});
+
 suite('realtime: voicemail');
 test('a recording is recognised, ordinary talk is not', async () => {
   const { isVoicemail: vm } = await import('../lib/realtime.js');
