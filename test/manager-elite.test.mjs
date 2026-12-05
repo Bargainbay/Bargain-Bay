@@ -62,6 +62,19 @@ test('records: scorecard, decisions, one test at a time, causes, the Monday sect
     assert((await runToolD('decisions', {})).decisions);
   } finally { done(); }
 });
+test('cash counts the costs in the expense ledger as money out', async () => {
+  const { done } = await withTestDb();
+  try {
+    await query(`CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value jsonb, updated_at timestamptz DEFAULT now())`);
+    await query(`INSERT INTO settings (key, value) VALUES ('bank_balance_snapshot', $1::jsonb)`, [JSON.stringify({ at: new Date().toISOString(), accounts: [{ type: 'depository', available: 1000, current: 1000 }] })]);
+    const { ensureBankActivitySchema } = await import('../lib/bank-activity.js');
+    await ensureBankActivitySchema();
+    for (let i = 0; i < 20; i += 1) await query(`INSERT INTO bank_activity (ext_id, activity_date, amount) VALUES ($1, $2::date - $3::int, 100)`, [`in${i}`, '2026-12-07', i + 1]);
+    await query(`INSERT INTO expenses (incurred_on, amount, source, ext_id) VALUES ('2026-11-20', 6000, 'plaid', 'x1')`);
+    const r = await cashForecast({ today: '2026-12-07' });
+    assert(r.weeklyOut > 1500, JSON.stringify(r));
+  } finally { done(); }
+});
 test('the pulse is off until switched on, asks once, and a bad rating alerts him', async () => {
   const { done } = await withTestDb();
   try {
