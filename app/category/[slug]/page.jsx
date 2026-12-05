@@ -19,7 +19,8 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params, searchParams }) {
+  const sParams = await searchParams;
   const col = categoryBySlug((await params).slug);
   if (!col) return notFound();
   const units = await shopUnits();
@@ -37,7 +38,7 @@ export default async function CategoryPage({ params }) {
         key={col.slug}
         units={units}
         initialCollection={col.slug}
-        initialQuery=""
+        initialParams={{ ...sParams, collection: sParams?.collection === 'all' ? '' : col.slug }}
         intro={`${CATEGORY_INTROS[col.slug] || ''}${from ? ` Prices from ${money(from)}.` : ''}`}
       />
       <p className="chip-links"><a className="btn" href="/brands">Shop by brand</a> <a className="btn" href="/guides">Buying guides</a> <a className="btn" href="/appliances">Areas we serve</a></p>

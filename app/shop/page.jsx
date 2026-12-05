@@ -21,13 +21,7 @@ export default async function ShopPage({ searchParams }) {
   const sParams = await searchParams;
   const enriched = await shopUnits();
   return (
-    <ShopClient
-      units={enriched}
-      initialCollection={sParams?.collection || ''}
-      initialQuery={sParams?.q || ''}
-      initialWidth={sParams?.width || ''}
-      initialShelf={sParams?.tab || ''}
-      initialPage={Math.max(1, parseInt(sParams?.page, 10) || 1)}
-    />
+    // A header link to another collection must start the filters again.
+    <ShopClient key={`${sParams?.collection || ''}|${sParams?.q || ''}`} units={enriched} initialParams={{ ...sParams }} />
   );
 }

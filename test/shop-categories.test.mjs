@@ -29,19 +29,19 @@ const stock = [U('Frigidaire', 'Range'), U('Frigidaire', 'Wall Oven'), U('Frigid
 const asMap = (list) => Object.fromEntries(list.map((o) => [o.value, o.count]));
 
 test('brand counts are for the collection on screen, not the whole store', () => {
-  equal(asMap(facet(stock, { collection: 'ranges-ovens' }, 'make', 'make')), { Frigidaire: 2, LG: 1 });
+  equal(asMap(facet(stock, { collection: 'ranges-ovens' }, 'make')), { Frigidaire: 2, LG: 1 });
 });
 
 test('each count equals what picking it shows', () => {
-  const f = { collection: 'ranges-ovens', make: 'Frigidaire' };
-  for (const o of facet(stock, f, 'cat', 'category', ['cat', 'style'])) {
+  const f = { collection: 'ranges-ovens', make: ['Frigidaire'] };
+  for (const o of facet(stock, f, 'cat')) {
     equal(filterUnits(stock, { ...f, cat: o.value }).length, o.count, o.value);
   }
-  equal(asMap(facet(stock, { band: '0-500' }, 'make', 'make')), { Frigidaire: 1 });
+  equal(asMap(facet(stock, { band: ['0-500'] }, 'make')), { Frigidaire: 1 });
 });
 
 test('a picked brand stays listed at 0 rather than vanishing', () => {
-  equal(asMap(facet(stock, { collection: 'dishwashers', make: 'LG' }, 'make', 'make')), { LG: 0 });
+  equal(asMap(facet(stock, { collection: 'dishwashers', make: ['LG'] }, 'make')), { LG: 0 });
 });
 
 test('a laundry centre is offered haul-away however it is spelled', () => {

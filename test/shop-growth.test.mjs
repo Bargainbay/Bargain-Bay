@@ -1,8 +1,9 @@
 // Width filter, arrival alerts and the review follow-up.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { widthIndex, widthInches, fitsWidth } from '../lib/widths.js';
-import { filterUnits } from '../lib/shop-facets.js';
+import { widthIndex, widthInches, fitsWidth, sizeClass } from '../lib/widths.js';
+import { filterUnits, sizeChoices, emptyFilters, parseFilters, filterParams } from '../lib/shop-facets.js';
+import { attributesFor } from '../lib/shop-attributes.js';
 import { normalizeCriteria, matchesAlert } from '../lib/stock-alert-rules.js';
 import { parseContact, createStockAlert, sendStockAlerts, cancelStockAlert } from '../lib/stock-alerts.js';
 import { sendReviewReminders } from '../lib/review-reminders.js';
@@ -22,15 +23,57 @@ test('a width is only ever one somebody stated', () => {
 
 test('fits up to N, and an unknown width never fits', () => {
   assert(fitsWidth(29.9, 30)); assert(fitsWidth(30, 30)); assert(!fitsWidth(30.25, 30)); assert(!fitsWidth(null, 36));
-  equal(filterUnits([{ widthIn: 24 }, { widthIn: 33 }, {}], { width: '30' }).length, 1);
+  });
+
+test('a shopper picks exact sizes, several at once', () => {
+  equal(sizeClass('Refrigerator', 27.625), 28);
+  equal(sizeClass('Refrigerator', 35.75), 36);
+  equal(sizeClass('Refrigerator', 32.8125), 33);
+  equal(sizeClass('Range', 29.875), 30);
+  equal(sizeClass('Washer', 27.24), 27);
+  equal(sizeClass('Washer', 28.5), 29);
+  equal(sizeClass('Dishwasher', 17.6), 18);
+  equal(sizeClass('Refrigerator', 42), 42);
+  equal(sizeClass('Vacuum', 13), null);
+  equal(sizeClass('Range', null), null);
+  const units = [24, 30, 36, null].map((n) => ({ category: 'Range', sizeIn: n }));
+  equal(filterUnits(units, { size: ['30'] }).length, 1);
+  equal(filterUnits(units, { size: ['24', '36'] }).length, 2);
+  equal(sizeChoices(units, { ...emptyFilters(), cat: 'Range' }).map((o) => `${o.value}:${o.count}`).join(' '), '24:1 30:1 36:1 48:0');
+});
+
+test('several ticks widen a filter, features narrow it, and the address keeps them', () => {
+  const units = [
+    { category: 'Refrigerator', style: 'French Door', depth: 'Counter-depth', features: ['Ice maker', 'Wi-Fi'], price: 900 },
+    { category: 'Refrigerator', style: 'Top Freezer', features: ['Ice maker'], price: 400 }
+  ];
+  equal(filterUnits(units, { type: ['French Door', 'Top Freezer'] }).length, 2);
+  equal(filterUnits(units, { feature: ['Ice maker', 'Wi-Fi'] }).length, 1);
+  equal(filterUnits(units, { band: ['0-500', '500-1000'], depth: ['Counter-depth'] }).length, 1);
+  const f = parseFilters({ collection: 'refrigerators', size: '30,36', type: 'French Door' });
+  equal(filterParams(f).size, '30,36');
+  equal(parseFilters({ width: '30' }).size[0], '30');
+});
+
+test('attributes are only what is stated', () => {
+  const spec = { configuration: 'Counter-Depth French Door Refrigerator', depth_in: 31, capacity: '22.1 cu ft', finish: 'Black Stainless Steel', features: ['No exterior ice or water dispenser', 'Ice maker ready (kit sold separately)'] };
+  const a = attributesFor({ category: 'Refrigerator', title: 'LG fridge' }, spec, 35.75);
+  equal(a.sizeIn, 36); equal(a.style, 'French Door'); equal(a.depth, 'Counter-depth'); equal(a.finish, 'Black Stainless'); equal(a.capBand, '20 – 24.9 cu. ft.');
+  equal(a.features.length, 0);
+  equal(attributesFor({ category: 'Refrigerator', title: 'LG fridge' }, { depth_in: 30 }, 30).depth, null);
+  const r = attributesFor({ category: 'Range', title: 'Slide-In Gas Range' }, null, 30);
+  equal(r.fuel, 'Gas'); equal(r.style, 'Slide-In');
 });
 
 test('an alert matches kind, price and width', () => {
-  const c = normalizeCriteria({ collection: 'refrigerators', maxPrice: '1000', maxWidth: '30' });
+  const c = normalizeCriteria({ collection: 'refrigerators', maxPrice: '1000', sizes: [30, 36, 99] });
+  equal(c.sizes.join(), '30,36');
   const u = { category: 'Refrigerator', price: 900, widthIn: 29.5 };
   assert(matchesAlert(u, c));
   assert(!matchesAlert({ ...u, price: 1001 }, c));
-  assert(!matchesAlert({ ...u, widthIn: 36 }, c));
+  assert(matchesAlert({ ...u, widthIn: 35.75 }, c));
+  assert(!matchesAlert({ ...u, widthIn: 33 }, c));
+  assert(matchesAlert({ ...u, widthIn: 28 }, { ...c, sizes: [], maxWidth: 30 }));
   assert(!matchesAlert({ ...u, category: 'Range' }, c));
   assert(!matchesAlert({ ...u, comingSoon: {} }, c));
   equal(normalizeCriteria({ collection: 'under-500' }), null);

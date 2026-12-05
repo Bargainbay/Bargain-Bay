@@ -140,6 +140,14 @@ product sitemap), kept as local copies. Two of the models left with one photo lo
 numbers on the tracker** and need the rating plate: `MLE27N4AWWC` (that number is a Midea dryer; the
 listing and photo are the MLH27N4AWWC washer) and `DVE53BB6700V` (no such listing found).
 
+### Shop filters (rebuilt 2026-12-05)
+Sidebar of tick boxes (`components/ShopFilters.jsx`; a "Filters" button on phones): appliance, **exact width buttons, several at once** (never
+"fits up to"; `SIZE_SETS` / `sizeClass` in `lib/widths.js`: fridges 24/28/30/33/36, ranges/cooktops/hoods 24/30/36/48, wall ovens 24/27/30,
+laundry 24/27/29, dishwashers 18/24, odd sizes in stock get their own button), type, counter/standard depth, fuel, capacity, features, price,
+brand, condition, colour. Modelled on canadianappliance.ca. `lib/shop-attributes.js` derives each from the title and `data/model-specs.json`:
+**only what is stated, never guessed** (depth is "Standard" when stated or the cabinet is 33 in.+ deep; otherwise blank). Filters live in the URL.
+Arrival alerts take exact sizes (`stock_alerts.sizes`, migration 0095; old `max_width` rows keep "up to").
+
 ### The product tile is square; the photo is not
 `.thumb` (app/globals.css) is `aspect-ratio: 1/1` **plus `min-height: 0`**, and
 its image is **absolutely positioned**. All three are load-bearing and the reason

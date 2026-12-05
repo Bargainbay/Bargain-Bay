@@ -1,47 +1,41 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ProductCard from '../../components/ProductCard';
+import ShopFilters from '../../components/ShopFilters';
 import { COLLECTIONS, collectionFilter } from '../../lib/constants';
-import { PRICE_BANDS, filterUnits, facet } from '../../lib/shop-facets';
+import { PRICE_BANDS, MULTI, PER_APPLIANCE, emptyFilters, filterUnits, filterParams, parseFilters } from '../../lib/shop-facets';
 import { groupByModel, shelfOf, SHELVES } from '../../lib/group-units';
 import { pageList } from '../../lib/paging';
-import { WIDTH_OPTIONS, fitsWidth } from '../../lib/widths';
 import StockAlertForm from '../../components/StockAlertForm';
-
-// 'Scratch & Dent' and 'Used' are retired but stay listed while live products
-// still carry them — dropping an option hides real stock from the filter.
-const CONDITION_OPTIONS = [
-  'New in Box', 'New Open Box', 'New Scratch & Dent', 'Like New', 'Refurbished',
-  'Scratch & Dent', 'Used', 'Tested & Working'
-];
 
 const SHELF_LABEL = { now: 'In stock now', soon: 'Coming soon', vesta: 'Vesta (new)' };
 const PAGE_SIZE = 24;
 
-export default function ShopClient({ units, initialCollection, initialQuery, initialShelf = '', initialPage = 1, initialWidth = '', intro = '' }) {
-  const [q, setQ] = useState(initialQuery || '');
-  const [collection, setCollection] = useState(initialCollection || '');
-  const [cat, setCat] = useState('');
-  const [style, setStyle] = useState('');
-  const [cond, setCond] = useState('');
-  const [band, setBand] = useState('');
-  const [make, setMake] = useState('');
-  const [width, setWidth] = useState(WIDTH_OPTIONS.includes(Number(initialWidth)) ? String(initialWidth) : '');
-  const [sort, setSort] = useState('newest');
-  const [picked, setPicked] = useState(SHELVES.includes(initialShelf) ? initialShelf : '');
-  const [page, setPage] = useState(initialPage);
+export default function ShopClient({ units, initialParams = {}, initialCollection = '', intro = '' }) {
+  const base = { collection: initialCollection };
+  const [f, setF] = useState(() => parseFilters(initialParams, base));
+  const [sort, setSort] = useState(['lo', 'hi'].includes(initialParams.sort) ? initialParams.sort : 'newest');
+  const [picked, setPicked] = useState(SHELVES.includes(initialParams.tab) ? initialParams.tab : '');
+  const [page, setPage] = useState(Math.max(1, parseInt(initialParams.page, 10) || 1));
   const [showFilters, setShowFilters] = useState(false);
   const top = useRef(null);
 
-  const f = { q, collection, cat, style, cond, band, make, width };
-  const collections = COLLECTIONS.filter((c) => c.slug === collection || units.some(collectionFilter(c.slug)));
+  const collections = COLLECTIONS.filter((c) => c.slug === f.collection || units.some(collectionFilter(c.slug)));
+
+  // Changing any filter starts again from the first page.
+  const change = (next) => { setF(next); setPage(1); };
+  const toggle = (key, value) => change({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] });
+  const noAppliancePicks = Object.fromEntries(PER_APPLIANCE.map((k) => [k, []]));
+  const setCollection = (slug) => change({ ...f, ...noAppliancePicks, collection: slug, cat: '' });
+  const setCat = (cat) => change({ ...f, ...noAppliancePicks, cat });
+  const clearAll = () => change(emptyFilters());
 
   // Filter individual units, split them into shelves, then collapse identical make+model into one
   // card. Each group keeps its cheapest unit as the representative; a group of one renders exactly
   // like a plain unit. Filters apply per-unit before grouping, so a condition/price filter can
   // shrink or split a model.
   const shelves = useMemo(() => {
-    const l = filterUnits(units, { q, collection, cat, style, cond, band, make, width });
+    const l = filterUnits(units, f);
     const out = {};
     for (const shelf of SHELVES) {
       // One card per make+model (lib/group-units — shared with the home page and clearance).
@@ -52,7 +46,7 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
       out[shelf] = g;
     }
     return out;
-  }, [units, q, collection, cat, style, cond, band, make, width, sort]);
+  }, [units, f, sort]);
 
   const unitCount = (x) => shelves[x].reduce((n, g) => n + g.count, 0);
   // The tab the shopper chose; until they choose, the first one with something in it.
@@ -62,92 +56,62 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
   const current = Math.min(Math.max(1, page), pages);
   const shown = groups.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const totalUnits = unitCount(shelf);
-
-  // Every dropdown offers only what is on this tab under the other filters, with the number of
-  // units picking it would show (lib/shop-facets).
   const onShelf = units.filter((u) => shelfOf(u) === shelf);
-  const catOptions = facet(onShelf, f, 'cat', 'category', ['cat', 'style']);
-  const styleOptions = facet(onShelf, f, 'style', 'style');
-  const condCounts = new Map(facet(onShelf, f, 'cond', 'condition').map((o) => [o.value, o.count]));
-  const makeOptions = facet(onShelf, f, 'make', 'make');
 
-  // How many units each width would show, and how many are left out because no width is listed.
-  const beforeWidth = filterUnits(onShelf, f, ['width']);
-  const widthCounts = WIDTH_OPTIONS.map((w) => ({ w, count: beforeWidth.filter((u) => fitsWidth(u.widthIn, w)).length }));
-  const noWidth = width ? beforeWidth.filter((u) => !u.widthIn).length : 0;
+  // Units left out of a width pick because nobody has stated their width.
+  const noWidth = f.size.length ? filterUnits(onShelf, f, ['size']).filter((u) => !u.widthIn).length : 0;
 
-  // The tab and page live in the address too, so Back from a product returns to the same place.
+  // Filters, tab and page live in the address, so Back from a product returns to the same place
+  // and a filtered list can be sent to somebody.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (picked) url.searchParams.set('tab', picked); else url.searchParams.delete('tab');
-    if (current > 1) url.searchParams.set('page', String(current)); else url.searchParams.delete('page');
+    for (const k of ['q', 'collection', 'cat', 'width', 'sort', 'tab', 'page', ...Object.keys(MULTI)]) url.searchParams.delete(k);
+    const params = filterParams(f, { collection: initialCollection });
+    if (sort !== 'newest') params.sort = sort;
+    if (picked) params.tab = picked;
+    if (current > 1) params.page = String(current);
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-  }, [picked, current]);
+  }, [f, sort, picked, current, initialCollection]);
 
   function goTo(n) {
     setPage(n);
     top.current?.scrollIntoView({ block: 'start' });
   }
 
-  const anyFilter = !!(q || collection || cat || style || cond || band || make || width);
-  const clearAll = () => { setQ(''); setCollection(''); setCat(''); setStyle(''); setCond(''); setBand(''); setMake(''); setWidth(''); setPage(1); };
-
-  const filterCount = [collection, cat, style, cond, band, make, width].filter(Boolean).length;
-
-  const colLabel = COLLECTIONS.find((c) => c.slug === collection)?.label;
+  // What is ticked, as chips that can each be taken off.
+  const chips = [
+    ...(f.cat ? [{ id: 'cat', label: f.cat, off: () => setCat('') }] : []),
+    ...Object.keys(MULTI).flatMap((key) => f[key].map((v) => ({
+      id: `${key}:${v}`,
+      label: key === 'size' ? `${v}" wide` : key === 'band' ? PRICE_BANDS.find((b) => b.id === v)?.label || v : v,
+      off: () => toggle(key, v)
+    })))
+  ];
+  const anyFilter = !!(f.q || f.collection || chips.length);
+  const colLabel = COLLECTIONS.find((c) => c.slug === f.collection)?.label;
 
   return (
     <div>
       <h1 className="shop-title">{colLabel || 'Shop all inventory'}</h1>
-      {intro && collection === initialCollection && <p className="hint">{intro}</p>}
+      {intro && f.collection === initialCollection && <p className="hint">{intro}</p>}
 
-      {/* Changing any filter starts again from the first page. */}
-      <div className={'filters shop-filters' + (showFilters ? ' open' : '')} onChange={() => setPage(1)}>
-        <input
-          type="search"
-          placeholder="Search make, model, size, feature…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          aria-label="Search inventory"
-        />
-        {/* Phones only: seven dropdowns filled the whole first screen. */}
-        <button type="button" className="btn filters-toggle" aria-expanded={showFilters} onClick={() => setShowFilters((o) => !o)}>
-          {showFilters ? 'Hide filters' : `Filters & sort${filterCount ? ` (${filterCount})` : ''}`}
-        </button>
-        <select value={collection} onChange={(e) => { setCollection(e.target.value); setCat(''); setStyle(''); }} aria-label="Collection">
-          <option value="">All collections</option>
-          {collections.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
-        </select>
-        <select value={cat} onChange={(e) => { setCat(e.target.value); setStyle(''); }} aria-label="Category">
-          <option value="">All categories</option>
-          {catOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
-        </select>
-        {(styleOptions.length > 1 || style) && (
-          <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Type">
-            <option value="">All types</option>
-            {styleOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
-          </select>
-        )}
-        <select value={cond} onChange={(e) => setCond(e.target.value)} aria-label="Condition">
-          <option value="">Any condition</option>
-          {CONDITION_OPTIONS.filter((c) => c === cond || condCounts.get(c)).map((c) => <option key={c} value={c}>{c} ({condCounts.get(c) || 0})</option>)}
-        </select>
-        <select value={band} onChange={(e) => setBand(e.target.value)} aria-label="Price">
-          {PRICE_BANDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-        </select>
-        <select value={make} onChange={(e) => setMake(e.target.value)} aria-label="Brand">
-          <option value="">All brands</option>
-          {makeOptions.map((o) => <option key={o.value} value={o.value}>{o.value} ({o.count})</option>)}
-        </select>
-        <select value={width} onChange={(e) => setWidth(e.target.value)} aria-label="Width">
-          <option value="">Any width</option>
-          {widthCounts.filter((o) => o.count || String(o.w) === width).map((o) => <option key={o.w} value={o.w}>Fits up to {o.w}&quot; wide ({o.count})</option>)}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
+      <div className="filters">
+        <input type="search" placeholder="Search make, model, size, feature…" value={f.q}
+          onChange={(e) => change({ ...f, q: e.target.value })} aria-label="Search inventory" />
+        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort">
           <option value="newest">Sort: newest</option>
           <option value="lo">Price: low to high</option>
           <option value="hi">Price: high to low</option>
         </select>
+      </div>
+
+      <div className="shop-kinds" aria-label="Collections">
+        <button type="button" className={'fchip' + (!f.collection ? ' on' : '')} aria-pressed={!f.collection} onClick={() => setCollection('')}>All</button>
+        {collections.map((c) => (
+          <button key={c.slug} type="button" className={'fchip' + (f.collection === c.slug ? ' on' : '')} aria-pressed={f.collection === c.slug}
+            onClick={() => setCollection(c.slug)}>{c.label}</button>
+        ))}
       </div>
 
       <div className="shop-tabs" role="tablist" aria-label="Availability" ref={top}>
@@ -159,38 +123,59 @@ export default function ShopClient({ units, initialCollection, initialQuery, ini
         ))}
       </div>
 
-      <div className="result-count">
-        {anyFilter && <button className="btn" style={{ marginRight: 10, padding: '2px 10px', fontSize: 13 }} onClick={clearAll}>Clear filters</button>}
-        {totalUnits} unit{totalUnits === 1 ? '' : 's'}{shelf === 'soon' ? ' on the way' : ' available'}
-        {groups.length !== totalUnits && ` · ${groups.length} model${groups.length === 1 ? '' : 's'}`}
-        {pages > 1 && ` · page ${current} of ${pages}`}
+      <div className="shop-layout">
+        <aside className={'shop-side' + (showFilters ? ' open' : '')}>
+          <button type="button" className="btn side-toggle" aria-expanded={showFilters} onClick={() => setShowFilters((o) => !o)}>
+            {showFilters ? 'Hide filters' : `Filters${chips.length ? ` (${chips.length})` : ''}`}
+          </button>
+          <div className="side-body">
+            <ShopFilters units={onShelf} f={f} toggle={toggle} setCat={setCat} />
+            <button type="button" className="btn accent side-done" onClick={() => { setShowFilters(false); top.current?.scrollIntoView({ block: 'start' }); }}>
+              Show {totalUnits} unit{totalUnits === 1 ? '' : 's'}
+            </button>
+          </div>
+        </aside>
+
+        <div className="shop-results">
+          {chips.length > 0 && (
+            <div className="shop-picked">
+              {chips.map((c) => <button key={c.id} type="button" className="fchip on" onClick={c.off} aria-label={`Remove ${c.label}`}>{c.label} ✕</button>)}
+            </div>
+          )}
+          <div className="result-count">
+            {anyFilter && <button type="button" className="btn" style={{ marginRight: 10, padding: '2px 10px', fontSize: 13 }} onClick={clearAll}>Clear filters</button>}
+            {totalUnits} unit{totalUnits === 1 ? '' : 's'}{shelf === 'soon' ? ' on the way' : ' available'}
+            {groups.length !== totalUnits && ` · ${groups.length} model${groups.length === 1 ? '' : 's'}`}
+            {pages > 1 && ` · page ${current} of ${pages}`}
+          </div>
+          {noWidth > 0 && <p className="hint">{noWidth} unit{noWidth === 1 ? ' has' : 's have'} no listed width and {noWidth === 1 ? 'is' : 'are'} not shown. Text us the space you have and we&apos;ll check.</p>}
+          {shelf === 'soon' && <p className="hint">Not here yet. You can pre-order; we contact you once it arrives and passes testing.</p>}
+
+          {groups.length === 0 ? (
+            <div className="panel" style={{ textAlign: 'center', padding: 40 }}>
+              {SHELVES.some((x) => shelves[x].length)
+                ? 'Nothing on this tab matches. Try another tab above.'
+                : 'No units match those filters.'}
+              {anyFilter && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={clearAll}>Clear filters</button>}
+            </div>
+          ) : (
+            <div className="grid">
+              {shown.map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+            </div>
+          )}
+
+          {pages > 1 && (
+            <nav className="pager" aria-label="Pages">
+              <button type="button" className="btn" disabled={current === 1} onClick={() => goTo(current - 1)}>← Previous</button>
+              {pageList(current, pages).map((n, i) => (n === null
+                ? <span key={`gap-${i}`} className="pager-gap">…</span>
+                : <button key={n} type="button" className={'btn' + (n === current ? ' primary' : '')} aria-current={n === current ? 'page' : undefined} onClick={() => goTo(n)}>{n}</button>))}
+              <button type="button" className="btn" disabled={current === pages} onClick={() => goTo(current + 1)}>Next →</button>
+            </nav>
+          )}
+        </div>
       </div>
-      {noWidth > 0 && <p className="hint">{noWidth} unit{noWidth === 1 ? ' has' : 's have'} no listed width and {noWidth === 1 ? 'is' : 'are'} not shown. Text us the space you have and we&apos;ll check.</p>}
-      {shelf === 'soon' && <p className="hint">Not here yet. You can pre-order; we contact you once it arrives and passes testing.</p>}
-
-      {groups.length === 0 ? (
-        <div className="panel" style={{ textAlign: 'center', padding: 40 }}>
-          {SHELVES.some((x) => shelves[x].length)
-            ? 'Nothing on this tab matches. Try another tab above.'
-            : 'No units match those filters.'}
-          {anyFilter && <button className="btn" style={{ marginLeft: 8 }} onClick={clearAll}>Clear filters</button>}
-        </div>
-      ) : (
-        <div className="grid">
-          {shown.map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
-        </div>
-      )}
-
-      {pages > 1 && (
-        <nav className="pager" aria-label="Pages">
-          <button type="button" className="btn" disabled={current === 1} onClick={() => goTo(current - 1)}>← Previous</button>
-          {pageList(current, pages).map((n, i) => (n === null
-            ? <span key={`gap-${i}`} className="pager-gap">…</span>
-            : <button key={n} type="button" className={'btn' + (n === current ? ' primary' : '')} aria-current={n === current ? 'page' : undefined} onClick={() => goTo(n)}>{n}</button>))}
-          <button type="button" className="btn" disabled={current === pages} onClick={() => goTo(current + 1)}>Next →</button>
-        </nav>
-      )}
-      <StockAlertForm collection={collection} maxWidth={width} />
+      <StockAlertForm key={`${f.collection}|${f.size.join()}`} collection={f.collection} sizes={f.size} />
     </div>
   );
 }
