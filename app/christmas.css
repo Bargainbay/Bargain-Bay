@@ -31,6 +31,30 @@
 .arr-twelve .arr-kicker, .arr-twelve .arr-title em, .arr-twelve .arr-perk { color: #e4c894; }
 .arr .arr-twelve .arr-perk { border: 0; padding: 0; font-weight: 600; }
 .arr-twelve .arr-btn { background: #f8f6f2; color: #10261e; }
+.arr .arr-nav-twelve { color: #fff; }
+
+/* The other slides, in the same family. */
+:root:has(.xmas-lights) .arr-slide { border: 0; border-radius: 0; }
+:root:has(.xmas-lights) .arr-less { background: radial-gradient(70% 100% at 0% 0%, #fff 0%, transparent 70%), #ece7dc; color: #10261e; }
+:root:has(.xmas-lights) .arr-less .arr-kicker, :root:has(.xmas-lights) .arr-less .arr-title em { color: #9f2f2c; }
+:root:has(.xmas-lights) .arr-less .arr-btn { background: #10261e; color: #fff; }
+:root:has(.xmas-lights) .arr .arr-nav-less { color: #10261e; }
+:root:has(.xmas-lights) .arr-optional { background: radial-gradient(70% 100% at 85% 0%, rgba(255,255,255,.14) 0%, transparent 60%), #5c1a1d; }
+:root:has(.xmas-lights) .arr-optional .arr-kicker, :root:has(.xmas-lights) .arr-optional .arr-title em, :root:has(.xmas-lights) .arr-optional .arr-perk { color: #f0cfa0; }
+:root:has(.xmas-lights) .arr-optional .arr-btn { background: #f8f6f2; color: #5c1a1d; }
+:root:has(.xmas-lights) .arr-host { background: radial-gradient(70% 100% at 85% 0%, rgba(201,165,106,.26) 0%, transparent 60%), #10261e; color: #f6f1e6; }
+:root:has(.xmas-lights) .arr-host .arr-btn { background: #f8f6f2; color: #10261e; }
+:root:has(.xmas-lights) .arr-btn, :root:has(.xmas-lights) .arr-perk { border-radius: 999px; }
+:root:has(.xmas-lights) .arr .arr-perk { border-width: 1px; font-weight: 600; padding-inline: 16px; }
+:root:has(.xmas-lights) .arr .arr-twelve .arr-perk { border: 0; padding: 0; }
+
+/* The 3D stage. --px / --py (-0.5..0.5) come from components/SeasonFx.jsx and stay 0 without a mouse. */
+.arr-shelf, .hero-twelve { transform-style: preserve-3d; }
+:root:has(.xmas-lights) .arr-slide { perspective: 1200px; overflow: hidden; }
+:root:has(.xmas-lights) .arr .arr-shelf { transform: rotateY(calc(var(--px, 0) * 20deg - 7deg)) rotateX(calc(var(--py, 0) * -14deg + 3deg)); transition: transform .25s ease-out; box-shadow: 0 40px 70px -20px rgba(0,0,0,.45); }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img { transform: translateZ(70px); filter: drop-shadow(0 18px 14px rgba(0,0,0,.28)); animation: s-bob 5s ease-in-out infinite; }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(2) { animation-delay: -1.7s; }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(3) { animation-delay: -3.4s; }
 .arr .arr-twelve .arr-title { text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.5); }
 .arr-twelve .arr-title em { background: linear-gradient(100deg, #c9a56a 0%, #fff4d8 30%, #c9a56a 55%, #f6e2b4 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; animation: s-shine 5s linear infinite; }
 
