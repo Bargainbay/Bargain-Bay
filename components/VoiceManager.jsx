@@ -12,7 +12,6 @@ export default function VoiceManager() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [note, setNote] = useState('');
-  const [pin, setPin] = useState('');
 
   async function load() {
     setErr('');
@@ -107,11 +106,6 @@ export default function VoiceManager() {
             <button className="btn" disabled={busy} onClick={async () => { await post({ action: 'unsnooze', key: i.key }); load(); }}>Bring back</button></div>
         ))}
       </>)}
-
-      <h2>Spoken PIN</h2>
-      <p className="hint">{data.pinSet ? 'A PIN is set. Anything that moves money or changes a price needs your yes and the PIN, on a call or by text.' : data.pinSet === false ? 'No PIN yet. Until you set one, money actions need only your yes.' : 'The PIN could not be checked just now.'}</p>
-      <p><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={8} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={data.pinSet ? 'New PIN, 4 to 8 numbers' : '4 to 8 numbers'} style={{ width: 240 }} />{' '}
-        <button className="btn" disabled={busy || pin.length < 4} onClick={async () => { if (await post({ action: 'set_pin', pin })) { setPin(''); setMsg('PIN saved.'); load(); } }}>{data.pinSet ? 'Change PIN' : 'Set PIN'}</button></p>
 
       <h2>Marketing posts</h2>
       <p className="hint">Approving records your decision. It publishes nothing by itself and spends nothing.</p>

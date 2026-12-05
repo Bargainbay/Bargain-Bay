@@ -14,7 +14,6 @@ import { recentActions } from '../../../../lib/manager-actions';
 import { clearFlagged } from '../../../../lib/manager-payments';
 import { getChaser, saveChaser, runLeadChase } from '../../../../lib/lead-chaser';
 import { sendDayReport } from '../../../../lib/manager-report';
-import { setPin, pinIsSet } from '../../../../lib/manager-pin';
 import { listPosts, addPosts, decidePost } from '../../../../lib/manager-marketing';
 import { openTasks, closeTask } from '../../../../lib/manager-chase';
 
@@ -30,8 +29,8 @@ export async function GET() {
   try {
     const [scan, calls, notes, snoozes, to, actions, chaser] = await Promise.all([scanIssues(), recentCalls(10), openNotes(), loadSnoozes(), managerTarget(), recentActions(30), getChaser()]);
     const last4 = (to || '').slice(-4);
-    const [pinSet, posts, tasks] = await Promise.all([pinIsSet().catch(() => null), listPosts({ limit: 30 }).catch(() => []), openTasks().catch(() => [])]);
-    return NextResponse.json({ ...scan, calls, notes, snoozes, actions, chaser, configured: callConfigured(), ringsLast4: last4, pinSet, posts, tasks });
+    const [posts, tasks] = await Promise.all([listPosts({ limit: 30 }).catch(() => []), openTasks().catch(() => [])]);
+    return NextResponse.json({ ...scan, calls, notes, snoozes, actions, chaser, configured: callConfigured(), ringsLast4: last4, posts, tasks });
   } catch (e) {
     return NextResponse.json({ error: e?.message || 'Could not scan.' }, { status: 500 });
   }
@@ -89,11 +88,6 @@ export async function POST(req) {
         const r = await clearFlagged({ by: s.email });
         await audit(s, { action: 'manager.clear_payments', entity: 'manager_payments', summary: `Cleared flagged e-transfers: ${r.paired} found on the ledger, ${r.cleared} cleared as already matched`, detail: r });
         return NextResponse.json({ ok: true, ...r });
-      }
-      case 'set_pin': {
-        await setPin(body.pin);
-        await audit(s, { action: 'manager.pin', entity: 'settings', entityId: 'manager_pin', summary: 'The Manager PIN was set' });
-        return NextResponse.json({ ok: true });
       }
       case 'add_posts': {
         const r = await addPosts(Array.isArray(body.items) ? body.items : []);

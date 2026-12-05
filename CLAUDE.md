@@ -6278,13 +6278,13 @@ Not tried on the real printer when shipped.
 sender tag (SALA/SUPP/EXP) when unnamed. A suggestion needs 70% agreement in the payee's history; nothing is applied
 without a press. Undo puts a transfer back into `bank_activity`. Filing a supplier payment marks no invoice paid.
 
-## The Manager by text, the spoken PIN, marketing and chased tasks (added 2026-12-05)
+## The Manager by text, marketing and chased tasks (added 2026-12-05)
 - **Texting**: a text to the operations number from a number in `CALLERS` is a Manager conversation (`lib/manager-text.js`,
   `manager_calls` trigger `text`, never counted as a call). A bare STOP keyword still opts out. A staff member's
   `DONE <n>` closes their own task.
 - **Missed call**: an outbound call nobody spoke on becomes one text a day with the top three decisions.
-- **PIN** (`lib/manager-pin.js`): set on `/admin/manager`; hashed; blanked before words reach the model or the log. Money
-  actions need the later yes AND the PIN (good 10 minutes; 5 wrong locks an hour). No PIN set = yes only.
+- **No spoken PIN** (owner, 2026-12-05: built, then removed). Money actions need the read-back and a later yes.
+  Migration 0094's `pin_*` columns are unused; the migration is applied, so leave it.
 - **A yes expires after 30 minutes.** Stored arguments are compared ignoring key order (jsonb reorders keys, which had
   stopped a confirmed action from running).
 - **Marketing** (`lib/manager-marketing.js`): spend/leads/sales report and a post list he approves by voice, text or on the

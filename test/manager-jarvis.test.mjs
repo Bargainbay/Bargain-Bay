@@ -1,7 +1,6 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
-import { digitRuns, setPin, takePin, needsPin, pinFresh } from '../lib/manager-pin.js';
 import { fallbackText } from '../lib/manager-rules.js';
 import { ensureManagerSchema, runTool, recentLog, callsToday } from '../lib/manager-call.js';
 import { claimText, answerText, textIfCallMissed } from '../lib/manager-text.js';
@@ -12,45 +11,17 @@ const OWNER = '+16476433035';
 const newCall = async (trigger = 'inbound') => (await query(
   `INSERT INTO manager_calls (to_number, trigger, status, caller) VALUES ($1,$2,'answered','Owner') RETURNING id`, [OWNER, trigger])).rows[0].id;
 
-suite('manager PIN');
-test('digits are heard as words or numbers', () => {
-  equal(digitRuns('yes one two three nine').map((r) => r.digits), ['1239']);
-  equal(digitRuns('pay 500 yes double five 12').map((r) => r.digits), ['500', '5512']);
-});
-test('only money actions need it', () => {
-  assert(needsPin('refund_invoice'));
-  assert(needsPin('resolve_invoice', { outcome: 'paid' }));
-  assert(!needsPin('resolve_invoice', { outcome: 'still_owing' }));
-  assert(!needsPin('decide_marketing_post'));
-});
-test('right PIN is blanked, wrong ones lock, a price is not an attempt', async () => {
+suite('manager confirmation');
+test('money waits for a yes on a later turn', async () => {
   const { done } = await withTestDb();
   try {
-    let easy = false; try { await setPin('1111'); } catch { easy = true; }
-    assert(easy);
-    await setPin('4821');
-    const ok = await takePin('yes four eight two one', { wanted: true });
-    equal(ok.result, 'ok'); assert(!ok.text.includes('four'));
-    equal((await takePin('make it 1200 dollars instead', { wanted: true })).result, null);
-    for (let i = 0; i < 4; i++) equal((await takePin('9999', { wanted: true })).result, 'wrong');
-    equal((await takePin('9999', { wanted: true })).result, 'locked');
-    equal((await takePin('4821', { wanted: true })).result, 'locked');
-    assert(!pinFresh(new Date(Date.now() - 11 * 60_000)));
-  } finally { done(); }
-});
-test('money waits for yes on a later turn AND the PIN', async () => {
-  const { done } = await withTestDb();
-  try {
-    await ensureManagerSchema(); await setPin('4821');
+    await ensureManagerSchema();
     const id = await newCall();
     const args = { number: 'INV-1', amount: 10 };
     const first = await runTool(id, 'record_payment', args, { turn: 1 });
-    assert(first.needs_confirmation && first.pin_needed, 'first ' + JSON.stringify(first));
+    assert(first.needs_confirmation, 'first ' + JSON.stringify(first));
     const second = await runTool(id, 'record_payment', args, { turn: 2 });
-    assert(second.needs_pin, 'second ' + JSON.stringify(second));
-    await query('UPDATE manager_calls SET pin_ok_at = now() WHERE id = $1', [id]);
-    const third = await runTool(id, 'record_payment', args, { turn: 3 });
-    assert(!third.needs_pin && !third.needs_confirmation, 'third ' + JSON.stringify(third));
+    assert(!second.needs_confirmation, 'second ' + JSON.stringify(second));
   } finally { done(); }
 });
 
