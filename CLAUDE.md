@@ -6322,3 +6322,9 @@ with no cause.
 US$0.13/min, 10 min per call); at the cap, switched off, or on any error, calls use the ordinary Gather voice. A repeated
 request never counts as a new turn, and revised words clear any pending action. Set up / on / off on `/admin/manager`.
 The turn-by-turn voice is Twilio speech recognition + ElevenLabs speech (Polly fallback) + Claude. Wispr Flow is not used.
+
+### The Manager talks like a person, and "it's done" means done (2026-12-05)
+- Greeting raises ONE thing, no counts, no verdict figures. The HOW YOU TALK block in `SYSTEM` (lib/manager-call.js) is the voice.
+- `mark_handled` removes something from the list for good (`{done: count}` in `manager_snoozes`; returns only if the count grows). For e-transfers it runs `clearFlagged`.
+- E-transfer flags are raised only when an invoice still owes that exact amount (`owingFlags`).
+- Realtime voice settings are `voiceSettings()` (lib/realtime.js); apply to the live agent with `realtime_tune` on /api/admin/manager-elite.

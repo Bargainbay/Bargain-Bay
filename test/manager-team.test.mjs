@@ -216,8 +216,10 @@ test('a flagged e-transfer is listed for the owner and becomes an issue on the n
     const list = await reviewList();
     equal(list.length, 1); equal(list[0].kind, 'name_mismatch'); equal(list[0].amount, 1250);
     const check = BUSINESS_CHECKS.find(([n]) => n === 'e-transfers to review');
+    equal((await check[1]()).length, 0, 'nothing owes that amount, so he is not bothered with it');
+    await client.query(`INSERT INTO invoices (number, email, name, total, subtotal, hst, status) VALUES ('INV-1','j@example.com','Jane Smith',1250,1106.19,143.81,'open')`);
     const issues = await check[1]();
-    equal(issues.length, 1); assert(/could not match/.test(issues[0].title));
+    equal(issues.length, 1); assert(/still shows unpaid/.test(issues[0].title));
     await client.query(`UPDATE manager_payments SET resolved_at = now()`);
     equal((await check[1]()).length, 0);
   });

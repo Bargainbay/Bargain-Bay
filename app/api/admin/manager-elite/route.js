@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { scorecard, cashForecast, unitFlow, agingPlan, waitingLeads, unexplainedFailures, pulseSummary, decisions, currentTest, eliteConfig, saveEliteConfig, setScore, logDecision, closeDecision, recordCause, startTest, finishTest } from '../../../../lib/elite';
 import { audit } from '../../../../lib/audit';
-import { realtimeStatus, setupRealtime, setRealtimeOn, realtimeCheck } from '../../../../lib/realtime';
+import { realtimeStatus, setupRealtime, setRealtimeOn, realtimeCheck, tuneRealtime } from '../../../../lib/realtime';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -36,6 +36,7 @@ export async function POST(req) {
     start_test: () => startTest(b),
     finish_test: () => finishTest(b),
     realtime_setup: () => setupRealtime(),
+    realtime_tune: () => tuneRealtime(),
     realtime_check: () => realtimeCheck(),
     realtime_on: () => setRealtimeOn(b.on === true)
   };
