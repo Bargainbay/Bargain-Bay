@@ -46,7 +46,7 @@ export async function POST(req) {
 
   // Twilio reporting that an outbound call is over.
   if (url.searchParams.get('status') === '1') {
-    try { await textIfCallMissed(callId); }
+    try { await textIfCallMissed(callId, { seconds: params.CallDuration }); }
     catch (e) { console.error('manager missed-call text failed', e?.message || e); }
     return twiml('<?xml version="1.0" encoding="UTF-8"?><Response/>');
   }

@@ -80,6 +80,11 @@ test('a call nobody spoke on becomes one text a day', async () => {
     assert(!(await textIfCallMissed(await newCall('cron'), { send })).sent);
     assert(!(await textIfCallMissed(await newCall('inbound'), { send })).sent);
     equal(sent.length, 1);
+    await query(`DELETE FROM settings WHERE key = 'manager_missed_text'`);
+    const short = await newCall('cron');
+    await query('UPDATE manager_calls SET turns = 1 WHERE id = $1', [short]);
+    assert(!(await textIfCallMissed(short, { send, seconds: 180 })).sent);
+    assert((await textIfCallMissed(short, { send, seconds: '35' })).sent);
   } finally { done(); }
 });
 test('the text carries the decisions', () => {
