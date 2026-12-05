@@ -5550,14 +5550,15 @@ claim no HST until the invoice is uploaded.
 - Unreadable rules = no discount (never the defaults).
 
 ## Christmas 2026 look and the 12 Days promo (added 2026-12-04)
-`app/christmas.css` + `components/ChristmasSeason.jsx` (switch) + `components/TreeArt.jsx`. Every colour change is keyed on
+`app/christmas.css` + `components/ChristmasSeason.jsx` (switch) + `components/TwelveArt.jsx`. Every colour change is keyed on
 `:root:has(.xmas-lights)`, and that element renders only in the SHOP header (not `/invoice`, never admin/driver/client pages)
 between the `CHRISTMAS` dates in `lib/deals-config.js` (Dec 4 to Jan 1, Toronto), so it switches itself off. The
 `twelve-days` deal (Dec 4-24) is the banner's second link while New Arrivals runs and takes the homepage hero from Dec 9.
 The home slideshow gets a 12 Days slide first (`giveawaySlide`) and seasonal colours.
-Product cards, product pages and the shop title are dressed there too; in season the card's "Clearance" badge READS "Christmas price"
-(CSS only; revisit if non-Christmas markdowns are added).
-The Christmas PRICES are clearance rows with no end date and are NOT removed by any of this.
+Product cards, product pages and the shop title are dressed there too; in season EVERY card of our own stock carries a "Holiday season price" banner (`.season-banner` in `ProductCard`,
+not sellers' or Vesta units) and the "Clearance" pill is hidden. 3D: `components/SeasonFx.jsx` writes `--px`/`--py`
+for card tilt and the hero stage; `TwelveArt` is pure CSS 3D. Say "holiday season" in anything customers see, not "Christmas" (owner).
+The holiday season PRICES are clearance rows with no end date and are NOT removed by any of this.
 
 ## French privacy and returns pages (added 2026-12-04)
 `/policies/privacy/fr` and `/policies/returns/fr` translate the English pages (Meta asks for French versions to show the full shop in Canada). **Change an English policy, change its French page**; `test/policies-fr.test.mjs` only catches added or removed sections and bullets, not reworded text. Not reviewed by a lawyer or a native translator.

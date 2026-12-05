@@ -28,6 +28,8 @@ export default function ProductCard({ unit, count = 1 }) {
           ? <span className="clearance-badge bf-badge">Cyber Monday Deal</span>
           : <span className="clearance-badge">Clearance</span>)
         : off > 0 && <span className="off-badge">{off}% off</span>}
+      {/* Shown only while the holiday look is on (app/christmas.css). Our own stock only: we don't set a seller's price. */}
+      {!unit.vendor && !unit.vesta && <span className="season-banner">Holiday season price</span>}
       <a href={href} className="thumb">
         <img src={unit.image} alt={name} loading="lazy" />
         {/* Inside the tile, so "bottom-left" means the photo's, not the card's (where the button is). */}

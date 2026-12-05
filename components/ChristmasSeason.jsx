@@ -3,8 +3,9 @@
 // `connection()` for the same reason as PromoBar: a static page must not bake in the build day's answer.
 import { connection } from 'next/server';
 import { christmasOn } from '../lib/deals-config';
+import SeasonFx from './SeasonFx';
 
 export default async function ChristmasSeason() {
   await connection();
-  return christmasOn() ? <div className="xmas-lights" aria-hidden="true" /> : null;
+  return christmasOn() ? <><div className="xmas-lights" aria-hidden="true" /><SeasonFx /></> : null;
 }

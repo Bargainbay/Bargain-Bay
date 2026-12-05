@@ -33,7 +33,7 @@ export default function TwelveDays() {
           <span className="clearance-kicker">Giveaway · no purchase necessary</span>
           <h1>The 12 Days of Giveaways</h1>
           <p>
-            A new prize every day from December 13 to 24, and an LG Styler on Christmas Eve. Enter once and you are in
+            A new prize every day from December 13 to 24, and an LG Styler on December 24. Enter once and you are in
             every draw: follow us on <a href={INSTAGRAM_URL} style={link}>Instagram</a>, share our 12 Days reel to your
             Story and tag us, and tag three friends in the reel&apos;s comments. Get bonus entries on{' '}
             <a href={FACEBOOK_URL} style={link}>Facebook</a> and <a href={YOUTUBE_URL} style={link}>YouTube</a>.

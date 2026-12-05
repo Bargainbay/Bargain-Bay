@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'The 12 Days of Giveaways',
-  description: 'A new prize every day from December 13 to 24, with an LG Styler on Christmas Eve. No purchase necessary. Ontario residents 18+.',
+  description: 'A new prize every day from December 13 to 24, with an LG Styler on December 24. No purchase necessary. Ontario residents 18+.',
   alternates: { canonical: '/giveaway' }
 };
 
