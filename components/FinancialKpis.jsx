@@ -4,6 +4,7 @@
 // here, so a breakdown can never disagree with the card it opens from.
 import { useState } from 'react';
 import { money } from '../lib/constants';
+import { rollUp } from '../lib/category-picks';
 
 const num = (v) => Number(v || 0);
 
@@ -91,7 +92,7 @@ export default function FinancialKpis({ d, periodLabel }) {
         </p>
       )}
       <h3 style={{ margin: '14px 0 6px' }}>By category</h3>
-      <Table rows={d.expensesByCategory} cols={[{ h: 'Category', f: (r) => r.category }, { h: 'Amount', right: true, f: (r) => money(r.amount) }]} />
+      <Table rows={rollUp(d.expensesByCategory).flatMap((m) => m.subs.map((x) => ({ ...x, main: m.main, mainAmount: m.amount })))} cols={[{ h: 'Main category', f: (r) => `${r.main} (${money(r.mainAmount)})` }, { h: 'Subcategory', f: (r) => r.sub }, { h: 'Amount', right: true, f: (r) => money(r.amount) }]} />
       <h3 style={{ margin: '14px 0 6px' }}>Every expense, biggest first (left-out rows marked)</h3>
       <Table rows={(det.expenseRows || []).filter((r) => !r.isWage)} cols={[
         { h: 'Date', f: (r) => r.day }, { h: 'Category', f: (r) => r.category + (r.leftOut ? ' (left out)' : '') }, { h: 'Vendor', f: (r) => r.vendor },

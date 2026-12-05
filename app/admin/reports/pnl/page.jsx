@@ -5,6 +5,7 @@ import { money, BUSINESS_NAME, BUSINESS_LEGAL, HST_NUMBER } from '../../../../li
 import { profitAndLoss, PNL_PERIODS } from '../../../../lib/pnl';
 import AdminNav from '../../../../components/AdminNav';
 import PrintButton from '../../../../components/PrintButton';
+import { rollUp } from '../../../../lib/category-picks';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Profit & Loss — Bargain Bay' };
@@ -44,8 +45,8 @@ export default async function PnlPage({ searchParams }) {
   const c = pnl.current;
   const p = pnl.previous;
   const row = (label, value, before, opts = {}) => (
-    <tr key={label} style={opts.strong ? { fontWeight: 700 } : undefined}>
-      <td style={{ paddingLeft: opts.indent ? 24 : 0 }}>{label}</td>
+    <tr key={opts.sub ? `sub-${label}` : label} style={opts.strong ? { fontWeight: 700 } : opts.sub ? { color: 'var(--muted)', fontSize: 13 } : undefined}>
+      <td style={{ paddingLeft: opts.sub ? 48 : opts.indent ? 24 : 0 }}>{label}</td>
       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
         {opts.cost ? neg(value) : money(value)}
         {before !== undefined && <Delta now={value} before={before} />}
@@ -95,10 +96,14 @@ export default async function PnlPage({ searchParams }) {
             {c.byCategory.length === 0 && (
               <tr><td colSpan={3} style={{ paddingLeft: 24, color: 'var(--muted)' }}>Nothing recorded in this period.</td></tr>
             )}
-            {c.byCategory.map((x) => row(x.category, x.amount, undefined, {
-              indent: true, cost: true,
-              note: x.unreviewed ? `${x.unreviewed} row(s) with no HST answered` : ''
-            }))}
+            {rollUp(c.byCategory).flatMap((m) => {
+              const open = m.subs.length > 1 || m.subs[0].category !== m.main;
+              const unanswered = (n) => (n ? `${n} row(s) with no HST answered` : '');
+              return [
+                row(m.main, m.amount, undefined, { indent: true, cost: true, note: open ? '' : unanswered(m.subs[0].unreviewed) }),
+                ...(open ? m.subs.map((x) => row(x.sub, x.amount, undefined, { sub: true, cost: true, note: unanswered(x.unreviewed) })) : [])
+              ];
+            })}
             {c.ads > 0 && row('Ad spend', c.ads, p.ads, { indent: true, cost: true })}
             {c.labor > 0 && row('Labour', c.labor, p.labor, { indent: true, cost: true })}
             {row('Total operating expenses', c.opex, p.opex, { cost: true, strong: true })}

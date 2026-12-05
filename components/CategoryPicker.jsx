@@ -2,7 +2,7 @@
 // Choosing a category: your most used as one-tap buttons, then a group, then the detail, or type a few letters.
 // CategoryButtons is the panel itself; CategoryPicker is a button that opens it, where a dropdown used to be.
 import { useRef, useState } from 'react';
-import { findCategories, groupsFor, shortName } from '../lib/category-picks';
+import { findCategories, groupsFor, subName } from '../lib/category-picks';
 
 const chip = (on) => ({ padding: '9px 14px', borderRadius: 999, border: `1px solid ${on ? 'var(--charcoal)' : 'var(--line)'}`, background: on ? 'var(--charcoal)' : 'transparent', color: on ? 'var(--card)' : 'var(--charcoal)', fontSize: 14, cursor: 'pointer', fontWeight: 600 });
 const field = { padding: '9px 11px', borderRadius: 10, border: '1px solid var(--line)', background: 'transparent', color: 'var(--charcoal)', fontSize: 14 };
@@ -25,11 +25,11 @@ export function CategoryButtons({ categories, picks = [], value = '', onPick, di
           <div style={row}>{picks.map((c) => button(c))}</div>
         </div>
       )}
-      <div style={label}>By kind</div>
+      <div style={label}>Main category, then subcategory</div>
       <div style={row}>
         {groups.map(([g, list]) => (
-          <button type="button" key={g} style={chip(group === g)} disabled={disabled} aria-expanded={list.length > 1 ? group === g : undefined}
-            onClick={() => { setFind(''); if (list.length === 1) pick(list[0]); else setGroup(group === g ? '' : g); }}>{g}</button>
+          <button type="button" key={g} style={chip(group === g)} disabled={disabled} aria-expanded={group === g}
+            onClick={() => { setFind(''); if (list.length === 1 && list[0] === g) pick(list[0]); else setGroup(group === g ? '' : g); }}>{g}</button>
         ))}
       </div>
       <div style={{ ...row, alignItems: 'center', marginTop: 12 }}>
@@ -41,7 +41,7 @@ export function CategoryButtons({ categories, picks = [], value = '', onPick, di
       </div>
       {shown.length > 0 && (
         <div style={{ ...row, marginTop: 10, padding: 10, borderRadius: 10, border: '1px dashed var(--line)' }}>
-          {shown.map((c) => button(c, find.trim() ? c : shortName(c, group)))}
+          {shown.map((c) => button(c, find.trim() ? c : subName(c)))}
         </div>
       )}
       {find.trim() && !found.length && <div style={{ ...label, marginTop: 8 }}>No category matches that.</div>}
