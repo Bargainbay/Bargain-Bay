@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession, isAdmin } from '../../../lib/auth';
 import AdminNav from '../../../components/AdminNav';
 import VoiceManager from '../../../components/VoiceManager';
+import ManagerHabits from '../../../components/ManagerHabits';
 import ManagerCommand from '../../../components/ManagerCommand';
 
 export const dynamic = 'force-dynamic';
@@ -18,5 +19,5 @@ export default async function ManagerPage() {
       <p style={{ fontSize: 14 }}>The Manager is for the owner. Your account ({session.email}) is not an admin.</p>
     </div></div>);
   }
-  return (<div><AdminNav active="manager" /><ManagerCommand /><VoiceManager /></div>);
+  return (<div><AdminNav active="manager" /><ManagerCommand /><VoiceManager /><ManagerHabits /></div>);
 }

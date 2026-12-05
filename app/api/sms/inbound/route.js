@@ -21,6 +21,7 @@ import { captureError, captureMessage } from '../../../../lib/observe';
 import { callerFor } from '../../../../lib/manager-policy';
 import { claimText, answerText } from '../../../../lib/manager-text';
 import { staffDoneReply } from '../../../../lib/manager-chase';
+import { pulseReply } from '../../../../lib/elite';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -109,6 +110,9 @@ export async function POST(req) {
     if (which === 'operations') {
       const closed = await staffDoneReply(from, body).catch(() => null);
       if (closed) return twiml(closed);
+      // A number from 1 to 5 from somebody we asked about their delivery.
+      const rated = await pulseReply(from, body).catch(() => null);
+      if (rated) return twiml(rated);
     }
 
     if (STOP_WORDS.test(body)) {

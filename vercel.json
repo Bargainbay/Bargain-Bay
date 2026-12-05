@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/lead-speed",
+      "schedule": "*/5 12-23,0 * * *"
+    },
+    {
       "path": "/api/cron/stock-alerts",
       "schedule": "50 * * * *"
     },

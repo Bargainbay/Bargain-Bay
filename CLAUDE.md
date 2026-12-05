@@ -6299,3 +6299,25 @@ without a press. Undo puts a transfer back into `bank_activity`. Filing a suppli
   page. Approval publishes nothing.
 - **Tasks** (`lib/manager-chase.js`): staff only, texted while clocked in, 2 a day, behind the "text each person" switch;
   late ones appear in the end-of-day report. Migration 0094 (also created at first use).
+
+## The Manager's ten habits (added 2026-12-05)
+`lib/elite.js` (+ `elite-rules.js`, no imports), `lib/manager-tools-d.js`, `components/ManagerHabits.jsx` on
+`/admin/manager`, `/api/admin/manager-elite`, `/api/cron/lead-speed` (every 5 min), migration 0095 (also created at
+first use), `test/manager-elite.test.mjs`. Monday's brief carries the week; other days only decisions due and failures
+with no cause.
+- **Scorecard** last 7 days against his target, else the weekly average of the 28 before. No target is invented.
+- **Cash** 13 weeks from the bankroll figure and 8 weeks of settled bank lines (own-account transfers dropped). No bank
+  balance = no forecast. Unpaid bills and receivables are shown, not added.
+- **Aging** ladder 45/60/90/120 days = 5/10/20/30% off tracker price, floored at cost + 10%. Proposals only.
+- **Leads**: 5 min texts the lead's owner (else the chaser's rep), 30 min texts him; once each, 9am-8pm, leads under 4h
+  old, only while "text each person" is on.
+- **Customer pulse is OFF until switched on**: one text the day after our own delivery, once a month per number, never
+  after STOP; 1-3 emails and texts him.
+- Decision log, causes of failed stops/refunds, one-on-ones, one test at a time. All records; none moves money or price.
+
+## Realtime voice for the Manager (trial, added 2026-12-05)
+`lib/realtime.js`, `/api/manager/llm/v1/chat/completions`. ElevenLabs Agents holds the audio; the brain is our
+`managerTurn`. Twilio stays ours (register-call returns the TwiML). **Hard cap US$25** (`CAP_USD`, counted at a generous
+US$0.13/min, 10 min per call); at the cap, switched off, or on any error, calls use the ordinary Gather voice. A repeated
+request never counts as a new turn, and revised words clear any pending action. Set up / on / off on `/admin/manager`.
+The turn-by-turn voice is Twilio speech recognition + ElevenLabs speech (Polly fallback) + Claude. Wispr Flow is not used.

@@ -20,6 +20,7 @@
 import { NextResponse } from 'next/server';
 import { startInboundCall, greeting, callToken, twilioSignatureOk, sayTwiml, callBaseUrl } from '../../../../lib/manager-call';
 import { hasDb } from '../../../../lib/db';
+import { realtimeTwiml } from '../../../../lib/realtime';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -43,7 +44,9 @@ export async function POST(req) {
     const call = await startInboundCall({ from: params.From, callSid: params.CallSid, dept });
     if (!call) return twiml(await sayTwiml('This is a private line. Goodbye.', { hangUp: true }));
     const gatherTo = `${callBaseUrl()}/api/manager/call?callId=${call.id}&t=${callToken(call.id)}`;
-    return twiml(await sayTwiml(await greeting(call.id), { gatherTo }));
+    const hello = await greeting(call.id);
+    const live = await realtimeTwiml(call.id, { from: params.From, to: params.To, direction: 'inbound', firstMessage: hello });
+    return twiml(live || await sayTwiml(hello, { gatherTo }));
   } catch (e) {
     console.error('manager inbound failed', e?.message || e);
     return twiml(await sayTwiml('Something went wrong at my end. Please try again.', { hangUp: true }));
