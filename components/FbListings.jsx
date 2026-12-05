@@ -94,7 +94,7 @@ export default function FbListings({ listings }) {
     (!q || `${l.title} ${l.sku} ${l.model} ${l.make}`.toLowerCase().includes(q.toLowerCase())));
   const left = listings.filter((l) => !posted[l.sku]).length;
   return (
-    <div className="narrow">
+    <div className="narrow" style={{ maxWidth: 760 }}>
       <h1 style={{ color: 'var(--charcoal)' }}>Facebook Marketplace listings</h1>
       <p style={{ fontSize: 14 }}>
         {listings.length} units on sale, {left} not yet posted. For each: copy the title, caption and price, download the photos,

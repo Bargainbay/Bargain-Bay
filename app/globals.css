@@ -493,6 +493,8 @@ table.admin select { padding: 6px 8px; font-size: 13px; width: auto; }
 .dash-2col > * { min-width: 0; }
 @media (max-width: 760px) { .dash-2col { grid-template-columns: 1fr; } }
 .prose { max-width: 760px; }
+/* A page that is only text sits in the middle; text above a product grid stays left with the grid. */
+main.wrap > .prose { margin-left: auto; margin-right: auto; }
 .prose h2 { margin-top: 28px; font-size: 17px; }
 .prose table { border-collapse: collapse; margin: 12px 0; }
 .prose th, .prose td { border: 1px solid var(--line-soft); padding: 8px 12px; font-size: 14px; text-align: left; }
