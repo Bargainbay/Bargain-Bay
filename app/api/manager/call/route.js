@@ -13,6 +13,7 @@ import {
   managerTurn, greeting, getCall, callTokenOk, twilioSignatureOk, sayTwiml, callBaseUrl,
   markAnswered, markEnded
 } from '../../../../lib/manager-call';
+import { textIfCallMissed } from '../../../../lib/manager-text';
 import { hasDb } from '../../../../lib/db';
 import { LISTEN_AFTER_NUDGE_SECONDS } from '../../../../lib/import-call';
 
@@ -42,6 +43,13 @@ export async function POST(req) {
   }
 
   const gatherTo = `${callBaseUrl()}${url.pathname}?callId=${callId}&t=${token}`;
+
+  // Twilio reporting that an outbound call is over.
+  if (url.searchParams.get('status') === '1') {
+    try { await textIfCallMissed(callId); }
+    catch (e) { console.error('manager missed-call text failed', e?.message || e); }
+    return twiml('<?xml version="1.0" encoding="UTF-8"?><Response/>');
+  }
 
   try {
     const call = await getCall(callId);

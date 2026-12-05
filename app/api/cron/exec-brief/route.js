@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runExecPass } from '../../../../lib/exec';
+import { chasePass } from '../../../../lib/manager-chase';
 import { cronAuthorized } from '../../../../lib/cron-auth';
 import { withHeartbeat } from '../../../../lib/heartbeat';
 
@@ -17,6 +18,7 @@ async function run(req) {
   try {
     const dry = new URL(req.url).searchParams.get('dry') === '1';
     const r = await runExecPass({ dry });
+    if (!dry) r.tasks = await chasePass().catch((e) => ({ error: e?.message || 'failed' }));
     return NextResponse.json(r);
   } catch (e) {
     console.error('cron exec-brief failed', e?.message || e);
