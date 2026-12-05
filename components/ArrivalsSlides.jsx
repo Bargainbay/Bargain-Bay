@@ -3,8 +3,10 @@
 // entirely for people who ask for reduced motion.
 import { useEffect, useRef, useState } from 'react';
 import TwelveArt from './TwelveArt';
+import GiveawayReel from './GiveawayReel';
 
 const MS = 5000;
+const REEL_MS = 17000; // the giveaway slide stays for one full run of its reel
 
 // "1-year warranty" must not break at its hyphen on a narrow phone.
 const keepTogether = (text) => text.split(/(1-year warranty)/).map((part, k) => (
@@ -14,6 +16,7 @@ export default function ArrivalsSlides({ slides, href, label }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
+  const [sound, setSound] = useState(false); // nobody is moved off a slide they are listening to
   const touch = useRef(null);
   const n = slides.length;
 
@@ -21,10 +24,10 @@ export default function ArrivalsSlides({ slides, href, label }) {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) setStill(true);
   }, []);
   useEffect(() => {
-    if (paused || still || n < 2) return undefined;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), MS);
+    if (paused || sound || still || n < 2) return undefined;
+    const t = setTimeout(() => setI((x) => (x + 1) % n), slides[i].reel ? REEL_MS : MS);
     return () => clearTimeout(t);
-  }, [i, paused, still, n]);
+  }, [i, paused, sound, still, n, slides]);
 
   const go = (k) => setI(((k % n) + n) % n);
   const onTouchStart = (e) => { setPaused(true); touch.current = e.touches[0].clientX; };
@@ -50,10 +53,16 @@ export default function ArrivalsSlides({ slides, href, label }) {
               <p className="arr-perk">{s.perk}</p>
               <a href={s.href || href} className="arr-btn" tabIndex={k === i ? 0 : -1}>{s.label || label}</a>
             </div>
-            <a className="arr-shelf" href={s.href || href} tabIndex={-1} aria-hidden="true">
-              {s.twelve && <TwelveArt />}
-              {s.images.map((src) => <img key={src} src={src} alt="" loading={k === 0 ? 'eager' : 'lazy'} />)}
-            </a>
+            {s.reel ? (
+              <div className="arr-stage">
+                <TwelveArt />
+                <GiveawayReel active={k === i} onSound={setSound} />
+              </div>
+            ) : (
+              <a className="arr-shelf" href={s.href || href} tabIndex={-1} aria-hidden="true">
+                {s.images.map((src) => <img key={src} src={src} alt="" loading={k === 0 ? 'eager' : 'lazy'} />)}
+              </a>
+            )}
           </div>
         ))}
       </div>

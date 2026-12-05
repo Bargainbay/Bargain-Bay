@@ -10,10 +10,10 @@ import HeroVideo from '../components/HeroVideo';
 import Hero3D from '../components/Hero3D';
 import PoppyArt from '../components/PoppyArt';
 import TwelveArt from '../components/TwelveArt';
+import GiveawayReel from '../components/GiveawayReel';
 import BlackFridayHero from '../components/BlackFridayHero';
 import ArrivalsHero from '../components/ArrivalsHero';
 import { arrivalSlides, giveawaySlide } from '../lib/arrivals';
-import { imageFor } from '../lib/images';
 import { dealsSnapshot } from '../lib/deals';
 import { heroFor, dayLabel, DEALS, isRunning } from '../lib/deals-config';
 
@@ -57,7 +57,7 @@ export default async function Home() {
     ? arrivalSlides(units, 'Free delivery over $1,500, within 50 km \u00b7 Dec 2\u20138') : null;
   // While the 12 Days giveaway runs it leads the slideshow.
   if (arrivals && isRunning(DEALS.find((d) => d.id === 'twelve-days'))) {
-    arrivals.unshift(giveawaySlide(imageFor({ model: 'S3RFBN', category: 'Dryer' })));
+    arrivals.unshift(giveawaySlide());
   }
   // One card per model — four of the same fridge are one listing, not four tiles.
   const newest = newestModels(units, 12);
@@ -93,7 +93,7 @@ export default async function Home() {
             {promo.showEnds !== false && <span className="hero-ends">Ends {dayLabel(promo.ends)}</span>}
           </div>
           {promo.scene === 'remembrance' && <PoppyArt />}
-          {promo.scene === 'xmas' && <TwelveArt />}
+          {promo.scene === 'xmas' && <div className="hero-stage"><TwelveArt /><GiveawayReel /></div>}
           {promo.scene && promo.image && (
             <Hero3D scene={promo.scene} image={promo.image} alt={promo.imageAlt} badge={promo.badge} />
           )}

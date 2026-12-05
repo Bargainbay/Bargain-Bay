@@ -31,40 +31,9 @@
 .arr-twelve .arr-kicker, .arr-twelve .arr-title em, .arr-twelve .arr-perk { color: #e4c894; }
 .arr .arr-twelve .arr-perk { border: 0; padding: 0; font-weight: 600; }
 .arr-twelve .arr-btn { background: #f8f6f2; color: #10261e; }
-.arr .arr-twelve .arr-shelf { background: none; box-shadow: none; overflow: visible; align-items: center; justify-content: center; gap: 14px; margin-right: 44px; }
-.arr .arr-twelve .arr-shelf img { flex: 0 0 126px; width: 126px; height: 260px; max-height: none; padding: 12px; object-fit: cover; mix-blend-mode: normal;
-  background: #fff; border-radius: 22px; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
-.arr-nav-twelve, .arr-nav-less { color: #fff; }
-
-/* The other slides, in the same family. */
-:root:has(.xmas-lights) .arr-slide { border: 0; border-radius: 0; }
-:root:has(.xmas-lights) .arr-less { background: radial-gradient(70% 100% at 0% 0%, #fff 0%, transparent 70%), #ece7dc; color: #10261e; }
-:root:has(.xmas-lights) .arr-less .arr-kicker, :root:has(.xmas-lights) .arr-less .arr-title em { color: #9f2f2c; }
-:root:has(.xmas-lights) .arr-less .arr-btn { background: #10261e; color: #fff; }
-:root:has(.xmas-lights) .arr-nav-less { color: #10261e; }
-:root:has(.xmas-lights) .arr-optional { background: radial-gradient(70% 100% at 85% 0%, rgba(255,255,255,.14) 0%, transparent 60%), #5c1a1d; }
-:root:has(.xmas-lights) .arr-optional .arr-kicker, :root:has(.xmas-lights) .arr-optional .arr-title em, :root:has(.xmas-lights) .arr-optional .arr-perk { color: #f0cfa0; }
-:root:has(.xmas-lights) .arr-optional .arr-btn { background: #f8f6f2; color: #5c1a1d; }
-:root:has(.xmas-lights) .arr-host { background: radial-gradient(70% 100% at 85% 0%, rgba(201,165,106,.26) 0%, transparent 60%), #10261e; color: #f6f1e6; }
-:root:has(.xmas-lights) .arr-host .arr-btn { background: #f8f6f2; color: #10261e; }
-:root:has(.xmas-lights) .arr-btn, :root:has(.xmas-lights) .arr-perk { border-radius: 999px; }
-:root:has(.xmas-lights) .arr .arr-perk { border-width: 1px; font-weight: 600; padding-inline: 16px; }
-:root:has(.xmas-lights) .arr .arr-twelve .arr-perk { border: 0; padding: 0; }
-
-/* The 3D stage. --px / --py (-0.5..0.5) come from components/SeasonFx.jsx and stay 0 without a mouse. */
-.arr-shelf, .hero-twelve { transform-style: preserve-3d; }
-:root:has(.xmas-lights) .arr-slide { perspective: 1200px; overflow: hidden; }
-:root:has(.xmas-lights) .arr .arr-shelf { transform: rotateY(calc(var(--px, 0) * 20deg - 7deg)) rotateX(calc(var(--py, 0) * -14deg + 3deg)); transition: transform .25s ease-out; box-shadow: 0 40px 70px -20px rgba(0,0,0,.45); }
-:root:has(.xmas-lights) .arr .arr-twelve .arr-shelf { box-shadow: none; }
-:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img { transform: translateZ(70px); filter: drop-shadow(0 18px 14px rgba(0,0,0,.28)); animation: s-bob 5s ease-in-out infinite; }
-:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(2) { animation-delay: -1.7s; }
-:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(3) { animation-delay: -3.4s; }
-.arr .arr-twelve .arr-shelf img { transform: translateZ(90px) rotateY(-16deg); animation: s-prize 6s ease-in-out infinite; }
 .arr .arr-twelve .arr-title { text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.5); }
 .arr-twelve .arr-title em { background: linear-gradient(100deg, #c9a56a 0%, #fff4d8 30%, #c9a56a 55%, #f6e2b4 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; animation: s-shine 5s linear infinite; }
 
-.arr .arr-twelve .arr-shelf .hero-twelve { width: 280px; }
-@media (max-width: 1100px) { .arr .arr-twelve .arr-shelf .hero-twelve { zoom: .8; } }
 .hero-twelve { position: relative; z-index: 1; flex: 0 0 auto; width: 340px; height: 320px; align-self: center; perspective: 900px; }
 .hero-promo .hero-twelve { margin-right: 6%; transform: rotateY(calc(var(--px, 0) * 24deg)) rotateX(calc(var(--py, 0) * -16deg)); }
 .t12-num { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; animation: s-turn 8s ease-in-out infinite; }
@@ -150,18 +119,33 @@
 @media (prefers-reduced-motion: reduce) {
   :root:has(.xmas-lights) .card, :root:has(.xmas-lights) .card .season-banner { animation: none; transition: none; }
   :root:has(.xmas-lights) .card:hover .thumb img { transform: none; }
-  :root:has(.xmas-lights) .arr-shelf img, .arr .arr-twelve .arr-shelf img, .arr-twelve .arr-title em, .t12-num, .t12-num b, .t12-ring, .gift, .orb { animation: none !important; }
+  :root:has(.xmas-lights) .arr-shelf img, .arr-twelve .arr-title em, .t12-num, .t12-num b, .t12-ring, .gift, .orb { animation: none !important; }
 }
 @media print { .xmas-lights { display: none; } }
 
-/* Phones: no picture shelf in the hero (the real products come straight after it), except the 3D 12 Days stage. */
+/* The giveaway reel beside the 3D "12": a tall phone-shaped screen, so the hero is taller while it is there. */
+.arr-stage, .hero-stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 18px; min-width: 0; }
+.arr-stage { flex: 1; padding: 22px 26px 56px 0; }
+.hero-stage { flex: 0 0 auto; margin-right: 3%; }
+.arr-stage .hero-twelve, .hero-stage .hero-twelve { zoom: .72; margin: 0; }
+.reel { position: relative; flex: 0 0 auto; height: 440px; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #0a1a14;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.10), 0 0 0 6px rgba(201,165,106,.65), 0 34px 60px -14px rgba(0,0,0,.65);
+  transform: perspective(1000px) rotateY(calc(var(--px, 0) * 12deg - 6deg)) rotateX(calc(var(--py, 0) * -8deg)); transition: transform .25s ease-out; }
+.reel video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.reel-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.6); pointer-events: none; }
+.reel-sound { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 8px 13px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; cursor: pointer;
+  background: rgba(8,20,15,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 12px/1 var(--font-body); }
+.reel-sound svg { width: 16px; height: 16px; }
+@media (max-width: 1100px) and (min-width: 761px) { .arr-stage .hero-twelve, .hero-stage .hero-twelve { display: none; } }
+@media (prefers-reduced-motion: reduce) { .reel { transition: none; transform: none; } }
+
+/* Phones: no picture shelf in the hero (the real products come straight after it). The reel sits under the words. */
 @media (max-width: 760px) {
-  .arr .arr-slide:not(.arr-twelve) .arr-shelf { display: none; }
-  .arr .arr-slide .arr-copy { padding-bottom: 48px; }
-  .arr .arr-slide.arr-twelve .arr-copy { padding-bottom: 0; }
-  .arr .arr-twelve .arr-shelf { flex: 0 0 190px; margin: 0 0 44px; padding: 0; gap: 4px; }
-  .arr .arr-twelve .arr-shelf img { flex-basis: 70px; width: 70px; height: 140px; padding: 6px; border-radius: 12px; }
-  .arr .arr-twelve .arr-shelf .hero-twelve, .hero-promo .hero-twelve { zoom: .52; margin: 0; }
-  .arr .arr-twelve .arr-shelf { margin-right: 0; }
-  .hero-promo .hero-twelve { align-self: center; margin-bottom: 20px; }
+  .arr .arr-slide .arr-shelf { display: none; }
+  .arr .arr-slide .arr-copy { flex: 1 0 auto; padding-bottom: 48px; }
+  .arr .arr-slide.arr-twelve .arr-copy { flex: 0 0 auto; padding-bottom: 0; }
+  .arr-stage { flex: 0 0 auto; padding: 18px 0 54px; }
+  .arr-stage .hero-twelve, .hero-stage .hero-twelve { display: none; }
+  .hero-stage { align-self: center; margin: 0 0 22px; }
+  .reel { height: 360px; transform: none; }
 }

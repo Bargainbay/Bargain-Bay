@@ -5557,7 +5557,9 @@ between the `CHRISTMAS` dates in `lib/deals-config.js` (Dec 4 to Jan 1, Toronto)
 The home slideshow gets a 12 Days slide first (`giveawaySlide`) and seasonal colours.
 Product cards, product pages and the shop title are dressed there too; in season EVERY card of our own stock carries a "Holiday season price" banner (`.season-banner` in `ProductCard`,
 not sellers' or Vesta units) and the "Clearance" pill is hidden. 3D: `components/SeasonFx.jsx` writes `--px`/`--py`
-for card tilt and the hero stage; `TwelveArt` is pure CSS 3D. Say "holiday season" in anything customers see, not "Christmas" (owner).
+for card tilt and the hero stage; `TwelveArt` is pure CSS 3D. The giveaway hero carries the reel (`components/GiveawayReel.jsx`,
+`public/giveaway/reel-12days.mp4`, a 540x960 re-encode of the posted reel with "Christmas Eve" painted over as
+"December 24"): starts muted (browsers require it), has a sound button, and holds the slideshow while sound is on. Say "holiday season" in anything customers see, not "Christmas" (owner).
 The holiday season PRICES are clearance rows with no end date and are NOT removed by any of this.
 
 ## French privacy and returns pages (added 2026-12-04)

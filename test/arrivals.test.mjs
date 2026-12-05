@@ -32,10 +32,11 @@ test('the promo and the delivery rule run the same days, and the hero follows it
   equal(heroFor(snap).scene, 'arrivals');
   equal(bannerFor(snap).href, '/new-arrivals');
 });
-test('the giveaway slide goes to the rules page and never shows placeholder art', () => {
-  const g = giveawaySlide('/x/styler.jpg');
+test('the 12 Days slide carries the reel and points at the rules', () => {
+  const g = giveawaySlide();
+  equal(g.theme, 'twelve');
   equal(g.href, '/giveaway');
-  equal(g.images.join(), '/x/styler.jpg');
-  equal(giveawaySlide('/stock/appliance.svg').images.length, 0);
+  assert(g.reel);
+  equal(g.images.length, 0);
   assert(!/one of a kind|gone|hurry/i.test(JSON.stringify(g)));
 });
