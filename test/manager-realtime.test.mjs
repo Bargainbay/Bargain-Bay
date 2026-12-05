@@ -28,3 +28,11 @@ test('a repeat is not a new turn, revised words drop a pending action, and the c
     equal(await realtimeTwiml(c.id, { fetchImpl: fake('<Response/>') }), null, 'cap spent');
   } finally { if (had === undefined) delete process.env.ELEVENLABS_API_KEY; else process.env.ELEVENLABS_API_KEY = had; done(); }
 });
+
+suite('realtime: voicemail');
+test('a recording is recognised, ordinary talk is not', async () => {
+  const { isVoicemail: vm } = await import('../lib/realtime.js');
+  assert(vm('At the tone, please record your message. When you are finished recording, you may hang up'));
+  assert(!vm('Check whether that customer left us a voicemail'));
+  assert(!vm('Yeah go ahead'));
+});

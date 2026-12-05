@@ -33,7 +33,7 @@ export async function POST(req) {
       catch (e) { console.error('realtime turn failed', e?.message || e); r = { say: 'Something went wrong at my end. Nothing was changed.' }; }
       clearTimeout(filler);
       if (r.say) send({ content: r.say });
-      if (r.done) await markEnded(callId, 'done').catch(() => {});
+      if (r.done) await markEnded(callId, r.status || 'done').catch(() => {});
       if (r.done && canHangUp) {
         send({ tool_calls: [{ index: 0, id: `call_${callId}`, type: 'function', function: { name: 'end_call', arguments: JSON.stringify({ reason: 'finished' }) } }] });
         send({}, 'tool_calls');
