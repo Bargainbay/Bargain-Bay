@@ -320,7 +320,7 @@ export async function PATCH(req) {
     // Remove a payment recorded in error (only while the invoice isn't settled).
     if (body.action === 'void_payment') {
       const r = await voidInvoicePayment(invoiceId, body.paymentId);
-      await audit(await getSession(), { action: 'invoice.payment_void', entity: 'invoice', entityId: r?.number || invoiceId, summary: `Payment ${body.paymentId} removed` });
+      await audit(await getSession(), { action: 'invoice.payment_void', entity: 'invoice', entityId: r?.number || invoiceId, summary: `Payment ${body.paymentId} removed: $${r?.removed ?? '?'} by ${r?.method || '?'}`, detail: { paymentId: body.paymentId, amount: r?.removed ?? null, method: r?.method || null } });
       return NextResponse.json({ ok: true, invoice: r });
     }
     if (body.action === 'void') {
@@ -404,7 +404,7 @@ export async function DELETE(req) {
   if (!invoiceId) return NextResponse.json({ error: 'invoiceId is required.' }, { status: 400 });
   try {
     const res = await deleteInvoice(invoiceId);
-    await audit(await getSession(), { action: 'invoice.delete', entity: 'invoice', entityId: res?.number || invoiceId, summary: 'Invoice deleted' });
+    await audit(await getSession(), { action: 'invoice.delete', entity: 'invoice', entityId: res?.number || invoiceId, summary: `Invoice deleted${res?.snapshot ? ` — ${res.snapshot.name || 'no name'}, total ${res.snapshot.total}, raised by ${res.snapshot.created_by_name || res.snapshot.created_by || 'unknown'}` : ''}`, detail: res?.snapshot || null });
     return NextResponse.json({ ok: true, invoice: res });
   } catch (e) {
     console.error('delete invoice failed', e?.message || e);
