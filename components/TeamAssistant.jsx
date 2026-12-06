@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createLiveCall } from './live-call';
 
 // The crew's AI manager, as a button in the corner of the driver app and the
 // staff portal. Tap the mic and talk (any language), or type. Replies are read
@@ -7,6 +8,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // both hands on a dolly can carry on without touching the phone again — for as
 // long as this page is on screen. A web page cannot listen while the phone is
 // locked or another app is in front; that is what the native app is for.
+//
+// "Live" is the phone-call mode (components/live-call.js): the microphone stays
+// open, it answers sentence by sentence while it is still thinking, and talking
+// over it stops it and it listens. Everything above is the older walkie-talkie
+// way and stays for browsers and moments where a call is not wanted.
 //
 // It renders nothing for anyone the endpoint turns away (a customer account, a
 // coordinator), so it can sit in shared chrome without a role check of its own.
@@ -41,6 +47,10 @@ export default function TeamAssistant({ placement = 'staff' }) {
   const [talkMode, setTalkMode] = useState(false);
   // Drivers only: whether it jokes about with them between stops.
   const [banter, setBanter] = useState(null);
+  // Live call: null when off, else listening | hearing | thinking | speaking.
+  const [liveState, setLiveState] = useState(null);
+  const liveRef = useRef(null);
+  const turnRef = useRef(0);
 
   const recRef = useRef(null);
   const streamRef = useRef(null);
@@ -259,13 +269,91 @@ export default function TeamAssistant({ placement = 'staff' }) {
   const submit = (e) => {
     e.preventDefault();
     const t = text.trim();
+    if (liveRef.current) {
+      if (!t) return;
+      setText('');
+      turnRef.current += 1;
+      setPending([]);
+      setMessages((m) => [...m, { role: 'user', content: t }]);
+      liveRef.current.sendText(t);
+      return;
+    }
     if (!t || state === 'thinking') return;
     unlockAudio();
     setText('');
     send({ typed: t });
   };
 
-  const answer = (yes) => { unlockAudio(); send({ typed: yes ? 'Yes, go ahead.' : 'No, cancel that.' }); };
+  // ---- live call ----
+  const endLive = useCallback(() => {
+    liveRef.current?.stop();
+    liveRef.current = null;
+    setLiveState(null);
+  }, []);
+
+  const startLive = async () => {
+    setError('');
+    setTalkMode(false);
+    stopListening();
+    stopSpeaking();
+    const call = createLiveCall({
+      headers: {},
+      onState: (st) => setLiveState(st === 'idle' ? null : st),
+      onHeard: (ev) => {
+        turnRef.current += 1;
+        setPending([]);
+        setMessages((m) => [...m, { role: 'user', content: ev.text, lang: ev.lang }]);
+      },
+      // Each sentence is appended to this turn's reply as it is spoken.
+      onSay: (ev) => {
+        const turn = turnRef.current;
+        setMessages((m) => {
+          const last = m[m.length - 1];
+          if (last && last.role === 'assistant' && last.turn === turn) {
+            return [...m.slice(0, -1), { ...last, content: `${last.content} ${ev.text}` }];
+          }
+          return [...m, { role: 'assistant', content: ev.text, turn }];
+        });
+      },
+      onDone: (ev) => {
+        setPending(ev.pending || []);
+        if (ev.threadId) {
+          setThreadId(ev.threadId);
+          safe(() => window.localStorage.setItem(THREAD_KEY, String(ev.threadId)));
+        }
+      },
+      onError: (msg) => setError(msg)
+    });
+    call.setThread(threadId);
+    liveRef.current = call;
+    try {
+      await call.start();
+    } catch (e) {
+      liveRef.current = null;
+      setLiveState(null);
+      setError(e.message || 'Could not start the call.');
+    }
+  };
+
+  // The phone may suspend audio while the page is hidden; pick up on return.
+  useEffect(() => {
+    const back = () => { if (!document.hidden) liveRef.current?.resume(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { document.removeEventListener('visibilitychange', back); liveRef.current?.stop(); };
+  }, []);
+
+  const answer = (yes) => {
+    const line = yes ? 'Yes, go ahead.' : 'No, cancel that.';
+    if (liveRef.current) {
+      turnRef.current += 1;
+      setPending([]);
+      setMessages((m) => [...m, { role: 'user', content: line }]);
+      liveRef.current.sendText(line);
+      return;
+    }
+    unlockAudio();
+    send({ typed: line });
+  };
 
   const flipBanter = (on) => {
     setBanter(on);
@@ -283,7 +371,15 @@ export default function TeamAssistant({ placement = 'staff' }) {
 
   if (!allowed) return null;
 
-  const status = { listening: 'Listening…', thinking: 'Thinking…', speaking: 'Speaking — tap to stop' }[state] || '';
+  const live = liveState !== null;
+  const status = live
+    ? {
+        listening: 'On the call — just talk',
+        hearing: 'Hearing you…',
+        thinking: 'Thinking…',
+        speaking: 'Talk any time to cut in'
+      }[liveState] || ''
+    : { listening: 'Listening…', thinking: 'Thinking…', speaking: 'Speaking — tap to stop' }[state] || '';
 
   return (
     <div className={`asst asst-${placement}`}>
@@ -298,7 +394,7 @@ export default function TeamAssistant({ placement = 'staff' }) {
             <b>RS Manager</b>
             <span className="asst-status" aria-live="polite">{status}</span>
             <button type="button" className="asst-x" onClick={newChat} title="Start a new conversation">New</button>
-            <button type="button" className="asst-x" onClick={() => { setOpen(false); setTalkMode(false); stopListening(); }} aria-label="Close">✕</button>
+            <button type="button" className="asst-x" onClick={() => { setOpen(false); setTalkMode(false); stopListening(); endLive(); }} aria-label="Close">✕</button>
           </header>
 
           <div className="asst-list" ref={listRef}>
@@ -311,7 +407,7 @@ export default function TeamAssistant({ placement = 'staff' }) {
             {messages.map((m, i) => (
               <div key={i} className={`asst-msg asst-${m.role}`} dir="auto">{m.content}</div>
             ))}
-            {pending.length > 0 && state === 'idle' && (
+            {pending.length > 0 && (live ? liveState === 'listening' : state === 'idle') && (
               <div className="asst-confirm">
                 <button type="button" className="btn" onClick={() => answer(true)}>Yes, do it</button>
                 <button type="button" className="btn btn-secondary" onClick={() => answer(false)}>No</button>
@@ -319,6 +415,16 @@ export default function TeamAssistant({ placement = 'staff' }) {
             )}
             {error && <div className="asst-error" role="alert">{error}</div>}
           </div>
+
+          {live && (
+            <div className={`asst-live asst-live-${liveState}`}>
+              <span className="asst-live-dot" aria-hidden="true" />
+              <button type="button" className="asst-live-cut" onClick={() => liveRef.current?.interrupt()} disabled={liveState === 'listening' || liveState === 'hearing'}>
+                Stop talking
+              </button>
+              <button type="button" className="btn asst-live-end" onClick={endLive}>End call</button>
+            </div>
+          )}
 
           <form className="asst-input" onSubmit={submit}>
             <input
@@ -328,7 +434,19 @@ export default function TeamAssistant({ placement = 'staff' }) {
               dir="auto"
               aria-label="Message"
             />
-            {voice && (
+            {voice && !live && (
+              <button
+                type="button"
+                className="asst-call"
+                onClick={startLive}
+                disabled={state !== 'idle'}
+                aria-label="Start a live call"
+                title="Live call — talk freely, cut in any time"
+              >
+                📞
+              </button>
+            )}
+            {voice && !live && (
               <button
                 type="button"
                 className={`asst-mic ${state === 'listening' ? 'on' : ''}`}
@@ -339,6 +457,7 @@ export default function TeamAssistant({ placement = 'staff' }) {
                 {state === 'listening' ? '■' : '🎙'}
               </button>
             )}
+            {live && <button type="submit" className="btn">Send</button>}
             {!voice && <button type="submit" className="btn" disabled={state === 'thinking'}>Send</button>}
           </form>
 
