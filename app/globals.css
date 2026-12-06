@@ -1752,6 +1752,18 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
 @media (max-width: 480px) {
   .asst-panel { right: 8px; left: 8px; width: auto; max-width: none; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 }
+/* Live call with the RS Manager (components/live-call.js) */
+.asst-call { width: 44px; min-width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--charcoal); color: #fff; font-size: 20px; cursor: pointer; }
+.asst-call:disabled { opacity: .5; }
+.asst-live { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line-soft); background: var(--tint); }
+.asst-live-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+.asst-live-listening .asst-live-dot { background: #15803d; animation: asstpulse 1.6s ease-in-out infinite; }
+.asst-live-hearing .asst-live-dot { background: var(--danger); animation: asstpulse .8s ease-in-out infinite; }
+.asst-live-thinking .asst-live-dot { background: #b45309; animation: asstpulse 1s ease-in-out infinite; }
+.asst-live-speaking .asst-live-dot { background: #1d4ed8; animation: asstpulse 1.2s ease-in-out infinite; }
+.asst-live-cut { flex: 1; min-height: 44px; border: 1px solid var(--line-soft); border-radius: 8px; background: #fff; color: var(--ink); font-size: 15px; cursor: pointer; }
+.asst-live-cut:disabled { opacity: .45; cursor: default; }
+.asst-live-end { min-height: 44px; padding: 0 16px; background: var(--danger); }
 @media print { .asst { display: none !important; } }
 
 /* The reports hub (/admin/reports). A card per report, saying what question it

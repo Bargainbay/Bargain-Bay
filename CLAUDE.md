@@ -3800,6 +3800,31 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
   last 24 turns sent back; a thread idle 4h starts fresh). Rate limit counts rows
   in Postgres, not memory.
 
+### The live call (added 2026-12-05)
+The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
+`components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
+`lib/assistant/stream.js` (SSE reader), `runAssistantLive` in `engine.js`, `handleLiveTurn` in `http.js`,
+`POST /api/assistant/live` and `/api/ops/assistant/live`, `test/live-voice.test.mjs`. The old walkie-talkie mic and typed chat are unchanged.
+
+- **Streamed NDJSON, one event per line** (`heard`, `working`, `say` with that sentence's mp3, `done`, `error`). Each sentence is
+  synthesised the moment it is complete, all in parallel, and SENT in order. The model, STT and TTS are still three round trips,
+  not one speech-to-speech socket; first sound is roughly one sentence of model time plus one TTS call.
+- **A faster model on a live call**: `ASSISTANT_LIVE_MODEL` (default `claude-sonnet-5-5`), `ASSISTANT_LIVE_EFFORT` (`low`), no extended
+  thinking. Voice uses ElevenLabs Flash (`ELEVENLABS_MODEL_LIVE`) only for `ELEVENLABS_LIVE_LANGS` (en, es, hi, ta); Urdu and Punjabi keep
+  the slower models that can speak them. **Not yet run against the live APIs** — check the first real call for model-id and `effort` errors.
+- **Audio is raw PCM -> 16 kHz WAV built in the browser** (ScriptProcessor), not MediaRecorder, so a rolling pre-roll keeps the first
+  syllable and iOS and Chrome send the same thing. The VAD runs in EVERY state; that is what makes barge-in work.
+- **Barge-in needs longer (320ms) and louder than a normal start**, and the threshold rises with the speaker's own output level
+  (`echoFactor`), because the assistant's voice leaking into the mic must not cut it off. A headset beats a loud van speaker. The
+  "Stop talking" button is the fallback.
+- **INTERRUPTING A READ-BACK CANCELS THE PENDING ACTION, IN THE DATABASE.** If the caller talks over an answer that was still playing,
+  the next turn carries `cutOff=1` and `prepareTurn` cancels everything waiting for a yes, so a "yes" can never run a change whose
+  read-back was not heard. The model is told it was cancelled and re-proposes. Hanging up mid-turn also stops any NEW tool call or
+  proposal (`signal.aborted` is checked before each tool).
+- Not built: speech-to-text streaming (Scribe is still one upload per utterance), a native wake word, and the RS Ops screen calling
+  `/api/ops/assistant/live` (the route exists; the RS Ops app is another repo). A web page still cannot hear the mic once the phone locks.
+
+
 ## Marketing consent — CASL (added 2026-09-24)
 `lib/consent.js`, table `consent_events`, `/unsubscribe`, `/api/sms/inbound`.
 
