@@ -30,7 +30,7 @@ test('counts sales before tax and leaves sold units out of stock', async () => {
     const o = (await client.query(`INSERT INTO orders (order_number,email,name,status,total,hst,subtotal) VALUES ('BB-G1','a@b.ca','A','confirmed',1130,130,1000) RETURNING id`)).rows[0].id;
     await client.query(`INSERT INTO order_items (order_id, sku, title, price) VALUES ($1,'S-1','Fridge',1000)`, [o]);
     await client.query(`INSERT INTO products (sku, title, price, active) VALUES ('S-1','Fridge',1000,true), ('S-2','Range',500,true)`);
-    equal((await growthReport({})).target, null);
+    equal((await growthReport({})).target, 500000);   // his stated goal until he names another
     await growthReport({ target: 500000, remember: true });
     const r = await growthReport({});
     equal(r.target, 500000);

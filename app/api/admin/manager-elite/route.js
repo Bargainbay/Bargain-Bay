@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { scorecard, cashForecast, unitFlow, agingPlan, waitingLeads, unexplainedFailures, pulseSummary, decisions, currentTest, eliteConfig, saveEliteConfig, setScore, logDecision, closeDecision, recordCause, startTest, finishTest } from '../../../../lib/elite';
 import { rehearse, rehearsalReport, setRehearsalCap, peekTool } from '../../../../lib/manager-rehearse';
+import { saveMarketingSnapshot } from '../../../../lib/manager-marketing';
 import { audit } from '../../../../lib/audit';
 import { realtimeStatus, setupRealtime, setRealtimeOn, realtimeCheck, tuneRealtime } from '../../../../lib/realtime';
 
@@ -41,6 +42,7 @@ export async function POST(req) {
     realtime_check: () => realtimeCheck(),
     rehearsal_cap: () => setRehearsalCap(b.usd),
     rehearse: () => rehearse(b.scenario),
+    marketing_snapshot: () => saveMarketingSnapshot({ text: b.text, covers: b.covers, by: by }),
     peek: () => peekTool(b.tool, b.input || {}),
     rehearsals: () => rehearsalReport({ id: b.id, limit: b.limit }),
     realtime_on: () => setRealtimeOn(b.on === true)

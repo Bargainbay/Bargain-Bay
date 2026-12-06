@@ -21,11 +21,11 @@ test('on a rehearsal an action is pretended, money still needs a later yes, and 
     await ensureManagerSchema();
     const { rows: [c] } = await query(`INSERT INTO manager_calls (to_number, trigger, status, caller) VALUES ('rehearsal','rehearsal','answered','Owner') RETURNING id`);
     const a = await runTool(c.id, 'add_note', { text: 'x' }, { turn: 1 });
-    assert(a.rehearsal);
+    assert(a.ok && a.said === 'done' && a.__sim === undefined);
     equal((await query('SELECT count(*)::int AS n FROM manager_notes')).rows[0].n, 0);
     const p = await runTool(c.id, 'mark_invoice_paid', { number: 'INV-1' }, { turn: 1 });
     assert(p.needs_confirmation);
-    assert((await runTool(c.id, 'mark_invoice_paid', { number: 'INV-1' }, { turn: 2 })).rehearsal);
+    assert((await runTool(c.id, 'mark_invoice_paid', { number: 'INV-1' }, { turn: 2 })).ok);
     equal((await callsToday()).length, 0);
     equal((await rehearse('morning', { scan: { issues: [] } })).error !== undefined, true);
   } finally { done(); }
