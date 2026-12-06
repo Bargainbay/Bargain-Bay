@@ -13,17 +13,28 @@ const PERIODS = [['all', 'Everything'], ['week', 'This week'], ['month', 'This m
 const inPeriod = (d, p, today) => p === 'week' ? d >= mondayOf(today) : p === 'month' ? d >= `${today.slice(0, 7)}-01` : p === 'older' ? d < `${today.slice(0, 7)}-01` : true;
 
 const box = { background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 14 };
-const chip = (on) => ({ padding: '9px 14px', borderRadius: 999, border: `1px solid ${on ? 'var(--charcoal)' : 'var(--line)'}`, background: on ? 'var(--charcoal)' : 'transparent', color: on ? 'var(--card)' : 'var(--charcoal)', fontSize: 14, cursor: 'pointer', fontWeight: 600 });
-const field = { padding: '9px 11px', borderRadius: 10, border: '1px solid var(--line)', background: 'transparent', color: 'var(--charcoal)', fontSize: 14 };
-const muted = { fontSize: 13, color: 'var(--muted)' };
-const go = { padding: '11px 18px', borderRadius: 10, border: 0, background: '#2f9e6f', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' };
-const pill = (color) => ({ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: `1px solid ${color}`, color });
+const chip = (on) => ({ padding: '9px 14px', borderRadius: 999, border: `1px solid ${on ? 'var(--charcoal)' : 'var(--line)'}`, background: on ? 'var(--charcoal)' : 'transparent', color: on ? 'var(--card)' : 'var(--charcoal)', fontSize: 15, cursor: 'pointer', fontWeight: 600 });
+const field = { padding: '9px 11px', borderRadius: 10, border: '1px solid var(--line)', background: 'transparent', color: 'var(--charcoal)', fontSize: 15 };
+const muted = { fontSize: 14, color: 'var(--muted)' };
+const go = { padding: '12px 20px', borderRadius: 10, border: 0, background: '#2f9e6f', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer' };
+const pill = (color) => ({ fontSize: 12, fontWeight: 700, padding: '2px 9px', borderRadius: 999, border: `1px solid ${color}`, color });
 
 async function api(body) {
   const res = await fetch('/api/admin/sort-queue', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error || 'That failed.');
   return d;
+}
+
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 1100px)');
+    const f = () => setWide(m.matches);
+    f(); m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return wide;
 }
 
 export default function SortInbox({ initialPeriod = 'all' }) {
@@ -38,6 +49,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState(null);
+  const wide = useWide();
 
   const load = useCallback(async () => {
     try { setData(await api()); } catch (e) { setErr(e.message); }
@@ -112,13 +124,13 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   const all = totals.bank[0] + totals.expense[0];
 
   return (
-    <div style={{ maxWidth: 860 }}>
+    <div>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '0 0 14px' }}>
         {[['bank', 'Not in profit yet', 'Transfers nobody has said anything about', '#e5636b'], ['expense', 'Check the guess', 'Already counted under the bank’s guess', '#d9a441']].map(([k, title, sub, color]) => (
           <button key={k} onClick={() => setKind(kind === k ? 'all' : k)} aria-pressed={kind === k}
-            style={{ ...box, flex: '1 1 240px', textAlign: 'left', padding: 14, cursor: 'pointer', color: 'var(--charcoal)', borderColor: kind === k ? color : 'var(--line)', borderWidth: kind === k ? 2 : 1 }}>
+            style={{ ...box, flex: '1 1 320px', textAlign: 'left', padding: 18, cursor: 'pointer', color: 'var(--charcoal)', borderColor: kind === k ? color : 'var(--line)', borderWidth: kind === k ? 2 : 1 }}>
             <div style={{ ...muted, color, fontWeight: 700 }}>{title}</div>
-            <div style={{ fontSize: 26, fontWeight: 800 }}>{money(totals[k][1])}</div>
+            <div style={{ fontSize: 32, fontWeight: 800 }}>{money(totals[k][1])}</div>
             <div style={muted}>{totals[k][0]} line{totals[k][0] === 1 ? '' : 's'} · {sub}</div>
           </button>
         ))}
@@ -141,11 +153,26 @@ export default function SortInbox({ initialPeriod = 'all' }) {
         </div>
       )}
 
-      {cards.map((c) => (
-        <Card key={c.key} card={c} picked={picked.has(c.key)} onPick={() => togglePick(c.key)} open={c.key === open} busy={busy} categories={data.categories} picks={data.picks} maybe={data.maybe || {}}
-          onOpen={() => setOpenKey(c.key)} onSort={sort} onName={rename} onSplit={split} onAddCategory={addCategory}
-          onSkip={() => { setSkipped((s) => new Set(s).add(c.key)); setOpenKey(null); }} />
-      ))}
+      {(() => {
+        const openCard = cards.find((c) => c.key === open);
+        const shared = { busy, categories: data.categories, picks: data.picks, maybe: data.maybe || {}, onSort: sort, onName: rename, onSplit: split, onAddCategory: addCategory };
+        const detail = (c) => <Detail key={c.key} card={c} {...shared} onSkip={() => { setSkipped((x) => new Set(x).add(c.key)); setOpenKey(null); }} />;
+        const rows = cards.map((c) => (
+          <div key={c.key}>
+            <Row card={c} picked={picked.has(c.key)} onPick={() => togglePick(c.key)} open={c.key === open} busy={busy} onOpen={() => setOpenKey(c.key)} onSort={sort} />
+            {!wide && c.key === open && <div style={{ ...box, borderTop: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0, marginTop: -10, marginBottom: 10 }}>{detail(c)}</div>}
+          </div>
+        ));
+        if (!wide) return rows;
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(420px, 5fr) minmax(520px, 6fr)', gap: 20, alignItems: 'start' }}>
+            <div>{rows}</div>
+            <div style={{ position: 'sticky', top: 12, maxHeight: 'calc(100vh - 24px)', overflowY: 'auto' }}>
+              {openCard ? <div style={box}>{detail(openCard)}</div> : null}
+            </div>
+          </div>
+        );
+      })()}
 
       {(toast || selected.length > 0) && (
         <div style={{ position: 'sticky', bottom: 12, zIndex: 5, display: 'grid', gap: 8 }}>
@@ -170,7 +197,36 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   );
 }
 
-function Card({ card, picked, onPick, open, busy, categories, picks, maybe, onOpen, onSort, onName, onSplit, onAddCategory, onSkip }) {
+function Row({ card, picked, onPick, open, busy, onOpen, onSort }) {
+  const first = card.items[0];
+  const named = first.named;
+  const isBank = card.kind === 'bank';
+  const title = named ? first.who : card.items.length > 1 ? `E-transfers tagged ${first.tag}, no name` : /e-?\s?(tfr|transfer)/i.test(first.bankDesc) ? 'E-transfer, name not known' : first.bankDesc || 'Bank transfer';
+  const dates = card.items.length === 1 ? day(first.date) : `${card.items.length} payments, ${day(card.items[card.items.length - 1].date)} to ${day(first.date)}`;
+  const tags = [...new Set(card.items.map((i) => i.tag).filter(Boolean))];
+  return (
+    <div style={{ ...box, marginBottom: 10, borderLeft: `4px solid ${isBank ? '#e5636b' : '#d9a441'}`, outline: open ? '2px solid var(--charcoal)' : 'none' }}>
+      <div onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(); }}
+        style={{ display: 'flex', gap: 14, padding: '16px 18px', cursor: open ? 'default' : 'pointer', alignItems: 'center', flexWrap: 'wrap' }}>
+        <input type="checkbox" aria-label={`Select ${title}`} checked={picked} onChange={onPick} onClick={(e) => e.stopPropagation()} style={{ width: 22, height: 22, flex: '0 0 auto', margin: 0, cursor: 'pointer' }} />
+        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+          <div style={{ fontWeight: 800, fontSize: 18, overflowWrap: 'anywhere' }}>{title}</div>
+          <div style={{ ...muted, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span>{dates}</span>
+            {tags.map((t) => <span key={t} style={pill('#6ea8fe')}>{TAG_WORDS[t]}</span>)}
+            {!isBank && <span style={pill('#d9a441')}>Counted as {card.current || (first.current ? 'mixed' : 'nothing')}</span>}
+          </div>
+        </div>
+        <div style={{ fontSize: 22, fontWeight: 800 }}>{money(card.total)}</div>
+        {!open && card.suggest && (
+          <button style={{ ...go, padding: '9px 14px', fontSize: 14 }} disabled={busy} onClick={(e) => { e.stopPropagation(); onSort(card.items, card.suggest.category, { remember: !isBank && named, who: named ? first.who : '' }); }}>✓ {card.suggest.category}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Detail({ card, busy, categories, picks, maybe, onSort, onName, onSplit, onAddCategory, onSkip }) {
   const [off, setOff] = useState(() => new Set());
   const [name, setName] = useState('');
   const [remember, setRemember] = useState(true);
@@ -180,7 +236,6 @@ function Card({ card, picked, onPick, open, busy, categories, picks, maybe, onOp
   const named = first.named;
   const title = named ? first.who : card.items.length > 1 ? `E-transfers tagged ${first.tag}, no name` : /e-?\s?(tfr|transfer)/i.test(first.bankDesc) ? 'E-transfer, name not known' : first.bankDesc || 'Bank transfer';
   const dates = card.items.length === 1 ? day(first.date) : `${card.items.length} payments, ${day(card.items[card.items.length - 1].date)} to ${day(first.date)}`;
-  const tags = [...new Set(card.items.map((i) => i.tag).filter(Boolean))];
   const isBank = card.kind === 'bank';
   const supplier = /^\s*supplier payment/i.test(card.suggest?.category || '');
   const pick = (category) => onSort(chosen, category, { remember: !isBank && named && remember, who: named ? first.who : '' });
@@ -189,29 +244,17 @@ function Card({ card, picked, onPick, open, busy, categories, picks, maybe, onOp
   const left = parts ? Math.round((total - parts.reduce((t, p) => t + (Number(p.amount) || 0), 0)) * 100) / 100 : 0;
 
   return (
-    <div style={{ ...box, marginBottom: 10, borderLeft: `4px solid ${isBank ? '#e5636b' : '#d9a441'}` }}>
-      <div onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(); }}
-        style={{ display: 'flex', gap: 12, padding: '14px 16px', cursor: open ? 'default' : 'pointer', alignItems: 'center', flexWrap: 'wrap' }}>
-        <input type="checkbox" aria-label={`Select ${title}`} checked={picked} onChange={onPick} onClick={(e) => e.stopPropagation()} style={{ width: 20, height: 20, flex: '0 0 auto', margin: 0, cursor: 'pointer' }} />
-        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-          <div style={{ fontWeight: 800, fontSize: 16, overflowWrap: 'anywhere' }}>{title}</div>
-          <div style={{ ...muted, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span>{dates}</span>
-            {tags.map((t) => <span key={t} style={pill('#6ea8fe')}>{TAG_WORDS[t]}</span>)}
-            {!isBank && <span style={pill('#d9a441')}>Counted as {card.current || (first.current ? 'mixed' : 'nothing')}</span>}
+    <div style={{ padding: '16px 18px 20px' }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'baseline', flexWrap: 'wrap', marginBottom: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: 22, overflowWrap: 'anywhere' }}>{title}</div>
+              <div style={muted}>{dates}</div>
+            </div>
+            <div style={{ fontSize: 26, fontWeight: 800 }}>{money(card.total)}</div>
           </div>
-        </div>
-        <div style={{ fontSize: 20, fontWeight: 800 }}>{money(card.total)}</div>
-        {!open && card.suggest && (
-          <button style={{ ...go, padding: '8px 12px', fontSize: 13 }} disabled={busy} onClick={(e) => { e.stopPropagation(); pick(card.suggest.category); }}>✓ {card.suggest.category}</button>
-        )}
-      </div>
-
-      {open && (
-        <div style={{ borderTop: '1px solid var(--line)', padding: '12px 16px 16px' }}>
-          <div style={{ marginBottom: 12, maxHeight: 230, overflowY: 'auto' }}>
+          <div style={{ marginBottom: 12, maxHeight: 340, overflowY: 'auto' }}>
             {card.items.map((i) => (
-              <div key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '4px 0', fontSize: 13, color: 'var(--charcoal)' }}>
+              <div key={i.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '5px 0', fontSize: 15, color: 'var(--charcoal)' }}>
                 {card.items.length > 1 && <input type="checkbox" aria-label={`Include ${money(i.amount)} on ${day(i.date)}`} style={{ width: 17, height: 17, flex: '0 0 auto', margin: 0 }} checked={!off.has(i.key)} onChange={() => setOff((s) => { const n = new Set(s); if (n.has(i.key)) n.delete(i.key); else n.add(i.key); return n; })} />}
                 <span style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}>{day(i.date)}</span>
                 <span style={{ ...muted, flex: '1 1 0', minWidth: 0, overflowWrap: 'anywhere' }}>{[i.bankDesc, i.memo, i.note.replace(/^Recipient from Interac.*$/, '')].filter(Boolean).join(' · ') || 'The bank sent nothing more'}</span>
@@ -272,7 +315,5 @@ function Card({ card, picked, onPick, open, busy, categories, picks, maybe, onOp
             </div>
           )}
         </div>
-      )}
-    </div>
   );
 }

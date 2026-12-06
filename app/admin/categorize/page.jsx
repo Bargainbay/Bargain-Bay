@@ -22,8 +22,8 @@ export default async function CategorizePage({ searchParams }) {
   const all = sp.view === 'all';
   return (
     <DashboardShell active="financial">
-      {/* The to-do list is one column, centred; the all-transactions table takes the full width. */}
-      <div style={all ? undefined : { maxWidth: 860, margin: '0 auto' }}>
+      {/* The to-do list is a list beside the open card; the all-transactions table takes the full width. */}
+      <div style={all ? undefined : { maxWidth: 1900, margin: '0 auto' }}>
       <div style={{ display: 'flex', gap: 14, alignItems: 'baseline', flexWrap: 'wrap', margin: '0 0 14px' }}>
         <h1 style={{ margin: 0, marginRight: 8 }}>Sort money</h1>
         <a href="/admin/categorize" className={`dash-filter${all ? '' : ' active'}`}>To sort</a>
