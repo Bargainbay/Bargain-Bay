@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { scorecard, cashForecast, unitFlow, agingPlan, waitingLeads, unexplainedFailures, pulseSummary, decisions, currentTest, eliteConfig, saveEliteConfig, setScore, logDecision, closeDecision, recordCause, startTest, finishTest } from '../../../../lib/elite';
+import { rehearse, rehearsalReport, setRehearsalCap, peekTool } from '../../../../lib/manager-rehearse';
 import { audit } from '../../../../lib/audit';
 import { realtimeStatus, setupRealtime, setRealtimeOn, realtimeCheck, tuneRealtime } from '../../../../lib/realtime';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 async function admin() { const s = await getSession(); return s && isAdmin(s) ? s : null; }
 const denied = () => NextResponse.json({ error: 'Not authorized' }, { status: 403 });
@@ -38,6 +39,10 @@ export async function POST(req) {
     realtime_setup: () => setupRealtime(),
     realtime_tune: () => tuneRealtime(),
     realtime_check: () => realtimeCheck(),
+    rehearsal_cap: () => setRehearsalCap(b.usd),
+    rehearse: () => rehearse(b.scenario),
+    peek: () => peekTool(b.tool, b.input || {}),
+    rehearsals: () => rehearsalReport({ id: b.id, limit: b.limit }),
     realtime_on: () => setRealtimeOn(b.on === true)
   };
   if (!actions[b.action]) return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
