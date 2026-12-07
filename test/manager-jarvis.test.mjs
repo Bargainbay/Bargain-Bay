@@ -7,7 +7,10 @@ import { claimText, answerText, textIfCallMissed } from '../lib/manager-text.js'
 import { assignTask, openTasks, staffDoneReply } from '../lib/manager-chase.js';
 import { addPosts, listPosts, decidePost, marketingReport } from '../lib/manager-marketing.js';
 
-const OWNER = '+16476433035';
+// Fictional number: the real ones live in the environment (MANAGER_CALLERS), never in this public repository.
+process.env.MANAGER_CALLERS = 'Owner:4165550100,Ravi:4165550101';
+process.env.MANAGER_CALL_TO = '4165550100';
+const OWNER = '+14165550100';
 const newCall = async (trigger = 'inbound') => (await query(
   `INSERT INTO manager_calls (to_number, trigger, status, caller) VALUES ($1,$2,'answered','Owner') RETURNING id`, [OWNER, trigger])).rows[0].id;
 
