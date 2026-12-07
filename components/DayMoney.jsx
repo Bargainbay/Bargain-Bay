@@ -88,6 +88,7 @@ export default function DayMoney() {
   const when = (d) => (d === data.today ? ' · today, so far' : d === shift(data.today, -1) ? ' · yesterday' : '');
   const title = data.shown === '14' ? 'Last 14 days' : monthName(`${data.shown}-01`);
 
+  const later = (r) => data.netLater && r.day === data.today;
   return (
     <div className="panel" style={{ marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
@@ -137,8 +138,8 @@ export default function DayMoney() {
                     </button>
                     <div style={{ fontSize: 12, color: 'var(--muted)', paddingLeft: 16 }}>{r.sales} sale{r.sales === 1 ? '' : 's'}{when(r.day)}</div>
                   </td>
-                  <td style={{ ...right, fontWeight: 700, color: netColour(r.net) }}>{$(r.net)}</td>
-                  <td style={{ ...right, fontWeight: 700, color: netColour(r.actualNet) }}>{known(r.actualNet)}</td>
+                  <td style={{ ...right, fontWeight: 700, color: later(r) ? 'var(--muted)' : netColour(r.net) }}>{later(r) ? 'after 7 pm' : $(r.net)}</td>
+                  <td style={{ ...right, fontWeight: 700, color: later(r) ? 'var(--muted)' : netColour(r.actualNet) }}>{later(r) ? 'after 7 pm' : known(r.actualNet)}</td>
                   <td style={{ ...right, fontWeight: 700 }}>{$(r.restock)}{r.missingCost > 0 && <div><span className="pill warn" title="A unit sold this day has no cost on file, so this is too low and the profit leaves it out.">cost missing</span></div>}</td>
                   <td style={right}>{$(r.revenue)}<div style={small}>{$(r.revenueWithTax)} with tax</div></td>
                   <td style={right}>{$(r.grossProfit)}</td>

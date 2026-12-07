@@ -57,7 +57,7 @@ test('each day agrees with the daily P&L, a drop-off unit is set aside tax inclu
     equal(a.rows[0].actualNet, null, 'before the bank is on record there is no actual figure');
     equal(a.totals.actualNet, null);
     equal((await dayMoney({ from: today, to: today })).totals.actualNet, 197);
-    equal((await withNet(await repProfit({ name: 'Owner' }, { all: true }))).company.today.actualNet, 197);
+    equal((await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 23 })).company.today.actualNet, 197);
     // Rent is by the day here too, and the figure is the Financial page's own.
     await client.query(`INSERT INTO expenses (incurred_on,category,vendor,amount,source,ext_id) VALUES ($1,'Rent / storage','Landlord',3100,'plaid','plaid:r')`, [`${today.slice(0, 7)}-01`]);
     for (const [period, from] of [['today', today], ['month', `${today.slice(0, 7)}-01`]]) {
@@ -67,9 +67,15 @@ test('each day agrees with the daily P&L, a drop-off unit is set aside tax inclu
     }
     equal(orders.length, 1); equal(orders[0].lines.length, 2); equal(orders[0].gp, 350);
     equal((await ordersOnDay('nonsense')).length, 0);
-    const p = await withNet(await repProfit({ name: 'Owner' }, { all: true }));
+    const p = await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 23 });
     equal(p.company.today.net, 340); equal(p.company.today.restock, 163);
     assert(p.company.week.net <= 340 && p.company.month.restock === 163, 'week and month are carried too');
+    // During the day, today's loss-looking figure is held back; the month still shows.
+    const noon = await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 12 });
+    equal(noon.company.today.net, null); equal(noon.company.today.actualNet, null); equal(noon.company.today.netLater, true);
+    equal(noon.company.today.restock, 163, 'restock money shows all day');
+    assert(noon.company.month.net != null, 'the month is not held back');
+    equal((await dayMoney({ hour: 12 })).netLater, true); equal((await dayMoney({ hour: 19 })).netLater, false);
     const rep = await withNet(await repProfit({ name: 'Owner' }));
     equal(rep.company, null, 'a sales login gets no company figures');
   } finally { done(); }
