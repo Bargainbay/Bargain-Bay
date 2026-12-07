@@ -26,11 +26,11 @@ export default function ApplyPayments() {
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <select value={supplier} onChange={(e) => setSupplier(e.target.value)} aria-label="Supplier">
+        <select value={supplier} onChange={(e) => setSupplier(e.target.value)} aria-label="Supplier" style={{ width: 'auto' }}>
           <option value="">Every supplier</option>
           {names.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
-        <label><input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} /> Show fully applied too</label>
+        <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', margin: 0, whiteSpace: 'nowrap' }}><input type="checkbox" style={{ width: 18, height: 18, margin: 0, flex: '0 0 auto' }} checked={done} onChange={(e) => setDone(e.target.checked)} /> Show fully applied too</label>
         <span>{shown.length} payments · {sum('amount')} · <b>{sum('left')} not applied</b></span>
       </div>
       {shown.map((p) => (

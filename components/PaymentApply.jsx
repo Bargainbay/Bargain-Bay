@@ -67,7 +67,7 @@ export default function PaymentApply({ expenseId, onDone }) {
         <>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice, model or supplier" style={{ flex: '1 1 220px' }} />
-            {hasSame && <label><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show every supplier</label>}
+            {hasSame && <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', margin: 0, whiteSpace: 'nowrap' }}><input type="checkbox" style={{ width: 18, height: 18, margin: 0, flex: '0 0 auto' }} checked={all} onChange={(e) => setAll(e.target.checked)} /> Show every supplier</label>}
           </div>
           <div style={{ maxHeight: 340, overflowY: 'auto', border: '1px solid var(--line)', borderRadius: 10 }}>
             {!shown.length && <p className="hint" style={{ padding: 10 }}>Nothing left to pay matches.</p>}
