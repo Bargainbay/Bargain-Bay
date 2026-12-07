@@ -5,10 +5,11 @@ import { hasDb } from '../../../lib/db';
 import { listInvoices, listInvoiceAuthors, listLeadSenders, INVOICE_FILTERS } from '../../../lib/invoices';
 import { pendingCollectionsForInvoices } from '../../../lib/door-money';
 import { contactsForAutofill } from '../../../lib/customers';
-import { getAll } from '../../../lib/inventory';
+import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
-import PortalNav from '../../../components/PortalNav';
+import AdminNav from '../../../components/AdminNav';
 import InvoiceForm from '../../../components/InvoiceForm';
+import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
 import MarkPaidControl from '../../../components/MarkPaidControl';
 import ConfirmCollection from '../../../components/ConfirmCollection';
 import InvoiceActions from '../../../components/InvoiceActions';
@@ -88,16 +89,23 @@ export default async function InvoicesPage({ searchParams }) {
   // pickable, or the rep types it and the sale never reaches stock.
   let inventory = [];
   try {
-    inventory = await stockForInvoicing({ catalog: await getAll().catch(() => []) });
+    inventory = await stockForInvoicing({ catalog: await sellingCatalog() });
   } catch { inventory = []; }
 
   // Names already used as "sent by", offered as suggestions so one referrer
   // doesn't become three spellings in the report.
   const senders = await listLeadSenders().catch(() => []);
 
+  // A rep on the flat commission plan says on each sale whether the lead is theirs.
+  let myLead = '';
+  try {
+    const key = await flatKeyFor(session);
+    if (key) myLead = (await flatReps())[key].name;
+  } catch { myLead = ''; }
+
   return (
     <div>
-      <PortalNav active="invoices" session={session} />
+      <AdminNav active="invoices" salesOnly={!isAdmin(session)} />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 16px' }}>Invoices</h1>
 
       {!hasDb() && (
@@ -112,7 +120,7 @@ export default async function InvoicesPage({ searchParams }) {
           straight away</b>, dated to the invoice — take a deposit now and collect the balance on delivery.
           Mark it paid here when the rest of the money lands.
         </p>
-        <InvoiceForm inventory={inventory} customers={customers} senders={senders} hideCost={!isAdmin(session)} repCost={canSeeCost(session)} />
+        <InvoiceForm inventory={inventory} customers={customers} senders={senders} hideCost={!isAdmin(session)} repCost={canSeeCost(session)} myLead={myLead} />
       </div>
 
       <div className="panel">

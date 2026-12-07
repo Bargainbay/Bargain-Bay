@@ -6,7 +6,10 @@ import { verifyLinkToken } from '../../../../lib/links';
 import { brandFor } from '../../../../lib/brands';
 import { jobsForInvoice, takeJobFor } from '../../../../lib/client-portal';
 import { linkToken } from '../../../../lib/links';
-import { warrantyLabel, PICKUP_ADDRESS, RETURN_POLICY_SUMMARY, DEPOSIT_NOTE, ETRANSFER_EMAIL, isQuickSaleEmail } from '../../../../lib/constants';
+import { warrantyLabel, PICKUP_ADDRESS, returnTermsFor, ETRANSFER_EMAIL, isQuickSaleEmail } from '../../../../lib/constants';
+import { withModels } from '../../../../lib/line-models';
+import { DELIVERY_SCOPE } from '../../../../lib/delivery-scope';
+import { modelNote } from '../../../../lib/stock-match';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -177,8 +180,11 @@ function render(invoice, B) {
       if (it.sku) desc += ` (${it.sku})`;
       doc.font('Helvetica').fontSize(10).fillColor(refunded ? grey : ink)
         .text(desc + (refunded ? '  [REFUNDED]' : ''), L, rowY, { width: amtX - L - 10, strike: refunded });
+      const model = modelNote(it.description, it.model);
+      if (model) doc.fontSize(9).fillColor(grey).text(`Model: ${model}`, L, doc.y, { width: amtX - L - 10 });
       const w = warrantyLabel(it.warranty_months);
       if (w && !refunded) doc.fontSize(9).fillColor('#0f6e56').text(w, L, doc.y, { width: amtX - L - 10 });
+      if (it.final_sale && !refunded) doc.font('Helvetica-Bold').fontSize(9).fillColor('#b3261e').text('FINAL SALE - no returns, refunds or exchanges', L, doc.y, { width: amtX - L - 10 });
       if (it.kind === 'trade_in') doc.fontSize(9).fillColor(grey).text('Trade-in - we collect this unit from you.', L, doc.y, { width: amtX - L - 10 });
       const endY = doc.y;
       doc.font('Helvetica').fontSize(10).fillColor(refunded ? grey : ink).text(cad(it.amount), amtX, rowY, { width: 90, align: 'right', strike: refunded });
@@ -205,8 +211,17 @@ function render(invoice, B) {
       doc.moveDown(0.5).font('Helvetica').fontSize(10).fillColor(ink)
         .text(`Paid${invoice.paid_at ? ` on ${fmtDate(invoice.paid_at)}` : ''}${invoice.payment_method ? ` - ${invoice.payment_method}` : ''}. Thank you!`, L, doc.y, { width: W });
     }
+    if (delivery && status !== 'void' && status !== 'refunded') {
+      ensure(110);
+      doc.moveDown(0.6).font('Helvetica-Bold').fontSize(10).fillColor(ink).text(DELIVERY_SCOPE.title, L, doc.y, { width: W });
+      doc.font('Helvetica').fontSize(9).text(DELIVERY_SCOPE.included, L, doc.y, { width: W });
+      doc.font('Helvetica-Bold').text(DELIVERY_SCOPE.extrasIntro, L, doc.y + 3, { width: W });
+      doc.font('Helvetica');
+      for (const x of DELIVERY_SCOPE.extras) doc.text('- ' + x, L + 8, doc.y, { width: W - 8 });
+      doc.text(DELIVERY_SCOPE.book, L, doc.y + 3, { width: W });
+    }
     ensure(30);
-    doc.moveDown(0.6).font('Helvetica-Bold').fontSize(9).fillColor(ink).text(DEPOSIT_NOTE, L, doc.y, { width: W });
+    doc.moveDown(0.6).font('Helvetica-Bold').fontSize(9).fillColor(ink).text(returnTermsFor(invoice.created_at).note, L, doc.y, { width: W });
     if (open || partial) {
       ensure(70);
       doc.moveDown(0.6).font('Helvetica-Bold').fontSize(10).fillColor(ink).text('Pay by Interac e-Transfer', L, doc.y, { width: W });
@@ -224,7 +239,7 @@ function render(invoice, B) {
     ensure(150);
     doc.moveDown(1).font('Helvetica-Bold').fontSize(10).fillColor(ink).text('Returns & warranty', L, doc.y);
     doc.moveDown(0.3).font('Helvetica').fontSize(8.5).fillColor(grey);
-    for (const p of RETURN_POLICY_SUMMARY) {
+    for (const p of returnTermsFor(invoice.created_at).summary) {
       ensure(30);
       doc.text('- ' + p, L, doc.y, { width: W }).moveDown(0.25);
     }
@@ -266,7 +281,7 @@ export async function GET(req, { params }) {
     });
     pdf = await renderRs(invoice, B, rows);
   } else {
-    pdf = await render(invoice, B);
+    pdf = await render({ ...invoice, items: await withModels(invoice.items) }, B);
   }
   return new Response(pdf, {
     headers: {

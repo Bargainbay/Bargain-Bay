@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadGoogleMaps, mapsKey } from '../lib/maps';
+import { importMaps, mapsKey } from '../lib/maps';
 import { formatPhone } from '../lib/constants';
 
 // Where the vans are, now.
@@ -31,6 +31,9 @@ export default function LiveMap() {
   const box = useRef(null);
   const map = useRef(null);
   const markers = useRef(new Map());
+  // The map usually finishes loading after the first positions have arrived; this redraws them then.
+  const [ready, setReady] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -51,8 +54,10 @@ export default function LiveMap() {
   // part that actually answers "where is Ruban" — the map only makes it quicker.
   useEffect(() => {
     let dead = false;
-    loadGoogleMaps().then((g) => {
-      if (dead || !g || !box.current || map.current) return;
+    // Map lives in 'maps', Marker in 'marker', LatLngBounds and SymbolPath in 'core'.
+    importMaps(['core', 'maps', 'marker']).then((g) => {
+      if (dead || !box.current || map.current) return;
+      if (!g) { if (mapsKey()) setMapFailed(true); return; }
       map.current = new g.Map(box.current, {
         center: { lat: 43.8354, lng: -79.0849 },  // the warehouse, until a van reports in
         zoom: 10,
@@ -60,6 +65,10 @@ export default function LiveMap() {
         streetViewControl: false,
         fullscreenControl: false
       });
+      setReady(true);
+    }).catch((e) => {
+      console.error('live map failed to load:', e?.message || e);
+      if (!dead) setMapFailed(true);
     });
     return () => { dead = true; };
   }, []);
@@ -112,7 +121,7 @@ export default function LiveMap() {
       if (!alive.has(key)) { m.setMap(null); markers.current.delete(key); }
     }
     if (any && !map.current.__framed) { map.current.fitBounds(bounds, 60); map.current.__framed = true; }
-  }, [data]);
+  }, [data, ready]);
 
   useEffect(() => {
     const g = typeof window !== 'undefined' ? window.google?.maps : null;
@@ -137,6 +146,7 @@ export default function LiveMap() {
       </div>
 
       {err && <div className="error-box">{err}</div>}
+      {mapFailed && <div className="error-box">The map could not be loaded. The list still works; reload to try the map again.</div>}
 
       {/* A tracker that has stopped being read looks exactly like a van that has
           been parked since Friday, which is the whole reason this line exists —

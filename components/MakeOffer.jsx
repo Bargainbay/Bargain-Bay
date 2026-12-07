@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { money } from '../lib/constants';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
+import { gaEnquiry } from '../lib/gtag';
 
 // "Make an offer" on the product page. Anyone can; the server checks the price against a floor nobody sees and says only
 // "too low". A guest's offer waits for them to confirm their email before it reaches us. Signed-in resellers go through
@@ -22,6 +23,7 @@ export default function MakeOffer({ sku, price }) {
         body: JSON.stringify({ ...f, amount: Number(f.amount), sku, [HONEYPOT_FIELD]: hp }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Could not send your offer.');
+      gaEnquiry('price_offer');
       setDone(d.check === 'email' ? 'We sent you an email. Open it and confirm your address, then we will look at your offer.' : 'Offer sent. We will answer by email, usually within a business day.');
     } catch (err) { setMsg(err.message); } finally { setBusy(false); }
   }

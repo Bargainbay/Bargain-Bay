@@ -1,6 +1,8 @@
+import DeliveryScope from '../../../components/DeliveryScope';
 import { DELIVERY_ZONES, PER_KM_BEYOND } from '../../../lib/delivery-zones';
 
-export const metadata = { title: 'Shipping & Delivery Policy — Bargain Bay' };
+export const metadata = {
+  alternates: { canonical: '/policies/shipping' }, title: 'Shipping & Delivery Policy' };
 
 export default function ShippingPage() {
   return (
@@ -38,8 +40,8 @@ export default function ShippingPage() {
       </table>
       <ul>
         <li><b>Free local delivery on orders over $5,000</b> (goods, after any discount, before tax) to addresses within 150 km of Pickering. Beyond 150 km the per-km charge still applies.</li>
-        <li>Delivery is to your door/ground floor. We are not responsible for installation, hookup (water/gas/electrical), or removal of old units unless arranged in advance.</li>
       </ul>
+      <DeliveryScope />
 
       <h2>Freight &amp; out-of-area (150 km+)</h2>
       <p>
@@ -51,7 +53,7 @@ export default function ShippingPage() {
 
       <h2>Processing &amp; scheduling</h2>
       <p>
-        Because each unit is one-of-a-kind and inspected before it ships, orders are typically prepared within{' '}
+        Because each unit is inspected before it ships, orders are typically prepared within{' '}
         <b>1–3 business days</b>. We&apos;ll email you to schedule delivery or pickup. Delivery windows are
         estimates and can be affected by weather, access, and carrier schedules.
       </p>
@@ -67,7 +69,7 @@ export default function ShippingPage() {
       <h2>Inspect on arrival</h2>
       <p>
         Please inspect your appliance at pickup or on delivery and <b>report any shipping damage or missing
-        parts within 48 hours</b>, with photos (see our <a href="/policies/returns" style={{ textDecoration: 'underline' }}>Returns &amp;
+        parts within 24 hours</b>, with photos (see our <a href="/policies/returns" style={{ textDecoration: 'underline' }}>Returns &amp;
         Refund Policy</a>). Title and risk of loss pass to you on pickup or on delivery to your address.
       </p>
 

@@ -19,7 +19,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const STATUSES = ['Tested Working', 'Tested Working - Needs Cleaning', 'Tested Working - Needs QA', 'Untested',
-  'Tested Not Working - Needs Parts', 'Tested Not Working - Needs Diagnosis', 'Salvage For Parts Only'];
+  'Tested Not Working - Needs Parts', 'Tested Not Working - Needs Diagnosis', 'Salvage For Parts Only', 'Returned to Vendor'];
 const yn = (v) => (v === true || /^y/i.test(String(v)) ? 'Y' : v === false || /^n/i.test(String(v)) ? 'N' : null);
 
 export async function POST(req) {

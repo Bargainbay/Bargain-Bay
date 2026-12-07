@@ -1,25 +1,30 @@
 import './globals.css';
+import './christmas.css';
 import SiteChrome from '../components/SiteChrome';
 import EnvBanner from '../components/EnvBanner';
 import MetaPixel from '../components/MetaPixel';
+import GoogleTag from '../components/GoogleTag';
+import VisitorTools from '../components/VisitorTools';
 import AttributionTracker from '../components/AttributionTracker';
 import PromoBar from '../components/PromoBar';
-import { SALES_EMAIL, PICKUP_ADDRESS } from '../lib/constants';
+import ChristmasSeason from '../components/ChristmasSeason';
+import CategoryLinks from '../components/CategoryLinks';
+import { SALES_EMAIL, SALES_PHONE_TEL, PICKUP_ADDRESS, WARRANTY_SUMMARY } from '../lib/constants';
 import { SITE_URL, jsonLd } from '../lib/site';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: 'Bargain Bay — Discount Appliances Pickering & Scarborough | Tested & Working',
-    template: '%s | Bargain Bay — Discount Appliances Pickering & Scarborough'
+    template: '%s | Bargain Bay'
   },
   description:
-    'Name-brand appliances at liquidation prices — every unit tested & working with a one-year warranty. Pickup, delivery & freight serving Pickering, Durham Region, Scarborough and the GTA.',
+    `Name-brand appliances at liquidation prices — every unit tested & working with a ${WARRANTY_SUMMARY}. Pickup, delivery & freight serving Pickering, Durham Region, Scarborough and the GTA.`,
   icons: { icon: '/bargain-bay-favicon.png' },
   openGraph: {
     siteName: 'Bargain Bay',
     type: 'website',
-    images: ['/bargain-bay-hero-wide.jpg']
+    images: ['/bargain-bay-hero-wide.jpg?v=dark']
   }
 };
 
@@ -29,9 +34,10 @@ const storeSchema = {
   '@type': 'Store',
   name: 'Bargain Bay',
   description:
-    'Liquidation arm of RS Solutions. Overstock, open-box and lightly-used name-brand appliances — every unit tested & working and backed by a one-year warranty.',
+    `Liquidation arm of RS Solutions. Overstock, open-box and lightly-used name-brand appliances — every unit tested & working and backed by a ${WARRANTY_SUMMARY}.`,
   url: SITE_URL,
   email: SALES_EMAIL,
+  telephone: SALES_PHONE_TEL,
   image: `${SITE_URL}/bargain-bay-logo-transparent.png`,
   logo: `${SITE_URL}/bargain-bay-logo-transparent.png`,
   address: {
@@ -67,13 +73,15 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <MetaPixel />
+        <GoogleTag />
+        <VisitorTools />
         <AttributionTracker />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(storeSchema) }}
         />
         <EnvBanner />
-        <SiteChrome promo={<PromoBar />}>{children}</SiteChrome>
+        <SiteChrome promo={<PromoBar />} categories={<CategoryLinks />} season={<ChristmasSeason />}>{children}</SiteChrome>
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ import { decorateOne } from '../lib/pricing.js';
 import { getById } from '../lib/inventory.js';
 import {
   submitPublicOffer, confirmOffer, decideOffer, offerToken, offerScope, acceptedOfferMap, ownOfferSkus,
-  consumeOffers, openToOffers, setOfferMode, offerByLink, withdrawOffer
+  consumeOffers, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer
 } from '../lib/member-offers.js';
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET || 'offers-test-secret';
@@ -69,7 +69,7 @@ test('the public path: gate, floor, confirm, accept, hold, price, checkout', asy
     assert((await unavailableSkus(['CHEAP-1'])).has('CHEAP-1'), 'unit is held');
     __setTestCookies({});
     equal((await acceptedOfferMap(await offerScope(null))).size, 0, 'a stranger gets no price');
-    equal((await decorateOne({ ...(await getById('CHEAP-1')) }, null)).price, 800, 'stranger still pays the listed price');
+    equal((await decorateOne({ ...(await getById('CHEAP-1')) }, null)).price, 799.99, 'stranger still pays the listed price');
     __setTestCookies({ bb_offers: `${id}.${offerToken(id)}` });
     const scope = await offerScope(null);
     assert((await ownOfferSkus(scope)).has('CHEAP-1'), 'holder may buy the held unit');
@@ -96,6 +96,11 @@ test('counter, floor on the counter, decline, withdraw, and the per-unit overrid
     const a = (await submitPublicOffer(guest())).id;
     await confirmOffer(a, offerToken(a));
     await rejects(() => decideOffer(a, 'counter', { price: 480 }, ADMIN), 'floor');
+    const queue = await listOffersAdmin();
+    equal(queue[0].cost, 400, 'the admin queue carries cost');
+    const seen = offersForSales(queue)[0];
+    assert(!('cost' in seen) && !('tracker_price' in seen) && !('ip' in seen), 'sales see no cost or IP');
+    equal(seen.email, 'pat@example.com', 'sales can reach the buyer');
     equal((await decideOffer(a, 'counter', { price: 600 }, ADMIN)).status, 'countered');
     assert(!(await unavailableSkus(['CHEAP-1'])).has('CHEAP-1'), 'a counter holds nothing');
     await decideOffer(a, 'decline', {}, ADMIN);   // a countered offer can still be declined

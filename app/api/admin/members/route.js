@@ -3,6 +3,7 @@ import { getSession, isAdmin } from '../../../../lib/auth';
 import { hasDb, query } from '../../../../lib/db';
 import { listMembers, setMembership, pendingMemberCount, listUnappliedAccounts, addAsReseller } from '../../../../lib/members';
 import { sendMemberApproved } from '../../../../lib/email';
+import { ensureMemberPartner } from '../../../../lib/referral-partners';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,7 @@ export async function POST(req) {
       if (!u) return NextResponse.json({ error: 'That account cannot be added (already a reseller, or a driver account).' }, { status: 409 });
       await audit(session, { action: 'member.add', entity: 'user', entityId: u.id, summary: `Made ${u.email} a reseller (${u.business_name}) without an application` });
       // Awaited: the instance is frozen once the response is out. A mail problem never undoes the approval.
-      try { await sendMemberApproved({ to: u.email, name: u.name, businessName: u.business_name }); }
+      try { await sendMemberApproved({ to: u.email, name: u.name, businessName: u.business_name, referral: await ensureMemberPartner(u.id) }); }
       catch (e) { console.error('member add email failed', e.message); }
       return NextResponse.json({ ok: true, account: u });
     } catch (e) { return NextResponse.json({ error: e.message }, { status: /required/.test(e.message) ? 400 : 500 }); }
@@ -51,7 +52,7 @@ export async function POST(req) {
       try {
         const { rows } = await query('SELECT email, name, business_name FROM users WHERE id = $1', [userId]);
         const u = rows[0];
-        if (u?.email) sendMemberApproved({ to: u.email, name: u.name, businessName: u.business_name }).catch(() => {});
+        if (u?.email) await sendMemberApproved({ to: u.email, name: u.name, businessName: u.business_name, referral: await ensureMemberPartner(userId) });
       } catch (e) { console.error('member approval email failed', e.message); }
     }
     return NextResponse.json({ ok: true });

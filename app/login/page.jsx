@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import LoginForm from './LoginForm';
 import { oauthProviders } from '../../lib/oauth';
 
-export const metadata = { title: 'Login — Bargain Bay' };
+export const metadata = { title: 'Login' };
 export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {

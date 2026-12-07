@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import AgreementScroll from '../../components/AgreementScroll';
+import { gaEnquiry } from '../../lib/gtag';
 import { MEMBER_TERMS, MEMBER_TERMS_VERSION } from '../../lib/member-terms';
 
 // Ask for reseller access: the business, then the agreement. The Accept button stays dead until the agreement has been
@@ -24,6 +25,7 @@ export default function MemberRequest() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setErr(d.error || 'Could not submit your request.'); return; }
       setSent(true);
+      gaEnquiry('reseller_application');
     } catch { setErr('Network error — please try again.'); } finally { setBusy(false); }
   }
 

@@ -10,7 +10,7 @@ import UnsubscribeForm from './UnsubscribeForm';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Unsubscribe — Bargain Bay',
+  title: 'Unsubscribe',
   // An unsubscribe page has no business in a search index.
   robots: { index: false, follow: false }
 };

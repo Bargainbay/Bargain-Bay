@@ -1,6 +1,6 @@
 // Unit costs and the service list for the live profit panel. The ONLY sales route that
-// returns a cost, so it is gated on canSeeCost (admin or the business-development rep)
-// and nothing else — a plain sales associate, a customer and a visitor are refused.
+// returns a cost, so it is gated on canSeeCost (any sales login or an admin) and nothing
+// else — a customer and a visitor are refused.
 import { NextResponse } from 'next/server';
 import { getSession, canSeeCost } from '../../../../lib/auth';
 import { costsForSkus, listServices } from '../../../../lib/sales-services';

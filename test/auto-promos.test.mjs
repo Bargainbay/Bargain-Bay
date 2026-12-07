@@ -181,8 +181,8 @@ test('Black Friday Week shows its hero from Nov 17 without a coupon, and the tea
   assert(!bfRunning(tease, day('2026-11-17')), 'a bar saying "starts November 23" would contradict a live hero');
   const snap = { active: [{ ...bf, coupon: null }], giveaway: false };
   const hero = bfHero(snap);
-  assert(hero && /Black Friday/.test(hero.kicker) && hero.code === null, 'hero, with no code advertised');
-  assert(/Black Friday Week is on/.test(bfBanner(snap).text));
+  assert(hero && /Cyber Monday/.test(hero.kicker) && hero.code === null, 'hero, with no code advertised');
+  assert(/Cyber Monday is on/.test(bfBanner(snap).text));
   // Once the code is live it appears on the hero by itself.
   const withCode = bfHero({ active: [{ ...bf, coupon: { code: 'BLACKFRIDAY', kind: 'percent', value: 10, minSubtotal: 0, endsAt: '2026-11-30' } }], giveaway: false });
   assert(withCode.code && withCode.code.code === 'BLACKFRIDAY');

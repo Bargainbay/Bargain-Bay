@@ -18,7 +18,7 @@ export default function ApprovalRequests() {
   useEffect(() => { load(); }, []);
 
   async function act(id, action) {
-    if (action === 'approve' && !window.confirm('Approve this sale? The invoice is raised and emailed to the customer straight away, below the floor.')) return;
+    if (action === 'approve' && !window.confirm('Approve this sale at this price? The invoice is raised and emailed to the customer straight away.')) return;
     setBusy(id); setErr('');
     try {
       const res = await fetch('/api/admin/invoice-approvals', {

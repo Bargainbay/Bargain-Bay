@@ -66,7 +66,7 @@ export default function MemberOffers({ units, initial }) {
           </div>
           <div style={{ fontSize: 14, marginTop: 4 }}>
             You offered {money(Number(o.amount))}
-            {o.agreed_price != null && ['countered', 'accepted', 'purchased'].includes(o.status) && <> · agreed price <b>{money(Number(o.agreed_price))}</b></>}
+            {o.agreed_price != null && ['countered', 'accepted', 'purchased'].includes(o.status) && <> · {o.status === 'countered' ? 'our counter' : 'agreed price'} <b>{money(Number(o.agreed_price))}</b></>}
             {o.status === 'accepted' && o.expires_at && <> · held until {new Date(o.expires_at).toLocaleString('en-CA')}</>}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>

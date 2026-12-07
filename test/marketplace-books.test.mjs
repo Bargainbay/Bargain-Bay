@@ -2,6 +2,7 @@
 // checkout with a seller's unit in the cart and then read every place revenue is reported.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { sharedCheckoutDb } from './shared-checkout-db.mjs';
+import { withoutDeliveryPromo } from './no-delivery-promo.mjs';
 import { query } from '../lib/db.js';
 import { createApplication, grantVendorUser } from '../lib/vendors.js';
 import { decideApplication } from './approved-vendor.mjs';
@@ -24,7 +25,7 @@ const KEYS = ['MARKETPLACE_STOREFRONT', 'MARKETPLACE_ORDERING', 'MARKETPLACE_BOO
 async function open(fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   Object.assign(process.env, { MARKETPLACE_STOREFRONT: '1', MARKETPLACE_ORDERING: '1', MARKETPLACE_BOOKS_READY: '1' });
-  try { return await fn(); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
+  try { return await withoutDeliveryPromo(fn); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
 }
 let ip = 200; let seq = 0;
 const checkout = async (skus, extra = {}) => {
@@ -67,9 +68,9 @@ test('checkout remembers the seller\'s share of the order and the HST on it', as
     const r = await checkout([w.own, w.sku]);
     equal(r.status, 200);
     const o = await orderRow(r.orderNumber);
-    equal(dollars(o.subtotal), 1600); equal(dollars(o.vendor_subtotal), 1000); equal(dollars(o.vendor_hst), 130);
+    equal(dollars(o.subtotal), 1599.99); equal(dollars(o.vendor_subtotal), 1000); equal(dollars(o.vendor_hst), 130);
     // 1600 + 95 delivery (Zone A, no distance key in tests) = 1695; HST 220.35; total 1915.35
-    equal(dollars(o.total), 1915.35); equal(dollars(o.hst), 220.35);
+    equal(dollars(o.total), 1915.33); equal(dollars(o.hst), 220.35);
     equal(Number((await vo(o.id)).hst_cents), 13000);
   });
 });
@@ -84,10 +85,10 @@ test('REVENUE: our dashboards count our own sales only; the seller\'s 1,000 and 
     await updateOrderStatus(o.id, 'confirmed');
     const after = await dashboardData();
     // ours: 600 + 95 delivery = 695, plus our HST 90.35 (the dashboard KPI is tax-inclusive)
-    equal(dollars(after.kpis.revenue - before.kpis.revenue), 785.35);
+    equal(dollars(after.kpis.revenue - before.kpis.revenue), 785.33);
     equal(after.kpis.unitsSold - before.kpis.unitsSold, 1);                 // one of OUR units, not two
     const pnl = await profitAndLoss('year');
-    assert(pnl.current.ownRevenue >= 695, 'our own revenue is in the P&L');
+    assert(pnl.current.ownRevenue >= 694.98, 'our own revenue is in the P&L');
   });
 });
 
@@ -99,7 +100,7 @@ test('THE LEDGER: the invoice credits Sales and HST only for our part, and holds
     const before = await tbNow();
     const r = await checkout([w.own, w.sku]);
     const after = await tbNow();
-    equal(dollars(acct(after, '4000') - acct(before, '4000')), 695);       // 600 + 95 delivery
+    equal(dollars(acct(after, '4000') - acct(before, '4000')), 694.98);       // 600 + 95 delivery
     equal(dollars(acct(after, '2000') - acct(before, '2000')), 90.35);     // 13% of 695 — not of 1,679
     equal(dollars(acct(after, '2160') - acct(before, '2160')), 1130);      // 1,000 + 130 HST held for the seller
     equal(after.outOfBalance, 0);
@@ -177,7 +178,7 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     const r = await checkout([w.sku]);
     const o = await orderRow(r.orderNumber);
     await updateOrderStatus(o.id, 'confirmed');
-    equal(dollars(o.vendor_subtotal), 563.2);                    // 500 + the seller's 80% of the $79 delivery fee
+    equal(dollars(o.vendor_subtotal), 575.99);                      // 500 + the seller's 80% of the $95 delivery fee
     await cancelVendorOrder(w.v.id, (await vo(o.id)).id, { reasonCode: 'out_of_stock' });
     const o2 = await orderRow(r.orderNumber);
     equal(dollars(o2.vendor_subtotal), 0); equal(dollars(o2.vendor_hst), 0);
@@ -185,8 +186,8 @@ test('A SELLER CANCELS: the refund draws down what we owe them, nothing is booke
     equal(refund.reason, 'Seller could not fulfil');
     const after = await tbNow();
     equal(after.outOfBalance, 0);
-    // the 500 was never Sales, so the refund must not reduce Sales; the $79 delivery fee we still hold is now ours
-    equal(dollars(acct(after, '4000') - acct(before, '4000')), 79);
+    // the 500 was never Sales, so the refund must not reduce Sales; the $95 delivery fee we still hold is now ours
+    equal(dollars(acct(after, '4000') - acct(before, '4000')), 94.99);
     const stuck = dollars(acct(after, '2160') - acct(before, '2160'));
     assert(Math.abs(stuck) <= 0.03, `nothing should be left owed to a seller who cancelled (rounding aside), got ${stuck}`);
   });

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { HST_RATE, money } from '../lib/constants';
+import { HST_RATE, money, INTAKE_CATEGORIES as CATEGORIES } from '../lib/constants';
 import { invoiceCostProblem } from '../lib/stock-match';
 
 // Upload a supplier purchase invoice (PDF/image) → AI extracts the units + costs
@@ -10,7 +10,6 @@ import { invoiceCostProblem } from '../lib/stock-match';
 // The tax figure is read by a model off a scan, so it is shown for CONFIRMATION
 // and never filed on trust: it is the one number here that ends up on a
 // government return.
-const CATEGORIES = ['Refrigerator', 'Freezer', 'Washer', 'Dryer', 'Laundry Center', 'Dishwasher', 'Range', 'Wall Oven', 'Microwave', 'Range Hood', 'Cooktop', 'TV', 'Vacuum', 'Small Appliance', 'Other'];
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 

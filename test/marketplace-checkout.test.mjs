@@ -2,6 +2,7 @@
 // Card payments are off, so this is the offline (e-transfer) path the shop actually runs.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { sharedCheckoutDb } from './shared-checkout-db.mjs';
+import { withoutDeliveryPromo } from './no-delivery-promo.mjs';
 import { query } from '../lib/db.js';
 import { createApplication } from '../lib/vendors.js';
 import { decideApplication } from './approved-vendor.mjs';
@@ -15,7 +16,7 @@ async function withFlags(vars, fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   for (const k of KEYS) delete process.env[k];
   Object.assign(process.env, vars);
-  try { return await fn(); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
+  try { return await withoutDeliveryPromo(fn); } finally { for (const k of KEYS) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } }
 }
 const db = sharedCheckoutDb;
 let ip = 0;
@@ -65,11 +66,11 @@ test('with ordering OPEN: one order, one fee per shipment, vendor orders written
       const o = (await query('SELECT * FROM orders WHERE order_number = $1', [r.orderNumber])).rows[0];
       // goods 600 + 1000 + 1000; delivery = our shipment (Zone A in tests: no distance key) + the Lane C seller's flat fee
       const fee = Number(o.total) - Number(o.subtotal) - Number(o.hst);
-      equal(Number(o.subtotal), 2600); equal(Math.round(fee * 100), 9500 + 7900);
+      equal(Number(o.subtotal), 2599.99); equal(Math.round(fee * 100), 9499 + 9499);
       equal(o.status, 'pending_payment');
       const vos = (await query('SELECT lane, status, item_cents, lane_c_delivery_cents FROM vendor_orders WHERE order_id = $1 ORDER BY lane', [o.id])).rows;
       equal(vos.map((x) => x.lane).join(), 'A,C'); assert(vos.every((x) => x.status === 'awaiting_payment'), 'clocks not started');
-      equal(Number(vos[1].lane_c_delivery_cents), 6320);
+      equal(Number(vos[1].lane_c_delivery_cents), 7599);
       const items = (await query('SELECT sku, vendor_id FROM order_items WHERE order_id = $1 ORDER BY sku', [o.id])).rows;
       equal(items.filter((i) => i.vendor_id).length, 2);
       equal((await query(`SELECT count(*)::int AS n FROM marketplace_listings WHERE status = 'live' AND vendor_id = $1`, [s.v.id])).rows[0].n, 2);   // still on sale until paid

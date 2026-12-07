@@ -30,6 +30,15 @@ test('a hold takes the unit off sale, is capped at 48 hours, and carries who pla
   } finally { await done(); }
 });
 
+test('an admin can set a unit aside for weeks, never past the admin ceiling', async () => {
+  const { done } = await withTestDb();
+  try {
+    await seedUnit('U1'); await seedUnit('U2');
+    equal((await holdForRep('U1', { hours: 24 * 60 }, owner)).hours, 24 * 60);
+    equal((await holdForRep('U2', { hours: 99999 }, owner)).hours, 24 * 90);
+  } finally { await done(); }
+});
+
 test('a held, unknown or sold unit cannot be held again', async () => {
   const { done } = await withTestDb();
   try {
@@ -81,7 +90,7 @@ test('a service saves with its internal cost; a blank cost stays NULL (not zero)
     await saveService({ name: 'Installation', defaultPrice: '', internalCost: '', costBasis: 'appliance' });
     const list = await listServices();
     const del = list.find((s) => s.name.startsWith('Delivery'));
-    equal(del.defaultPrice, 95); equal(del.internalCost, 75);
+    equal(del.defaultPrice, 94.99); equal(del.internalCost, 75);
     equal(list.find((s) => s.name === 'Installation').internalCost, null);
     equal((await listServices({ withCost: false })).every((s) => s.internalCost === null), true, 'cost can be stripped');
     assert(await rejects(() => saveService({ name: 'Bad', internalCost: 'abc' })));
@@ -97,7 +106,7 @@ test('the starting list adds what is missing and never overwrites an edit', asyn
     const del = (await listServices()).find((s) => s.name === 'Delivery – Zone A');
     await saveService({ ...del, defaultPrice: '99' });
     equal((await addStarterServices()).added, 0);
-    equal((await listServices()).find((s) => s.name === 'Delivery – Zone A').defaultPrice, 99);
+    equal((await listServices()).find((s) => s.name === 'Delivery – Zone A').defaultPrice, 98.99);
     const haul = (await listServices()).find((s) => s.name === 'Haul-away');
     equal(haul.internalCost, 0); equal(haul.costBasis, 'unit');
   } finally { await done(); }

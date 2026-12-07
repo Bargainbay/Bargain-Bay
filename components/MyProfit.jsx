@@ -4,8 +4,9 @@
 // is the number a rep works to. Starts from what the page loaded and refreshes
 // itself, so a sale closed a minute ago shows without a reload.
 import { useEffect, useState } from 'react';
+import SalesDetail from './SalesDetail';
 
-const $ = (v) => `$${Number(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const $ = (v) => `${v < 0 ? '−' : ''}$${Math.abs(Number(v || 0)).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const $0 = (v) => `$${Math.round(Number(v || 0)).toLocaleString('en-CA')}`;
 
 export default function MyProfit({ initial }) {
@@ -46,29 +47,30 @@ export default function MyProfit({ initial }) {
                 <div className="hint" style={{ margin: 0 }}>Gross profit</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.gp)}</div>
               </div>
+              {p.net != null && (
+                <>
+                  <div style={{ marginTop: 6 }}>
+                    <div className="hint" style={{ margin: 0 }}>Proposed net profit (our numbers)</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: p.net < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.net)}</div>
+                  </div>
+                  {p.actualNet != null && (
+                    <div style={{ marginTop: 6 }}>
+                      <div className="hint" style={{ margin: 0 }}>Actual net profit</div>
+                      <div style={{ fontSize: 24, fontWeight: 700, color: p.actualNet < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.actualNet)}</div>
+                      <div className="hint" style={{ margin: 0 }}>same as Financial: sales − product cost − {$(p.spent)} costs{p.unsorted > 0 && <> · <a href={`/admin/categorize?period=${label === 'This week' ? 'week' : label === 'This month' ? 'month' : 'all'}`} style={{ textDecoration: 'underline' }}>{$(p.unsorted)} not sorted yet</a></>}</div>
+                    </div>
+                  )}
+                  <div style={{ marginTop: 6 }}>
+                    <div className="hint" style={{ margin: 0 }}>Keep aside for product</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.restock)}</div>
+                  </div>
+                </>
+              )}
               <div className="hint" style={{ marginTop: 6 }}>{p.sales} sale{p.sales === 1 ? '' : 's'}</div>
             </div>
           ))}
         </div>
-        {co.today.orders.length > 0 && (
-          <div className="table-wrap" style={{ marginTop: 12 }}>
-            <table className="admin" style={{ minWidth: 0 }}>
-              <thead><tr><th>Sale</th><th>Time</th><th>Closed by</th><th style={{ textAlign: 'right' }}>Gross profit</th></tr></thead>
-              <tbody>
-                {co.today.orders.map((o) => (
-                  <tr key={o.number}>
-                    <td>{o.number}{o.units > 1 ? ` · ${o.units} units` : ''}</td>
-                    <td>{o.at}</td>
-                    <td>{o.rep || <span className="hint">No rep recorded</span>}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      {$(o.gp)}{o.missing > 0 && <span title="A unit on this sale has no cost on file, so its profit is counted as $0 until the cost is entered." className="pill warn" style={{ marginLeft: 6 }}>cost missing</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        {co.today.orders.length > 0 && <SalesDetail orders={co.today.orders} />}
         {co.missingCost > 0 && (
           <p className="hint" style={{ marginTop: 8 }}>
             {co.missingCost} unit{co.missingCost === 1 ? '' : 's'} sold this month {co.missingCost === 1 ? 'has' : 'have'} no cost on file, so the profit shown is lower than the real figure.

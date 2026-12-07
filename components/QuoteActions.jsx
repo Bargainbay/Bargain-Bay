@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import AskOwner from './AskOwner';
 
 // Per-row admin actions for a quote: convert it to an invoice (the moment stock
 // is committed) or void it. Open/accepted/expired quotes can be converted.
@@ -58,6 +59,7 @@ export default function QuoteActions({ quoteId, status, invoiceUrl, number }) {
         {busy === 'void' ? '…' : 'Void'}
       </button>
       {err && <span style={{ color: 'var(--danger)', fontSize: 12 }}>{err}</span>}
+      <AskOwner error={err} what={`Convert quote ${number || quoteId} to an invoice`} />
     </span>
   );
 }

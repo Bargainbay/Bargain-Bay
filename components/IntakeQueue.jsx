@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { INTAKE_CATEGORIES as CATEGORIES } from '../lib/constants';
 
 // Review queue for AI-extracted purchase invoices (from the email watcher). The
 // owner edits if needed, then approves → units are written to the master tracker.
-const CATEGORIES = ['Refrigerator', 'Freezer', 'Washer', 'Dryer', 'Laundry Center', 'Dishwasher', 'Range', 'Wall Oven', 'Microwave', 'Range Hood', 'Cooktop', 'TV', 'Vacuum', 'Small Appliance', 'Other'];
 
 export default function IntakeQueue({ initialPending = [] }) {
   const [pending, setPending] = useState(initialPending);

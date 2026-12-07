@@ -5,7 +5,8 @@ import { hasDb } from '../../../lib/db';
 import { sellerStanding } from '../../../lib/vendors';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Sell on Bargain Bay', description: 'Apply to sell appliances to Bargain Bay customers across Durham Region and the GTA.' };
+export const metadata = {
+  alternates: { canonical: '/marketplace/sell' }, title: 'Sell on Bargain Bay', description: 'Apply to sell appliances to Bargain Bay customers across Durham Region and the GTA.' };
 
 export default async function SellPage() {
   const session = await getSession();

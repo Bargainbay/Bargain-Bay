@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import Receipts from './Receipts';
 import OpsSection from './OpsSection';
+import { openBankSignIn } from './plaid-link';
 
 const CATS = ['Wages', 'Rent / storage', 'Utilities', 'Insurance', 'Software', 'Truck (lease, plates, upkeep)', 'Fuel', 'Delivery (carriers we pay)',
   'Tools / supplies', 'Advertising - Google', 'Advertising - Facebook / Instagram', 'Advertising - Other', 'Card & bank fees', 'Interest charges', 'Loan repayment', 'Owner draw - Ravi', 'Owner draw - Sai', 'Other'];
@@ -17,7 +18,7 @@ const ago = (m) => (m == null ? 'never' : m < 2 ? 'just now' : m < 90 ? `${m} mi
 
 const INCOME_CATS = ['Product sale', 'Service sale', 'Deposit on an order', 'Refund or credit received', 'Loan or owner money in', 'Scrap or other sale'];
 
-export default function Bankroll({ initial }) {
+export default function Bankroll({ initial, canLink = false }) {
   const [d, setD] = useState(initial);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -74,9 +75,26 @@ export default function Bankroll({ initial }) {
       }
       if (!res.ok) throw new Error(r.error || 'That failed.');
       setD(r);
-      if (r.notes && r.notes.length) setErr(r.notes.join(' · '));
+      // A bank waiting for a sign-in already has its own box with the button; don't say it twice more.
+      const notes = (r.notes || []).filter((n) => !(r.bankSignIn?.length && n.includes('ITEM_LOGIN_REQUIRED')));
+      if (notes.length) setErr(notes.join(' · '));
       return r;
     } catch (e) { setErr(e.message); } finally { setBusy(''); }
+  }
+  // The bank's sign-in has expired: open its window here, then re-read the page's figures.
+  function signIn(bank) {
+    setBusy('signin'); setErr(''); setMsg('');
+    openBankSignIn({
+      itemId: bank.itemId,
+      onDone: async (r) => {
+        await range(d.days);
+        setBusy('');
+        if (r.errors && r.errors.length) setErr(r.errors.join(' · '));
+        else setMsg(`Signed in to ${r.institution} again. ${r.added || 0} new line${r.added === 1 ? '' : 's'} pulled in.`);
+      },
+      onError: (m) => { setErr(m); setBusy(''); },
+      onClose: () => setBusy('')
+    });
   }
   async function range(days) {
     setBusy('day'); setErr('');
@@ -152,8 +170,14 @@ export default function Bankroll({ initial }) {
         <div className="hint" style={{ margin: 0 }}>Bankroll — what we have right now</div>
         <div style={{ fontSize: 44, fontWeight: 800, margin: '4px 0' }}>{cad(d.total)}</div>
         <div className="hint" style={{ margin: 0 }}>
-          bank <b>{d.bankKnown ? cad(d.bank) : 'not read yet'}</b> · cash <b>{d.cashKnown ? cad(d.cash) : 'not counted'}</b> · on its way <b>{cad(d.pending)}</b>
+          bank <b>{d.bankKnown ? cad(d.bank) : 'not read yet'}</b> · cash <b>{d.cashKnown ? cad(d.cash) : 'not counted'}</b> · on its way <b>{cad(d.pending)}</b> · card not deposited yet <b>{cad(d.card || 0)}</b>
         </div>
+        {d.cardTransit && d.cardTransit.inTransit.length > 0 && (
+          <p className="hint" style={{ margin: '4px 0 0', fontSize: 12 }}>
+            Card on its way (estimate, before the processor's fee): {d.cardTransit.inTransit.map((p) => `${p.number || 'payment'} ${cad(p.amount)} (${p.date})`).join(' · ')}.
+            It drops out when a card-processor deposit lands in the bank; label that bank line "Card sales deposit" if it does not drop out by itself. Payments older than 5 days count as deposited.
+          </p>
+        )}
         {d.cashKnown && (
           <p className="hint" style={{ margin: '4px 0 0', fontSize: 12 }}>
             Cash = {cad(cashParts.count)} counted for {cashParts.countedOn}
@@ -200,6 +224,19 @@ export default function Bankroll({ initial }) {
         )}
       </div>
 
+      {(d.bankSignIn || []).map((b) => (
+        <div key={b.itemId} className="error-box" style={{ marginTop: 10, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <span style={{ flex: '1 1 320px' }}>
+            <b>{b.institution} needs you to sign in again.</b> No new bank lines or balance come in until you do.
+            {canLink ? '' : ' Ask the owner to do it.'}
+          </span>
+          {canLink && (
+            <button type="button" className="btn accent" disabled={!!busy} onClick={() => signIn(b)}>
+              {busy === 'signin' ? 'Waiting for the bank…' : 'Sign in again'}
+            </button>
+          )}
+        </div>
+      ))}
       {err && <div className="error-box" style={{ marginTop: 10 }}>{err}</div>}
       {msg && <div className="notice-box" style={{ marginTop: 10 }}>{msg}</div>}
 

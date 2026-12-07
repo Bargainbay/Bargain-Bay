@@ -5,6 +5,8 @@ import { getAvailable } from '../../../lib/inventory';
 import { listBundles } from '../../../lib/bundles';
 import AdminNav from '../../../components/AdminNav';
 import BundlesManager from '../../../components/BundlesManager';
+import BuildRulesPanel from '../../../components/BuildRulesPanel';
+import { getBuildRules } from '../../../lib/build-bundle';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Packages — Bargain Bay' };
@@ -23,6 +25,7 @@ export default async function BundlesPage() {
     <div>
       <AdminNav active="bundles" />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 8px' }}>Packages</h1>
+      <BuildRulesPanel initial={await getBuildRules()} />
       <BundlesManager initialBundles={bundles} options={options} />
     </div>
   );

@@ -1,0 +1,2507 @@
+{
+ "912000542": {
+  "configuration": "Single-Door Freezer and Refrigerator Pairing Kit",
+  "summary": "An installation accessory for placing a compatible single-door refrigerator and single-door freezer next to each other. The manufacturer's heater kit is for owners setting up a side-by-side column pair, and compatibility should be checked against both appliance model numbers.",
+  "features": [
+   "Required when the single-door units are installed next to each other",
+   "Helps prevent condensation between the two cabinets",
+   "Listed for use with FPRU19F8WF and FPFU19F8WF",
+   "Includes heater panels, power adapter, power cable, adhesive strips and mounting clips"
+  ],
+  "width_in": 24,
+  "height_in": 30,
+  "depth_in": 2,
+  "source_url": "https://www.warnersstellian.com/product/10013/frigidaire-912000542"
+ },
+ "CCES700P2MS1": {
+  "configuration": "Slide-In Electric Range",
+  "summary": "A 30-inch slide-in radiant electric range with front controls, convection and a warming drawer. It suits cooks who want a built-in look with several element sizes and connected features.",
+  "features": [
+   "True European convection",
+   "Five cooktop elements including a 3600W Power Boil and a warming zone",
+   "Warming drawer",
+   "Self-clean and steam clean",
+   "Built-in WiFi",
+   "Temperature probe",
+   "Roller rack",
+   "Front-mounted controls"
+  ],
+  "width_in": 29.875,
+  "height_in": 37.375,
+  "depth_in": 29.5,
+  "capacity": "5.7 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://static.pcrichard.com/docs/CES700P3MD1_Quick_Specs.pdf"
+ },
+ "CCGS700P4MW2": {
+  "configuration": "Slide-In Gas Range",
+  "summary": "A 30-inch front-control slide-in gas range with convection and six burners. It suits households with a gas line that want a griddle burner and a connected oven.",
+  "features": [
+   "Six burners, up to 21,000 BTU",
+   "Integrated cast-iron griddle",
+   "Edge-to-edge grates",
+   "Convection oven",
+   "Self-clean with steam clean",
+   "WiFi and temperature probe",
+   "Storage drawer",
+   "LP conversion kit included"
+  ],
+  "width_in": 29.875,
+  "height_in": 37.375,
+  "depth_in": 29.5,
+  "capacity": "5.6 cu ft",
+  "finish": "Matte White with brushed bronze accents",
+  "fuel": "Gas",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/CGS700P-Specs.pdf"
+ },
+ "CCHS900P2M7S1": {
+  "configuration": "Slide-In Induction Range",
+  "summary": "A 30-inch front-control slide-in induction range with a convection oven and a warming drawer. It suits cooks who want the quick response of induction in a slide-in format.",
+  "features": [
+   "Induction cooktop",
+   "Edge-to-edge cooktop with front controls",
+   "Convection oven with air fry",
+   "Self-clean with steam clean",
+   "Warming drawer",
+   "Delay start",
+   "Built-in WiFi"
+  ],
+  "capacity": "5.7 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Induction",
+  "width_in": 29.875,
+  "height_in": 37.375,
+  "depth_in": 29.5,
+  "source_url": "https://www.canadianappliance.ca/pdf/cafe/range/CCHS900P2MS1_specification-sheet.pdf"
+ },
+ "CCHS900P2MS1": {
+  "configuration": "Slide-In Induction Range",
+  "summary": "A 30-inch slide-in induction range with a true convection oven and a warming drawer. It suits cooks who want fast, responsive cooktop heat and connected oven features.",
+  "features": [
+   "11-inch 3700W Power Boil element",
+   "Two 8-inch 2500W sync elements",
+   "True European convection",
+   "Warming drawer",
+   "Self-clean and steam clean",
+   "WiFi and temperature probe",
+   "Sabbath mode",
+   "Roller rack"
+  ],
+  "width_in": 29.875,
+  "height_in": 37.375,
+  "depth_in": 29.5,
+  "capacity": "5.7 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Induction",
+  "source_url": "https://www.canadianappliance.ca/pdf/cafe/range/CCHS900P2MS1_specification-sheet.pdf"
+ },
+ "CDT875P2NS1": {
+  "configuration": "Built-in Dishwasher",
+  "summary": "A 24-inch Café built-in dishwasher in stainless steel with smart connectivity.",
+  "features": [
+   "39 dBA ultra-quiet",
+   "Ultra Wash & Dual Convection Ultra Dry",
+   "Steam + Sani Clean",
+   "Wi-Fi (SmartHQ)",
+   "Adjustable upper rack",
+   "Energy Star Certified"
+  ],
+  "width_in": 23.75,
+  "height_in": 34.63,
+  "depth_in": 24,
+  "capacity": "39 dBA, 16 place settings",
+  "finish": "Stainless Steel with Brushed Handle",
+  "fuel": "Electric",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/CDT875P2NS1.html"
+ },
+ "CFLE2022MW2": {
+  "configuration": "Electric Top Load Laundry Centre",
+  "summary": "A one-piece laundry centre with a top-load washer below an electric dryer. It is intended for closets and smaller laundry areas where a side-by-side pair will not fit.",
+  "features": [
+   "3.8 cu ft (IEC) top-load washer and 5.5 cu ft electric dryer",
+   "9 wash cycles and 9 dry cycles",
+   "Moisture sensor drying",
+   "Vibration control system",
+   "Fresh water rinse",
+   "47.5 in. depth with door open 90 degrees",
+   "240 V, 60 Hz, 30 A"
+  ],
+  "width_in": 27,
+  "height_in": 76,
+  "depth_in": 31.5,
+  "capacity": "3.8 cu ft washer (IEC) / 5.5 cu ft dryer",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/6bd3b1ff750c5440/original/CFLE2022M_0913_CN-pdf.pdf"
+ },
+ "CHS90XM2NS5": {
+  "configuration": "Slide-In Induction Range",
+  "summary": "A 30-inch connected slide-in induction range with an in-oven camera and a touchscreen. It suits cooks who like guided and precision cooking tools alongside an induction cooktop.",
+  "features": [
+   "In-oven camera",
+   "7-inch LCD touchscreen",
+   "11-inch 3700W Power Boil element",
+   "Sync elements and precision cooking modes",
+   "True European convection",
+   "Push-to-open warming drawer",
+   "WiFi and temperature probe",
+   "Steam clean"
+  ],
+  "width_in": 29.875,
+  "height_in": 37.25,
+  "depth_in": 28.25,
+  "capacity": "5.3 cu ft",
+  "finish": "Platinum Glass",
+  "fuel": "Induction",
+  "source_url": "https://www.canadianappliance.ca/pdf/cafe/slide-in-electric-range/CHS90XM2NS5-quick-specs-canada.pdf"
+ },
+ "CVM517P4M6W2": {
+  "configuration": "Over-the-Range Convection Microwave",
+  "summary": "A 30-inch class over-the-range microwave that also cooks by convection and vents the cooktop below. It suits kitchens that want to free counter space and add a second small oven.",
+  "features": [
+   "Convection and microwave cooking",
+   "300 CFM venting",
+   "Chef Connect",
+   "Removable oven rack",
+   "MyCycle setting"
+  ],
+  "capacity": "1.7 cu ft",
+  "width_in": 29.875,
+  "height_in": 16.3125,
+  "depth_in": 17.3125,
+  "source_url": "https://products-salsify.geappliances.com/image/upload/s--DSchVEYd--/ifo4rw2czugfinmgfori.pdf",
+  "finish": "Matte White",
+  "fuel": "Electric"
+ },
+ "CVW73012MSS": {
+  "configuration": "Wall-Mount Chimney Hood",
+  "summary": "A 30-inch Café wall-mount canopy range hood with a glass canopy, rated at 350 CFM.",
+  "features": [
+   "350 CFM venting",
+   "4 fan speeds",
+   "Dual halogen lighting",
+   "Convertible (ducted or recirculating)",
+   "Optional remote",
+   "Auto-off"
+  ],
+  "width_in": 30,
+  "depth_in": 18.5,
+  "capacity": "350 CFM",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.abt.com/Cafe-30-Stainless-Steel-Wall-Mount-Glass-Canopy-Chimney-Hood-CVW73012MSS/p/126120.html"
+ },
+ "CXE22DM5PS5": {
+  "configuration": "Counter-Depth 4-Door French Door Refrigerator",
+  "summary": "A counter-depth four-door French door refrigerator with a convertible middle drawer and an external dispenser. It suits households that want a flush kitchen look with flexible cold storage.",
+  "features": [
+   "Convertible middle drawer with soft freeze setting",
+   "External ice and water dispenser with AutoFill",
+   "TwinChill evaporators",
+   "Built-in WiFi",
+   "LED lighting",
+   "Humidity-controlled crispers",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 35.63,
+  "height_in": 69.88,
+  "depth_in": 28.88,
+  "capacity": "22.3 cu ft",
+  "finish": "Platinum Glass",
+  "source_url": "https://www.abt.com/Cafe-ENERGY-STAR-22.3-Cu.-Ft.-Platinum-Glass-Smart-Counter-Depth-4-Door-French-Door-Refrigerator-CXE22DM5PS5/p/181490.html"
+ },
+ "CZS22MP2NS1": {
+  "configuration": "Counter-Depth Side-by-Side Refrigerator",
+  "summary": "A 36-inch counter-depth side-by-side refrigerator with an ice and water dispenser. It suits kitchens that want both fresh and frozen food at eye level without a deep cabinet projection.",
+  "features": [
+   "14.24 cu ft fresh food and 7.7 cu ft freezer",
+   "Dispenser for cubed ice, crushed ice and chilled water",
+   "Factory-installed icemaker",
+   "MWF water filtration",
+   "Turbo Cool and Quick Ice",
+   "Spill-proof glass shelves",
+   "LED lighting, door alarm and child lock",
+   "46.5 in depth with door open"
+  ],
+  "width_in": 36,
+  "height_in": 70.125,
+  "depth_in": 30.75,
+  "capacity": "21.9 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://static.pcrichard.com/docs/CZS22MP2NS1_Quick_Specs.pdf"
+ },
+ "DLE3400V": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A 27-inch front load vented electric dryer with a large drum and moisture sensing. It suits households that do bulky or frequent loads.",
+  "features": [
+   "Sensor Dry",
+   "FlowSense duct clogging indicator",
+   "Wrinkle Care option",
+   "Reversible door",
+   "4-way venting",
+   "Smart Diagnosis",
+   "ENERGY STAR certified",
+   "Depth with door open is 51 in."
+  ],
+  "width_in": 27,
+  "height_in": 38.6875,
+  "depth_in": 30,
+  "capacity": "7.4 cu ft",
+  "finish": "Graphite Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/tumble-dryers/dle3400v/"
+ },
+ "DLE3470M": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A 27-inch front load vented electric dryer with moisture sensing and a large drum. It suits households that want a straightforward dryer without Wi-Fi or steam.",
+  "features": [
+   "Sensor Dry",
+   "Wrinkle Care option",
+   "FlowSense duct clogging indicator",
+   "Reversible door",
+   "4-way venting",
+   "Delay timer",
+   "ENERGY STAR certified",
+   "Depth with door open is 51 in."
+  ],
+  "width_in": 27,
+  "height_in": 38.6875,
+  "depth_in": 31.375,
+  "capacity": "7.4 cu ft",
+  "finish": "Middle Black",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/laundry/dryers/dle3470m"
+ },
+ "DLE3600V": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A 27-inch front load electric dryer with a large drum and LG's SmartDiagnosis troubleshooting. It suits households that want a high-capacity dryer to pair with a front load washer.",
+  "features": [
+   "FlowSense duct clogging indicator",
+   "SmartDiagnosis",
+   "Tempered glass door",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27,
+  "height_in": 39,
+  "depth_in": 30.125,
+  "capacity": "7.4 cu ft",
+  "finish": "Graphite Steel",
+  "fuel": "Electric",
+  "source_url": "https://lg.com/ca_en/laundry/dryers/dle3600v"
+ },
+ "DLEX4500B": {
+  "configuration": "Front Load Electric Steam Dryer",
+  "summary": "A 27-inch-wide electric front-load dryer with steam cycles and Wi-Fi control through LG ThinQ. It suits households that want a large drum and sensor-based drying.",
+  "features": [
+   "TurboSteam and SteamFresh cycles",
+   "AI Sensor Dry and Sensor Dry",
+   "FlowSense duct clogging indicator",
+   "ThinQ Wi-Fi with remote start and cycle monitoring",
+   "Stainless steel drum with drum light",
+   "Reversible door and 4-way venting"
+  ],
+  "width_in": 27,
+  "height_in": 39,
+  "depth_in": 30,
+  "capacity": "7.4 cu ft",
+  "finish": "Black Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/dryers/lg-dlex4500b"
+ },
+ "DV17600W2": {
+  "configuration": "Compact Vented Electric Dryer",
+  "summary": "A 24-inch compact vented electric dryer with sensor drying. It suits apartments, condos and other laundry spaces where a full-size dryer will not fit.",
+  "features": [
+   "15 drying programs",
+   "OptiSense sensor drying",
+   "Anti-crease option",
+   "Delay start up to 24 hours",
+   "Bidirectional galvanized steel drum",
+   "Child lock and filter indicator",
+   "Stacking kit included",
+   "208-240V, 60Hz, 4-prong"
+  ],
+  "width_in": 23.44,
+  "height_in": 33.25,
+  "depth_in": 22.94,
+  "capacity": "3.7 cu ft",
+  "finish": "White with chrome door",
+  "fuel": "Electric",
+  "source_url": "https://static.pcrichard.com/docs/DV17600W2_Specifications-Sheet_01.pdf"
+ },
+ "DV22N6800HW": {
+  "configuration": "Compact Heat Pump Dryer",
+  "summary": "A 24 inch Samsung ventless heat pump dryer for small laundry spaces. It suits condos and apartments, and can be stacked with a compatible washer using a stacking kit.",
+  "features": [
+   "Heat pump drying",
+   "Sensor Dry",
+   "12 preset cycles including 40-minute Express",
+   "Stainless steel drum with interior light",
+   "Reversible door",
+   "Smart Care troubleshooting",
+   "Child lock",
+   "Requires 240 V, 30 A"
+  ],
+  "width_in": 23.625,
+  "height_in": 33.5,
+  "depth_in": 25.625,
+  "capacity": "4.0 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/pdf/samsung/front-load-electric-dryer/DV22N6800HW-spec-sheet-1.pdf"
+ },
+ "DV25B6800HW": {
+  "configuration": "Compact Heat Pump Dryer",
+  "summary": "A 24 inch Samsung front-load heat pump dryer for small laundry spaces. It suits condos and apartments, and pairs with a compatible compact washer.",
+  "features": [
+   "Heat pump drying",
+   "Sensor Dry",
+   "12 preset cycles",
+   "Stainless steel drum with light",
+   "Reversible see-through door",
+   "Smart Care troubleshooting",
+   "Depth with door open 90 degrees: 43.3 in",
+   "ENERGY STAR rated"
+  ],
+  "width_in": 23.62,
+  "height_in": 33.5,
+  "depth_in": 26,
+  "capacity": "4.0 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/pdf/samsung/dryer/DV25B6800HW_spec-sheet.pdf"
+ },
+ "DVE45R6300V": {
+  "configuration": "Front Load Electric Steam Dryer",
+  "summary": "A 27 inch Samsung electric dryer with steam cycles and Wi-Fi control. It suits households wanting a large drum for family loads and bedding.",
+  "features": [
+   "Steam Sanitize+ cycle",
+   "Sensor Dry and vent sensor",
+   "12 preset cycles",
+   "Wi-Fi with SmartThings app",
+   "4-way venting",
+   "Reversible door and interior drum light",
+   "Stackable with kit SKK-8K (sold separately)"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.5,
+  "capacity": "7.5 cu ft",
+  "finish": "Fingerprint Resistant Black Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/samsung/us/home-appliance/pdf/07012019/DVE45R6300V_V9.pdf"
+ },
+ "DVE46BB6700D": {
+  "configuration": "Front Load Electric Steam Dryer",
+  "summary": "A 27 inch Samsung Bespoke electric dryer in a brushed navy finish with steam cycles and Wi-Fi control. It suits households wanting a large drum and a coordinated modern look.",
+  "features": [
+   "19 drying cycles including Steam Sanitize+ and Super Speed",
+   "AI Smart Dial and MultiControl",
+   "Sensor Dry and vent sensor",
+   "Wi-Fi with SmartThings app",
+   "4-way venting",
+   "Reversible tempered glass door",
+   "Depth with door open 90 degrees: 52 15/16 in",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.3125,
+  "capacity": "7.5 cu ft",
+  "finish": "Brushed Navy",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/dryers/09252023/2022_DVE46BB6700_V8.pdf"
+ },
+ "DVE46BB6700V": {
+  "configuration": "Front Load Electric Steam Dryer",
+  "summary": "A 27 inch Samsung Bespoke electric dryer in a brushed black finish with steam cycles and Wi-Fi control. It suits households wanting a large drum and a coordinated modern look.",
+  "features": [
+   "19 drying cycles including Steam Sanitize+ and Super Speed",
+   "AI Smart Dial and MultiControl",
+   "Sensor Dry and vent sensor",
+   "Wi-Fi with SmartThings app",
+   "4-way venting",
+   "Reversible tempered glass door",
+   "Depth with door open 90 degrees: 52 15/16 in",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.3125,
+  "capacity": "7.5 cu ft",
+  "finish": "Brushed Black",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/dryers/09252023/2022_DVE46BB6700_V8.pdf"
+ },
+ "DVE50R8500V": {
+  "configuration": "Front Load Electric Steam Dryer",
+  "summary": "A 27 inch Samsung vented electric dryer with steam cycles and Wi-Fi control. It suits households wanting a large drum for family loads and bedding.",
+  "features": [
+   "Steam Sanitize+ cycle",
+   "Sensor Dry and vent sensor",
+   "12 preset cycles and 5 temperature levels",
+   "Wi-Fi with SmartThings app",
+   "4-way venting",
+   "Stainless steel drum with drying rack",
+   "Reversible tinted door",
+   "Stackable with kit SKK-8K (sold separately)"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.75,
+  "capacity": "7.5 cu ft",
+  "finish": "Fingerprint Resistant Black Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/DVE50R8500V_V7.pdf"
+ },
+ "DWVFI 82": {
+  "configuration": "Fully Integrated Built-In Dishwasher (Panel Ready)",
+  "summary": "A 24 inch Porter & Charles built-in dishwasher designed to take a custom cabinet panel, with controls hidden along the top of the door. Panel and handle are not included.",
+  "features": [
+   "Panel ready (panel and handle not included)",
+   "12 place settings",
+   "8 wash programs and 5 wash options",
+   "Third-level cutlery rack",
+   "Stainless steel interior",
+   "47 dB",
+   "Delay timer",
+   "Adjustable height: about 32.3 to 34.3 in"
+  ],
+  "width_in": 23.56,
+  "height_in": 32.28,
+  "depth_in": 22.5,
+  "capacity": "12 place settings",
+  "finish": "Panel Ready",
+  "source_url": "https://www.retailspecs.com/files/pdf/attachment/130067/Specification_Sheet.pdf"
+ },
+ "ECCE242CAS": {
+  "configuration": "Electric Smoothtop Cooktop",
+  "summary": "A 24-inch four-element electric smoothtop cooktop. It suits smaller kitchens and compact counter runs that have a 240V supply.",
+  "features": [
+   "Four radiant elements, including a dual 5/8-inch element",
+   "Controls on the right side",
+   "Hot surface indicator",
+   "240V, 30A",
+   "Cutout width 23-23.25 in, depth 20.25-20.5 in",
+   "CSA certified"
+  ],
+  "width_in": 24,
+  "height_in": 2.81,
+  "depth_in": 21.56,
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/pdf/electrolux/electric-cooktop/ECCE242CAS-product-specifications-sheet-en-canada.pdf"
+ },
+ "EI24EW35LS": {
+  "configuration": "Single Built-In Wall Oven",
+  "summary": "A 24-inch built-in electric single wall oven with true convection. It suits compact kitchens or a secondary oven location.",
+  "features": [
+   "True convection",
+   "Electric, 240V",
+   "Five rack positions",
+   "Single built-in design"
+  ],
+  "capacity": "2.7 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "width_in": 23.42,
+  "height_in": 23.39,
+  "depth_in": 22.33,
+  "source_url": "https://www.canadianappliance.ca/product/Electrolux_EI24EW35LS_Single_Wall_Oven_Electrolux_EI24EW35LS.html"
+ },
+ "EI33AF80WS": {
+  "configuration": "Single-Door All-Freezer",
+  "summary": "A full-height single-door upright freezer with an ice maker and a soft freeze zone. It suits households that need substantial frozen storage in an upright layout.",
+  "features": [
+   "Ice maker",
+   "Soft freeze zone",
+   "Four glass shelves, four door bins and two drawers",
+   "LED lighting and digital controls",
+   "Door, high temperature and power failure alarms",
+   "Sabbath mode",
+   "ENERGY STAR certified",
+   "58.25 in depth with door open"
+  ],
+  "width_in": 32.875,
+  "height_in": 72.5,
+  "depth_in": 27,
+  "capacity": "19 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/electrolux/upright-freezer/EI33AF80WS-product-specifications-sheet-canada.pdf"
+ },
+ "ELFE743CAW": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with a steam function. It suits households wanting a large drum that can be stacked or set on a pedestal.",
+  "features": [
+   "Perfect Steam function",
+   "Stackable",
+   "Reversible door",
+   "Pedestal compatible",
+   "Child lock"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "8.0 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.thebrick.com/products/electrolux-8-cu-ft-electric-dryer-elfe743caw?view=print"
+ },
+ "ELFE753CAT": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A 27-inch Electrolux electric dryer in titanium with about 8 cu ft of drum space and moisture sensing.",
+  "features": [
+   "8.0 cu ft extra-large",
+   "LuxCare Dry moisture sensing",
+   "Predictive Dry",
+   "Instant Refresh steam",
+   "10 dry cycles",
+   "Stackable",
+   "Energy Star Certified"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "8.0 cu ft",
+  "finish": "Titanium",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/product/Electrolux_ELFE753CAT_Electric_Dryer_Electrolux_ELFE753CAT.html"
+ },
+ "ELFE753CAT2": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with steam and moisture-based drying features. It suits households wanting a large-capacity dryer with a choice of programs and temperatures.",
+  "features": [
+   "10 dry programs",
+   "5 temperature settings and 5 dryness levels",
+   "Predictive Dry",
+   "Perfect Steam",
+   "Reversible door",
+   "Painted steel drum",
+   "Estimated time display and pause",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "8.0 cu ft",
+  "finish": "Titanium",
+  "fuel": "Electric",
+  "source_url": "https://accenthomefurnishings.ca/en/product/electric-dryers/33033-electrolux-front-load-perfect-steam-electric-dryer-8-0-cu-ft-elfe753cat.html"
+ },
+ "ELFE763CAT": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with steam and a stainless steel drum. It suits households that want a large drum with refresh and delay-start options.",
+  "features": [
+   "11 dry cycles",
+   "Perfect Steam",
+   "Balanced Dry and Instant Refresh",
+   "Stainless steel drum",
+   "Delay start from 1 to 12 hours",
+   "Reversible door and drum light",
+   "Pedestal compatible; ENERGY STAR certified",
+   "208/240V, 30A; 53.125 in depth with door open"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "8.0 cu ft",
+  "finish": "Titanium",
+  "fuel": "Electric",
+  "source_url": "https://assets.coastappliances.com/product-assets/electrolux/washers-and-dryers/ELFE763CAT/ELFE763CAT-specs.pdf"
+ },
+ "ELFE763CAT1": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with steam and a stainless steel drum. It suits households that want a large drum with refresh and delay-start options.",
+  "features": [
+   "11 dry cycles",
+   "Perfect Steam",
+   "Balanced Dry and Instant Refresh",
+   "Stainless steel drum",
+   "Delay start from 1 to 12 hours",
+   "Reversible door and drum light",
+   "Pedestal compatible; ENERGY STAR certified",
+   "208/240V, 30A; 53.125 in depth with door open"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "8.0 cu ft",
+  "finish": "Titanium",
+  "fuel": "Electric",
+  "source_url": "https://assets.coastappliances.com/product-assets/electrolux/washers-and-dryers/ELFE763CAT/ELFE763CAT-specs.pdf"
+ },
+ "ELFW7437AW": {
+  "configuration": "Front Load Washer",
+  "summary": "A 27-inch Electrolux front-load washer in white with Perfect Steam and a sanitize cycle.",
+  "features": [
+   "Perfect Steam",
+   "LuxCare Wash System",
+   "18-minute Fast Wash",
+   "NSF Sanitize cycle",
+   "Adaptive Dispenser (pods)",
+   "1300 RPM"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 32,
+  "capacity": "4.5 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/ELFW7437AW.html"
+ },
+ "ELPWD27AA": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A 27-inch pedestal with a pull-out drawer that sits under a compatible Electrolux front-load washer or dryer. It suits anyone who wants the machine at a more comfortable height with storage underneath.",
+  "features": [
+   "Storage drawer holds up to 50 lb",
+   "Raises the machine by 15 inches",
+   "Smooth-glide drawer",
+   "Fits 27-inch Electrolux front-load washers and dryers",
+   "Made with 16% recycled plastic and steel"
+  ],
+  "width_in": 27,
+  "height_in": 15,
+  "depth_in": 26.44,
+  "finish": "Alpine",
+  "source_url": "https://www.abcwarehouse.com/electrolux-elpwd27aa"
+ },
+ "EPWD257UIW": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A 27-inch pedestal with a pull-out drawer that sits under a compatible Electrolux front-load washer or dryer. It suits anyone who wants the machine at a more comfortable height with storage underneath.",
+  "features": [
+   "Storage drawer holds up to 50 lb",
+   "Raises the machine by 15 inches",
+   "Smooth-glide drawer",
+   "Fits 27-inch Electrolux front-load washers and dryers",
+   "Made with 16% recycled plastic and steel"
+  ],
+  "width_in": 27,
+  "height_in": 15,
+  "depth_in": 26.44,
+  "finish": "White",
+  "source_url": "https://www.abcwarehouse.com/electrolux-epwd257uiw"
+ },
+ "EPWD257UTT": {
+  "configuration": "Laundry Pedestal",
+  "summary": "A 27-inch laundry pedestal that raises a matching Electrolux front-load washer or dryer and adds a storage drawer underneath.",
+  "features": [
+   "Raises washer or dryer 15 inches",
+   "Spacious storage drawer",
+   "Flat-top supports laundry basket",
+   "Fits Electrolux 27-inch laundry",
+   "Luxury-Glide drawer"
+  ],
+  "width_in": 27,
+  "height_in": 15,
+  "depth_in": 26.44,
+  "finish": "Titanium",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/EPWD257UTT.html"
+ },
+ "EX305CCO": {
+  "configuration": "Upright Carpet and Upholstery Cleaner",
+  "summary": "A corded Shark cleaner for washing carpets and upholstery, with the StainStriker system for spot stains. It suits homes dealing with pet hair and spills on soft surfaces.",
+  "features": [
+   "CarpetXpert deep carpet cleaning",
+   "HairPro pet hair pickup",
+   "StainStriker stain treatment",
+   "Cleans carpets and upholstery"
+  ],
+  "source_url": "https://www.sharkninja.com/shark-carpetxpert-hairpro-with-stainstriker/EX301.html",
+  "width_in": 13.23,
+  "height_in": 29.84,
+  "depth_in": 16.5
+ },
+ "F6PGR366S1": {
+  "configuration": "Freestanding Professional Gas Range",
+  "summary": "A 36-inch professional-style gas range with six cooktop burners and a gas convection oven. It suits cooks who want more burners and a wider oven than a standard 30-inch range offers.",
+  "features": [
+   "Six dual-flame brass burners, up to 18,000 BTU each on natural gas",
+   "Gas oven with two convection fans",
+   "Electric ignition with flame-out sensing",
+   "Cast iron grates",
+   "Soft-close oven door",
+   "Telescopic rack and two chrome racks",
+   "Cooktop height 35 3/8 in. (36 3/8 in. at grates); 38 3/8 in. overall"
+  ],
+  "width_in": 35.75,
+  "height_in": 38.375,
+  "depth_in": 29.75,
+  "capacity": "4.9 cu ft (net)",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://media.datatail.com/docs/specs/323748_en.pdf"
+ },
+ "FCMDW0031": {
+  "configuration": "Hood-Type Commercial Dishwasher",
+  "summary": "A hood-type commercial dishwasher from Forno's commercial line, with a stainless steel body and 50 x 50 cm racks. It is meant for commercial kitchens that wash in racks, and it needs a three-phase electrical supply rather than a household connection.",
+  "features": [
+   "SS304 stainless steel construction",
+   "Takes 50 x 50 cm commercial dish racks",
+   "Wash cycles of 60, 90 and 120 seconds",
+   "Wash temperature 55-65 C, rinse temperature 82-90 C",
+   "26 L wash tank with 12 kW booster",
+   "208-240 V, 60 Hz, three-phase supply (15.86 kW)",
+   "Water use of 2.8 L per rack"
+  ],
+  "width_in": 28.54,
+  "height_in": 55.12,
+  "depth_in": 32,
+  "finish": "Stainless Steel",
+  "source_url": "https://pdf.lowes.com/productdocuments/53c91cdb-dae7-4523-929d-a2b24ed6781b/85847557.pdf"
+ },
+ "FCRE306CAW": {
+  "configuration": "30-Inch Freestanding Electric Range",
+  "summary": "A 30-inch freestanding electric range in white with a smooth cooktop and a storage drawer. It fits households replacing a standard-width electric range that want steam cleaning for light oven soil.",
+  "features": [
+   "Five-element smooth cooktop, including a dual expandable element and a keep warm zone",
+   "3,200 W PowerPlus element",
+   "30-minute steam clean",
+   "Hidden bake element",
+   "Storage drawer",
+   "Height adjusts from 46.75 to 47.75 in.",
+   "Depth 26 in. without handle, 28.5 in. with handle",
+   "240 V, 40 A minimum circuit"
+  ],
+  "width_in": 30,
+  "height_in": 47.75,
+  "depth_in": 28.5,
+  "capacity": "5.3 cu ft oven",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Ranges/Electric-Ranges/FCRE306CAW"
+ },
+ "FCRG3062AW": {
+  "configuration": "30-Inch Freestanding Gas Range",
+  "summary": "A 30-inch freestanding gas range in white with five sealed burners and continuous cast iron grates. It suits a kitchen with a gas connection that wants a high-output burner for boiling.",
+  "features": [
+   "Five sealed burners, including an 18,000 BTU quick boil burner",
+   "Continuous cast iron grates",
+   "Steam clean oven",
+   "Storage drawer",
+   "Height adjusts from 46.75 to 47.75 in.",
+   "Depth 26 in. without handle, 28.5 in. with handle",
+   "120 V, 12 A minimum circuit"
+  ],
+  "width_in": 30,
+  "height_in": 47.75,
+  "depth_in": 28.5,
+  "capacity": "5.1 cu ft oven",
+  "finish": "White",
+  "fuel": "Gas",
+  "source_url": "https://cdn.shopify.com/s/files/1/2660/5106/files/FCRG3062A_EN.pdf"
+ },
+ "FCRI306CAS": {
+  "configuration": "30-Inch Freestanding Induction Range",
+  "summary": "A 30-inch freestanding induction range with rear touch controls and a stainless steel finish. It is for cooks who want induction cooking in a standard range opening and have induction-compatible cookware.",
+  "features": [
+   "Four induction zones with boost, up to 3,600 W",
+   "Steam clean oven with hidden bake element",
+   "Capacitive touch controls with control lock and delayed bake",
+   "Storage drawer",
+   "Cooktop height adjusts from 35.375 to 36.375 in.; overall height with backguard 46.75 to 47.75 in.",
+   "Depth 26 in. without handle, 28.5 in. with handle",
+   "240 V, 40 A minimum circuit",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 30,
+  "height_in": 47.75,
+  "depth_in": 28.5,
+  "capacity": "5.3 cu ft oven",
+  "finish": "Stainless Steel",
+  "fuel": "Induction",
+  "source_url": "https://frigidaire.bynder.com/m/19e06d0db02bd34/original/FCRI306CA_EN-pdf.pdf"
+ },
+ "FCTIN0583-12": {
+  "configuration": "12-Inch Induction Cooktop",
+  "summary": "A two-zone built-in induction cooktop with a black ceramic-glass surface and touch controls. It suits a compact kitchen, or a cook who wants two induction zones alongside another cooking surface.",
+  "features": [
+   "Two induction zones, 3,600 W total",
+   "Front zone 1,500 W (2,000 W boost), rear zone 2,000 W (2,600 W boost)",
+   "Touch controls with 9 power levels",
+   "99-minute timer and Stop & Go function",
+   "Child lock",
+   "Cutout 10.625 in. W x 19.69 in. D",
+   "240 V, 20 A circuit, hardwired"
+  ],
+  "width_in": 11.34,
+  "height_in": 2.22,
+  "depth_in": 20.47,
+  "finish": "Black ceramic glass",
+  "fuel": "Induction",
+  "source_url": "https://www.canadianappliance.ca/pdf/forno//FCTIN0583-12_specification-sheet.pdf"
+ },
+ "FDPC4314AS4A": {
+  "configuration": "24-Inch Built-In Front Control Dishwasher",
+  "summary": "A 24-inch built-in dishwasher with front controls, a plastic tall tub and a pocket handle. It suits a standard under-counter opening in a household wanting straightforward cycle selection.",
+  "features": [
+   "14 place settings",
+   "4 wash cycles",
+   "Sanitize and high temperature wash options",
+   "54 dBA sound level",
+   "4-hour delay start and control lock",
+   "Height adjusts from 33.5 to 35 in.",
+   "49.25 in. depth with door open",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 24,
+  "height_in": 35,
+  "depth_in": 25,
+  "capacity": "14 place settings",
+  "finish": "Stainless Steel",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/FDPC4314A_EN.pdf"
+ },
+ "FFCS0562AW": {
+  "configuration": "Convertible Chest Freezer",
+  "summary": "A compact chest freezer in white that can be switched to refrigerator use and is rated for garage placement. It suits households that need extra cold storage in a small footprint.",
+  "features": [
+   "Convertible chest design",
+   "Garage ready",
+   "Front digital controls with control lock",
+   "High temperature alarm",
+   "Interior LED light and 2 baskets",
+   "52.75 in. height with lid open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 23.625,
+  "height_in": 33.5,
+  "depth_in": 22.125,
+  "capacity": "5.1 cu ft",
+  "finish": "White",
+  "source_url": "https://frigidaire.bynder.com/asset/176cd799-a98c-471b-98fe-725d58f55933/FFCS0562A_FR-pdf.pdf"
+ },
+ "FFHN2750TS": {
+  "configuration": "36-Inch Standard-Depth French Door Refrigerator",
+  "summary": "A French door refrigerator with a bottom freezer drawer in a standard-depth, 36-inch size. It suits larger households that want a wide fresh food section and have room for a deeper cabinet.",
+  "features": [
+   "18.9 cu ft fresh food and 8.7 cu ft freezer",
+   "Ice maker",
+   "PureSource Ultra II water filtration",
+   "LED lighting",
+   "Two humidity-controlled crisper drawers",
+   "47.375 in. depth with door open 90 degrees",
+   "Sabbath mode; ENERGY STAR certified",
+   "55 in. depth with freezer drawer fully extended"
+  ],
+  "width_in": 36,
+  "height_in": 69.875,
+  "depth_in": 33.375,
+  "capacity": "27.6 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/refrigerateurs/FFHN2750TS-fiche-technique-du-produit-english-canada.pdf"
+ },
+ "FFHT1425VW": {
+  "configuration": "28-Inch Top Freezer Refrigerator",
+  "summary": "A narrower top freezer refrigerator in white with glass shelves. It suits apartments, smaller kitchens or households that do not need a full 30-inch or wider unit.",
+  "features": [
+   "10 cu ft fresh food and 3.9 cu ft freezer",
+   "Glass shelves",
+   "LED interior lighting",
+   "Automatic defrost",
+   "53.625 in. depth with door open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27.625,
+  "height_in": 60.5,
+  "depth_in": 29.375,
+  "capacity": "13.9 cu ft",
+  "finish": "White",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/refrigerator/FFHT1425VW_specification-sheet-english.pdf"
+ },
+ "FG4H2272UF": {
+  "configuration": "36-Inch Counter-Depth 4-Door French Door Refrigerator",
+  "summary": "A Frigidaire Gallery counter-depth refrigerator with two French doors, a convertible drawer and a bottom freezer drawer. It suits a kitchen that wants a shallower 36-inch fridge with a door dispenser.",
+  "features": [
+   "13 cu ft fresh food and 5.8 cu ft freezer",
+   "Convertible drawer with adjustable temperature",
+   "External water and cubed or crushed ice dispenser",
+   "LED lighting",
+   "Depth 29.625 in. without handle, 32.06 in. with handle",
+   "46.875 in. depth with doors open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 36,
+  "height_in": 70.125,
+  "depth_in": 32.06,
+  "capacity": "21.4 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/Specs_FG4H2272UF_Version_04.21.pdf"
+ },
+ "FGWC5233TS": {
+  "configuration": "24-Inch Under-Counter Wine Cooler",
+  "summary": "A single-zone Frigidaire Gallery wine cooler with a glass door and stainless steel frame, rated for 52 bottles. It suits a kitchen or bar area with space for a 24-inch class unit, built in or freestanding.",
+  "features": [
+   "52-bottle, 5.3 cu ft capacity",
+   "Single temperature zone",
+   "Tinted glass door, reversible",
+   "LED interior lighting",
+   "Built-in or freestanding installation",
+   "Cabinet depth 23.44 in.; 43 in. depth with door open 90 degrees",
+   "Leveling legs; 15 A minimum circuit"
+  ],
+  "width_in": 23.44,
+  "height_in": 34.25,
+  "depth_in": 25.75,
+  "capacity": "5.3 cu ft (52 bottles)",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.abt.com/Frigidaire-Gallery-5.3-Cu.-Ft.-Stainless-Frame-Wine-Cooler-FGWC5233TS/p/111232.html"
+ },
+ "FMOS174CBS": {
+  "configuration": "30-Inch Over-the-Range Microwave",
+  "summary": "An over-the-range microwave in stainless steel that doubles as a vent hood. It suits kitchens that want to keep the microwave off the counter above a 30-inch range.",
+  "features": [
+   "1000 W cooking power with 10 power levels",
+   "Two-speed ventilation up to 300 CFM",
+   "Auto cook, defrost and quick start options",
+   "About 12.4 in. glass turntable",
+   "LED cooking surface light",
+   "Control lock",
+   "38.8125 in. depth with door open 90 degrees"
+  ],
+  "width_in": 29.875,
+  "height_in": 16.4375,
+  "depth_in": 15.4375,
+  "capacity": "1.7 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Microwaves/Over-the-Range-Microwaves/FMOS174CBS/"
+ },
+ "FPFU19F8WF": {
+  "configuration": "33-Inch All Freezer Column",
+  "summary": "A Frigidaire Professional single-door upright freezer in stainless steel with an ice maker. It can stand alone or, with the matching trim kit and refrigerator, form a built-in style pair.",
+  "features": [
+   "Ice maker",
+   "2 drawers and 4 shelves",
+   "Soft freeze zone",
+   "Digital display with door ajar, high temperature and power failure alarms",
+   "Sabbath and vacation modes",
+   "58.25 in. depth with door open 90 degrees",
+   "ENERGY STAR certified",
+   "Listed 27 in. depth is with door; allow for the handle"
+  ],
+  "width_in": 32.875,
+  "height_in": 72.5,
+  "depth_in": 27,
+  "capacity": "18.9 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://static.pcrichard.com/docs/FPFU19F8WF_Specifications-Sheet_01.pdf"
+ },
+ "FRBG1224AV": {
+  "configuration": "24-Inch Bottom Freezer Refrigerator",
+  "summary": "A slim freestanding refrigerator with the freezer on the bottom. It suits condos, apartments and other spaces limited to about 24 inches of width.",
+  "features": [
+   "7.79 cu ft fresh food and 3.72 cu ft freezer",
+   "Glass shelves and deli drawer",
+   "3 freezer drawers",
+   "LED interior lighting",
+   "Needs ventilation clearance: manufacturer diagram shows 3 in. at rear and 4 in. at sides and top",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 23.6,
+  "height_in": 72.8,
+  "depth_in": 27.2,
+  "capacity": "11.5 cu ft",
+  "finish": "Brushed Steel",
+  "source_url": "https://static.pcrichard.com/docs/FRBG1224AV_Specifications-Sheet_01.pdf"
+ },
+ "FRFC2323ASA": {
+  "configuration": "36-Inch Counter-Depth French Door Refrigerator",
+  "summary": "A counter-depth French door refrigerator with a bottom freezer drawer and an exterior water and ice dispenser. It suits a 36-inch space where a shallower profile is preferred.",
+  "features": [
+   "15.5 cu ft fresh food and 7.1 cu ft freezer",
+   "External water and cubed or crushed ice dispenser",
+   "Two crisper drawers and LED lighting",
+   "Sabbath mode",
+   "Depth 28.5 in. with door, 30.8 in. with handle",
+   "42.6 in. depth with doors open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 30.8,
+  "capacity": "22.6 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/FRFC2323A_EN.pdf"
+ },
+ "FRFS2823AS": {
+  "configuration": "French Door Refrigerator",
+  "summary": "A 36-inch Frigidaire French door refrigerator in stainless steel with about 27.8 cu ft of space and an exterior dispenser.",
+  "features": [
+   "EvenTemp variable-speed compressor",
+   "Exterior water and ice dispenser",
+   "CrispSeal crispers",
+   "PurePour water filter",
+   "Auto-close doors",
+   "Energy Star Certified"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 33.3,
+  "capacity": "27.8 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/FRFS2823AS.html"
+ },
+ "FRQG1721AV": {
+  "configuration": "33-Inch Counter-Depth 4-Door Refrigerator",
+  "summary": "A four-door refrigerator with two fresh food doors above two freezer doors, in a counter-depth design. It suits kitchens with about 33 inches of width that do not need an ice maker or water dispenser.",
+  "features": [
+   "11.9 cu ft fresh food and 5.5 cu ft freezer",
+   "Dual evaporator cooling",
+   "Two crisper drawers and glass shelves",
+   "Digital controls with door ajar alarm, control lock and vacation mode",
+   "No ice maker or water dispenser",
+   "42.875 in. depth with doors open 90 degrees"
+  ],
+  "width_in": 32.8125,
+  "height_in": 70,
+  "depth_in": 29.2,
+  "capacity": "17.4 cu ft",
+  "finish": "Brushed Steel",
+  "source_url": "https://pdf.lowes.com/productdocuments/57db93d8-11ec-4d9a-aa82-6ff6143bd7c8/64124818.pdf"
+ },
+ "FRTE1835AS": {
+  "configuration": "30-Inch Garage Ready Top Freezer Refrigerator",
+  "summary": "A top freezer refrigerator with a reversible door swing that is rated for garage use. It works as a main kitchen fridge or a second unit for a household.",
+  "features": [
+   "13.5 cu ft fresh food and 4.67 cu ft freezer",
+   "Garage ready",
+   "Reversible door",
+   "Two crispers with automatic humidity control and a deli drawer",
+   "Ice maker ready (kit sold separately)",
+   "57 in. depth with door open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 29.5,
+  "height_in": 66.5625,
+  "depth_in": 30,
+  "capacity": "18.17 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://frigidaire.bynder.com/m/5babe087a524dfb8/original/FRTE1835A_CA-pdf.pdf"
+ },
+ "GCRI306CBF": {
+  "configuration": "Freestanding Induction Range",
+  "summary": "A 30-inch freestanding range with a four-element induction cooktop and a total convection oven. It suits households that want induction cooking in a standard range opening and use oven modes such as air fry and steam bake.",
+  "features": [
+   "Induction cooktop with four elements and power boost",
+   "Total convection oven with air fry and no-preheat modes",
+   "Steam bake and steam roast modes",
+   "Self clean with 2, 3 or 4 hour cycles",
+   "Temperature probe",
+   "Storage drawer",
+   "Height adjusts from 35 3/8 to 36 3/8 in.; depth is 26 in., or 28 1/2 in. with handle"
+  ],
+  "width_in": 30,
+  "height_in": 36.375,
+  "depth_in": 28.5,
+  "capacity": "5.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Induction",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Ranges/Induction-Ranges/GCRI306CBF/"
+ },
+ "GCWD2767AFD": {
+  "configuration": "Double Wall Oven",
+  "summary": "A 27-inch electric double wall oven with total convection in both a matched upper and lower cavity. It suits cooks who need two ovens in a 27-inch cabinet.",
+  "features": [
+   "Two ovens of 3.8 cu ft each",
+   "Total convection",
+   "Air fry, steam bake and steam roast modes",
+   "Self clean and steam clean",
+   "Temperature probe",
+   "Capacitive touch controls",
+   "Depth is 24 3/4 in., or 27 7/16 in. with handle",
+   "Cutout: 24 7/8 to 25 1/4 in. wide, 48 7/8 to 50 1/4 in. high"
+  ],
+  "width_in": 27,
+  "height_in": 50.875,
+  "depth_in": 27.4375,
+  "capacity": "7.6 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Wall-Ovens/Double-Wall-Ovens/GCWD2767AF/"
+ },
+ "GCWM3067ADE": {
+  "configuration": "Wall Oven and Microwave Combination",
+  "summary": "A 30-inch built-in unit that stacks a microwave above an electric convection wall oven. It suits kitchens that want both appliances in a single cabinet cutout.",
+  "features": [
+   "5.3 cu ft total convection oven",
+   "1.7 cu ft microwave with 1000 W cooking power",
+   "Air fry, steam bake and air sous vide modes",
+   "Self clean and steam clean",
+   "Temperature probe",
+   "Capacitive touch controls with Sabbath mode",
+   "Depth is 25 3/16 in., or about 27.6 in. with handle",
+   "Cutout: 28 1/2 to 29 in. wide, 40 5/8 to 41 1/2 in. high, 23 1/2 in. deep"
+  ],
+  "width_in": 30,
+  "height_in": 41.5625,
+  "depth_in": 27.6,
+  "capacity": "7.0 cu ft total (5.3 cu ft oven, 1.7 cu ft microwave)",
+  "finish": "Black Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/73bdd6594a30e947/original/GCWM3067A_CA-pdf.pdf"
+ },
+ "GCWM3067AF": {
+  "configuration": "Wall Oven and Microwave Combination",
+  "summary": "A 30-inch built-in unit that stacks a microwave above an electric convection wall oven. It suits kitchens that want both appliances in a single cabinet cutout.",
+  "features": [
+   "5.3 cu ft total convection oven",
+   "1.7 cu ft microwave with 1000 W cooking power",
+   "Air fry, steam bake and air sous vide modes",
+   "Self clean and steam clean",
+   "Temperature probe",
+   "Capacitive touch controls with Sabbath mode",
+   "Depth is 25 3/16 in., or about 27.6 in. with handle",
+   "Cutout: 28 1/2 to 29 in. wide, 40 5/8 to 41 1/2 in. high, 23 1/2 in. deep"
+  ],
+  "width_in": 30,
+  "height_in": 41.5625,
+  "depth_in": 27.6,
+  "capacity": "7.0 cu ft total (5.3 cu ft oven, 1.7 cu ft microwave)",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/73bdd6594a30e947/original/GCWM3067A_CA-pdf.pdf"
+ },
+ "GCWS2767AF": {
+  "configuration": "Single Wall Oven",
+  "summary": "A 27-inch built-in electric single oven with total convection. It suits kitchens with a 27-inch oven cabinet that want air fry and steam cooking modes.",
+  "features": [
+   "Total convection",
+   "Air fry, no-preheat, steam bake and steam roast modes",
+   "Self clean and steam clean",
+   "Temperature probe",
+   "Capacitive touch controls with Sabbath mode",
+   "Depth is 24 3/4 in., or 27 7/16 in. with handle",
+   "Cutout: 24 7/8 to 25 1/4 in. wide, 27 1/4 to 28 1/4 in. high"
+  ],
+  "width_in": 27,
+  "height_in": 29.5,
+  "depth_in": 27.4375,
+  "capacity": "3.8 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Wall-Ovens/Single-Wall-Ovens/GCWS2767AF/"
+ },
+ "GDT690SGF1WW": {
+  "configuration": "Built-In Top Control Dishwasher",
+  "summary": "A 24-inch built-in dishwasher with controls on the top edge of the door and a stainless steel tub. It suits kitchens with a standard under-counter dishwasher space and a white appliance finish.",
+  "features": [
+   "Top-mounted electronic controls",
+   "Stainless steel tub",
+   "12 place settings",
+   "48 dBA noise rating",
+   "Delay start up to 24 hours",
+   "Heated dry",
+   "Height adjusts from 32 1/2 to 34 1/2 in. with legs"
+  ],
+  "width_in": 23.625,
+  "height_in": 34.5,
+  "depth_in": 24.5,
+  "capacity": "12 place settings",
+  "finish": "White",
+  "source_url": "https://ca.alphachooser.com/dishwashers--ge_gdt690sgfww--dishwasher-specs-and-profile"
+ },
+ "GMOS1964AF": {
+  "configuration": "Over-the-Range Microwave",
+  "summary": "A 30-inch class over-the-range microwave with sensor cooking and a built-in vent fan. It suits kitchens that want to free counter space and ventilate the cooktop with one appliance.",
+  "features": [
+   "1000 W cooking power",
+   "Sensor cook and sensor reheat",
+   "Three-speed vent fan, up to 400 CFM",
+   "Ducted or ductless venting",
+   "LED cooktop lighting",
+   "Dishwasher-safe grease filters",
+   "Glass turntable"
+  ],
+  "width_in": 29.875,
+  "height_in": 15.625,
+  "depth_in": 15.75,
+  "capacity": "1.9 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Microwaves/Over-the-Range-Microwaves/GMOS1964AF"
+ },
+ "GMOS196CAF": {
+  "configuration": "Over-the-Range Convection Microwave",
+  "summary": "A 30-inch over-the-range microwave that adds convection cooking and a built-in vent fan. It suits kitchens that want extra baking and browning ability without using counter space.",
+  "features": [
+   "Convection cooking",
+   "900 W microwave cooking power",
+   "Sensor cooking and sensor reheat",
+   "Three-speed vent fan, up to 400 CFM",
+   "Ducted or ductless venting",
+   "Stainless steel interior",
+   "Two cooktop lighting levels"
+  ],
+  "width_in": 30,
+  "height_in": 17.125,
+  "depth_in": 16.3125,
+  "capacity": "1.9 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Microwaves/Over-the-Range-Microwaves/GMOS196CAF"
+ },
+ "GRFN2853AFE": {
+  "configuration": "French Door Refrigerator",
+  "summary": "A 36-inch full-depth French door refrigerator with a water dispenser inside the fresh food section and an ice maker in the bottom freezer. It suits households that want large capacity with a door front free of an external dispenser.",
+  "features": [
+   "Internal water dispenser",
+   "Freezer ice maker",
+   "Adjustable temperature drawer",
+   "Humidity-controlled crisper drawers",
+   "Auto-close doors",
+   "ENERGY STAR certified",
+   "Height is 70 in. with hinge; depth is 35.7 in. with door and handle, 28 1/2 in. cabinet only"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 35.7,
+  "capacity": "28.8 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/French-Door-Refrigerators/GRFN2853AF"
+ },
+ "GRFS2853AFL": {
+  "configuration": "French Door Refrigerator",
+  "summary": "A 36-inch full-depth French door refrigerator with an external ice and water dispenser and a bottom freezer. It suits households that want large capacity and ice and water from the door.",
+  "features": [
+   "External dispenser for water, cubed and crushed ice",
+   "Dual ice maker",
+   "Adjustable temperature drawer",
+   "Humidity-controlled crisper drawers",
+   "Auto-close doors",
+   "ENERGY STAR certified",
+   "Height is 70 in. with hinge; depth is 35.7 in. with door and handle, 28 1/2 in. cabinet only"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 35.7,
+  "capacity": "27.8 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/French-Door-Refrigerators/GRFS2853AF"
+ },
+ "GRMG2272CF00": {
+  "configuration": "Counter-Depth French Door Refrigerator",
+  "summary": "A 36-inch counter-depth French door refrigerator with an internal water dispenser, a freezer ice maker and a convertible zone. It suits kitchens that want the fridge to sit closer to the cabinet line.",
+  "features": [
+   "Counter-depth design",
+   "Internal water dispenser",
+   "Freezer ice maker",
+   "Temperature-adjustable drawer",
+   "Separate cooling systems for fridge and freezer (TwinTech)",
+   "ENERGY STAR certified",
+   "Height is 70.2 in. with hinge; depth is 32 in. with door and handle, 24.6 in. cabinet only"
+  ],
+  "width_in": 35.9,
+  "height_in": 70.2,
+  "depth_in": 32,
+  "capacity": "22.1 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/French-Door-Refrigerators/GRMG2272CF"
+ },
+ "GRSC2352AD": {
+  "configuration": "Counter-Depth Side-by-Side",
+  "summary": "A Frigidaire Gallery counter-depth side-by-side refrigerator in black stainless, for kitchens where the fridge should sit close to flush with the cabinets.",
+  "features": [
+   "Counter-depth flush fit",
+   "CrispSeal Plus crisper with ethylene filter",
+   "EvenTemp variable-speed compressor",
+   "External ice and water dispenser",
+   "Energy Star Certified"
+  ],
+  "width_in": 36.125,
+  "height_in": 69.875,
+  "depth_in": 28.5,
+  "capacity": "22.3 cu ft",
+  "finish": "Smudge-Proof Black Stainless Steel",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/GRSC2352AD.html"
+ },
+ "GRSC2352AF": {
+  "configuration": "Counter-Depth Side-by-Side Refrigerator",
+  "summary": "A 36-inch counter-depth side-by-side refrigerator with an external ice and water dispenser. It suits kitchens that want a shallower cabinet and both fresh and frozen food at eye level.",
+  "features": [
+   "Counter-depth design",
+   "External dispenser for water, cubed and crushed ice",
+   "Deli drawer",
+   "Multi-level LED lighting",
+   "ENERGY STAR certified",
+   "Height is 69 7/8 in. with hinge; depth is 31 in. with door and handle, 23 7/8 in. cabinet only"
+  ],
+  "width_in": 36.125,
+  "height_in": 69.875,
+  "depth_in": 31,
+  "capacity": "22.3 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/Side-by-Side-Refrigerators/GRSC2352AF"
+ },
+ "GRSC2352AFE": {
+  "configuration": "Counter-Depth Side-by-Side Refrigerator",
+  "summary": "A 36-inch counter-depth side-by-side refrigerator with an external ice and water dispenser. It suits kitchens that want a shallower cabinet and both fresh and frozen food at eye level.",
+  "features": [
+   "Counter-depth design",
+   "External dispenser for water, cubed and crushed ice",
+   "Deli drawer",
+   "Multi-level LED lighting",
+   "ENERGY STAR certified",
+   "Height is 69 7/8 in. with hinge; depth is 31 in. with door and handle, 23 7/8 in. cabinet only"
+  ],
+  "width_in": 36.125,
+  "height_in": 69.875,
+  "depth_in": 31,
+  "capacity": "22.3 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/Side-by-Side-Refrigerators/GRSC2352AF"
+ },
+ "GRSN2620AF3": {
+  "configuration": "Side-by-Side Refrigerator",
+  "summary": "A 36-inch full-depth side-by-side refrigerator with a water dispenser on the inside and an ice maker in the freezer. It suits households that want side-by-side storage without an external dispenser on the door.",
+  "features": [
+   "Internal door-edge water dispenser",
+   "Freezer ice maker",
+   "Deli drawer",
+   "Multi-level LED lighting",
+   "ENERGY STAR certified",
+   "Height is 69 7/8 in. with hinge; depth is 35 7/8 in. with door and handle, 28 3/4 in. cabinet only"
+  ],
+  "width_in": 36.125,
+  "height_in": 69.875,
+  "depth_in": 35.875,
+  "capacity": "26 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Refrigerators/Side-by-Side-Refrigerators/GRSN2620AF"
+ },
+ "H4884BP": {
+  "configuration": "30-inch single electric wall oven",
+  "summary": "A Miele MasterChef 30-inch built-in single oven with True European Convection and 17 operating modes. Miele's drawing shows a cut-out of 28 1/2 in. wide, 28 1/4 in. high and 24 in. deep. It connects to a 208-240 V, 30 A circuit.",
+  "features": [
+   "True European Convection",
+   "17 operating modes including AutoRoast",
+   "MasterChef touch controls",
+   "FlexiClips full-extension rack",
+   "Two halogen interior lights",
+   "Undercounter installable",
+   "208-240 V, 30 A connection"
+  ],
+  "width_in": 29.81,
+  "height_in": 28.63,
+  "depth_in": 23.5,
+  "capacity": "3.78 cu. ft.",
+  "finish": "Clean Touch Steel",
+  "fuel": "electric",
+  "source_url": "https://us.mieleusa.com/MieleMedia/docs/products/specs/pdf/Ovens/H4884BP_H4886BP_SpecificationSheet.pdf"
+ },
+ "HZ600CC0": {
+  "configuration": "Corded Stick Vacuum",
+  "summary": "A lightweight corded stick vacuum with a detachable hand vacuum. It suits quick cleaning of carpets and hard floors, including pet hair, without battery charging.",
+  "features": [
+   "PowerFins brushroll",
+   "Self-cleaning brushroll",
+   "Removable hand vacuum",
+   "LED nozzle lights",
+   "Removable dust cup",
+   "Pet crevice tool, upholstery tool and storage clip included"
+  ],
+  "source_url": "https://www.staples.ca/products/3108597-en-shark-hz600c-ultralight-pet-pro-corded-stick-vacuum",
+  "width_in": 8.84,
+  "height_in": 45.49,
+  "depth_in": 10.19
+ },
+ "IW4625CCOREFB": {
+  "configuration": "Cordless Stick Vacuum with Auto-Empty Dock",
+  "summary": "A battery-powered stick vacuum that docks on a base which empties its dust cup, and converts to a handheld. It suits people who want cordless cleaning across floors and smaller surfaces with less frequent emptying by hand.",
+  "features": [
+   "Auto-empty charging dock",
+   "Converts to a handheld vacuum",
+   "Detect technology that adjusts suction",
+   "Self-cleaning brushroll",
+   "ECO, AUTO and BOOST modes",
+   "HEPA filter",
+   "Up to 60 minutes of runtime",
+   "Rechargeable lithium-ion battery"
+  ],
+  "width_in": 10.4,
+  "height_in": 43.5,
+  "depth_in": 14.7,
+  "source_url": "https://www.target.com/p/shark-iw4625-detect-clean-empty-cordless-stick-vacuum-manufacturer-refurbished/-/A-1004960762"
+ },
+ "JCGBS66SEKSS": {
+  "configuration": "Freestanding Gas Range",
+  "summary": "A 30-inch freestanding gas range with a centre oval burner for griddle cooking and a steam clean oven. It suits households replacing a standard-width gas range.",
+  "features": [
+   "Sealed burners including a centre oval burner",
+   "Integrated non-stick griddle",
+   "Steam Clean",
+   "Electronic oven controls with control lock",
+   "LP conversion kit included",
+   "Sabbath mode",
+   "Depth is 26 1/4 in. without handle, 28 3/4 in. with handle"
+  ],
+  "width_in": 30,
+  "height_in": 46.25,
+  "depth_in": 28.75,
+  "capacity": "5.0 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://www.kgelectronics.ca/en/product/415676-ge-jcgbs66sekss"
+ },
+ "JWD2030WS": {
+  "configuration": "Built-In Warming Drawer",
+  "summary": "A 30-inch JennAir stainless steel warming drawer for keeping food warm, proofing dough and holding dishes until serving.",
+  "features": [
+   "1.5 cu ft capacity",
+   "600-watt heating element",
+   "Sensor temperature control 90-250F",
+   "2-position racks",
+   "Concealed controls",
+   "Bread proofing/slow roast"
+  ],
+  "width_in": 29.75,
+  "height_in": 10.25,
+  "depth_in": 26.125,
+  "capacity": "1.5 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.abt.com/Jenn-Air-30-Stainless-Steel-Warming-Drawer-JWD2030WS/p/43388.html"
+ },
+ "LF18CO000S": {
+  "configuration": "Counter-Depth French Door Refrigerator (3-Door)",
+  "summary": "A 30-inch counter-depth French door refrigerator with a bottom freezer drawer. It suits narrower kitchen openings where a cabinet-depth look is wanted. It does not have an ice maker or a water dispenser.",
+  "features": [
+   "Inverter compressor",
+   "Three full-width tempered glass shelves",
+   "Two vegetable drawers and six door bins",
+   "Pull-out freezer drawer",
+   "Express Freeze and door alarm",
+   "Pocket handles"
+  ],
+  "width_in": 29.5,
+  "height_in": 69.63,
+  "depth_in": 28,
+  "capacity": "18.2 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lf18co000s/"
+ },
+ "LF25S6206S": {
+  "configuration": "Standard-Depth French Door Refrigerator with InstaView Door-in-Door",
+  "summary": "A 33-inch French door refrigerator with a bottom freezer drawer and a knock-to-view InstaView Door-in-Door panel. It suits kitchens with a 33-inch opening that need a full-size fridge with an inside ice maker.",
+  "features": [
+   "InstaView Door-in-Door",
+   "Factory-installed ice maker inside the cabinet",
+   "ThinQ Wi-Fi and Smart Diagnosis",
+   "Smart Inverter compressor",
+   "Pocket handles",
+   "Express Freeze, door alarm and Sabbath mode"
+  ],
+  "width_in": 32.94,
+  "height_in": 69.94,
+  "depth_in": 33.44,
+  "capacity": "25.1 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lf25s6206s/"
+ },
+ "LF32BSH42S": {
+  "configuration": "Standard-Depth French Door Refrigerator (3-Door)",
+  "summary": "A 36-inch, standard-depth French door refrigerator with a bottom freezer drawer, an internal water dispenser and a built-in ice maker. It suits larger households with a deep enough space for a full-depth fridge.",
+  "features": [
+   "Internal filtered water dispenser",
+   "Factory-installed automatic ice maker",
+   "Door Cooling+",
+   "Smart Inverter compressor",
+   "ThinQ Wi-Fi",
+   "Wide pantry drawer and two vegetable drawers",
+   "Express Freeze and Sabbath mode"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 36.88,
+  "capacity": "31.7 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lf32bsh42s/"
+ },
+ "LFXC22526S": {
+  "configuration": "Counter-Depth French Door Refrigerator with Ice and Water Dispenser",
+  "summary": "A 36-inch counter-depth French door refrigerator with a through-the-door ice and water dispenser and a bottom freezer drawer. It suits kitchens that want a fridge that sits closer to the cabinet line.",
+  "features": [
+   "External ice and water dispenser",
+   "Dual ice maker",
+   "Inverter linear compressor",
+   "ThinQ Wi-Fi and Smart Diagnosis",
+   "Glide N' Serve drawer and two humidity crispers",
+   "Door alarm, child lock and Sabbath mode"
+  ],
+  "width_in": 35.75,
+  "height_in": 69.75,
+  "depth_in": 31.25,
+  "capacity": "22.1 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lfxc22526s"
+ },
+ "LREN6323YE": {
+  "configuration": "Freestanding Electric Range",
+  "summary": "A 30-inch freestanding electric range with a smooth ceramic-glass cooktop and a fan convection oven with air fry. It suits home cooks who want several oven modes and app control.",
+  "features": [
+   "Five radiant elements including a warming zone",
+   "Two dual-size front elements",
+   "ProBake Convection and Air Fry",
+   "EasyClean and Self Clean",
+   "ThinQ Wi-Fi",
+   "Storage drawer",
+   "Sabbath mode and control lock"
+  ],
+  "width_in": 29.88,
+  "height_in": 46.5,
+  "depth_in": 29.13,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/cooking-appliances/ranges/lren6323ye/"
+ },
+ "LRFVC2406D": {
+  "configuration": "Counter-Depth French Door Refrigerator with InstaView",
+  "summary": "A 36-inch counter-depth French door refrigerator with an InstaView Door-in-Door window and a dispenser for ice and water. It also makes round Craft Ice, which suits people who entertain.",
+  "features": [
+   "InstaView Door-in-Door",
+   "Integrated ice and water dispenser",
+   "Dual ice maker with Craft Ice",
+   "Inverter linear compressor with Door Cooling+",
+   "Wi-Fi with LG ThinQ",
+   "Temperature-controlled pantry and two humidity crispers",
+   "Pull-out freezer drawer with three tiers"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 30.75,
+  "capacity": "23.5 cu ft",
+  "finish": "Black Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lrfvc2406d/"
+ },
+ "LRFVC2406S": {
+  "configuration": "Counter-Depth French Door Refrigerator with InstaView",
+  "summary": "A 36-inch counter-depth French door refrigerator with a knock-to-view InstaView panel, ice and water dispenser and a Craft Ice maker. It suits kitchens that want a cabinet-depth fit with a bottom freezer drawer.",
+  "features": [
+   "InstaView Door-in-Door",
+   "Integrated ice and water dispenser",
+   "Dual ice maker with Craft Ice",
+   "Inverter linear compressor with Door Cooling+",
+   "Wi-Fi with LG ThinQ",
+   "Temperature-controlled pantry and two humidity crispers",
+   "Pull-out freezer drawer with three tiers"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 30.75,
+  "capacity": "23.5 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://lg.com/ca_en/refrigerators/lg-LRFVC2406S"
+ },
+ "LRFXC2606S": {
+  "configuration": "Counter-Depth French Door Refrigerator with Ice and Water Dispenser",
+  "summary": "A 36-inch counter-depth French door refrigerator with an exterior ice and water dispenser and a bottom freezer drawer. It suits households that want roomy storage in a cabinet-depth style.",
+  "features": [
+   "External ice and water dispenser",
+   "Dual ice maker",
+   "Door Cooling+",
+   "ThinQ Wi-Fi",
+   "Full-width Glide N' Serve pantry drawer",
+   "Humidity-controlled crispers",
+   "Sabbath mode"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 31.63,
+  "capacity": "25.5 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.abt.com/LG-26-Cu.-Ft.-French-Door-Refrigerator-36-Inch-Wide-ADA-in-PrintProof-Stainless-Steel-LRFXC2606S/p/193541.html"
+ },
+ "LRGN6325X": {
+  "configuration": "Freestanding Gas Range",
+  "summary": "A 30-inch freestanding gas range with five sealed burners, continuous cast-iron grates and a convection oven with air fry. The InstaView window lets you check food without opening the door.",
+  "features": [
+   "Five burners including a 20,000 BTU UltraHeat burner (natural gas)",
+   "Centre oval burner",
+   "ProBake Convection, Air Fry and Air Sous Vide",
+   "InstaView oven window",
+   "EasyClean and Self Clean",
+   "ThinQ Wi-Fi",
+   "Storage drawer"
+  ],
+  "width_in": 29.97,
+  "height_in": 46.5,
+  "depth_in": 29.28,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://www.lg.com/ca_en/cooking-appliances/ranges/lrgn6325x/"
+ },
+ "LRKNS1205V": {
+  "configuration": "3-Door Kimchi and Specialty Food Refrigerator",
+  "summary": "A narrow, three-door specialty refrigerator designed for kimchi and other foods that benefit from their own storage space, with compartments that can switch between fridge and freezer use. It suits households wanting a dedicated second unit.",
+  "features": [
+   "Convertible freezer/refrigerator compartments",
+   "10 airtight containers",
+   "Inverter linear compressor",
+   "Multi-Air Flow and Fresh Air Filter",
+   "ThinQ Wi-Fi and Smart Diagnosis",
+   "Door alarm and external LED display",
+   "Pocket handles"
+  ],
+  "width_in": 26.25,
+  "height_in": 71,
+  "depth_in": 29,
+  "capacity": "11.7 cu ft",
+  "finish": "Platinum Silver",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/lrkns1205v"
+ },
+ "LRMNC1803S": {
+  "configuration": "Counter-Depth 4-Door French Door Refrigerator",
+  "summary": "A 33-inch counter-depth refrigerator with two French doors over two freezer-level drawers and no through-door dispenser. It suits smaller kitchens that want a flush-looking fit.",
+  "features": [
+   "Inverter linear compressor",
+   "Door Cooling+",
+   "One full shelf and two half shelves, one folding",
+   "Two humidity crisper drawers",
+   "No exterior ice or water dispenser",
+   "Door alarm and Sabbath mode",
+   "LED lighting"
+  ],
+  "width_in": 32.88,
+  "height_in": 70.38,
+  "depth_in": 28.75,
+  "capacity": "19 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://lg.com/us/support/products/documents/LRMNC1803S_spec_sheet.pdf"
+ },
+ "LRYXC2606D": {
+  "configuration": "Counter-Depth MAX French Door Refrigerator with Ice and Water Dispenser",
+  "summary": "A 36-inch counter-depth French door refrigerator with a bottom freezer drawer and a door dispenser. Its two ice systems include round Craft Ice, which suits households that use a lot of ice.",
+  "features": [
+   "Ice and water dispenser",
+   "Four ice types, including Craft Ice",
+   "Dual ice maker",
+   "Door Cooling+",
+   "Smart Inverter compressor",
+   "ThinQ Wi-Fi and Smart Diagnosis",
+   "Temperature-controlled wide pantry drawer",
+   "Sabbath mode and door alarm"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 31.63,
+  "capacity": "25.5 cu ft",
+  "finish": "Black Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lryxc2606d/"
+ },
+ "LRYXC2606S": {
+  "configuration": "Counter-Depth MAX French Door Refrigerator with Ice and Water Dispenser",
+  "summary": "A 36-inch counter-depth French door refrigerator with pocket handles, a door dispenser and a bottom freezer drawer. It suits kitchens that want a low-profile front and several kinds of ice.",
+  "features": [
+   "Ice and water dispenser",
+   "Four ice types, including Craft Ice",
+   "Dual ice maker",
+   "Door Cooling+",
+   "Smart Inverter compressor",
+   "ThinQ Wi-Fi and Smart Diagnosis",
+   "Temperature-controlled wide pantry drawer",
+   "Pocket handles"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 29.13,
+  "capacity": "25.5 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://lg.com/ca_en/refrigerators/french-door/lryxc2606s/"
+ },
+ "LSEL6335XE": {
+  "configuration": "Slide-In Electric Range",
+  "summary": "A 30-inch slide-in electric range with a five-element ceramic-glass cooktop and a convection oven with air fry. It suits kitchens that want a built-in look with front controls and an InstaView window.",
+  "features": [
+   "Five radiant elements including a triple element and warming zone",
+   "ProBake Convection and Air Fry",
+   "InstaView oven window",
+   "EasyClean and Self Clean",
+   "ThinQ Wi-Fi",
+   "Drawer below the oven",
+   "Control lock and Sabbath mode"
+  ],
+  "width_in": 29.88,
+  "height_in": 36.5,
+  "depth_in": 29.25,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/cooking-appliances/ranges/lsel6335xe/"
+ },
+ "LSG5513ST": {
+  "configuration": "Slide-In Gas Range",
+  "summary": "A 30-inch slide-in gas range with five burners and a convection oven. It suits cooks who prefer gas and front-mounted controls and do not need app connectivity.",
+  "features": [
+   "Five burners including an oval centre burner",
+   "18,500 BTU front burner",
+   "ProBake Convection",
+   "EasyClean and self-clean",
+   "Front tilt-control knobs and glass touch oven controls",
+   "Griddle plate included",
+   "No Wi-Fi connectivity"
+  ],
+  "width_in": 29.88,
+  "height_in": 37.88,
+  "depth_in": 28.94,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://www.lg.com/ca_en/ranges-ovens/lg-LSG5513ST"
+ },
+ "LSSG3016ST": {
+  "configuration": "Slide-In Gas Range with Warming Drawer",
+  "summary": "A 30-inch LG Studio slide-in gas range with five sealed burners, a convection oven and a warming drawer. It suits cooks who want gas burners and a place to hold dishes warm.",
+  "features": [
+   "Five sealed burners with 18,500 BTU power burner (natural gas)",
+   "Oval centre burner",
+   "ProBake Convection",
+   "0.8 cu ft warming drawer",
+   "EasyClean and self-clean",
+   "Continuous dishwasher-safe grates",
+   "Front tilt-control knobs"
+  ],
+  "width_in": 29.88,
+  "depth_in": 28.94,
+  "capacity": "6.3 cu ft oven",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://lg.com/us/support/products/documents/LSSG3016ST%20Spec%20Sheet.pdf"
+ },
+ "LT18S2100S": {
+  "configuration": "Top Freezer Refrigerator",
+  "summary": "A 28-inch-class top freezer refrigerator with a simple two-door layout and pocket handles. It suits smaller kitchens, rental units or a garage used within the temperature range LG specifies.",
+  "features": [
+   "Garage-ready for 38 to 100 degrees F",
+   "Smart Inverter compressor",
+   "Three tempered glass refrigerator shelves",
+   "Express Freeze",
+   "Smudge-resistant finish",
+   "No water dispenser",
+   "Top LED light"
+  ],
+  "width_in": 27.5,
+  "height_in": 65,
+  "depth_in": 33.75,
+  "capacity": "17.5 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/top-freezer/lt18s2100s/"
+ },
+ "MRF18B4AST": {
+  "configuration": "French Door Refrigerator",
+  "summary": "A compact-width Midea French door refrigerator with a bottom freezer. It suits kitchens that have roughly a 30 inch opening and want side-opening fresh food doors.",
+  "features": [
+   "Two pull-out freezer drawers",
+   "Two humidity-controlled crisper drawers",
+   "Glass shelves and gallon-size door bins",
+   "Inverter compressor",
+   "LED interior lighting",
+   "Door alarm",
+   "Ice maker ready (IM1900MD sold separately)",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 29.5,
+  "height_in": 66.6,
+  "depth_in": 30.9,
+  "capacity": "18.4 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://midea.com/ca/refrigeration/french-door-refrigerator/18-cu-ft-french-door-bottom-freezer-mrf18b4ast"
+ },
+ "MRF23I7AST": {
+  "configuration": "Counter-Depth French Door Refrigerator",
+  "summary": "A 33 inch counter-depth Midea French door refrigerator with a bottom freezer and an automatic ice maker. It suits households wanting generous storage with a shallower profile.",
+  "features": [
+   "Automatic ice maker in the freezer",
+   "Full-width glide-out pantry drawer",
+   "Two freezer drawers and two crisper drawers",
+   "Built-in Wi-Fi",
+   "LED interior lighting",
+   "Door alarm, control lock and Sabbath mode",
+   "Depth with door open 90 degrees: 42.62 in",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 32.87,
+  "height_in": 67.32,
+  "depth_in": 29.06,
+  "capacity": "22.6 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.midea.com/ca/refrigeration/french-door-refrigerators/counter-depth-french-door-refrigerator-with-ice-maker.mrf23i7ast"
+ },
+ "MVD420W": {
+  "configuration": "Compact Ventless Front Load Dryer",
+  "summary": "A 24 inch compact Marathon electric dryer with ventless condensing operation. It suits condos and small laundry areas where an exterior vent is not available.",
+  "features": [
+   "Ventless condensing drying",
+   "15 cycle options",
+   "Delayed start",
+   "Drying rack and interior LED light",
+   "Digital display with child lock",
+   "Requires 240 V power",
+   "Stackable with the MSK23 kit (sold separately)"
+  ],
+  "width_in": 23.46,
+  "height_in": 33.27,
+  "depth_in": 25.16,
+  "capacity": "4.2 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.teppermans.com/marathon-24-compact-front-load-dryer-mvd420w"
+ },
+ "NK30KW7000WG/AA": {
+  "configuration": "30-inch Wall-Mount Chimney Range Hood",
+  "summary": "A 30-inch wall-mounted chimney hood with front touch controls and connected features. It can be vented outdoors, or set up to recirculate with a separately sold kit.",
+  "features": [
+   "390 CFM fan, with 600 CFM optional",
+   "Four fan speeds including booster",
+   "Digital touch controls",
+   "Removable dishwasher-safe baffle filters",
+   "LED cooktop lighting",
+   "Wi-Fi monitoring and Bluetooth pairing with select Samsung cooktops",
+   "Chimney height adjusts from 25-7/16 in. to 39-1/4 in. when vented",
+   "Recirculation and chimney extension kits sold separately"
+  ],
+  "finish": "Black Stainless Steel",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/cooktops-and-hoods/hoods/03272018/NK30K7000WSA2.pdf",
+  "width_in": 30,
+  "height_in": 25.4375,
+  "depth_in": 19.6875,
+  "fuel": "Electric"
+ },
+ "NZ30R5330RK": {
+  "configuration": "30-inch Built-In Electric Cooktop",
+  "summary": "A 30-inch built-in electric cooktop with four radiant elements under a black glass-ceramic surface, operated by knobs at the front. It suits a kitchen with a standard 30-inch cooktop layout that has a 240V supply.",
+  "features": [
+   "Four radiant elements, including a dual 5 in./8 in. right front element",
+   "9 in. 2.5 kW centre element",
+   "Left rear 7 in. element for simmering",
+   "Hot surface indicator light",
+   "Front-mounted knob controls; knobs are dishwasher safe",
+   "7.5 kW total power; 240V / 60 Hz / 40A",
+   "Countertop cut-out 28-1/2 in. W x 19-9/16 in. D"
+  ],
+  "width_in": 30,
+  "height_in": 5.125,
+  "depth_in": 21.25,
+  "finish": "Black",
+  "fuel": "Electric",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/NZ30R5330R_V3.pdf"
+ },
+ "PCWD3080AFE": {
+  "configuration": "Double Wall Oven",
+  "summary": "A 30-inch electric double wall oven with total convection and two full-size cavities. It suits frequent cooks and larger households that need two ovens at once.",
+  "features": [
+   "Two ovens of 5.3 cu ft each",
+   "Total convection",
+   "Air fry",
+   "Steam bake and slow cook modes",
+   "Temperature probe",
+   "Self clean and steam clean",
+   "Depth is 25 3/16 in., or about 27.6 in. with handle"
+  ],
+  "width_in": 29.875,
+  "height_in": 50.75,
+  "depth_in": 27.6,
+  "capacity": "10.6 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Wall-Ovens/Double-Wall-Ovens/PCWD3080AF"
+ },
+ "REF24FCIPIXL": {
+  "configuration": "Built-In Column Freezer",
+  "summary": "A 24-inch Bertazzoni Professional series built-in column freezer in stainless steel.",
+  "features": [
+   "Stainless door",
+   "Frost-free",
+   "Automatic ice maker with Super Ice",
+   "Selectable ice cube size",
+   "TFT touch interface",
+   "Soft-close drawers"
+  ],
+  "width_in": 24,
+  "height_in": 83.5,
+  "depth_in": 24.375,
+  "capacity": "12.64 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://us.bertazzoni.com/products/professional-series/refrigerators/24-built-in-freezer-column"
+ },
+ "RF29A9071SR": {
+  "configuration": "4-Door Flex French Door Refrigerator",
+  "summary": "A 36-inch-wide four-door refrigerator with two fresh-food doors on top and two lower compartments, one of which can be set to work as fridge or freezer. It suits households that want a large capacity and the option to shift storage between fresh and frozen food.",
+  "features": [
+   "FlexZone lower-right compartment with five temperature settings",
+   "AutoFill water pitcher that refills with filtered water",
+   "Dual ice maker for cubed ice or Ice Bites",
+   "Triple cooling system",
+   "Wi-Fi enabled",
+   "Fingerprint resistant finish and LED lighting",
+   "Depth is 29-3/8 in. without hinges and doors"
+  ],
+  "width_in": 35.875,
+  "height_in": 71.875,
+  "depth_in": 33.875,
+  "capacity": "29.2 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/Specs_RF29A9071SR_v5.pdf"
+ },
+ "RH30WX55GS": {
+  "configuration": "30-inch wall-mount chimney range hood",
+  "summary": "A 30-inch Electrolux wall-mount chimney range hood with a four-speed 600 CFM blower and a heat sensor that starts the fan automatically. It can be ducted or converted for other exhaust setups.",
+  "features": [
+   "600 CFM dual centrifugal blower",
+   "4 fan speeds",
+   "Heat sensor auto-start",
+   "LCD electronic controls",
+   "2 halogen lights",
+   "Dishwasher-safe stainless steel filters",
+   "8-inch round duct",
+   "Convertible exhaust"
+  ],
+  "width_in": 29.87,
+  "height_in": 24,
+  "depth_in": 19.68,
+  "capacity": "600 CFM",
+  "finish": "Stainless steel",
+  "fuel": "electric",
+  "source_url": "https://www.abt.com/product/33898/Electrolux-30-Stainless-Steel-Chimney-Wall-Mount-Hood-RH30WC55GS.html"
+ },
+ "S3CW": {
+  "configuration": "Steam Clothing Care Closet",
+  "summary": "A freestanding steam closet that refreshes, deodorizes and dries garments on moving hangers. It suits people who want to care for suits and delicate items between cleanings, and it needs no plumbing.",
+  "features": [
+   "TrueSteam technology",
+   "Moving hangers for three garments",
+   "Built-in heat pump drying",
+   "ThinQ Wi-Fi with downloadable cycles",
+   "Reversible tempered glass door",
+   "120V plug-in, no plumbing needed"
+  ],
+  "width_in": 17.5,
+  "height_in": 72.8,
+  "depth_in": 23,
+  "capacity": "3 hangers",
+  "finish": "Metallic Charcoal",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/laundry/styler/s3cw/"
+ },
+ "S3MFBN": {
+  "configuration": "Steam Clothing Care Closet",
+  "summary": "An LG Styler steam closet with a mirror-finish door that refreshes and lightly dries clothing between washes. It suits households with suits, uniforms or delicate garments, and needs no plumbing.",
+  "features": [
+   "TrueSteam steam cycles to refresh, deodorize and sanitize garments",
+   "Moving hanger for up to 3 garments, plus pants crease care",
+   "Heat pump system with Gentle Dry",
+   "No hose needed: removable water fill and drain containers",
+   "Reversible door",
+   "ThinQ Wi-Fi app control",
+   "Plugs into a 120 V supply"
+  ],
+  "width_in": 17.5,
+  "height_in": 72.75,
+  "depth_in": 23,
+  "capacity": "11.4 lb (2 hangers + 1 pair of pants)",
+  "finish": "Mirror",
+  "source_url": "https://lg.com/us/support/products/documents/S3RFBN%20S3WFBN%20S3MFBN%20Spec%20Sheet.pdf"
+ },
+ "S3RFBN": {
+  "configuration": "Steam Clothing Care Closet",
+  "summary": "An LG Styler steam closet in an espresso dark brown finish that refreshes and lightly dries clothing between washes. It suits households with suits, uniforms or delicate garments, and needs no plumbing.",
+  "features": [
+   "TrueSteam steam cycles to refresh, deodorize and sanitize garments",
+   "Moving hanger for up to 3 garments, plus pants crease care",
+   "Heat pump system with Gentle Dry",
+   "No hose needed: removable water fill and drain containers",
+   "Reversible door",
+   "ThinQ Wi-Fi app control",
+   "Plugs into a 120 V supply"
+  ],
+  "width_in": 17.5,
+  "height_in": 72.75,
+  "depth_in": 23,
+  "capacity": "11.4 lb (2 hangers + 1 pair of pants)",
+  "finish": "Espresso Dark Brown",
+  "source_url": "https://lg.com/us/support/products/documents/S3RFBN%20S3WFBN%20S3MFBN%20Spec%20Sheet.pdf"
+ },
+ "UR2360EECA": {
+  "configuration": "Robot Vacuum with Self-Empty Base",
+  "summary": "A robot vacuum that maps the home with LiDAR and returns to a bagless base to empty itself. It suits households that want routine floor cleaning with little hands-on work.",
+  "features": [
+   "Matrix Clean cleaning pattern",
+   "LiDAR home mapping",
+   "Bagless self-empty base",
+   "Base holds about 30 days of debris",
+   "Anti-hair-wrap brushroll",
+   "Wi-Fi with voice control"
+  ],
+  "source_url": "https://www.rtings.com/robot-vacuum/reviews/shark/matrix-plus",
+  "width_in": 13.5,
+  "height_in": 4,
+  "depth_in": 13.5
+ },
+ "WD100CV": {
+  "configuration": "Pedestal Washer",
+  "summary": "An LG SideKick compact washer that fits in the pedestal position under a compatible 27 inch LG front-load washer. It suits households that want to run a small or delicate load separately.",
+  "features": [
+   "Compatible with select 27 inch front-load washers",
+   "6 wash programs including Intimates, Hand Wash and Active Wear",
+   "700 RPM maximum spin speed",
+   "Direct drive motor",
+   "NeveRust stainless steel drum",
+   "Child lock",
+   "120 V electrical"
+  ],
+  "width_in": 27,
+  "height_in": 14.125,
+  "depth_in": 30.75,
+  "capacity": "1.0 cu ft",
+  "finish": "Graphite Steel",
+  "source_url": "https://www.lg.com/us/support/products/documents/WD100CK%20Spec%20Sheet.pdf"
+ },
+ "WDP4V": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A 27 inch LG pedestal that raises a compatible washer or dryer and adds a storage drawer underneath. It suits owners who want less bending when loading and a place for laundry supplies.",
+  "features": [
+   "Fits select LG 27 inch front-load washers and dryers",
+   "Pull-out storage drawer with removable divider",
+   "4 adjustable leveling legs",
+   "Raises the appliance by more than a foot",
+   "Depth with drawer open: 43 3/4 in"
+  ],
+  "width_in": 27,
+  "height_in": 13.625,
+  "depth_in": 28,
+  "finish": "Graphite Steel",
+  "source_url": "https://www.lg.com/us/business/download/resources/CT00021979/WDP4_%20LG%20Builder%20Spec%20Sheet[20220107_122743].pdf"
+ },
+ "WDP6B": {
+  "configuration": "Laundry Pedestal",
+  "summary": "A 27-inch LG laundry pedestal in black steel that raises a compatible LG front-load washer or dryer and adds a storage drawer.",
+  "features": [
+   "Elevates laundry ~13.6 inches",
+   "Storage drawer (1.0 cu ft)",
+   "Universal fit for LG 27-inch front-load",
+   "Steel construction"
+  ],
+  "width_in": 27,
+  "height_in": 13.63,
+  "depth_in": 25.38,
+  "finish": "Black Steel",
+  "source_url": "https://www.lg.com/us/appliances-accessories/lg-wdp6b-pedestal-storage-drawer"
+ },
+ "WDP6V": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A 27 inch LG pedestal that raises a compatible washer or dryer and adds a storage drawer underneath. It suits owners who want less bending when loading and a place for laundry supplies.",
+  "features": [
+   "Fits select LG 27 inch front-load washers and dryers",
+   "Pull-out storage drawer with removable basket",
+   "4 adjustable leveling legs",
+   "Raises the appliance by more than a foot",
+   "Depth with drawer open: 43 7/8 in"
+  ],
+  "width_in": 27,
+  "height_in": 13.625,
+  "depth_in": 28,
+  "finish": "Graphite Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/lg/laundry-pedestal/WDP6B-specifications-sheet-1.pdf"
+ },
+ "WE402NV": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A pedestal that sits under a compatible Samsung 27-inch front-load washer or dryer and raises it for easier loading. The built-in drawer gives a place to keep laundry supplies.",
+  "features": [
+   "Fits Samsung 27 in. wide front-load washers and dryers",
+   "Raises the appliance by more than a foot",
+   "Pull-out storage drawer",
+   "Product weight 36.6 lb"
+  ],
+  "width_in": 27,
+  "height_in": 14.19,
+  "depth_in": 28.13,
+  "finish": "Brushed Black / Black Stainless Steel",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/home-appliances-accessories/pedestal/we402ne-a3/WE402NV_V4.pdf"
+ },
+ "WE502NV": {
+  "configuration": "Laundry Pedestal with Storage Drawer",
+  "summary": "A flat-front pedestal designed to go under a Samsung Bespoke 27-inch front-load washer or dryer. It raises the machine for easier loading and adds a drawer for laundry supplies.",
+  "features": [
+   "Compatible with Samsung Bespoke 27 in. front-load washers and dryers",
+   "Flat-panel drawer front",
+   "Raises the appliance by more than a foot",
+   "Pull-out storage drawer",
+   "Product weight 45.9 lb"
+  ],
+  "width_in": 27,
+  "height_in": 15,
+  "depth_in": 29,
+  "finish": "Brushed Black",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/10162019/WE502.pdf"
+ },
+ "WF42H5200AP/A2": {
+  "configuration": "Front-Load Washer",
+  "summary": "A 27-inch front-load washer with steam washing and a direct drive motor. It suits households that want a full-size front loader that can be paired or stacked with a matching dryer.",
+  "features": [
+   "Steam Wash",
+   "Self Clean+ drum cleaning cycle",
+   "Vibration Reduction Technology",
+   "Direct drive motor with 1200 RPM maximum spin",
+   "9 preset wash cycles and 10 options",
+   "Internal water heater",
+   "Child lock",
+   "Smart Care troubleshooting by smartphone"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 33,
+  "capacity": "4.2 cu ft",
+  "finish": "Platinum",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/washers/front-load/pd/wf42h5200ap/WF42H5200AP.pdf"
+ },
+ "WFG550S0LW1": {
+  "configuration": "30-inch Freestanding Gas Range",
+  "summary": "A 30-inch freestanding gas range with five burners and a fan convection oven that includes an air fry mode. It suits households with a gas connection that want more cooking modes than basic bake and broil.",
+  "features": [
+   "Five burners, including a centre oval burner",
+   "Edge-to-edge cast iron grates",
+   "Air Fry, Convect Bake, Bake, Broil and Frozen Bake modes",
+   "Air fry mode designed for use with a dishwasher-safe basket",
+   "Adjustable self-clean",
+   "Storage drawer",
+   "Sabbath mode and control lock",
+   "Natural gas, convertible to LP"
+  ],
+  "width_in": 29.88,
+  "height_in": 46.88,
+  "depth_in": 27.88,
+  "capacity": "5.0 cu ft",
+  "finish": "White",
+  "fuel": "Gas",
+  "source_url": "https://www.abt.com/Whirlpool-5-Cu.-Ft.-White-5-In-1-Air-Fry-Gas-Range-WFG550S0LW/p/172224.html"
+ },
+ "WKHC152HWA": {
+  "configuration": "Stacked Washer and Heat Pump Dryer (WashTower)",
+  "summary": "A 24 inch single-unit LG laundry tower with a front-load washer below a ventless heat pump dryer. It suits condos, apartments and smaller laundry spaces without dryer venting.",
+  "features": [
+   "3.1 cu ft washer and 4.2 cu ft dryer",
+   "Ventless heat pump drying",
+   "Inverter DirectDrive washer motor with steam",
+   "TurboWash 360 and 6 wash motions",
+   "Sensor Dry",
+   "ThinQ Wi-Fi connectivity",
+   "Depth with door open 90 degrees: 46 1/2 in",
+   "ENERGY STAR qualified"
+  ],
+  "width_in": 24,
+  "height_in": 65.25,
+  "depth_in": 26,
+  "capacity": "Washer 3.1 cu ft; dryer 4.2 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.lg.com/ca_en/laundry/washtower/wkhc152hwa/"
+ },
+ "WOS31ES0JS20": {
+  "configuration": "30-inch Single Electric Wall Oven",
+  "summary": "A 30-inch built-in single electric oven with electronic touch controls and a self-cleaning cycle. It suits a kitchen replacing or planning a single wall oven in cabinetry.",
+  "features": [
+   "Adjustable self-cleaning",
+   "Keep Warm setting",
+   "Delay Start",
+   "Hidden bake element and closed-door broiling",
+   "Control Lock mode",
+   "Thermal (non-convection) cooking",
+   "240V, 60 Hz",
+   "Cut-out 28-1/2 in. W x 28 in. H x 24 in. D"
+  ],
+  "width_in": 30,
+  "height_in": 28.75,
+  "depth_in": 26.875,
+  "capacity": "5.0 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/WOS31ES0JS_SPECS.pdf"
+ },
+ "WT8200CW": {
+  "configuration": "Top Load Washer",
+  "summary": "A 27 inch LG top-load impeller washer with a large drum and an angled front for easier unloading. It suits larger households and people who wash bulky bedding.",
+  "features": [
+   "TurboWash with 6Motion wash technology",
+   "AI Wash and load sensing",
+   "Inverter DirectDrive motor",
+   "EasyUnload angled front",
+   "Tempered glass soft-closing lid",
+   "ThinQ Wi-Fi connectivity",
+   "Height with lid open: 57 in",
+   "ENERGY STAR qualified"
+  ],
+  "width_in": 27,
+  "height_in": 43,
+  "depth_in": 28.375,
+  "capacity": "5.8 cu ft",
+  "finish": "White",
+  "source_url": "https://www.lg.com/ca_en/laundry/washers/wt8200cw/"
+ },
+ "WUR35X24HZ": {
+  "configuration": "Undercounter Refrigerator",
+  "summary": "A compact single-zone refrigerator made to sit under a counter, with a solid stainless door. It suits a bar area, basement or kitchen that needs extra cold storage for drinks and food.",
+  "features": [
+   "Single temperature zone adjustable from 41 to 64 F",
+   "Built-in or freestanding installation; cut-out 24 in. W x 24 in. D",
+   "Reversible door with towel bar handle",
+   "Electronic temperature controls with temperature sensor alert",
+   "Three spill-resistant glass shelves and three door bins",
+   "LED interior lighting",
+   "Automatic defrost",
+   "Depth is 24 in. without the handle"
+  ],
+  "width_in": 23.75,
+  "height_in": 35,
+  "depth_in": 25.625,
+  "capacity": "5.1 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "source_url": "https://www.abt.com/Whirlpool-Compact-Undercounter-Refrigerator-24-Inch-in-Stainless-Steel-WUR35X24HZ/p/207372.html"
+ },
+ "YMEDP586GW": {
+  "configuration": "Front Load Electric Dryer (Commercial-Grade Residential)",
+  "summary": "A 27 inch Maytag electric dryer built with a commercial-style motor and drive system for home use. It suits busy households that prefer straightforward controls over connected features.",
+  "features": [
+   "IntelliDry moisture sensing",
+   "11 dry cycles",
+   "5 temperature settings",
+   "Reversible door",
+   "Front-mounted lint screen",
+   "End-of-cycle signal with on/off switch",
+   "4 in exhaust vent"
+  ],
+  "width_in": 27,
+  "height_in": 42.5,
+  "depth_in": 29.25,
+  "capacity": "7.4 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.premiumappliances.ca/products/view/Maytag-Commercial-Grade-Residential-Dryer---7-4-cu-ft-Model-YMEDP586GW"
+ },
+ "YWET4027HW": {
+  "configuration": "Stacked Electric Laundry Centre",
+  "summary": "A one-piece laundry centre with a top-load agitator washer below a vented electric dryer. It suits homes, condos and rentals that need both machines in a single narrow footprint.",
+  "features": [
+   "4.0 cu ft top-load washer with agitator",
+   "5.9 cu ft vented electric dryer",
+   "9 wash cycles",
+   "6 dryer cycles",
+   "AutoDry moisture sensing and timed dry",
+   "Bleach and fabric softener dispensers",
+   "240V electric"
+  ],
+  "width_in": 27.24,
+  "height_in": 75.5,
+  "depth_in": 32.44,
+  "capacity": "4.0 cu ft washer / 5.9 cu ft dryer",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://www.haneyapplianceandsound.ca/en/product/464394-whirlpool-ywet4027hw"
+ },
+ "YWFE50M4HS": {
+  "configuration": "24-inch Freestanding Electric Range",
+  "summary": "A compact 24-inch freestanding electric range with a smooth cooktop and a single oven over a storage drawer. It suits apartments, suites and smaller kitchens where a 30-inch range will not fit.",
+  "features": [
+   "Four smoothtop radiant elements: two 8 in. and two 6 in.",
+   "Upswept cooktop edges to help contain spills",
+   "Hot surface indicator light",
+   "Bake and broil with Sabbath mode",
+   "Storage drawer",
+   "Manual-clean oven",
+   "240V, 60 Hz",
+   "Depth is 26 in. without handles and 28 in. with handles"
+  ],
+  "width_in": 24,
+  "height_in": 36,
+  "depth_in": 28,
+  "capacity": "2.96 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.smithsfurniture.com/en/product/537782-whirlpool-ywfe50m4hs"
+ },
+ "YWH31017HZ10": {
+  "configuration": "Over-the-Range Microwave Hood Combination",
+  "summary": "A 30-inch over-the-range microwave that also serves as the vent and light for the cooktop below. It suits kitchens that want to free up counter space.",
+  "features": [
+   "900 W cooking power with 10 power levels",
+   "300 CFM class vent with 2 speeds",
+   "Electronic touch controls",
+   "12 in. dishwasher-safe turntable",
+   "Add 30 Seconds button",
+   "Cooktop lighting with night light",
+   "Charcoal odour filter",
+   "Depth is about 15.56 in. without the handle"
+  ],
+  "capacity": "1.7 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://static.pcrichard.com/docs/WMH31017HB_Specifications-Sheet_01.pdf",
+  "width_in": 29.875,
+  "height_in": 17.125,
+  "depth_in": 16.75
+ },
+ "YMEDE300VF2": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch front-load electric dryer with sensor drying for everyday family loads.",
+  "features": [
+   "IntelliDry sensor drying",
+   "8 drying cycles",
+   "5 temperature settings",
+   "Wrinkle Prevent option"
+  ],
+  "width_in": 27,
+  "height_in": 38,
+  "depth_in": 31.5,
+  "capacity": "7.0 cu ft",
+  "fuel": "Electric",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/MEDE300VF.html"
+ },
+ "DVE53BB6700V": {
+  "configuration": "Front-Load Electric Dryer",
+  "summary": "A 27-inch Bespoke electric dryer with Super Speed Dry, an AI Smart Dial and steam cycles.",
+  "features": [
+   "Super Speed Dry",
+   "AI Smart Dial",
+   "Steam Sanitize+",
+   "Sensor Dry",
+   "Wi-Fi connectivity",
+   "Reversible door"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.3125,
+  "capacity": "7.5 cu ft",
+  "finish": "Brushed Black",
+  "fuel": "Electric",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/home-appliances/dryers/09252023/2022_DVE46BB6700_V8.pdf"
+ },
+ "S3CV": {
+  "configuration": "Steam Clothing Care Closet",
+  "summary": "A plug-in steam closet that refreshes clothes, reduces wrinkles and odours and gently dries delicates, with no plumbing needed.",
+  "features": [
+   "TrueSteam",
+   "Holds 3 hanging items",
+   "Gentle drying",
+   "Wi-Fi with LG ThinQ",
+   "No plumbing needed"
+  ],
+  "width_in": 17.5,
+  "height_in": 72.75,
+  "depth_in": 23,
+  "fuel": "Electric",
+  "source_url": "https://lg.com/us/business/download/resources/CT00021979/S3CW_LG_Builder_Spec_Sheet[20240207_060436].pdf"
+ },
+ "CDE06RPNDW2": {
+  "configuration": "Built-In Dual-Drawer Refrigerator",
+  "summary": "A 24-inch under-counter refrigerator with two soft-close drawers.",
+  "features": [
+   "Two soft-close drawers",
+   "Adjustable dividers",
+   "LED lighting",
+   "Temperature control from 34 to 45 F",
+   "Sabbath mode"
+  ],
+  "width_in": 23.875,
+  "height_in": 34.25,
+  "depth_in": 26,
+  "capacity": "5.7 cu ft",
+  "finish": "Matte White",
+  "fuel": "Electric",
+  "source_url": "https://static.pcrichard.com/docs/CDE06RP3ND1_Quick_Specs.pdf"
+ },
+ "FPEW307ZRFG": {
+  "configuration": "Single Electric Wall Oven",
+  "summary": "A 30-inch built-in electric wall oven with dual-fan convection and self-clean.",
+  "features": [
+   "Dual-fan convection",
+   "No-preheat baking",
+   "Temperature probe",
+   "Self-clean",
+   "Glide rack",
+   "Sabbath mode"
+  ],
+  "width_in": 30,
+  "height_in": 29,
+  "depth_in": 24.75,
+  "capacity": "5.1 cu ft",
+  "finish": "Smudge-Proof Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/single-wall-electric-oven/FPEW3077RF-product-specifications-sheet-english-1.pdf"
+ },
+ "MLE27N4AWWC": {
+  "configuration": "Compact Ventless Heat Pump Dryer",
+  "summary": "A 24-inch compact front-load electric dryer with heat pump drying, so it needs no outside vent. Suited to condos, apartments and narrow closets.",
+  "features": [
+   "Ventless heat pump",
+   "Sensor Dry stops when laundry is dry",
+   "Wrinkle prevention",
+   "Delay start and child lock",
+   "4 temperature settings"
+  ],
+  "width_in": 23.4,
+  "height_in": 33.5,
+  "depth_in": 25.8,
+  "capacity": "4.4 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://econopluselectromenagers.ca/en/products/midea-24-4-4-pi-cu-secheuse-mle27n4awwc-blanc-boite-ouverte"
+ },
+ "WRFF3536SZ00": {
+  "configuration": "French Door Refrigerator with Water and Ice Dispenser",
+  "summary": "A 36-inch freestanding French door refrigerator with an in-door water and ice dispenser, sized for a family kitchen.",
+  "features": [
+   "French doors over a bottom freezer",
+   "In-door water and ice dispenser",
+   "Door ajar alarm"
+  ],
+  "width_in": 35.79,
+  "height_in": 70.04,
+  "depth_in": 36.79,
+  "capacity": "29.58 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://assets.coastappliances.com/product-assets/whirlpool/refrigerators-and-freezers/WRFF3536SZ/WRFF3536SZ-spec.pdf"
+ },
+ "75QM8K": {
+  "configuration": "75-Inch QD-Mini LED 4K Google TV",
+  "summary": "A 75-inch 4K TV from TCL's QM8K series, with QD-Mini LED backlighting and quantum dot colour for bright, high-contrast HDR. The 144Hz panel and four HDMI inputs suit sports and gaming, Google TV has the streaming apps built in, and the audio is by Bang & Olufsen.",
+  "features": [
+   "75-inch class (74.5 in viewable) 4K Ultra HD, 3840 x 2160",
+   "QD-Mini LED backlight with QLED quantum dot colour",
+   "CrystGlow WHVA panel, 144Hz native refresh rate with VRR",
+   "HDR up to 5,000 nits (manufacturer rating)",
+   "Dolby Vision IQ, HDR10+, HDR10 and HLG; IMAX Enhanced; Filmmaker Mode",
+   "TCL AIPQ PRO processor",
+   "Gaming: Auto Game Mode and AMD FreeSync Premium Pro",
+   "Audio by Bang & Olufsen with Dolby Atmos",
+   "Google TV with Google Cast, Apple AirPlay 2; works with Alexa, Google Assistant and Apple HomeKit",
+   "Wi-Fi 6 and Ethernet",
+   "4 HDMI inputs (1 eARC), USB 3.0 and USB 2.0, optical audio out, antenna input",
+   "Wall mounting: VESA 400 x 400",
+   "Without the stand: 65.28 in W x 37.36 in H x 2.01 in D, 62.6 lb. With the stand: 67 lb"
+  ],
+  "width_in": 65.28,
+  "height_in": 38.82,
+  "depth_in": 14.49,
+  "finish": "Dark Grey",
+  "source_url": "https://us.tcl.com/products/qm8k-series-qd-mini-led-qled-4k-uhd-smart-tv-with-google-tv"
+ },
+ "QN75Q8FAAFXZC": {
+  "configuration": "75-Inch QLED 4K Smart TV",
+  "summary": "A 75-inch Samsung Q8F QLED 4K TV with quantum dot colour and the Q4 AI processor to upscale what you watch. Its slim design, four HDMI inputs and up to 144Hz refresh suit movies, sports and gaming, with Samsung's Tizen smart platform built in.",
+  "features": [
+   "75-inch class (74.5 in viewable) QLED 4K, 3840 x 2160",
+   "Quantum dot colour with Q4 AI processor and 4K AI upscaling",
+   "120Hz refresh rate, up to 144Hz (Motion Xcelerator 144Hz)",
+   "Quantum HDR+, HDR10+ and Filmmaker Mode",
+   "Gaming: Auto Game Mode, VRR, FreeSync Premium and Gaming Hub",
+   "20W 2-channel sound with Object Tracking Sound Lite and Q-Symphony",
+   "Tizen smart TV with Bixby and Alexa built in; works with Google Assistant; Apple AirPlay",
+   "4 HDMI inputs (eARC), 2 USB, optical audio out, antenna input",
+   "Wi-Fi 5, Ethernet and Bluetooth 5.3",
+   "AirSlim design, wall mounting VESA 400 x 400",
+   "Without the stand: 66 in W x 37.8 in H x 1.05 in D, 64 lb. With the stand: 65.5 lb",
+   "Stand footprint: 49.35 in wide x 12.9 in deep"
+  ],
+  "width_in": 66.01,
+  "height_in": 40.06,
+  "depth_in": 12.9,
+  "finish": "Black",
+  "source_url": "https://www.samsung.com/ca/tvs/qled-tv/q8f-75-inch-qled-4k-smart-tv-qn75q8faafxzc/"
+ }
+}

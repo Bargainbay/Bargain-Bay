@@ -2,7 +2,7 @@ import { redirect, notFound } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../../../lib/auth';
 import { hasDb } from '../../../../../lib/db';
 import { getInvoiceByNumber, listLeadSenders } from '../../../../../lib/invoices';
-import { getAll } from '../../../../../lib/inventory';
+import { sellingCatalog } from '../../../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../../../lib/stock-reconcile';
 import { money } from '../../../../../lib/constants';
 import AdminNav from '../../../../../components/AdminNav';
@@ -47,7 +47,7 @@ export default async function EditInvoicePage({ params }) {
   // pickable, or the rep types it and the sale never reaches stock.
   let inventory = [];
   try {
-    inventory = await stockForInvoicing({ catalog: await getAll().catch(() => []) });
+    inventory = await stockForInvoicing({ catalog: await sellingCatalog() });
   } catch { inventory = []; }
 
   const editorInvoice = {

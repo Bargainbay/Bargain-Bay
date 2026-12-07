@@ -9,9 +9,9 @@ import { listQuotes, getQuoteForBuilder } from '../../../lib/quotes';
 import QuoteOutcomes from '../../../components/QuoteOutcomes';
 import { listLeadSenders } from '../../../lib/invoices';
 import { contactsForAutofill } from '../../../lib/customers';
-import { getAll } from '../../../lib/inventory';
+import { sellingCatalog } from '../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../lib/stock-reconcile';
-import PortalNav from '../../../components/PortalNav';
+import AdminNav from '../../../components/AdminNav';
 import QuoteBuilder from '../../../components/QuoteBuilder';
 import QuoteActions from '../../../components/QuoteActions';
 
@@ -61,15 +61,15 @@ export default async function QuotesPage({ searchParams }) {
   // becomes a typed invoice line at conversion.
   let inventory = [];
   try {
-    const catalog = await getAll().catch(() => []);
+    const catalog = await sellingCatalog();
     // Retail (the "was" price a bundle discount is shown against) only exists
     // for a unit the website knows; a unit still in cleaning simply has none.
     const retailOf = new Map(catalog.map((u) => [String(u.id).toUpperCase(), Number(u.compareAt) || 0]));
     inventory = (await stockForInvoicing({ catalog }))
-      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || 0 }));
+      .map((u) => ({ ...u, retail: retailOf.get(String(u.id).toUpperCase()) || u.retail || 0 }));
   } catch { inventory = []; }
 
-  // Live profit is for the owner and the business-development rep only. Nobody else is even sent the services' internal costs.
+  // Live profit is for sales logins and the owner only. Nobody else is even sent the services' internal costs.
   let profit = null;
   if (canSeeCost(session)) {
     const th = Number(await getSetting('low_profit_threshold', LOW_PROFIT_DEFAULT));
@@ -78,7 +78,7 @@ export default async function QuotesPage({ searchParams }) {
 
   return (
     <div>
-      <PortalNav active="quotes" session={session} />
+      <AdminNav active="quotes" salesOnly={!isAdmin(session)} />
       <h1 style={{ color: 'var(--charcoal)', margin: '4px 0 16px' }}>Quotes</h1>
 
       {/* Why deals are lost, which this list could never answer before. */}

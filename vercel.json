@@ -1,6 +1,18 @@
 {
   "crons": [
     {
+      "path": "/api/cron/lead-speed",
+      "schedule": "*/5 12-23,0 * * *"
+    },
+    {
+      "path": "/api/cron/stock-alerts",
+      "schedule": "50 * * * *"
+    },
+    {
+      "path": "/api/cron/review-reminders",
+      "schedule": "20 15 * * *"
+    },
+    {
       "path": "/api/cron/expire-reservations",
       "schedule": "0 6 * * *"
     },
@@ -97,11 +109,19 @@
       "schedule": "0 13 * * 1"
     },
     {
+      "path": "/api/cron/google-store-sales",
+      "schedule": "40 10 * * *"
+    },
+    {
       "path": "/api/cron/daily-report",
       "schedule": "1,15,30,45 1-5 * * *"
     },
     {
       "path": "/api/cron/weekly-report",
+      "schedule": "1,15,30,45 1-5 * * *"
+    },
+    {
+      "path": "/api/cron/weekend-report",
       "schedule": "1,15,30,45 1-5 * * *"
     },
     {
@@ -138,7 +158,7 @@
     },
     {
       "path": "/api/cron/exec-brief",
-      "schedule": "*/30 11-23 * * *"
+      "schedule": "*/30 0,1,11-23 * * *"
     },
     {
       "path": "/api/cron/meta-purchases",

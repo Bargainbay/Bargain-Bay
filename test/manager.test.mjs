@@ -45,11 +45,17 @@ test('it stops once he has answered, spaces retries, and gives up after a few', 
   const many = Array.from({ length: MAX_ATTEMPTS_PER_DAY }, (_, i) => ({ status: 'voicemail', started_at: at(1000 - i) }));
   equal(shouldCallNow({ issues: [high], today: many, now: DAY }).call, false);
 });
-test('the opening line counts from the scan and leads with the worst', () => {
-  const t = openingLine([low, med, high], { hidden: 2 });
-  assert(t.includes('3 things') && t.includes('1 urgent') && t.includes('1 worth your time') && t.includes('1 small'));
-  assert(t.includes('a thing') && t.includes('2 more are snoozed'));
-  assert(openingLine([]).includes('Nothing needs you'));
+test('the opening line raises one thing, like a person, with no counts', () => {
+  const t = openingLine([low, med, high], { now: DAY });
+  assert(t.includes('a thing') && /manager/.test(t), t);
+  assert(!/\d+ (things|urgent|small)|snoozed/.test(t), t);
+  assert(openingLine([], { now: DAY }).includes('on your mind'));
+});
+test('something he says is done stays gone until there is more of it', () => {
+  const i = { key: 'x', severity: 'high', count: 3 };
+  equal(applySnoozes([i], { x: { done: 3 } }).live.length, 0);
+  equal(applySnoozes([{ ...i, count: 2 }], { x: { done: 3 } }).live.length, 0);
+  equal(applySnoozes([{ ...i, count: 4 }], { x: { done: 3 } }).live.length, 1);
 });
 test('phone numbers become E.164, junk becomes null', () => {
   equal(toE164('(416) 555-0100'), '+14165550100'); equal(toE164('1-416-555-0100'), '+14165550100'); equal(toE164('12345'), null);
@@ -124,6 +130,8 @@ test('snooze, notes and issue detail work, and bad keys are refused', async () =
     const days = (Date.parse(rows[0].value['photos-missing']) - Date.now()) / 86400000;
     assert(days > 29 && days <= 30, 'snooze is capped at 30 days');
     assert((await runTool(id, 'add_note', { text: 'look into the LG ranges' }, { turn: 1 })).ok);
+    assert((await runTool(id, 'mark_handled', { key: 'photos-missing' }, { turn: 1 })).ok);
+    assert(/nothing on the list/i.test((await runTool(id, 'mark_handled', { key: 'photos-missing' }, { turn: 1 })).error));
     equal((await client.query('SELECT body FROM manager_notes')).rows[0].body, 'look into the LG ranges');
     assert((await runTool(id, 'end_call', {}, { turn: 1 })).done);
   });
@@ -131,7 +139,7 @@ test('snooze, notes and issue detail work, and bad keys are refused', async () =
 test('the agent has no tool that can touch money, orders or customers', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../lib/manager-call.js', import.meta.url), 'utf8');
   const names = [...src.matchAll(/name: '([a-z_]+)',\n\s+description/g)].map((m) => m[1]).sort();
-  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'issue_details', 'list_drivers', 'next_overdue_invoice', 'pull_meta_leads', 'pull_orders', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_i_did']);
+  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'issue_details', 'list_drivers', 'mark_handled', 'next_overdue_invoice', 'pull_meta_leads', 'pull_orders', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_i_did']);
   // Whatever it is allowed to do on its own, it never touches money or a customer.
   // The ONE money action is recording that a payment already arrived (resolve_invoice) plus reading the late list.
   const allowedInvoiceTools = new Set(['find_overdue_invoice', 'next_overdue_invoice', 'resolve_invoice']);

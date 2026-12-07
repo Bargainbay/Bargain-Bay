@@ -1,4 +1,6 @@
+import AdminNavShell from './AdminNavShell';
 import ClockPill from './ClockPill';
+import HubLink from './HubLink';
 import NavSignOut from './NavSignOut';
 import PendingBadge from './PendingBadge';
 
@@ -28,8 +30,12 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     { key: 'intake', label: 'Intake', href: '/admin/intake', sales: true },
     // The pictures the site shows: a stock photo per model, our own per unit.
     { key: 'photos', label: 'Photos', href: '/admin/photos', sales: true },
+    // What each unit on sale cost us, beside its price. Every sales login (owner, 2026-11-30).
+    { key: 'unit-costs', label: 'Unit costs', href: '/sales/catalog', sales: true },
     // Ready-to-post Facebook Marketplace listings (title, caption, photos) for every unit on sale.
     { key: 'fb-listings', label: 'Facebook', href: '/admin/fb-listings', sales: true },
+    // 4 x 6 price stickers for the units on the floor, printed on the Zebra.
+    { key: 'price-stickers', label: 'Price stickers', href: '/admin/price-stickers', sales: true },
     // The daily call list. Opens for a rep, an admin, or a sales associate who is on the list.
     { key: 'my-leads', label: 'My leads', href: '/sales/leads', sales: true },
     // Warm leads sent by partners' lead generators: claim one, work it. Sales and reps (it is the customer's sale).
@@ -60,8 +66,10 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Who has applied to buy wholesale, who is approved, and what each has bought. Admin: approving
     // one changes what the storefront charges them.
     { key: 'resellers', label: 'Resellers', href: '/admin/resellers' },
-    // Prices resellers have offered on a unit: accept (holds it 48h at that price), counter or decline. Admin: shows cost.
-    { key: 'offers', label: 'Offers', href: '/admin/offers' },
+    // Prices offered on a unit. Sales and admins accept, counter or decline; sales see no cost.
+    { key: 'offers', label: 'Offers', href: '/admin/offers', sales: true },
+    // Carts left behind by people we can identify, to phone and clear. Also on the Sales dashboard.
+    { key: 'carts', label: 'Abandoned carts', href: '/admin/abandoned-carts', sales: true },
     // The people who promote our stock for a percentage: applications, their codes, what they are owed.
     { key: 'affiliates', label: 'Affiliates', href: '/admin/affiliates' },
     // Every partner organisation, its lead generators, what we owe it. Admin.
@@ -79,6 +87,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Looked at every evening, so it gets its own tab rather than hiding in the hub.
     // The cost list that feeds it is one click from that page.
     { key: 'daily-pnl', label: 'Daily P&L', href: '/admin/daily-pnl' },
+    { key: 'monthly-pnl', label: 'Monthly P&L', href: '/admin/monthly-pnl' },
     { key: 'cash-split', label: 'Where the money goes', href: '/admin/cash-split' },
     { key: 'reports', label: 'Reports', href: '/admin/reports' },
     // The agent village is its own section: a game-style view of every job and
@@ -100,9 +109,10 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
        { key: 'financial', label: 'Expenses', href: '/admin/financial' }]
     : (salesOnly ? all.filter((i) => i.sales) : all);
   return (
-    <nav className="admin-nav">
+    <AdminNavShell current={items.find((i) => i.key === active)?.label} collapse={items.length > 4}>
       <span className="admin-nav-title">{dispatchOnly ? 'Dispatch Portal' : booksOnly ? 'Books' : salesOnly ? 'Sales Portal' : 'Owner Portal'}</span>
       <div className="admin-nav-links">
+        {salesOnly && !dispatchOnly && !booksOnly && <HubLink active={active} />}
         {items.map((i) => (
           <a key={i.key} href={i.href} className={'admin-nav-link' + (i.key === active ? ' active' : '')}>
             {i.label}
@@ -118,13 +128,13 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
         {/* One box over customers, orders, invoices, and quotes (GET → /admin/search).
             Not for an accountant, and not for a coordinator: it reaches surfaces
             their role doesn't cover. */}
-        {!booksOnly && !dispatchOnly && <form action="/admin/search" style={{ marginLeft: 'auto' }}>
+        {!booksOnly && !dispatchOnly && <form action="/admin/search" className="admin-nav-search" style={{ marginLeft: 'auto' }}>
           <input name="q" placeholder="Search customer / BB- / INV- / Q-…" aria-label="Search everything"
             style={{ width: 220, padding: '5px 10px', fontSize: 13 }} />
         </form>}
         {/* The clock, for anyone on the team list; hides itself for everyone else. */}
         {!booksOnly && <ClockPill alone={dispatchOnly} />}
       </div>
-    </nav>
+    </AdminNavShell>
   );
 }

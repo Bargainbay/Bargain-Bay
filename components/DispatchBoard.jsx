@@ -13,9 +13,10 @@ import ClientBilling from './ClientBilling';
 import StopTimes from './StopTimes';
 import OrderNotes from './OrderNotes';
 import { cashAtTheDoor } from '../lib/cash-at-the-door';
-import { ROUTE_BASES } from '../lib/constants';
+import { ROUTE_BASES, torontoToday } from '../lib/constants';
 import ProfitReport from './ProfitReport';
 import LiveMap from './LiveMap';
+import DayRouteMap from './DayRouteMap';
 
 // The day's run sheet, on screen. One unassigned pile plus a column per driver.
 // Assignment is by tap, not drag: drag is pleasant on a desktop and miserable on
@@ -622,7 +623,16 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
             </div>
           )
         : job.items?.length > 0 && (
-            <div className="disp-items">{job.items.map((i) => i.description).join(' · ')}</div>
+            <div className="disp-items">
+              {job.items.map((i) => `${i.loadedAt && !['done', 'failed'].includes(job.status) ? '✓ ' : ''}${i.description}`).join(' · ')}
+              {/* What the crew has ticked onto the van, once they have started. */}
+              {!['done', 'failed', 'cancelled'].includes(job.status) && job.items.some((i) => i.loadedAt) && (
+                <div style={{ fontWeight: 700 }}>
+                  📦 {job.items.filter((i) => i.loadedAt).length} of {job.items.length} loaded
+                  {` · ${[...new Set(job.items.map((i) => i.loadedBy).filter(Boolean))].join(', ')}`}
+                </div>
+              )}
+            </div>
           )}
       {job.partsNeeded && <div className="disp-fail">Waiting on: {job.partsNeeded}</div>}
       {/* The clock stays on the card for everyone — a stop that has been running
@@ -838,7 +848,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [adding, setAdding] = useState(false);
-  const [routeBase, setRouteBase] = useState('cda');
+  const [routeBase, setRouteBase] = useState('auto');
   const [routeWho, setRouteWho] = useState('');       // '' = the unassigned column
   const [routeMsg, setRouteMsg] = useState('');
   const [routeFirst, setRouteFirst] = useState('');     // a stop to do first, '' = let the route decide
@@ -946,22 +956,32 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
     return send('PATCH', { action: 'resequence', driverId: targetJob.driverId, date: board.date, jobIds: ids });
   }
 
-  // Put one column in driving order from a base (CDA's depot by default).
-  async function routeColumn() {
+  // Put a driver's open stops in the best driving order, keeping the delivery windows.
+  async function optimizeRoute(driverId, firstJobId = null) {
     setRouteMsg('');
-    const d = await sendFor({ action: 'route_day', date: board.date, driverId: routeWho || null, baseKey: routeBase, firstJobId: routeFirst || null });
+    const d = await sendFor({ action: 'route_day', date: board.date, driverId: driverId || null, baseKey: routeBase, firstJobId });
     const p = d?.plan;
     if (!p) return;
-    setRouteMsg(p.order.length
-      ? `${p.order.length} stop(s) ordered from ${p.base.name}: ${p.totalKm} km, about ${p.totalMin} min driving${p.source === 'approx' ? ' (approximate, city to city)' : ''}.${p.unplaced?.length ? ` ${p.unplaced.length} unplaceable went last.` : ''}`
-      : 'Nothing open in that column to order.');
+    const who = board.drivers.find((x) => x.id === Number(p.driverId || driverId))?.name;
+    if (!p.order.length) {
+      setRouteMsg(driverId ? 'No open stops to order for that driver on this day.' : 'Nothing open under "To assign". Choose a driver first.');
+    } else {
+      setRouteMsg(`${who ? `${who}'s route` : 'Unassigned stops'}: ${p.order.map((id, i) => `${i + 1}. ${p.names?.[id] || id}`).join(' → ')}. `
+        + `${p.totalKm} km, about ${p.totalMin} min driving from ${p.startedFrom || p.base.name}`
+        + `${p.source === 'approx' ? ' (rough, city to city)' : p.traffic ? (board.date === torontoToday() ? ' with current traffic' : ' with expected traffic') : ' (traffic not available)'}.`
+        + (p.late?.length ? ` Will miss the window for: ${p.late.map((l) => `${p.names?.[l.id] || l.id} (${l.minutes} min late)`).join(', ')}.` : '')
+        + (p.beyond?.length ? ` Too many stops to order at once: ${p.beyond.length} were left at the end.` : '')
+        + (p.unplaced?.length ? ` Check the address, put last: ${p.unplaced.map((id) => p.names?.[id] || id).join(', ')}.` : ''));
+    }
     await refresh();
   }
 
   // Put the base on this column's day as its first stop.
   async function headToBase() {
     setRouteMsg('');
-    const d = await sendFor({ action: 'base_stop', date: board.date, driverId: routeWho || null, baseKey: routeBase });
+    const cda = board.jobs.some((j) => String(j.driverId || '') === String(routeWho || '') && /canadian discount/i.test(j.clientName || ''));
+    const baseKey = routeBase === 'auto' ? (cda ? 'cda' : 'warehouse') : routeBase;
+    const d = await sendFor({ action: 'base_stop', date: board.date, driverId: routeWho || null, baseKey });
     if (d) setRouteMsg(d.existed ? 'That base is already on this run.' : `Added ${d.job.jobNumber}: head to the base first.`);
   }
 
@@ -1222,6 +1242,10 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
   const ownedBy = (id) => inOrder(board.jobs.filter((j) => j.driverId === id));
   const unassignedToday = board.jobs.filter((j) => !j.driverId);
   const openCount = board.jobs.filter((j) => !['done', 'failed', 'cancelled'].includes(j.status)).length;
+  // The map redraws when anything about a stop's place in a run changes, and numbers its pins as
+  // the cards do: the position in the run of whoever owns the stop.
+  const routeVersion = board.jobs.map((j) => `${j.id}.${j.seq ?? ''}.${j.driverId ?? ''}.${j.driver2Id ?? ''}.${j.status}.${j.address}`).join('|');
+  const routeLabels = Object.fromEntries(board.drivers.flatMap((d) => ownedBy(d.id).map((j, i) => [j.id, i + 1])));
 
   const Tab = ({ id, children }) => (
     <button type="button" className={'disp-tab' + (view === id ? ' is-on' : '')}
@@ -1321,13 +1345,13 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
               title={`Record gas or another cost against ${board.date}`}
               onClick={() => setGassing((v) => !v)}>{gassing ? 'Close' : '⛽ Gas'}</button>
           )}
-          <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}
-            title="Number a column's stops in driving order, starting from the base">
-            <select value={routeWho} onChange={(e) => setRouteWho(e.target.value)}>
+          <span className="disp-route-controls" title="Put a driver's stops in the best driving order">
+            <select value={routeWho} onChange={(e) => { setRouteWho(e.target.value); setRouteFirst(''); }} aria-label="Driver to route">
               <option value="">To assign</option>
               {board.drivers.map((dr) => <option key={dr.id} value={dr.id}>{dr.name}</option>)}
             </select>
             <select value={routeBase} onChange={(e) => setRouteBase(e.target.value)}>
+              <option value="auto">start: automatic</option>
               {ROUTE_BASES.map((b) => <option key={b.key} value={b.key}>from {b.name}</option>)}
             </select>
             <select value={routeFirst} onChange={(e) => setRouteFirst(e.target.value)} title="A stop that has to go first (a big load, say)">
@@ -1335,11 +1359,10 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
               {board.jobs.filter((j) => String(j.driverId || '') === String(routeWho || '') && !['done', 'failed', 'cancelled'].includes(j.status))
                 .map((j) => <option key={j.id} value={j.id}>first: {j.customerName || j.address}</option>)}
             </select>
-            <button type="button" className="btn" disabled={busy} onClick={routeColumn}>🧭 Order by route</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => optimizeRoute(routeWho, routeFirst || null)}>🧭 Optimize route</button>
             <button type="button" className="btn" disabled={busy} onClick={headToBase}
               title="Add the base as the first stop so the crew loads there before heading out">➕ Head to base first</button>
           </span>
-          {routeMsg && <span className="hint">{routeMsg}</span>}
           {/* A sheet that landed under the wrong company is fixed here, not by
               opening every card. */}
           <button type="button" className="btn" disabled={busy}
@@ -1363,6 +1386,9 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
       </div>
 
       {err && <div className="error-box">{err}</div>}
+      {routeMsg && <div className="notice-box" role="status">{routeMsg}</div>}
+
+      <DayRouteMap date={board.date} version={routeVersion} labels={routeLabels} isToday={board.date === torontoToday()} />
 
       {basing && (
         <div className="panel">
@@ -1532,6 +1558,10 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
               {/* A column that quietly mixes "your run" with "you're the second
                   man on someone else's" reads as a driver having fewer stops
                   than they do, or more. Say which is which. */}
+              {own.filter((j) => !['done', 'failed', 'cancelled'].includes(j.status)).length > 1 && (
+                <button type="button" className="btn block" disabled={busy} style={{ marginBottom: 8 }}
+                  onClick={() => optimizeRoute(d.id)}>🧭 Optimize {d.name.split(' ')[0]}&apos;s route</button>
+              )}
               {riding > 0 && (
                 <p className="hint" style={{ marginTop: 0 }}>
                   {own.length} own {own.length === 1 ? 'stop' : 'stops'} · riding on {riding} of someone else&apos;s

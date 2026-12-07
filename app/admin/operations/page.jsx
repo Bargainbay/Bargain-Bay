@@ -24,6 +24,7 @@ import AdminSalvage from '../AdminSalvage';
 import AdminIntake from '../AdminIntake';
 import VendorIntake from '../../../components/VendorIntake';
 import PurchaseIntake from '../../../components/PurchaseIntake';
+import ComingSoonPanel from '../../../components/ComingSoonPanel';
 import IntakeQueue from '../../../components/IntakeQueue';
 import { listPendingIntake } from '../../../lib/intake-queue';
 
@@ -109,7 +110,7 @@ export default async function OperationsPage() {
           Each fold remembers itself, and all of them start shut — a page that
           opens as ten bars is the point. */}
       <OpsFoldBar />
-      <OpsSection id="orders" title="Orders" count={orders.length}>
+      <OpsSection id="orders" title="Orders" count={total}>
         <AdminOrders initialOrders={orders} total={total} byStatus={byStatus} pageSize={pageSize} drivers={drivers} reps={reps} />
       </OpsSection>
 
@@ -136,6 +137,10 @@ export default async function OperationsPage() {
           coming from, what we owe them and when it falls due. */}
       <OpsSection id="suppliers" title="Suppliers">
         <Suppliers />
+      </OpsSection>
+
+      <OpsSection id="coming-soon" title="Coming soon stock">
+        <ComingSoonPanel />
       </OpsSection>
 
       <OpsSection id="intake" title="Inventory intake">

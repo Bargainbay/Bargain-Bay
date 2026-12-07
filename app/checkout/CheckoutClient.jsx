@@ -3,7 +3,8 @@ import { useEffect, useState, useRef } from 'react';
 import { getCart, removeFromCart, clearCart, onCartChange } from '../../lib/cart';
 import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, CARD_PAYMENTS_ENABLED, ETRANSFER_EMAIL } from '../../lib/constants';
 import { priceAddons } from '../../lib/addons';
-import { deliveryTotal, freeDeliveryApplies, DELIVERY_ZONES, FREE_DELIVERY_OVER } from '../../lib/delivery-zones';
+import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver, freeDeliveryKm, DELIVERY_ZONES } from '../../lib/delivery-zones';
+import DeliveryScope from '../../components/DeliveryScope';
 import CheckoutAddOns from '../../components/CheckoutAddOns';
 import { shipmentCount, notPickable } from '../../lib/marketplace-rules';
 import { loadGoogleMaps, placesReady, mapsKey } from '../../lib/maps';
@@ -11,6 +12,9 @@ import HoneypotField from '../../components/HoneypotField';
 import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
 import SmsOptIn from '../../components/SmsOptIn';
 import { initiateCheckout, newEventId } from '../../lib/fpixel';
+import { gaOrderPlaced } from '../../lib/gtag';
+import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
+import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
 export default function CheckoutClient({ catalog, session, prefill, addonOverrides = {} }) {
   const [skus, setSkus] = useState(null);
@@ -34,6 +38,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     smsOptIn: false
   });
   const [error, setError] = useState('');
+  // Required when the order holds a final sale item: they have to have seen it before they buy.
+  const [finalOk, setFinalOk] = useState(false);
   const [busy, setBusy] = useState(false);
   // Promo code. `applied` is what the server said the code is worth; it is only
   // ever a preview — /api/checkout recomputes the discount from its own prices,
@@ -180,6 +186,9 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   // better one, exactly as the server will decide.
   const shown = applied && (!auto || applied.discount >= auto.discount) ? applied : auto;
   const discount = shown ? Math.min(shown.discount, subtotal) : 0;
+  // "Sold for" is after the discount, spread over the units, exactly as the invoice judges it.
+  const paidShare = subtotal > 0 ? (subtotal - discount) / subtotal : 1;
+  const isFinal = (u) => isFinalSale(Number(u.price) * paidShare, u.compareAt);
   const freeShip = method === 'delivery' && freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), zone || { zone: 'A' });
   const delivery = method === 'delivery' ? deliveryTotal(items, zoneFee, DELIVERY_FEE, { free: freeShip }).total : 0;
   // Installation / haul-away add-ons: only on a delivery order; the server prices them again.
@@ -260,6 +269,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         setError(`${data.couponError} Your order was placed at full price — check the summary before you send payment.`);
       }
       clearCart();
+      gaOrderPlaced({ orderNumber: data.orderNumber, value: data.total });
       window.location.href = data.url || data.orderUrl;
     } catch {
       setError('Network error — please try again.');
@@ -325,10 +335,11 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               <label className={'radio-card' + (method === 'delivery' ? ' active' : '')}>
                 <input type="radio" name="deliveryMethod" value="delivery" checked={method === 'delivery'} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'delivery', paymentMethod: 'etransfer' }))} />
                 <span>
-                  <b>Delivery — {freeShip ? `FREE over ${money(FREE_DELIVERY_OVER)}` : zone ? `${money(zone.fee)} · ${zone.label}` : zoneBusy ? 'pricing your address…' : `from ${money(DELIVERY_ZONES[0].fee)}, priced by distance`}{shipments > 1 ? ` (+ ${money(DELIVERY_FEE)} per seller shipment)` : ''}</b>
-                  <span className="sub" style={{ display: 'block' }}>Priced by driving distance from our Pickering warehouse once you enter your address. To your door / ground floor.</span>
+                  <b>Delivery — {freeShip ? `FREE over ${money(freeDeliveryOver(zone || { zone: 'A' }))}${zone ? '' : ` within ${freeDeliveryKm({ zone: 'A' })} km`}` : zone ? `${money(zone.fee)} · ${zone.label}` : zoneBusy ? 'pricing your address…' : `from ${money(DELIVERY_ZONES[0].fee)}, priced by distance`}{shipments > 1 ? ` (+ ${money(DELIVERY_FEE)} per seller shipment)` : ''}</b>
+                  <span className="sub" style={{ display: 'block' }}>Priced by driving distance from our Pickering warehouse once you enter your address. Room-of-choice delivery. Installation, haul-away and door removal are extra.</span>
                 </span>
               </label>
+              {method === 'delivery' && <DeliveryScope />}
               {method === 'delivery' && <CheckoutAddOns items={items} selection={addonSel} onChange={setAddonSel} priceOverrides={addonOverrides} />}
               {method === 'delivery' && (
                 <div style={{ marginTop: 12 }}>
@@ -388,7 +399,10 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
             <h2 style={{ marginTop: 0, fontSize: 17, color: 'var(--charcoal)' }}>Order summary</h2>
             {items.map((u) => (
               <div className="summary-row" key={u.id}>
-                <span style={{ paddingRight: 10 }}>{u.make} {u.model}</span>
+                <span style={{ paddingRight: 10 }}>
+                  {u.make} {u.model}
+                  {isFinal(u) && <span className="final-sale-tag">Final sale</span>}
+                </span>
                 <span>{money(u.price)}</span>
               </div>
             ))}
@@ -405,7 +419,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                 <span style={{ paddingRight: 10 }}>{l.description.replace(/ \([^)]*\)$/, '')}</span><span>{money(l.amount)}</span>
               </div>
             ))}
-            <div className="summary-row"><span>{method === 'delivery' ? (zone && shipments === 1 ? `Delivery — ${zone.label}${freeShip ? ' — free over $5,000' : ''}` : 'Delivery') : 'Warehouse pickup'}</span><span>{delivery ? money(delivery) : 'Free'}</span></div>
+            <div className="summary-row"><span>{method === 'delivery' ? (zone && shipments === 1 ? `Delivery — ${zone.label}${freeShip ? ` — free over ${money(freeDeliveryOver(zone))}` : ''}` : 'Delivery') : 'Warehouse pickup'}</span><span>{delivery ? money(delivery) : 'Free'}</span></div>
             <div style={{ margin: '10px 0 4px' }}>
               {applied ? (
                 <div className="hint" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
@@ -457,12 +471,31 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               </>
             )}
             {error && <div className="error-box">{error}</div>}
+            {items.some((u) => u.comingSoon) && (
+              <div className="soon-box">
+                <b>Pre-order:</b> {items.filter((u) => u.comingSoon).map((u) => `${u.make} ${u.model} (${u.comingSoon.label.toLowerCase()})`).join(', ')}. {PREORDER_TERMS}
+              </div>
+            )}
             {sellerShips.length > 0 && (
               <div className="hint" style={{ marginTop: 12, padding: 10, border: '1px solid var(--line, #ddd)', borderRadius: 8 }}>
                 <b>Shipped by the seller.</b> {sellerShips.join(' and ')} ship{sellerShips.length === 1 ? 's' : ''} {sellerShips.length === 1 ? 'a unit in your order' : 'units in your order'} directly.
                 By placing this order you agree that we give {sellerShips.length === 1 ? 'that seller' : 'those sellers'} your <b>name, delivery address, phone number and email address</b> so
                 they can ship it and contact you about the delivery. They may use them only for this order and may not market to you.{' '}
                 <a href="/marketplace/policies/marketplace-terms" target="_blank" rel="noreferrer">Details</a>
+              </div>
+            )}
+            {items.some(isFinal) ? (
+              <label className="final-sale-box" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', cursor: 'pointer' }}>
+                <input type="checkbox" required checked={finalOk} onChange={(e) => setFinalOk(e.target.checked)} style={{ width: 'auto', marginTop: 3 }} />
+                <span>
+                  I understand items marked <b>Final sale</b> cannot be returned, refunded or exchanged. A unit that is
+                  dead on arrival must be reported within {DOA_REPORT_HOURS} hours for an exchange. All refunds carry a
+                  20% restocking fee. <a href="/policies/returns" target="_blank" rel="noreferrer">Returns policy</a>
+                </span>
+              </label>
+            ) : (
+              <div className="hint" style={{ marginTop: 12 }}>
+                All refunds carry a 20% restocking fee. <a href="/policies/returns" target="_blank" rel="noreferrer">Returns policy</a>
               </div>
             )}
             <button className="btn accent block" style={{ marginTop: 14 }} disabled={busy}>

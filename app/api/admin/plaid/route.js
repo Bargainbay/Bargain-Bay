@@ -2,7 +2,7 @@
 // account is an access grant, not a selling-surface action.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
-import { createLinkToken, exchangePublicToken, syncPlaidTransactions, plaidDisconnect, plaidStatus, plaidBalances, refreshFromBank, liveBalances } from '../../../../lib/plaid';
+import { createLinkToken, exchangePublicToken, syncPlaidTransactions, plaidDisconnect, plaidStatus, plaidBalances, refreshFromBank, liveBalances, plaidReconnected } from '../../../../lib/plaid';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -28,6 +28,14 @@ export async function POST(req) {
       const r = await exchangePublicToken(b.publicToken);
       const sync = await syncPlaidTransactions().catch((e) => ({ error: e.message }));
       return NextResponse.json({ ok: true, ...r, sync });
+    }
+    // Signed in again to a bank already linked: clear the flag, then pull what was missed and the balance.
+    if (b.action === 'reconnected') {
+      const r = await plaidReconnected(b.itemId);
+      const notes = await refreshFromBank();
+      const sync = await syncPlaidTransactions().catch((e) => ({ errors: [e.message] }));
+      await liveBalances().catch(() => {});
+      return NextResponse.json({ ok: true, ...r, added: sync.added || 0, errors: sync.errors || [], notes });
     }
     if (b.action === 'sync') {
       const r = await syncPlaidTransactions();

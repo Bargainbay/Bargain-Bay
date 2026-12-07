@@ -2,6 +2,8 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { classify, toRow, toUnit, syncVesta, vestaUnits, isVestaSku } from '../lib/vesta.js';
+import { stockForInvoicing } from '../lib/stock-reconcile.js';
+import { searchStockUnits } from '../lib/stock-match.js';
 
 suite('lib/vesta — mirrored catalogue');
 
@@ -65,4 +67,18 @@ test('a product with a poor first photo leads with the chosen one and keeps the 
   const imgs = ['https://c/Montreal30SSBottom.jpg', 'https://c/b.png', 'https://c/Montreal30SSLow.jpg'].map((src) => ({ src }));
   const r = toRow(prod({ id: 8807224967405, images: imgs }));
   equal(r.images, ['https://c/Montreal30SSLow.jpg', 'https://c/Montreal30SSBottom.jpg', 'https://c/b.png']);
+});
+
+test('Vesta items can be picked on an invoice or quote', async () => {
+  const t = await withTestDb();
+  try {
+    const feed = async () => ({ ok: true, json: async () => ({ products: [prod({ id: 7 })] }) });
+    await syncVesta({ fetcher: feed });
+    const stock = await stockForInvoicing();
+    const u = stock.find((x) => x.id === 'VS-7');
+    assert(u);
+    equal(u.price, 199);
+    equal(u.retail, 299);
+    equal(searchStockUnits(stock, 'vesta range hood').units.map((x) => x.id), ['VS-7']);
+  } finally { t.done(); }
 });

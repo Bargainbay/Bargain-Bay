@@ -13,6 +13,8 @@ import {
   managerTurn, greeting, getCall, callTokenOk, twilioSignatureOk, sayTwiml, callBaseUrl,
   markAnswered, markEnded
 } from '../../../../lib/manager-call';
+import { textIfCallMissed } from '../../../../lib/manager-text';
+import { realtimeTwiml, realtimeEnded } from '../../../../lib/realtime';
 import { hasDb } from '../../../../lib/db';
 import { LISTEN_AFTER_NUDGE_SECONDS } from '../../../../lib/import-call';
 
@@ -43,6 +45,13 @@ export async function POST(req) {
 
   const gatherTo = `${callBaseUrl()}${url.pathname}?callId=${callId}&t=${token}`;
 
+  // Twilio reporting that an outbound call is over.
+  if (url.searchParams.get('status') === '1') {
+    try { await realtimeEnded(callId, params.CallDuration); await textIfCallMissed(callId, { seconds: params.CallDuration }); }
+    catch (e) { console.error('manager missed-call text failed', e?.message || e); }
+    return twiml('<?xml version="1.0" encoding="UTF-8"?><Response/>');
+  }
+
   try {
     const call = await getCall(callId);
     if (!call) return twiml(await sayTwiml('This call is no longer on record. Goodbye.', { hangUp: true }));
@@ -67,7 +76,9 @@ export async function POST(req) {
     }
 
     if (!params.SpeechResult) {
-      return twiml(await sayTwiml(await greeting(callId), { gatherTo }));
+      const hello = await greeting(callId);
+      const live = await realtimeTwiml(callId, { from: params.From, to: params.To, direction: 'outbound', firstMessage: hello });
+      return twiml(live || await sayTwiml(hello, { gatherTo }));
     }
 
     const { say, done } = await managerTurn(callId, params.SpeechResult);

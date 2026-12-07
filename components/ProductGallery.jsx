@@ -22,25 +22,47 @@ import DownloadPhoto from './DownloadPhoto';
 // next.config, and an unlisted host throws at runtime and takes the product page
 // down. A gallery also needs the full-size file anyway the moment somebody opens
 // a photo, so one download serves both the thumbnail and the large view.
-export default function ProductGallery({ images = [], alt = '', badge = null }) {
+export default function ProductGallery({ images: all = [], alt = '', badge = null }) {
   const [i, setI] = useState(0);
-  const key = images.map((x) => x.url).join('|');
+  // Most stock pictures are on other companies' servers and can disappear. A
+  // picture that fails to load leaves the gallery instead of showing a broken box.
+  const [dead, setDead] = useState(() => new Set());
+  const drop = (url) => setDead((d) => (d.has(url) ? d : new Set(d).add(url)));
+  const alive = all.filter((x) => !dead.has(x.url));
+  const images = alive.length ? alive : all.slice(0, 1);
+  // A load that failed before React attached never fires onError.
+  const check = (url) => (el) => { if (el && el.complete && !el.naturalWidth && el.loading !== 'lazy') drop(url); };
+  const strip = useRef(null);
+  const key = all.map((x) => x.url).join('|');
   // Switching units in the picker swaps the whole set — start again at the
   // stock photo rather than leaving the index pointing at another unit's scratch.
   useEffect(() => { setI(0); }, [key]);
 
   const touch = useRef(null);
+  const [broken, setBroken] = useState(false);
+  // On a phone the thumbnails are one sliding row: keep the current one in view.
+  // scrollTo on the strip itself, never scrollIntoView, which also moves the page.
+  useEffect(() => {
+    const el = strip.current;
+    const t = el?.children[i];
+    if (el && t) el.scrollTo({ left: t.offsetLeft - el.offsetLeft - (el.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
+  }, [i]);
   if (!images.length) return null;
   const n = images.length;
   const safe = Math.min(i, n - 1);
   const cur = images[safe];
-  const go = (d) => setI((p) => (p + d + n) % n);
+  const go = (d) => setI((safe + d + n) % n);
+  const isReal = (x) => x.kind !== 'stock' && x.kind !== 'vesta' && x.kind !== 'video';
+  const firstReal = images.findIndex(isReal);
+  const realCount = images.filter(isReal).length;
+  const videoAt = images.findIndex((x) => x.kind === 'video');
+  const isVideo = cur.kind === 'video';
 
   return (
     <div>
       <div
         className="product-img"
-        onTouchStart={(e) => { touch.current = e.changedTouches[0].clientX; }}
+        onTouchStart={(e) => { touch.current = isVideo ? null : e.changedTouches[0].clientX; }} // a drag on a video is the scrub bar
         onTouchEnd={(e) => {
           if (touch.current == null) return;
           const dx = e.changedTouches[0].clientX - touch.current;
@@ -48,21 +70,30 @@ export default function ProductGallery({ images = [], alt = '', badge = null }) 
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
       >
-        {badge}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+        {!isVideo && badge}
+        {isVideo ? (
+          <video key={cur.url} className="gal-video" src={`${cur.url}#t=0.1`} controls playsInline preload="metadata"
+            aria-label={`Video of this exact unit: ${alt}`} onError={() => setBroken(true)} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+        )}
         {n > 1 && (
           <>
             <button type="button" className="gal-arrow gal-prev" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
             <button type="button" className="gal-arrow gal-next" onClick={() => go(1)} aria-label="Next photo">›</button>
-            <span className="gal-count">{safe + 1} / {n}</span>
+            {!isVideo && <span className="gal-count">{safe + 1} / {n}</span>} {/* it would sit on the video controls */}
           </>
         )}
       </div>
 
       {/* The caption is load-bearing, not decoration — see the note above. */}
       <div className="gal-caption">
-        {cur.kind === 'vesta'
+        {isVideo
+          ? (broken
+            ? <>This video would not play here. <a href={cur.url} download>Download it</a> to watch.</>
+            : 'Video of this exact unit. Press play to look over every side.')
+          : cur.kind === 'vesta'
           ? 'Photo from Vesta Kitchen.'
           : cur.kind === 'stock'
           ? 'Manufacturer photo — the same model, not this unit.'
@@ -73,26 +104,38 @@ export default function ProductGallery({ images = [], alt = '', badge = null }) 
               : 'Photo of this exact unit, taken at our warehouse.'}
       </div>
 
-      <div style={{ margin: '4px 0 8px' }}>
-        <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
-      </div>
+      {videoAt >= 0 && !isVideo && (
+        <button type="button" className="gal-watch" onClick={() => setI(videoAt)}>▶ Watch the video of this exact unit</button>
+      )}
+
+      {/* With a dozen manufacturer pictures first, the real ones need their own way in. */}
+      {firstReal > 1 && safe < firstReal && (
+        <button type="button" className="gal-jump" onClick={() => setI(firstReal)}>
+          See this exact unit ({realCount} photo{realCount === 1 ? '' : 's'}) →
+        </button>
+      )}
 
       {n > 1 && (
-        <div className="gal-thumbs" role="tablist" aria-label="Photos">
+        <div className="gal-thumbs" ref={strip} role="tablist" aria-label="Photos">
           {images.map((im, idx) => (
             <button
               key={im.url}
               type="button"
               role="tab"
               aria-selected={idx === safe}
-              aria-label={im.kind === 'stock' ? 'Manufacturer photo' : `Photo of this unit: ${im.label}`}
-              className={'gal-thumb' + (idx === safe ? ' active' : '')}
+              aria-label={im.kind === 'video' ? 'Video of this unit' : im.kind === 'stock' ? `Manufacturer photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
+              className={'gal-thumb' + (im.kind === 'video' ? ' gal-thumb-video' : '') + (idx === safe ? ' active' : '')}
               onClick={() => setI(idx)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.url} alt="" loading="lazy" />
+              <img src={im.thumb || im.url} alt="" loading="lazy" onError={() => drop(im.url)} />
             </button>
           ))}
+        </div>
+      )}
+      {!isVideo && (
+        <div style={{ margin: '4px 0 8px' }}>
+          <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
         </div>
       )}
     </div>

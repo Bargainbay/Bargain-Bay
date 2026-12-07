@@ -8,6 +8,10 @@ import { createAndSendInvoice, priceInvoice, listInvoices, listInvoiceAuthors, m
 import { confirmDoorCollection, rejectDoorCollection } from '../../../../lib/door-money';
 import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
+import { refundGuard } from '../../../../lib/refund-guard';
+import { discountProblem } from '../../../../lib/flat-discount';
+import { withFreeDelivery } from '../../../../lib/free-delivery-server';
+import { deliveryLineProblem } from '../../../../lib/delivery-line';
 
 
 export const dynamic = 'force-dynamic';
@@ -80,7 +84,7 @@ export async function POST(req) {
   try { body = await req.json(); } catch { body = {}; }
 
   // Quick sale: a walk-in who wants no paperwork. No customer, nothing emailed, and
-  // it can be taken as paid on the spot (cash is the usual case).
+  // it can be taken as paid on the spot, by whichever method the rep picked (none assumed).
   const quickSale = !!body.quickSale;
   const email = quickSale ? QUICK_SALE_EMAIL : normalizeEmail(body.email);
   const name = quickSale ? String(body.name || '').trim() || 'Walk-in sale' : String(body.name || '').trim();
@@ -131,13 +135,22 @@ export async function POST(req) {
     return NextResponse.json({ error: floorWrong, belowFloor: true }, { status: 400 });
   }
 
+  // Reps on the flat sales plan need the owner's OK past 10% off. `belowFloor`
+  // is what makes the form offer "ask an admin", the same path as above.
+  const discountWrong = await discountProblem(items, await getSession(), { addHst, taxInclusive, onDate: invoiceDate || null });
+  if (discountWrong) return NextResponse.json({ error: discountWrong, belowFloor: true }, { status: 400 });
+
   // Stamp the invoice with whoever is signed in. Taken from the session, never
   // from the request body — otherwise one rep could raise an invoice in another's
   // name, and the whole point is knowing who actually did it.
   const session = await getSession();
   try {
+    // Free delivery comes off by itself for the owner and the reps (checkout's own rule).
+    const free = await withFreeDelivery(items, { deliveryMethod, address, city, postal, addHst, taxInclusive, onDate: invoiceDate || null });
+    const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod);
+    if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
     const invoice = await createAndSendInvoice({
-      name, email, items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
+      name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
       leadSource, leadBy, hideHstNumber
     });
@@ -153,7 +166,7 @@ export async function POST(req) {
       }
     }
     await audit(session, { action: 'invoice.create', entity: 'invoice', entityId: invoice?.number, summary: `${quickSale ? 'Quick sale' : 'Invoice'} raised, total ${invoice?.total ?? '?'}${paidNowMethod ? ', paid ' + paidNowMethod : ''}${hideHstNumber ? ', HST number hidden on customer copy' : ''}`, detail: { total: invoice?.total ?? null, lines: items.length } });
-    return NextResponse.json({ ok: true, invoice, paymentNote });
+    return NextResponse.json({ ok: true, invoice, paymentNote, freeDelivery: free.applied });
   } catch (e) {
     console.error('create invoice failed', e?.message || e);
     return NextResponse.json({ error: e?.message || 'Something went wrong creating the invoice.' }, { status: 500 });
@@ -222,7 +235,7 @@ export async function PATCH(req) {
       // an old sale typed before the rule existed must stay correctable.
       if (Array.isArray(body.items)) {
         const { rows: previous } = await query(
-          'SELECT description, sku FROM invoice_items WHERE invoice_id = $1', [invoiceId]
+          'SELECT description, sku, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]
         ).catch(() => ({ rows: [] }));
         const stockWrong = await stockRuleProblem(body.items, { previous }).catch(() => null);
         if (stockWrong) return NextResponse.json({ error: stockWrong }, { status: 400 });
@@ -230,9 +243,35 @@ export async function PATCH(req) {
         if (floorWrong && !(body.belowFloorOk && isAdmin(await getSession()))) {
           return NextResponse.json({ error: floorWrong, belowFloor: true }, { status: 400 });
         }
+        const discountWrong = await discountProblem(body.items, await getSession(), { addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || null, previous });
+        if (discountWrong) return NextResponse.json({ error: `${discountWrong} Ask the owner to save this change.` }, { status: 400 });
+      }
+      // Free delivery on an edit: only for a sale dated since the rule, and never over a delivery already charged.
+      let editItems = body.items;
+      if (Array.isArray(body.items) && has('deliveryMethod')) {
+        const { rows: [was] } = await query(
+          `SELECT to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
+        ).catch(() => ({ rows: [] }));
+        const { rows: previous } = await query('SELECT description, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]).catch(() => ({ rows: null }));
+        // If the stored sale cannot be read, nothing is changed.
+        if (was && previous) {
+          editItems = (await withFreeDelivery(body.items, {
+            deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
+            addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || was.day, previous
+          })).items;
+        }
+      }
+      if (Array.isArray(body.items)) {
+        // A field the editor did not send is judged as stored. An unreadable sale is not blocked.
+        const { rows: [now] } = await query(
+          `SELECT delivery_method, to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
+        ).catch(() => ({ rows: [] }));
+        const noDeliveryLine = deliveryLineProblem(editItems, has('deliveryMethod') ? body.deliveryMethod : now?.delivery_method,
+          { date: String(body.invoiceDate || '').trim() || now?.day });
+        if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
       }
       const updated = await updateInvoice(invoiceId, {
-        items: Array.isArray(body.items) ? body.items : [],
+        items: Array.isArray(editItems) ? editItems : [],
         addHst: !!body.addHst,
         taxInclusive: !!body.taxInclusive,
         memo: body.memo,
@@ -281,7 +320,7 @@ export async function PATCH(req) {
     // Remove a payment recorded in error (only while the invoice isn't settled).
     if (body.action === 'void_payment') {
       const r = await voidInvoicePayment(invoiceId, body.paymentId);
-      await audit(await getSession(), { action: 'invoice.payment_void', entity: 'invoice', entityId: r?.number || invoiceId, summary: `Payment ${body.paymentId} removed` });
+      await audit(await getSession(), { action: 'invoice.payment_void', entity: 'invoice', entityId: r?.number || invoiceId, summary: `Payment ${body.paymentId} removed: $${r?.removed ?? '?'} by ${r?.method || '?'}`, detail: { paymentId: body.paymentId, amount: r?.removed ?? null, method: r?.method || null } });
       return NextResponse.json({ ok: true, invoice: r });
     }
     if (body.action === 'void') {
@@ -298,11 +337,29 @@ export async function PATCH(req) {
       await audit(await getSession(), { action: 'invoice.store_credit_used', entity: 'invoice', entityId: r.number || invoiceId, summary: `Store credit ${r.creditCode} applied: $${Number(r.creditUsed).toFixed(2)}` });
       return NextResponse.json({ ok: true, invoice: r });
     }
+    // The published returns policy: final sale items are not refunded and every refund keeps the
+    // restocking fee. Only an admin may go outside it, deliberately and with a reason on record.
+    const refundKind = { refund: 'full', refund_items: 'items', refund_amount: 'amount' }[body.action];
+    let override = '';
+    if (refundKind) {
+      const outside = await refundGuard(invoiceId, {
+        kind: refundKind, itemIds: body.itemIds, skus: body.skus,
+        restockingPct: body.restockingPct, amount: body.amount, asCredit: !!body.asCredit
+      });
+      if (outside) {
+        const who = await getSession();
+        if (!isAdmin(who)) return NextResponse.json({ error: `${outside} Only an admin can make an exception.` }, { status: 403 });
+        if (!body.policyOverride || !String(body.reason || '').trim()) {
+          return NextResponse.json({ error: `${outside} To make an exception, tick "Override the returns policy" and give a reason.`, needsOverride: true }, { status: 409 });
+        }
+        override = ' [POLICY OVERRIDE]';
+      }
+    }
     if (body.action === 'refund') {
       const refunded = await refundInvoice(invoiceId, {
         restockingPct: body.restockingPct, reason: body.reason, by: actor, asCredit: body.asCredit === true
       });
-      await audit(await getSession(), { action: 'invoice.refund', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `Full refund${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.restockingPct ? ` with ${body.restockingPct}% restocking` : ''}${body.reason ? `: ${body.reason}` : ''}` });
+      await audit(await getSession(), { action: 'invoice.refund', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `${override ? override.trim() + ' ' : ''}Full refund${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.restockingPct ? ` with ${body.restockingPct}% restocking` : ''}${body.reason ? `: ${body.reason}` : ''}` });
       return NextResponse.json({ ok: true, invoice: refunded });
     }
     // Per-unit refund: refund only the selected line items (invoice_items.id).
@@ -312,7 +369,7 @@ export async function PATCH(req) {
       const refunded = await refundInvoiceItems(invoiceId, {
         itemIds, restockingPct: body.restockingPct, reason: body.reason, by: actor, asCredit: body.asCredit === true
       });
-      await audit(await getSession(), { action: 'invoice.refund_items', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `${itemIds.length} line(s) refunded${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.reason ? `: ${body.reason}` : ''}`, detail: { itemIds } });
+      await audit(await getSession(), { action: 'invoice.refund_items', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `${override ? override.trim() + ' ' : ''}${itemIds.length} line(s) refunded${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.reason ? `: ${body.reason}` : ''}`, detail: { itemIds } });
       return NextResponse.json({ ok: true, invoice: refunded });
     }
     // Money-only refund of an arbitrary amount (price adjustment / goodwill /
@@ -321,7 +378,7 @@ export async function PATCH(req) {
       const refunded = await refundInvoiceAmount(invoiceId, {
         amount: body.amount, reason: body.reason, by: actor, asCredit: body.asCredit === true
       });
-      await audit(await getSession(), { action: 'invoice.refund_amount', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `${body.amount} refunded${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.reason ? `: ${body.reason}` : ''}`, detail: { amount: body.amount } });
+      await audit(await getSession(), { action: 'invoice.refund_amount', entity: 'invoice', entityId: refunded?.number || invoiceId, summary: `${override ? override.trim() + ' ' : ''}${body.amount} refunded${refunded?.storeCredit ? ' to store credit ' + refunded.storeCredit.code : ''}${body.reason ? `: ${body.reason}` : ''}`, detail: { amount: body.amount } });
       return NextResponse.json({ ok: true, invoice: refunded });
     }
     const method = String(body.method || '').trim();
@@ -347,7 +404,7 @@ export async function DELETE(req) {
   if (!invoiceId) return NextResponse.json({ error: 'invoiceId is required.' }, { status: 400 });
   try {
     const res = await deleteInvoice(invoiceId);
-    await audit(await getSession(), { action: 'invoice.delete', entity: 'invoice', entityId: res?.number || invoiceId, summary: 'Invoice deleted' });
+    await audit(await getSession(), { action: 'invoice.delete', entity: 'invoice', entityId: res?.number || invoiceId, summary: `Invoice deleted${res?.snapshot ? ` — ${res.snapshot.name || 'no name'}, total ${res.snapshot.total}, raised by ${res.snapshot.created_by_name || res.snapshot.created_by || 'unknown'}` : ''}`, detail: res?.snapshot || null });
     return NextResponse.json({ ok: true, invoice: res });
   } catch (e) {
     console.error('delete invoice failed', e?.message || e);

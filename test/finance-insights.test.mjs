@@ -73,7 +73,7 @@ async function seed(client) {
     VALUES ('BB-F1','a@b.ca','A','confirmed',1130,130,1000,'google',now()) RETURNING id`);
   await client.query(`INSERT INTO order_items (order_id, sku, title, price, kind, cost) VALUES ($1,'U1','Unit',1000,'unit',400)`, [rows[0].id]);
   const today = torontoToday();
-  for (const [category, amount, source] of [['Wages', 200, 'plaid'], ['Rent / storage', 100, 'plaid'], ['Owner draw - Sai', 50, 'plaid'],
+  for (const [category, amount, source] of [['Wages', 200, 'plaid'], ['Utilities', 100, 'plaid'], ['Owner draw - Sai', 50, 'plaid'],
     ['Supplier Payment Secondshop', 300, 'plaid'], ['Advertising - Google', 20, 'plaid']]) {
     await client.query(`INSERT INTO expenses (incurred_on, category, vendor, amount, source) VALUES ($1,$2,'V',$3,$4)`, [today, category, amount, source]);
   }
@@ -117,6 +117,15 @@ test('unsorted e-transfers out are in the forecast and flagged against profit, n
     const d = await financeInsights({ period: 'month', bankroll: { total: 5000, bankKnown: true, cashKnown: true, pay: { people: [] } } });
     equal([d.profit.unsorted.total, d.profit.unsorted.count, d.profit.net], [7000, 1, 280]);
     assert(d.forecast.weeklyStock >= d.forecast.weeklyUnsorted && d.forecast.weeklyUnsorted > 0);
+  } finally { done(); }
+});
+test('a payment counted to a person is listed under their name, not the bank\'s', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await seed(client);
+    await client.query(`UPDATE expenses SET vendor = 'ACCOUNT HOLDER', payee_override = 'Roushi' WHERE category = 'Wages'`);
+    const d = await financialDashboard('month');
+    equal(d.detail.expenseRows.find((r) => r.isWage).vendor, 'Roushi');
   } finally { done(); }
 });
 test('net worth is saved once a month, only when every line is known', async () => {

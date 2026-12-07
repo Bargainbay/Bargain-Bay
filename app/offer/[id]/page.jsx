@@ -2,7 +2,7 @@ import { offerByLink } from '../../../lib/member-offers';
 import OfferStatus from '../../../components/OfferStatus';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Your offer — Bargain Bay', robots: { index: false } };
+export const metadata = { title: 'Your offer', robots: { index: false } };
 
 export default async function OfferPage({ params, searchParams }) {
   const { id } = await params;

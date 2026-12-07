@@ -3,7 +3,7 @@
 // same act with the bank line beside it. Cost and profit are nowhere near it.
 import { NextResponse } from 'next/server';
 import { getSession, isStaff } from '../../../../lib/auth';
-import { depositQueue, confirmDeposit, ignoreDeposit } from '../../../../lib/deposit-match';
+import { depositQueue, confirmDeposit, ignoreDeposit, depositSummary, autoMatchDeposits } from '../../../../lib/deposit-match';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,9 @@ const denied = () => NextResponse.json({ error: 'Not authorized' }, { status: 40
 export async function GET(req) {
   const s = await getSession();
   if (!s || !isStaff(s)) return denied();
-  const status = new URL(req.url).searchParams.get('status') || 'new';
+  const sp = new URL(req.url).searchParams;
+  if (sp.get('summary')) return NextResponse.json({ summary: await depositSummary(), auto: await autoMatchDeposits({ apply: false }) });
+  const status = sp.get('status') || 'new';
   if (!['new', 'matched', 'ignored'].includes(status)) return NextResponse.json({ error: 'Unknown status.' }, { status: 400 });
   return NextResponse.json({ deposits: await depositQueue({ status }) });
 }
@@ -26,6 +28,11 @@ export async function POST(req) {
     if (b?.action === 'confirm') {
       const r = await confirmDeposit(Number(b.depositId), { kind: b.kind, id: Number(b.id), by: s.email });
       await audit(s, { action: 'deposit_matched', entity: 'bank_deposit', entityId: b.depositId, summary: `Deposit matched to ${r.ref}`, detail: { kind: b.kind } });
+      return NextResponse.json(r);
+    }
+    if (b?.action === 'auto_match') {
+      const r = await autoMatchDeposits({ apply: true, by: s.email });
+      await audit(s, { action: 'deposit_auto_matched', entity: 'bank_deposit', summary: `${r.done} deposits matched to payments already recorded`, detail: { found: r.found, failed: r.failed.length } });
       return NextResponse.json(r);
     }
     if (b?.action === 'ignore') {

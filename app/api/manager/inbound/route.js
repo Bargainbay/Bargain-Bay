@@ -1,9 +1,11 @@
 // The Manager answering the phone: the owner (or Ravi) ringing in at any time.
 //
 // Point a Twilio number's "A call comes in" webhook (HTTP POST) at
-//   https://bargainbay.ca/api/manager/inbound            (General Manager)
-//   https://bargainbay.ca/api/manager/inbound?dept=delivery   (Delivery Manager)
-//   https://bargainbay.ca/api/manager/inbound?dept=sales      (Sales Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound            (General Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound?dept=delivery   (Delivery Manager)
+//   https://dispatch.rssolutions.ca/api/manager/inbound?dept=sales      (Sales Manager)
+// The host matters: the signature is checked against callBaseUrl() (the RS
+// dispatch host), so a webhook set to any other host is refused with a 403.
 // One number is enough — the caller can say "put me through to delivery" and the
 // Manager changes hats. Separate numbers per department are optional.
 //
@@ -18,6 +20,7 @@
 import { NextResponse } from 'next/server';
 import { startInboundCall, greeting, callToken, twilioSignatureOk, sayTwiml, callBaseUrl } from '../../../../lib/manager-call';
 import { hasDb } from '../../../../lib/db';
+import { realtimeTwiml } from '../../../../lib/realtime';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -41,7 +44,9 @@ export async function POST(req) {
     const call = await startInboundCall({ from: params.From, callSid: params.CallSid, dept });
     if (!call) return twiml(await sayTwiml('This is a private line. Goodbye.', { hangUp: true }));
     const gatherTo = `${callBaseUrl()}/api/manager/call?callId=${call.id}&t=${callToken(call.id)}`;
-    return twiml(await sayTwiml(await greeting(call.id), { gatherTo }));
+    const hello = await greeting(call.id);
+    const live = await realtimeTwiml(call.id, { from: params.From, to: params.To, direction: 'inbound', firstMessage: hello });
+    return twiml(live || await sayTwiml(hello, { gatherTo }));
   } catch (e) {
     console.error('manager inbound failed', e?.message || e);
     return twiml(await sayTwiml('Something went wrong at my end. Please try again.', { hangUp: true }));

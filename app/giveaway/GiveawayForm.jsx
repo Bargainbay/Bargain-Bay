@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import HoneypotField, { HONEYPOT_FIELD } from '../../components/HoneypotField';
 import SmsOptIn from '../../components/SmsOptIn';
+import { gaEnquiry } from '../../lib/gtag';
 import { GIVEAWAY_EMAIL_TEXT } from '../../lib/deals-config';
 
 // Entering takes a Bargain Bay account, our deals-and-flyers email, and this form,
@@ -35,7 +36,7 @@ export default function GiveawayForm() {
       if (!r.ok) { setErr(d.error || 'Could not submit your entry.'); setNeedsLogin(!!d.login); return; }
       // A new entry goes straight on to the checklist. A repeat gets no link on
       // screen (it is emailed), so it just says so.
-      if (d.entered && d.e) { window.location.href = `/giveaway?e=${encodeURIComponent(d.e)}`; return; }
+      if (d.entered && d.e) { gaEnquiry('giveaway_entry'); window.location.href = `/giveaway?e=${encodeURIComponent(d.e)}`; return; }
       setDone(true);
     } catch { setErr('Network error. Please try again.'); } finally { setBusy(false); }
   }

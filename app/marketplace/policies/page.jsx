@@ -1,6 +1,6 @@
 import { POLICIES, AUDIENCE, isPublished } from '../../../lib/marketplace-policies';
 
-export const metadata = { title: 'Marketplace policies — Bargain Bay', description: 'The rules for selling on, and buying from, the Bargain Bay marketplace.' };
+export const metadata = { title: 'Marketplace policies', description: 'The rules for selling on, and buying from, the Bargain Bay marketplace.' };
 
 export default function PoliciesIndex() {
   const group = (aud) => POLICIES.filter((p) => isPublished(p) && (aud === 'vendors' ? p.audience === 'vendors' || p.audience === 'both' : p.audience === 'customers' || p.audience === 'both'));

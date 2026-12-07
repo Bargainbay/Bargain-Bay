@@ -2,7 +2,10 @@ import SmsSubscribe from '../../components/SmsSubscribe';
 import { getAvailable } from '../../lib/inventory';
 import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
-import { groupByModel } from '../../lib/group-units';
+import { groupByModel, readyFirst } from '../../lib/group-units';
+import { bfGroups } from '../../lib/bf-hero';
+import { arrivalUnits } from '../../lib/arrivals';
+import { REFURBISHED_WARRANTY_MONTHS, WARRANTY_SUMMARY } from '../../lib/constants';
 import { dealsSnapshot } from '../../lib/deals';
 import { describeCoupon, dayLabel, GIVEAWAY } from '../../lib/deals-config';
 import { openToOffers } from '../../lib/member-offers';
@@ -11,9 +14,9 @@ import ProductCard from '../../components/ProductCard';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Deals — This Week at Bargain Bay',
+  title: 'Deals This Week',
   description:
-    'This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a one-year warranty. One of each, while they last.',
+    `This week’s appliance deals at Bargain Bay: promo codes, a Drop of the Week and clearance units. Every unit tested and working with a ${WARRANTY_SUMMARY}.`,
   alternates: { canonical: '/deals' }
 };
 
@@ -21,7 +24,7 @@ function Grid({ units }) {
   if (!units.length) return null;
   return (
     <div className="grid">
-      {groupByModel(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+      {readyFirst(groupByModel(units)).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
     </div>
   );
 }
@@ -48,7 +51,7 @@ export default async function DealsPage() {
           <h1>This week at Bargain Bay</h1>
           <p>
             Real units, real markdowns. Every appliance is tested and working with a
-            <b> one-year warranty</b>. One of each, so when it&apos;s gone, it&apos;s gone.
+            <b> one-year warranty</b> ({REFURBISHED_WARRANTY_MONTHS} months on refurbished units).
           </p>
         </div>
       </section>
@@ -67,7 +70,10 @@ export default async function DealsPage() {
       )}
 
       {snap.active.map((d) => {
-        const list = d.id === 'halloween' ? clearance : pick(d.skus);
+        const list = d.id === 'halloween' ? clearance
+          : d.id === 'blackfriday' ? bfGroups(units).flatMap((g) => g.units)
+          : d.id === 'new-arrivals' ? arrivalUnits(units).slice(0, 24)
+            : pick(d.skus);
         const ends = d.coupon?.endsAt || d.to;
         return (
           <section key={d.id} className="deal-block" id={d.id}>
@@ -96,7 +102,7 @@ export default async function DealsPage() {
             <span className="hint" style={{ margin: 0 }}>Until {dayLabel(snap.drop.to)}</span>
           </div>
           <p style={{ margin: '0 0 12px', fontSize: 15 }}>
-            One unit a week gets an extra markdown. This is this week&apos;s. There is only one.
+            One unit a week gets an extra markdown. This is this week&apos;s.
           </p>
           <Grid units={[drop]} />
         </section>
@@ -120,7 +126,7 @@ export default async function DealsPage() {
           <div className="clearance-banner-txt">
             <span className="clearance-kicker">Always on</span>
             <strong>{clearance.length} clearance unit{clearance.length === 1 ? '' : 's'} at final markdowns</strong>
-            <span className="clearance-banner-sub">Full one-year warranty on every one</span>
+            <span className="clearance-banner-sub">One-year warranty, {REFURBISHED_WARRANTY_MONTHS} months on refurbished</span>
           </div>
           <span className="clearance-banner-cta">Shop clearance →</span>
         </a>

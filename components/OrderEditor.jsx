@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react';
 import { isCreditLine } from '../lib/constants';
 import { subtotalOf } from '../lib/invoice-lines';
+import AskOwner from './AskOwner';
 import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 
 // Post-payment order editing: contact/fulfilment, line items, and refunds.
@@ -147,6 +148,7 @@ export default function OrderEditor({ order, initialItems, inventory = [], bridg
   return (
     <div>
       {err && <div className="error-box">{err}</div>}
+      <AskOwner error={err} what={`Change to order ${order.order_number}`} />
       {notice && <div className="notice-box">{notice}</div>}
 
       <div className="panel">

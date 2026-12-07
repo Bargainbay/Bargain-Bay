@@ -88,7 +88,7 @@ export default async function TrainingPage() {
           <span key="b"><b>Send leads.</b> When a person wants to buy, or wants delivery, installation or a repair, you send us their details and our sales team takes it from there.</span>,
           <span key="c"><b>Share your code.</b> Your own discount code gives buyers a discount online and credits the sale to you.</span>
         ]} />
-        <p>You do not set prices, promise delivery dates or negotiate. Our team does that. You never see our costs. Everything we sell is a one-of-a-kind appliance (open-box, scratch and dent, refurbished, or tested-working), so each item is only available once.</p>
+        <p>You do not set prices, promise delivery dates or negotiate. Our team does that. You never see our costs. Everything we sell is open-box, scratch and dent, refurbished or tested-working, and stock changes daily, so never promise that a second one is available.</p>
       </Sec>
 
       <Sec id="lead" title="3. What makes a good lead">
@@ -175,7 +175,7 @@ export default async function TrainingPage() {
       <Sec id="talk" title="9. Talking to buyers">
         <p>Keep it short, friendly and honest. You are the first hello. Our team does the rest.</p>
         <Box tone="info" title="When someone asks &quot;Is it available?&quot;">
-          &quot;Yes, it is. Everything we have is one of a kind, so when it is gone it is gone. Can I get your name and phone number so our team can call you?&quot;
+          &quot;Yes, it is. Can I get your name and phone number so our team can call you?&quot;
         </Box>
         <Box tone="info" title="When someone asks about price, delivery or warranty">
           &quot;The price is on the post. Our team confirms delivery and the warranty details directly with you. Can I get your phone number so they can call?&quot;

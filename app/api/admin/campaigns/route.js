@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin, validEmail, normalizeEmail } from '../../../../lib/auth';
 import { emailConfigured } from '../../../../lib/email';
 import { smsConfigured, smsMarketingConfigured } from '../../../../lib/sms';
-import { audience, audienceCounts, consentCounts, sendEmailCampaign, sendSmsCampaign, campaignRecipients } from '../../../../lib/campaigns';
+import { audience, audienceCounts, consentCounts, sendEmailCampaign, sendSmsCampaign, campaignRecipients, emailHtml } from '../../../../lib/campaigns';
+import { composeCampaignEmail } from '../../../../lib/campaign-compose';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -48,18 +49,30 @@ export async function POST(req) {
   const subject = String(body.subject || '').trim();
   const message = String(body.message || '').trim();
   const testTo = String(body.testTo || '').trim();
-  const html = channel === 'email' && body.html ? String(body.html) : '';
+  let html = channel === 'email' && body.html ? String(body.html) : '';
+  let head = '';
 
   if (!message) return NextResponse.json({ error: 'Write a message first.' }, { status: 400 });
   if (channel === 'email' && !subject) return NextResponse.json({ error: 'Email needs a subject.' }, { status: 400 });
-  if (channel === 'email' && !emailConfigured()) return NextResponse.json({ error: 'Email isn\'t configured (RESEND_API_KEY).' }, { status: 503 });
+  if (channel === 'email' && body.action !== 'preview' && !emailConfigured()) return NextResponse.json({ error: 'Email isn\'t configured (RESEND_API_KEY).' }, { status: 503 });
   if (channel === 'sms' && !smsConfigured()) return NextResponse.json({ error: 'SMS isn\'t configured (set TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM).' }, { status: 503 });
+
+  // Every email campaign is designed: unless the caller brought its own HTML, build it from live stock.
+  if (channel === 'email' && !html) {
+    const designed = await composeCampaignEmail({ subject, message }).catch((e) => { console.error('campaign design failed', e.message); return null; });
+    if (!designed) return NextResponse.json({ error: 'Could not build the email: no appliances with photos could be read. Nothing was sent.' }, { status: 503 });
+    ({ html, head } = designed);
+  }
+  if (body.action === 'preview') {
+    if (channel !== 'email') return NextResponse.json({ error: 'Only email has a preview.' }, { status: 400 });
+    return NextResponse.json({ preview: emailHtml(message, { name: '', email: 'customer@example.com', consentBasis: 'implied_purchase' }, html) });
+  }
 
   // ---- test send (single recipient) ----
   if (testTo) {
     if (channel === 'email') {
       if (!validEmail(testTo)) return NextResponse.json({ error: 'Enter a valid test email.' }, { status: 400 });
-      const result = await sendEmailCampaign({ recipients: [{ name: '', email: normalizeEmail(testTo) }], subject, message, html, test: true });
+      const result = await sendEmailCampaign({ recipients: [{ name: '', email: normalizeEmail(testTo) }], subject, message, html, head, test: true });
       return NextResponse.json({ ok: true, test: true, result });
     }
     const result = await sendSmsCampaign({ recipients: [{ name: '', phone: testTo }], message, test: true });
@@ -69,7 +82,7 @@ export async function POST(req) {
   // ---- full campaign ----
   const recipients = await audience(segment);
   const result = channel === 'email'
-    ? await sendEmailCampaign({ recipients, subject, message, html, segment, skip: Array.isArray(body.skip) ? body.skip : [], campaignKey: String(body.campaignKey || '') })
+    ? await sendEmailCampaign({ recipients, subject, message, html, head, segment, skip: Array.isArray(body.skip) ? body.skip : [], campaignKey: String(body.campaignKey || '') })
     : await sendSmsCampaign({ recipients, message });
   return NextResponse.json({ ok: true, result });
 }

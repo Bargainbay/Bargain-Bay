@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SMS_CONSENT_TEXT } from '../lib/consent-text';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
+import { gaEnquiry } from '../lib/gtag';
 
 export default function SmsSubscribe({ where = 'website', defaultPhone = '', variant = 'panel', next = '' }) {
   const [phone, setPhone] = useState(defaultPhone || '');
@@ -21,13 +22,15 @@ export default function SmsSubscribe({ where = 'website', defaultPhone = '', var
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setErr(d.error || 'Could not sign you up.'); return; }
       setDone(true);
+      gaEnquiry('sms_signup');
     } catch { setErr('Network error. Please try again.'); } finally { setBusy(false); }
   }
 
+  // data-nosnippet: Google was using this box's consent wording as the description in search results.
   return (
-    <div className={`sms-sub sms-sub-${variant} noprint`}>
+    <div className={`sms-sub sms-sub-${variant} noprint`} data-nosnippet="">
       <strong>Get Bargain Bay deals by text</strong>
-      <p className="sms-sub-lead">One of each unit. Text subscribers hear about the markdowns.</p>
+      <p className="sms-sub-lead">Text subscribers hear about the markdowns.</p>
       {done ? (
         <>
           <p role="status" className="sms-sub-done">✓ Thanks, you&apos;re signed up. A confirmation text is on its way to new numbers. If you replied STOP before, text START to the number we text you from.</p>

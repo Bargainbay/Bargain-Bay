@@ -69,32 +69,33 @@ export default async function RatesPage() {
 
       <Sec id="zones" title="Delivery rates">
         <p>Distance is measured from the pick up location.</p>
-        <Table head={['Zone', 'Distance', 'Base rate']} rows={[['Zone A', '0 to 50 km', '$95'], ['Zone B', '51 to 100 km', '$140'], ['Zone C', '101 to 150 km', '$225']]} />
+        <Table head={['Zone', 'Distance', 'Base rate']} rows={[['Zone A', '0 to 50 km', '$94.99'], ['Zone B', '51 to 100 km', '$139.99'], ['Zone C', '101 to 150 km', '$224.99']]} />
         <Note>Threshold delivery (to the front door or first dry area) is priced at 80% of the order pricing.</Note>
       </Sec>
 
       <Sec id="extras" title="Extra charges">
         <Table head={['Service', 'Charge']} rows={[
-          ['Additional pieces (after 2)', '$15 per item'],
-          ['Overweight products (over 350 lbs)', '$75'],
+          ['Additional pieces (after 2)', '$14.99 per item'],
+          ['Overweight products (over 350 lbs)', '$74.99'],
           ['Distance beyond Zone C', '$2 per km, one way, on top of the Zone C rate'],
-          ['Haul away an old appliance', '$20 per item'],
-          ['Internal move (same floor)', '$20 per item'],
-          ['Fridge door removal', '$20 per item'],
-          ['Home door removal', '$20 per item']
+          ['Haul away an old appliance', '$19.99 per item'],
+          ['Internal move (same floor)', '$19.99 per item'],
+          ['Fridge door removal', '$19.99 per item'],
+          ['Home door removal', '$19.99 per item'],
+          ['Handrail removal', '$39.99 additional']
         ]} />
       </Sec>
 
       <Sec id="install" title="Installation rates">
         <Table head={['Installation', 'Price']} rows={[
-          ['Laundry install (gas customers must provide hoses)', '$40'],
-          ['Stacking or pedestal laundry install', '$75'],
-          ['Dishwasher basic install (remove old and install new)', '$120'],
-          ['Electric wall oven (remove old and install new)', '$175'],
-          ['Fridge waterline, existing', '$25'],
-          ['Fridge waterline, new (up to 20 ft)', '$150'],
-          ['Gas dryer or range, existing connection', '$250'],
-          ['Over-the-range microwave or vented range hood (remove old and install new)', '$125']
+          ['Laundry install (gas customers must provide hoses)', '$39.99'],
+          ['Stacking or pedestal laundry install', '$74.99'],
+          ['Dishwasher basic install (remove old and install new)', '$119.99'],
+          ['Electric wall oven (remove old and install new)', '$174.99'],
+          ['Fridge waterline, existing', '$24.99'],
+          ['Fridge waterline, new (up to 20 ft)', '$149.99'],
+          ['Gas dryer or range, existing connection', '$249.99'],
+          ['Over-the-range microwave or vented range hood (remove old and install new)', '$124.99']
         ]} />
       </Sec>
 
@@ -109,10 +110,10 @@ export default async function RatesPage() {
 
       <Sec id="limits" title="Good to know">
         <List items={[
-          'Appliances are moved to the same floor as the delivery only, and only if they fit through every doorway and hallway without removing doors, railings or trim. This must be paid for in advance.',
+          'Appliances are moved to the same floor as the delivery only, and only if they fit through every doorway and hallway without removing trim. This must be paid for in advance, as must any door or handrail removal.',
           'Only appliances of the same type as the one being delivered are moved or hauled away (a fridge for a fridge, a washer for a washer).',
           'Haul-away is only done when it has been paid for in advance. The old appliance must be disconnected, emptied and free of water or ice.',
-          'The team does not remove doors, handrails, trim or cabinets, and does not install anything that needs a new electrical, plumbing or gas connection. Those upgrades must be done before delivery.',
+          'The team removes appliance doors, home doors or handrails only when that removal has been paid for in advance. It does not remove trim or cabinets, and does not install anything that needs a new electrical, plumbing or gas connection. Those upgrades must be done before delivery.',
           'An adult (18 or over) must be at home to sign for the delivery and approve where it is placed.',
           'The customer needs a clear path to where the appliance will go, and any existing appliance being removed must be ready to move. Tell us about narrow stairs, tight turns, elevators, buzzer codes or gated entries when booking.',
           'Deliveries may be moved because of severe weather or unsafe access. The team can decline a job that is unsafe.'

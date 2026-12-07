@@ -2,7 +2,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
-import { recordCart, abandonedCarts, raiseAbandonedCartTasks } from '../lib/abandoned-carts.js';
+import { recordCart, abandonedCarts, raiseAbandonedCartTasks, clearAbandonedCarts } from '../lib/abandoned-carts.js';
 import { myDay } from '../lib/crm.js';
 
 const fresh = () => withTestDb();
@@ -120,5 +120,50 @@ test('raising a follow-up never touches consent or sends anything', async () => 
     await raiseAbandonedCartTasks({ hours: 4 });
     const n = await query(`SELECT count(*)::int AS n FROM consent_events`).catch(() => ({ rows: [{ n: 0 }] }));
     equal(n.rows[0].n, 0);
+  } finally { done(); }
+});
+
+test('a cleared cart leaves the list, closes its follow-up, and returns only for something new', async () => {
+  const { done } = await fresh();
+  try {
+    await unit('A1'); await unit('A2');
+    await recordCart({ token: 'tok-clear-001', skus: ['A1'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await raiseAbandonedCartTasks({ hours: 4 })).raised, 1);
+    const [c] = await abandonedCarts({ hours: 4 });
+
+    const r = await clearAbandonedCarts({ ids: [c.id], by: 'rep@bargainbay.ca' });
+    equal(r.cleared, 1);
+    equal(r.tasksClosed, 1);
+    equal((await abandonedCarts({ hours: 4 })).length, 0);
+
+    // The same shopper reloading the page with the same cart does not bring it back.
+    await recordCart({ token: 'tok-clear-001', skus: ['A1'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await abandonedCarts({ hours: 4 })).length, 0);
+    equal((await raiseAbandonedCartTasks({ hours: 4 })).raised, 0);
+
+    await recordCart({ token: 'tok-clear-001', skus: ['A1', 'A2'], email: 'c@b.ca' });
+    await age('tok-clear-001', 5);
+    equal((await abandonedCarts({ hours: 4 })).length, 1);
+  } finally { done(); }
+});
+
+test('a signed-in cart with no phone borrows it from their account, and shows history', async () => {
+  const { done } = await fresh();
+  try {
+    await unit('A1');
+    await query(`INSERT INTO users (email, name, phone, password_hash) VALUES ('sam@example.com','Sam Lee','416-555-0100','x')`);
+    await query(`INSERT INTO orders (email, status, total) VALUES ('sam@example.com','delivered', 800)`);
+    await recordCart({ token: 'tok-mail-0009', skus: ['A1'], email: 'sam@example.com' });
+    await age('tok-mail-0009', 6);
+    await query(`UPDATE orders SET created_at = now() - interval '30 days'`);
+    await query(`UPDATE cart_sessions SET created_at = now() - interval '7 hours'`);
+    const [c] = await abandonedCarts({ hours: 4 });
+    equal(c.phone, '416-555-0100');
+    equal(c.phoneFrom, 'their account');
+    equal(c.name, 'Sam Lee');
+    equal(c.history.orders, 1);
+    assert(c.units[0].image, 'unit carries a picture');
   } finally { done(); }
 });

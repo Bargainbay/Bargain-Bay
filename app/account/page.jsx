@@ -14,7 +14,7 @@ import { money, STATUS_LABELS } from '../../lib/constants';
 import LogoutButton from './LogoutButton';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'My Account — Bargain Bay' };
+export const metadata = { title: 'My Account' };
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '—');
 const pillClass = (s) => (['paid', 'converted', 'accepted'].includes(s) ? 'ok' : s === 'open' ? 'warn' : 'sold');

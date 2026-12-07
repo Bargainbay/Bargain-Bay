@@ -2,7 +2,7 @@
 // by /feed, so it can't be advertised. Nothing used to say so: the sync reported
 // success and the gap was found by looking at the shop (28 models, 2026-10-05).
 import { suite, test, assert, equal } from './_harness.mjs';
-import { modelsWithoutStockPhoto } from '../lib/images.js';
+import { modelsWithoutStockPhoto, imageFor } from '../lib/images.js';
 import { syncSummary } from '../lib/sync-report.js';
 import images from '../data/images.json' with { type: 'json' };
 
@@ -29,6 +29,13 @@ test('an explicit image override counts as having a photo', () => {
 test('a unit with no model is still reported, per unit', () => {
   const r = modelsWithoutStockPhoto([{ id: 'C-1' }, { id: 'C-2', model: '' }]);
   equal(r.length, 2);
+});
+
+test('a word-only model is matched by make and model, never across brands', () => {
+  const unit = { id: 'D-1', model: 'Laundry Centre', category: 'Laundry Centre' };
+  equal(imageFor({ ...unit, make: 'Whirlpool' }), '/model-photos/YWET4027HW2.jpg');
+  assert(imageFor({ ...unit, make: 'GE' }).endsWith('.svg'));
+  equal(modelsWithoutStockPhoto([{ ...unit, make: 'Whirlpool' }]).length, 0);
 });
 
 test('the sync summary warns when models lack a photo, and is quiet otherwise', () => {
@@ -211,4 +218,83 @@ test('a refusal is retried hourly and only mailed, with the reason, after three 
     if (env.k === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = env.k;
     done();
   }
+});
+
+// ---- the product page gallery (data/model-galleries.json) ----
+import galleries from '../data/model-galleries.json' with { type: 'json' };
+import { modelGallery, thumbImg } from '../lib/images.js';
+
+suite('stock photos — product page gallery');
+
+test('every gallery picture is an https URL or a file we ship, listed once', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const [k, list] of Object.entries(galleries)) {
+    assert(Array.isArray(list) && list.length, `${k} is empty`);
+    for (const u of list) {
+      if (u.startsWith('/model-gallery/')) assert(existsSync(new URL('../public' + u, import.meta.url)), `${k}: ${u} is missing from public/`);
+      else assert(/^https:\/\//.test(u), `${k} has a non-https URL`);
+    }
+    equal(new Set(list).size, list.length);
+  }
+});
+
+test('a model with no gallery gets an empty one, never another model\'s', () => {
+  equal(modelGallery({ model: 'NOPE-9', make: 'LG' }).length, 0);
+});
+
+test('thumbnails ask the host for a small file where it can serve one', () => {
+  assert(thumbImg('https://cdn.shopify.com/s/files/1/a.jpg?v=1&width=1200').includes('width=200'));
+  equal(thumbImg('https://multimedia.bbycastatic.ca/multimedia/products/1500x1500/1/a.jpg'),
+    'https://multimedia.bbycastatic.ca/multimedia/products/500x500/1/a.jpg');
+  assert(thumbImg('https://assets.ajmadison.com/image/upload/c_limit,f_jpg/v1/ajmadison/images/a.jpg').includes('w_200,h_200'));
+});
+
+// ---- newer models fill themselves in ----
+import { productPhotos, fillGalleries } from '../lib/gallery-finder.js';
+import { warmModelPhotos } from '../lib/model-photos.js';
+import { setAutoGalleries } from '../lib/images.js';
+
+suite('stock photos — gallery for a new model');
+
+const pic = (n) => `https://multimedia.bbycastatic.ca/multimedia/products/500x500/1/10/100${n}.jpg`;
+const product = (over = {}) => ({
+  name: 'LG Dryer (ZZNEW100)', modelNumber: 'ZZNEW100', isMarketplace: false,
+  additionalMedia: [pic(''), pic('_1')].map((url) => ({ url, mimeType: 'Image' })), ...over,
+});
+const answers = (p) => async (url) => Response.json(String(url).includes('/search?') ? { products: [{ sku: '1', name: p.name }] } : p);
+
+test('only that exact model, sold by Best Buy itself, counts', () => {
+  equal(productPhotos(product(), 'ZZNEW100').length, 2);
+  equal(productPhotos(product(), 'ZZNEW10').length, 0);
+  equal(productPhotos(product(), 'ZZNEW100W').length, 0);
+  equal(productPhotos(product({ isMarketplace: true }), 'ZZNEW100').length, 0);
+  equal(productPhotos(product({ name: 'Open Box - LG Dryer (ZZNEW100)' }), 'ZZNEW100').length, 0);
+});
+
+test('found pictures are saved and shown, the lead one only once', async () => {
+  const { done } = await withTestDb();
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = answers(product());
+    const r = await fillGalleries(['ZZNEW100'], { pause: 0 });
+    equal(r.filled.length, 1);
+    setAutoGalleries({});
+    await warmModelPhotos(true);
+    equal(modelGallery({ model: 'ZZNEW100' }).length, 2);
+    equal(modelGallery({ model: 'ZZNEW100', image: pic('').replace('500x500', '1500x1500') }).length, 1);
+    equal((await fillGalleries(['ZZNEW100'], { pause: 0 })).looked, 0);
+  } finally { globalThis.fetch = real; setAutoGalleries({}); done(); }
+});
+
+test('a refusal stops the run and writes nothing about the model', async () => {
+  const { done } = await withTestDb();
+  const real = globalThis.fetch;
+  try {
+    let calls = 0;
+    globalThis.fetch = async () => { calls += 1; return new Response('', { status: 429 }); };
+    const r = await fillGalleries(['ZZNEW200', 'ZZNEW300'], { pause: 0 });
+    equal(calls, 1);
+    assert(r.error);
+    equal((await fillGalleries(['ZZNEW200'], { pause: 0 })).looked, 1);
+  } finally { globalThis.fetch = real; setAutoGalleries({}); done(); }
 });

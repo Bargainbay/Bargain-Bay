@@ -8,6 +8,8 @@ import { getSession, isAdmin, isStaff, validEmail, normalizeEmail } from '../../
 import { hasDb } from '../../../../lib/db';
 import { stockRuleProblem } from '../../../../lib/stock-reconcile';
 import { requestApproval, listApprovals, approveRequest, rejectRequest, withdrawRequest } from '../../../../lib/invoice-approvals';
+import { withFreeDelivery } from '../../../../lib/free-delivery-server';
+import { deliveryLineProblem } from '../../../../lib/delivery-line';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -47,7 +49,11 @@ export async function POST(req) {
   if (stockWrong) return NextResponse.json({ error: stockWrong }, { status: 400 });
 
   try {
-    const r = await requestApproval(s, { ...body, email: normalizeEmail(body.email) }, { note: body.repNote });
+    const free = await withFreeDelivery(items, { deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
+      addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: body.invoiceDate || null });
+    const noDeliveryLine = deliveryLineProblem(free.items, body.deliveryMethod);
+    if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
+    const r = await requestApproval(s, { ...body, items: free.items, email: normalizeEmail(body.email) }, { note: body.repNote });
     return NextResponse.json({ ok: true, ...r });
   } catch (e) {
     const status = e?.code === 'NOT_BELOW_FLOOR' ? 400 : 500;

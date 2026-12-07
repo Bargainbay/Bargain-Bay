@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { audit } from '../../../../lib/audit';
-import { getSession, isStaff } from '../../../../lib/auth';
+import { getSession, isStaff, isAdmin } from '../../../../lib/auth';
 import { hasDb, query } from '../../../../lib/db';
 import { ORDER_STATUSES, updateOrderStatus, orderCounts } from '../../../../lib/orders';
 import { loadOrders } from '../../../../lib/order-board';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 // Later pages of the board, and the date-filtered window.
 //
-// The board's first paint is server-rendered; this is what "Load 200 more" and
+// The board's first paint is server-rendered; this is what the pager and
 // the From/To filter call. Same gate as the PATCH below (staff — the people who
 // take the orders are the people who work them), and the same loader the page
 // itself uses, so a row fetched here carries the items, POD photos and warehouse
@@ -68,6 +68,16 @@ export async function PATCH(req) {
     return NextResponse.json({ error: 'Invalid id or status' }, { status: 400 });
   }
   try {
+    // Cancelling an order whose invoice has money against it makes the sale vanish from revenue with no refund
+    // on record. Only the owner may do that; staff refund the invoice instead (which cancels the order itself).
+    if ((status === 'cancelled' || status === 'refunded') && !isAdmin(session)) {
+      const { rows: paid } = await query(
+        `SELECT number FROM invoices WHERE order_id = $1 AND status IN ('paid','partial') LIMIT 1`, [id]).catch(() => ({ rows: [] }));
+      if (paid.length) {
+        await audit(session, { action: 'order.cancel_refused', entity: 'order', entityId: id, summary: `Refused: ${paid[0].number} has money against it` });
+        return NextResponse.json({ error: `${paid[0].number} has been paid. Refund the invoice instead of cancelling the order, or ask the owner.` }, { status: 403 });
+      }
+    }
     const order = await updateOrderStatus(id, status);
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     await audit(session, { action: 'order.status', entity: 'order', entityId: order.order_number || id, summary: `Status set to ${status}${notify ? '' : ' (customer not emailed)'}` });

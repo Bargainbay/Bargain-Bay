@@ -1,12 +1,7 @@
-import { getAvailable, categories, brands } from '../../lib/inventory';
-import { getSession } from '../../lib/auth';
-import { decorate } from '../../lib/pricing';
-import { COLLECTIONS } from '../../lib/constants';
+import { shopUnits } from '../../lib/shop-units';
+import { COLLECTIONS, WARRANTY_SUMMARY } from '../../lib/constants';
+import { categoryPath } from '../../lib/seo-pages';
 import ShopClient from './ShopClient';
-import specs from '../../data/specs.json';
-import { unitKeywords } from '../../lib/keywords';
-import { styleFor } from '../../lib/styles';
-import { normalizeMake } from '../../lib/make';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,27 +11,17 @@ export async function generateMetadata({ searchParams }) {
   const label = col ? col.label : 'Shop All Inventory';
   return {
     title: `${label} — Tested & Working`,
-    description: `${label} at liquidation prices — tested & working, one-year warranty, in stock now. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.`
+    // A collection filter is the same list as its category page, which is the address to index.
+    alternates: { canonical: col ? categoryPath(col.slug) : '/shop' },
+    description: `${label} at liquidation prices — tested & working, ${WARRANTY_SUMMARY}, in stock now. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.`
   };
 }
 
 export default async function ShopPage({ searchParams }) {
   const sParams = await searchParams;
-  const units = await decorate(await getAvailable({ marketplace: true }), await getSession());
-  const enriched = units.map((u) => ({
-    ...u,
-    make: normalizeMake(u.make),
-    kw: unitKeywords(u, specs[u.id]),
-    // Subcategory ("type") for the shop filter — French Door, Front Load, etc.
-    style: u.vesta ? u.style : styleFor(u, specs[u.id])
-  }));
+  const enriched = await shopUnits();
   return (
-    <ShopClient
-      units={enriched}
-      cats={categories(units)}
-      makes={brands(units)}
-      initialCollection={sParams?.collection || ''}
-      initialQuery={sParams?.q || ''}
-    />
+    // A header link to another collection must start the filters again.
+    <ShopClient key={`${sParams?.collection || ''}|${sParams?.q || ''}`} units={enriched} initialParams={{ ...sParams }} />
   );
 }

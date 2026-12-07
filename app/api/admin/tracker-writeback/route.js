@@ -6,7 +6,8 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { loadGrades } from '../../../../lib/grade-pricing';
-import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, sheetsConfigured } from '../../../../lib/sheets';
+import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, applyReturnedStatusToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, setTrackerConditions, sheetsConfigured } from '../../../../lib/sheets';
+import { correctConsignmentCost } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -22,11 +23,11 @@ export async function POST(req) {
   // and Date Sold cleared. Accepts ['SKU', ...] or [{ sku }, ...].
   const unsold = (Array.isArray(b.unsold) ? b.unsold : []).map((u) => (typeof u === 'string' ? u : u?.sku));
   // Status written to the `unsold` rows. Default is the reversal of a sale
-  // ('Tested Working'); 'Salvage For Parts Only' takes a unit off the storefront
-  // without it being a sale (sent back to a vendor, a duplicate entry);
+  // ('Tested Working'); 'Returned to Vendor' is a unit sent back (not our product cost);
+  // 'Salvage For Parts Only' takes a unit off the storefront without it being a sale;
   // 'Tested Not Working - Needs Parts' is a unit waiting on a part. Only these
-  // three are accepted: a free-text status would silently take stock off the site.
-  const UNSOLD_STATUSES = ['Tested Working', 'Salvage For Parts Only', 'Tested Not Working - Needs Parts'];
+  // listed ones are accepted: a free-text status would silently take stock off the site.
+  const UNSOLD_STATUSES = ['Tested Working', 'Salvage For Parts Only', 'Tested Not Working - Needs Parts', 'Returned to Vendor'];
   const unsoldStatus = UNSOLD_STATUSES.includes(b.unsoldStatus) ? b.unsoldStatus : 'Tested Working';
   const costs = Array.isArray(b.costs) ? b.costs : [];
   // Which purchase invoice a unit came in on: [{ sku, invoice, lot?, vendor? }].
@@ -43,11 +44,19 @@ export async function POST(req) {
   // A dry run changes nothing and reports what it would.
   // { typedPrices: true }: READ-ONLY list of the hand-typed Suggested Sale Price
   // cells, each checked against the pricing rules. Writes nothing.
-  // { vendorListRule: { dryRun?: true (default), revert?, fixTyped?, allRows?, vendor? } }: write the
+  // { vendorListRule: { dryRun?: true (default), revert?, fixTyped?, allRows?, rows?: [sheet row numbers], vendor? } }: write the
   // retail-percentage rule (VENDOR_LIST_RULES) into the Suggested Sale Price formula.
   // { gradePricing: { dryRun?: true (default), revert? } }: put the GA/GB New Scratch & Dent bump into the
   // Suggested Sale Price formula and fill the Grades tab from RS Ops (lib/grade-pricing.js).
   const gradeRule = b.gradePricing && typeof b.gradePricing === 'object' ? b.gradePricing : null;
+  // { likeNewRule: { dryRun?: true (default), revert? } }: add the Like New tier to the Settings tab and
+  // make Like New rows read a flat share of retail in the Suggested Sale Price formula.
+  const likeRule = b.likeNewRule && typeof b.likeNewRule === 'object' ? b.likeNewRule : null;
+  // { returnedStatus: { dryRun?: true (default) } }: add "Returned to Vendor" to the Status dropdown and
+  // keep those units' product cost out of Total Cost and the per-lot sums.
+  const returnedRule = b.returnedStatus && typeof b.returnedStatus === 'object' ? b.returnedStatus : null;
+  // The Condition cell: [{ sku, condition }]. Changes what a unit lists at on the next sync.
+  const conditions = Array.isArray(b.conditions) ? b.conditions : [];
   const typedPrices = b.typedPrices === true;
   const listRule = b.vendorListRule && typeof b.vendorListRule === 'object' ? b.vendorListRule : null;
   const vendorUplift = b.vendorUplift && typeof b.vendorUplift === 'object' ? b.vendorUplift : null;
@@ -79,21 +88,29 @@ export async function POST(req) {
       }));
       addRes = await appendTrackerUnits(units);
     }
+    // Before the `unsold` writes, so a unit marked returned in the same call has the status to land on.
+    const returnedRes = returnedRule ? await applyReturnedStatusToTracker({ dryRun: returnedRule.dryRun !== false }) : null;
     const soldRes = sold.length ? await writeSoldRows(sold) : { written: 0 };
     const unsoldRes = unsold.length ? await writeUnsoldRows(unsold, { status: unsoldStatus }) : { written: 0, missing: [] };
     const costRes = [];
     for (const c of costs) {
       if (!c || !c.sku || c.amount == null) continue;
-      costRes.push(await setTrackerCost(String(c.sku), Number(c.amount)));
+      const r = await setTrackerCost(String(c.sku), Number(c.amount));
+      // A drop-off's cost is also what we owe the vendor and what its price floor is worked from.
+      costRes.push({ ...r, consignment: await correctConsignmentCost(String(c.sku), Number(c.amount)) });
     }
     const invoiceRes = invoices.length ? await setTrackerInvoice(invoices, { force: !!b.force }) : null;
     const correctionRes = corrections.length ? await correctTrackerUnit(corrections) : null;
+    const conditionRes = conditions.length ? await setTrackerConditions(conditions) : null;
     const typedRes = typedPrices ? await typedPriceReport() : null;
     const upliftRes = vendorUplift
       ? await applyVendorUpliftToTracker({ dryRun: vendorUplift.dryRun !== false, revert: !!vendorUplift.revert, vendorKey: String(vendorUplift.vendor || 'abi').toLowerCase() })
       : null;
     const listRes = listRule
-      ? await applyVendorListRuleToTracker({ dryRun: listRule.dryRun !== false, revert: !!listRule.revert, fixTyped: !!listRule.fixTyped, allRows: !!listRule.allRows, vendorKey: String(listRule.vendor || 'abi').toLowerCase() })
+      ? await applyVendorListRuleToTracker({ dryRun: listRule.dryRun !== false, revert: !!listRule.revert, fixTyped: !!listRule.fixTyped, allRows: !!listRule.allRows, rows: Array.isArray(listRule.rows) ? listRule.rows : null, vendorKey: String(listRule.vendor || 'abi').toLowerCase() })
+      : null;
+    const likeRes = likeRule
+      ? await applyLikeNewRuleToTracker({ dryRun: likeRule.dryRun !== false, revert: !!likeRule.revert })
       : null;
     let gradeRes = null;
     if (gradeRule) {
@@ -103,7 +120,7 @@ export async function POST(req) {
       gradeRes.gradesKnown = Object.keys(grades).length;
     }
     return NextResponse.json({
-      ok: true, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
+      ok: true, conditions: conditionRes, returnedStatus: returnedRes, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
       unsoldMissing: unsoldRes.missing, costsUpdated: costRes, invoices: invoiceRes, corrections: correctionRes, vendorUplift: upliftRes, typedPrices: typedRes
     });
   } catch (e) {

@@ -26,6 +26,10 @@ test('nothing before it starts or after it ends; once is a single day', () => {
   equal(dailyShare(o, '2026-10-06'), 0);
 });
 
+// A shift belongs to the Toronto day it STARTED. These back-date a few hours, so
+// just after midnight that day is yesterday: ask about it, never "today".
+const torontoDay = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+
 suite('team clock (real SQL)');
 
 test('clock in, double tap, clock out, snapshot rate, daily wages', async () => {
@@ -41,8 +45,8 @@ test('clock in, double tap, clock out, snapshot rate, daily wages', async () => 
     await db.client.query("UPDATE staff_shifts SET started_at = now() - interval '2 hours' WHERE id = $1", [a.shift.id]);
     await tc.saveEmployee({ email: 'sam@example.com', hourlyRate: '30' }, 'owner'); // a raise
     await tc.clockOut(emp);
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
-    const labour = await tc.staffLabourByDay(today, today);
+    const day = torontoDay(Date.now() - 2 * 3600e3);
+    const labour = await tc.staffLabourByDay(day, day);
     const d = [...labour.days.values()][0];
     assert(d && Math.abs(d.cost - 40) < 0.5, `expected ~$40 at the old rate, got ${d && d.cost}`);
     equal(labour.open, 0);
@@ -74,13 +78,13 @@ test('daily P&L: overhead and wages reduce net; empty day is overhead only', asy
     await ensureJobSchema();
     const { ensureShiftSchema } = await import('../lib/shifts.js');
     await ensureShiftSchema();
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
-    await db.client.query("INSERT INTO recurring_costs (name, category, amount, frequency, starts_on) VALUES ('Daily thing','Other',100,'daily',$1)", [today]);
+    const day = torontoDay(Date.now() - 4 * 3600e3);
+    await db.client.query("INSERT INTO recurring_costs (name, category, amount, frequency, starts_on) VALUES ('Daily thing','Other',100,'daily',$1)", [day]);
     const emp = await tc.saveEmployee({ email: 'pat@example.com', hourlyRate: 25 });
     const s = await tc.clockIn(emp);
     await db.client.query("UPDATE staff_shifts SET started_at = now() - interval '4 hours' WHERE id = $1", [s.shift.id]);
     await tc.clockOut(emp);
-    const r = await dailyPnl({ from: today, to: today });
+    const r = await dailyPnl({ from: day, to: day });
     const row = r.rows[0];
     equal(row.overhead, 100);
     assert(Math.abs(row.staffWages - 100) < 0.5, `wages ${row.staffWages}`);

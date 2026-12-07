@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getMany } from '../../../lib/inventory';
 import { hasDb, query, withTransaction } from '../../../lib/db';
+import { preorderDate, preorderTitle, preorderHoldMinutes } from '../../../lib/coming-soon-rules';
 import { unavailableSkus, reserveWithClient, expireReservations, RESERVATION_MINUTES, CHECKOUT_HOLD_MINUTES } from '../../../lib/reservations';
 import { ensureOrderLineKind } from '../../../lib/orders';
 import { stripeConfigured, createCheckoutSession } from '../../../lib/stripe';
@@ -8,11 +9,12 @@ import {
   getSession, hashPassword, createSessionToken,
   sessionCookieOptions, SESSION_COOKIE, normalizeEmail, validEmail
 } from '../../../lib/auth';
-import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_EMAIL } from '../../../lib/constants';
+import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_EMAIL, torontoToday } from '../../../lib/constants';
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
-import { deliveryTotal, freeDeliveryApplies } from '../../../lib/delivery-zones';
+import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver } from '../../../lib/delivery-zones';
+import { freeDeliveryLabel } from '../../../lib/free-delivery';
 import { shipmentCount, planVendorOrders } from '../../../lib/marketplace-rules';
 import { createVendorOrdersTx } from '../../../lib/vendor-orders';
 import { resolvePrices } from '../../../lib/pricing';
@@ -20,18 +22,23 @@ import { sendOrderEmails, sendEmail } from '../../../lib/email';
 import { readAttribution, ensureAttributionColumns } from '../../../lib/attribution';
 import { createAndSendInvoice, recordInvoicePayment } from '../../../lib/invoices';
 import { getStoreCredit, spendStoreCredit, normalizeCreditCode } from '../../../lib/store-credit';
+import { missingPartners } from '../../../lib/set-only';
 import { bestBundleDiscount } from '../../../lib/bundles';
+import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, releaseCouponForOrder, ensureCouponSchema } from '../../../lib/coupons';
 import { upsertCustomer } from '../../../lib/customers';
-import { attachPartnerForOrder } from '../../../lib/referral-partners';
+import { attachPartnerForOrder, isMemberReferralCode } from '../../../lib/referral-partners';
+import { getMembership } from '../../../lib/members';
 import { grantConsent } from '../../../lib/consent';
 import { recordWebOrderForMeta } from '../../../lib/meta-purchases';
+import { recordWebOrderForGoogle } from '../../../lib/google-purchases';
 import { subscribeToTexts } from '../../../lib/sms-subscribe';
 import {
   clientIp, userAgent, honeypotTripped, isDisposableEmail, isBlocked,
   checkOrderRate, unpaidUnitsHeld, ensureAbuseSchema, MAX_UNPAID_UNITS
 } from '../../../lib/antifraud';
 import { newVerifyToken, sendOrderVerifyEmail } from '../../../lib/order-verify';
+import { isFinalSale } from '../../../lib/return-rules';
 
 export const dynamic = 'force-dynamic';
 
@@ -138,6 +145,11 @@ export async function POST(req) {
     );
   }
 
+  // Set-only units (lib/set-only.js): never sold without their partner.
+  if (missingPartners(skus).length) {
+    return NextResponse.json({ error: 'This washer and dryer are only sold as a set. Please add both to your cart.' }, { status: 409 });
+  }
+
   // Fast pre-check (the transaction below is the authoritative race-safe gate).
   const blocked = await unavailableSkus(skus);
   // A unit held for THIS member's accepted offer is theirs to buy: not blocked for them.
@@ -171,7 +183,11 @@ export async function POST(req) {
   let coupon = null;
   let discount = 0;
   let couponError = null;
-  if (couponCode) {
+  // A reseller already buys at reseller prices: a member's client code (their own or another's) does not stack on top.
+  const memberCodeRefused = !!(couponCode && session && await isMemberReferralCode(couponCode)
+    && (await getMembership(session.userId))?.member_status === 'approved');
+  if (memberCodeRefused) couponError = 'Client codes cannot be combined with reseller pricing.';
+  if (couponCode && !memberCodeRefused) {
     try {
       // A seller's units are never discounted by our codes: only our own stock counts.
       const own = items.filter((u) => !u.marketplace);
@@ -219,17 +235,29 @@ export async function POST(req) {
   } catch (e) {
     console.error('bundle check failed (continuing without)', e.message);
   }
+  // The shopper's own package (different appliances bought together) competes on the same terms.
+  let buildLabel = '';
+  try {
+    const built = await bestBuildDiscount(items.filter((u) => !u.marketplace), priced);
+    if (built && built.discount > discount) {
+      if (coupon && coupon.commissionPct > 0) attributeTo = coupon;
+      coupon = null; discount = built.discount; couponError = null;
+      bundleCodeUsed = built.code; buildLabel = built.label;
+    }
+  } catch (e) {
+    console.error('build-package check failed (continuing without)', e.message);
+  }
   // What the order and invoice record as the code: a real coupon's, or the package's.
   const appliedCode = coupon ? coupon.code : bundleCodeUsed;
   const promoLabel = bundleCodeUsed
-    ? 'Package price'
+    ? (buildLabel || 'Package price')
     : coupon
       ? (coupon.autoApply ? `Automatic discount (${coupon.code})` : `Promo code ${coupon.code}`)
       : '';
 
   // ---- totals (the discount comes off the goods; HST applies to what's left,
   //      plus delivery — a third-party cost we pass through undiscounted) ----
-  const subtotal = round2(items.reduce((a, u) => a + priceOf(u), 0));
+  let subtotal = round2(items.reduce((a, u) => a + priceOf(u), 0));
   // One fee per shipment: everything we move is one delivery, and each self-shipping seller is another.
   const shipments = Math.max(1, shipmentCount(items));
   // Our shipment is priced by driving distance from Pickering (the zone fees in the service price
@@ -237,9 +265,23 @@ export async function POST(req) {
   // browser's preview is never used. An address we cannot measure is charged Zone A and flagged.
   let deliveryQuote = null;
   let deliveryFee = 0;
+  let includedLabel = null;
   if (deliveryMethod === 'delivery') {
     deliveryQuote = await quoteDelivery({ address, city, postal });
-    deliveryFee = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) }).total;
+    const ship = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) });
+    deliveryFee = ship.total;
+    // Free delivery still shows as a $94.99 delivery, with that much off our dearest appliance: the total is unchanged.
+    // A seller's unit is never repriced; with none of our own the delivery stays a $0 line.
+    if (ship.free) {
+      includedLabel = freeDeliveryLabel(freeDeliveryOver(deliveryQuote));
+      const dearest = items.filter((u) => !u.marketplace && !u.vesta && priceOf(u) > DELIVERY_FEE)
+        .sort((a, b) => priceOf(b) - priceOf(a))[0];
+      if (dearest) {
+        priced.set(dearest.id, { ...priced.get(dearest.id), price: round2(priceOf(dearest) - DELIVERY_FEE) });
+        subtotal = round2(subtotal - DELIVERY_FEE);
+        deliveryFee = round2(deliveryFee + DELIVERY_FEE);
+      }
+    }
   }
   const discounted = round2(Math.max(0, subtotal - discount));
   // Installation and haul-away add-ons: priced HERE from the cart and the catalog, never from
@@ -326,6 +368,16 @@ export async function POST(req) {
   const preVerified = !!session?.userId;
   const verifyToken = (!cardOnline && !preVerified) ? newVerifyToken() : null;
 
+  // Units still on the way are sold as a pre-order: every line says so, and an
+  // unpaid order's hold is counted from the arrival date rather than from today.
+  const today = torontoToday();
+  const preorderEta = preorderDate(items, today);
+  const lineTitle = (u) => {
+    const t = u.title || `${u.make} ${u.model}`;
+    return u.comingSoon ? preorderTitle(t, u.comingSoon.eta) : t;
+  };
+  const offlineHold = preorderEta ? preorderHoldMinutes(preorderEta, today, CHECKOUT_HOLD_MINUTES) : CHECKOUT_HOLD_MINUTES;
+
   let order;
   try {
     order = await withTransaction(async (client) => {
@@ -349,11 +401,12 @@ export async function POST(req) {
       // Card checkout holds the unit for 30 min (pay-now window); offline orders
       // hold it long-term until the owner confirms payment or cancels a no-show.
       await offers.consumeOffers(client, await offers.offerScope(session), skus, orderId);
-      await reserveWithClient(client, skus, orderId, cardOnline ? RESERVATION_MINUTES : CHECKOUT_HOLD_MINUTES);
+      await reserveWithClient(client, skus, orderId, cardOnline ? RESERVATION_MINUTES : offlineHold);
+      if (preorderEta) await client.query('UPDATE orders SET preorder_eta = $2 WHERE id = $1', [orderId, preorderEta]);
       for (const u of items) {
         await client.query(
           "INSERT INTO order_items (order_id, sku, title, price, kind) VALUES ($1,$2,$3,$4,'unit')",
-          [orderId, u.id, u.title || `${u.make} ${u.model}`, priceOf(u)]
+          [orderId, u.id, lineTitle(u), priceOf(u)]
         );
       }
       // The add-ons a customer chose, as service lines on the order: that is what puts an
@@ -397,7 +450,7 @@ export async function POST(req) {
   // the CRM must never block a sale.
   // A buyer who used a referral partner's code or link is put under that partner (never moved if already under one).
   upsertCustomer({ email, name, phone, address, city, postal, userId })
-    .then(() => attachPartnerForOrder({ couponCode: appliedCode, email, name, phone, userId }))
+    .then(() => attachPartnerForOrder({ couponCode: appliedCode, typedCode: memberCodeRefused ? null : couponCode, email, name, phone, userId }))
     .catch((e) => console.error('customer upsert failed', e.message));
 
   // Express consent, if they ticked the box. Best-effort and AFTER the order is
@@ -423,6 +476,9 @@ export async function POST(req) {
   // shopper's pixel cookies now. Awaited (Vercel freeze), never costs the sale.
   await recordWebOrderForMeta(order.id, req)
     .catch((e) => console.error('meta purchase record failed', e.message));
+  // The same for Google Analytics, which passes the paid sale on to Google Ads.
+  await recordWebOrderForGoogle(order.id, req)
+    .catch((e) => console.error('google purchase record failed', e.message));
 
   // Give the web sale an INV- number and a row in the invoice ledger, so every
   // sale carries the same paperwork whether it came from the storefront or from
@@ -436,8 +492,10 @@ export async function POST(req) {
     webInvoice = await createAndSendInvoice({
       name, email, phone,
       items: [
-        ...items.map((u) => ({ description: u.title || `${u.make} ${u.model}`, amount: priceOf(u), sku: u.id })),
-        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
+        ...items.map((u) => ({ description: lineTitle(u), amount: priceOf(u), sku: u.id })),
+        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : includedLabel || `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
+        // A free delivery with nothing of ours to carry it still shows on the paperwork, at $0.
+        ...(!deliveryFee && includedLabel ? [{ description: includedLabel, amount: 0, kind: 'service' }] : []),
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.
@@ -514,7 +572,10 @@ export async function POST(req) {
     sendOrderEmails(
       { orderNumber: order.orderNumber, name, email, deliveryMethod, address, city, postal,
         subtotal: orderSubtotal, unitCount: items.length, hst, total, paymentMethod, discount, couponCode: appliedCode, storeCredit: creditToUse },
-      [...items.map((u) => ({ title: u.title || `${u.make} ${u.model}`, price: priceOf(u) })),
+      [...items.map((u) => ({
+        title: lineTitle(u), price: priceOf(u),
+        finalSale: isFinalSale(priceOf(u) * (subtotal > 0 ? (subtotal - discount) / subtotal : 1), u.compareAt)
+      })),
        ...addonLines.map((l) => ({ title: l.description, price: l.amount }))]
     ).catch((e) => console.error('order emails failed', e.message));
     // Confirm-it's-really-you link. The unit is ALREADY held at this point, so a
@@ -533,11 +594,11 @@ export async function POST(req) {
     if (verifyToken) {
       await sendOrderVerifyEmail({
         to: email, name, orderNumber: order.orderNumber, token: verifyToken,
-        items: items.map((u) => ({ title: u.title || `${u.make} ${u.model}` }))
+        items: items.map((u) => ({ title: lineTitle(u) }))
       }).catch((e) => console.error('order verify email failed', e.message));
     }
     payload = {
-      orderUrl: trackUrl, orderNumber: order.orderNumber,
+      orderUrl: trackUrl, orderNumber: order.orderNumber, total,
       discount, couponCode: appliedCode, couponError,
       storeCredit: creditToUse, storeCreditCode: creditCode, paidByCredit: creditSettled,
       verifyEmailSent: !!verifyToken

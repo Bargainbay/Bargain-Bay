@@ -39,10 +39,9 @@ without `--force`, and the nightly GitHub Action that regenerated it has been
 deleted (it had never once succeeded in three months — and success would have
 committed the regression to `main` and auto-deployed it).
 
-One consequence that is NOT yet decided: `app/api/chat/route.js` builds its
-catalogue context from the same file, so the public chat agent currently has no
-catalogue in its prompt. Left as-is deliberately — wiring it to the live
-products table is a behaviour change, not a docs fix.
+The public chat (`app/api/chat`) reads LIVE stock since 2026-11-30 (`lib/chat-catalog.js`):
+our own available units at public prices, "coming soon" listed apart, read per reply and never
+cached across visitors. It does not read this file.
 
 ## Key files
 - `lib/pricing.js` — **authoritative price resolver**. Layers: catalog price → clearance markdown → member tier. Used by every storefront page AND `app/api/checkout`. Never trust client price; always resolve here.
@@ -93,6 +92,17 @@ four fridges as four identical tiles — which read as the feature breaking ever
 time a lot of identical units arrived. A unit with no model number is never
 grouped: nothing says it is the same appliance.
 
+### Categories are normalised, and filter counts follow the filters (added 2026-11-30)
+`lib/category.js` (no imports) — `normalizeCategory(raw, { title, model })` is the one definition of a unit's category, applied
+where a row becomes a unit (`lib/csv.js`, `lib/inventory.js`, marketplace units) and again in `collectionFilter` / add-ons.
+Laundry centres were missing from Washers & Dryers because the tracker says "Laundry Centre" and the collection matched
+"Laundry Center". Canonical spellings are the intake ones (`Laundry Centre`, `Washer Dryer Combo`); "Pedestal" -> `Laundry
+Pedestal`. Only a row filed "Other" / "Appliance" / blank is placed by its title or model. **A new category must go in a
+collection's `cats`** or it only shows under "All". `lib/shop-facets.js` runs the `/shop` filters: every dropdown count is of
+the units you would get with the other filters left as they are. Empty collections get no home tile, shop dropdown entry or header
+link (`components/CategoryLinks.jsx`, `emptyCollections` in `lib/inventory.js`, 5-minute cache); they return with stock.
+
+
 ### `/refurbished` (added 2026-10-09)
 `app/refurbished/page.jsx` — same shape as `/clearance`, same source and filter as
 the Condition dropdown on `/shop` (`condition === 'Refurbished'`, marketplace units
@@ -100,6 +110,43 @@ included), so the two cannot disagree. Linked from the header nav, the categorie
 row, the footer and the home page (banner, only when there is stock), and in the
 sitemap. Green (`.refurb-*` in globals.css) so it reads as a different thing from
 the red Clearance.
+
+### Like New (added 2026-11-26)
+A fifth condition for our own stock: pre-owned, **certified tested**, may show small signs of use. First used for the
+refurbished units of lot S-ORD116266. **Flat 60% of retail above and below $1,000** (`LIKE_NEW_PCT`, enforced in
+`lib/csv.js`), **one-year warranty** (owner; NOT Refurbished's 3 months). Own page `/like-new`, blue pill, in the shop
+filter; feeds call it `refurbished`; left out of the Black Friday sale like Refurbished. **Sellers cannot use it**
+(`LISTING_CONDITIONS`). Tracker: a "Like New" tier on Settings row 10 and an OUTERMOST wrapper on the Suggested Sale
+Price formula (`lib/like-new-formula.js`, `POST /api/admin/tracker-writeback { likeNewRule: { dryRun, revert } }`); the
+grade and vendor formula actions peel it before they work. RS Ops writes the label for that lot's "Refurb" units and
+offers "Like New" as a QA grade.
+
+### Several manufacturer pictures per model (added 2026-11-30)
+Owner: every unit online should show more than one stock photo (front, sides, back, inside, feature
+close-ups). The order in the gallery is lead stock photo, the model's other manufacturer pictures, then
+the photographs of the actual unit, with a "See this exact unit" link so those are not buried.
+`modelGallery` (lib/images.js) reads **`data/model-galleries.json`** (`{ MODEL: [https urls] }`, keyed like
+images.json), collected from Best Buy Canada, the makers' own pages and appliance retailers and **checked by
+eye** — right model, right colour, no promo banners, no pictures that include a second appliance or an
+accessory sold separately, no used-unit pictures. Add a model there the same way. Pictures with wide white
+margins are trimmed copies in `public/model-gallery/`. Models that arrive later
+are filled by `lib/gallery-finder.js` inside the hourly stock-photos cron: **Best Buy Canada only, exact
+model, never a marketplace seller** (nobody reviews that path), 4 per run, stored in settings
+`model_galleries`. A picture that stops loading drops out of the gallery. Cards, the OG tag and `/feed`
+still use the one lead photo. **A 403 or 429 from a source means stop, not retry harder**: on 2026-11-30
+AJ Madison refused scripted page reads and the Shopify stores rate-limited them.
+A second pass the same day covered 23 older models, mostly from canadianappliance.ca (found through its
+product sitemap), kept as local copies. Two of the models left with one photo look like **wrong model
+numbers on the tracker** and need the rating plate: `MLE27N4AWWC` (that number is a Midea dryer; the
+listing and photo are the MLH27N4AWWC washer) and `DVE53BB6700V` (no such listing found).
+
+### Shop filters (rebuilt 2026-12-05)
+Sidebar of tick boxes (`components/ShopFilters.jsx`; a "Filters" button on phones): appliance, **exact width buttons, several at once** (never
+"fits up to"; `SIZE_SETS` / `sizeClass` in `lib/widths.js`: fridges 24/28/30/33/36, ranges/cooktops/hoods 24/30/36/48, wall ovens 24/27/30,
+laundry 24/27/29, dishwashers 18/24, odd sizes in stock get their own button), type, counter/standard depth, fuel, capacity, features, price,
+brand, condition, colour. Modelled on canadianappliance.ca. `lib/shop-attributes.js` derives each from the title and `data/model-specs.json`:
+**only what is stated, never guessed** (depth is "Standard" when stated or the cabinet is 33 in.+ deep; otherwise blank). Filters live in the URL.
+Arrival alerts take exact sizes (`stock_alerts.sizes`, migration 0095; old `max_width` rows keep "up to").
 
 ### The product tile is square; the photo is not
 `.thumb` (app/globals.css) is `aspect-ratio: 1/1` **plus `min-height: 0`**, and
@@ -217,7 +264,7 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - `lib/reservations.js` — race-safe 30-min SKU holds in Postgres. `unavailableSkus()`, `isUnavailable()`.
 - `lib/stripe.js` — Stripe Checkout (+ `app/api/stripe-webhook`). `lib/sheets.js` — read + writeSold via Google service account.
 - `lib/auth.js` — bcryptjs + jose JWT cookie `bb_session`. `lib/db.js` — lazy `pg` pool (build never needs `POSTGRES_URL`).
-- `lib/constants.js` — `phoneKey`, `torontoToday`, HST 13%, $79 delivery, COLLECTIONS, condition labels, `money()`, `pctOff()`. `lib/specs.js` — `seoDescription()`, spec rows. `lib/site.js` — `SITE_URL`.
+- `lib/constants.js` — `phoneKey`, `torontoToday`, HST 13%, $95 delivery, COLLECTIONS, condition labels, `money()`, `pctOff()`. `lib/specs.js` — `seoDescription()`, spec rows. `lib/site.js` — `SITE_URL`.
 - `app/` — `page.jsx` (home), `shop/`, `product/[id]/`, `cart/`, `checkout/`, `clearance/`, `order/[orderNumber]/` (status timeline), `track/`, `account/ login/ signup/`, `admin/` (ADMIN_EMAILS-gated order board + reservations + `/api/admin/migrate`), `policies/`, `contact/`, `api/*`.
 
 ## Meta / Facebook ads integration (added 2026-06-16)
@@ -233,17 +280,51 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
 - `app/api/meta-capi/route.js` — server-side Conversions API (hashes email/phone). Soft-fails if unconfigured; never blocks a page.
 - `app/feed/route.js` — **Meta product feed (CSV) at `/feed`**. Reuses catalog + clearance + reservations + images. Columns: `id,title,description,availability,condition,price,sale_price,link,image_link,brand,product_type,google_product_category`. Clearance/discounts show as `sale_price` vs retail `price`. Placeholder-image units are skipped; sold/reserved → `out of stock`.
 - **THE RULE:** feed `id` == pixel `content_ids` == CAPI `contentIds` == the unit SKU. If they ever drift, dynamic/Advantage+ catalog ads break.
+- A unit under an admin hold longer than a rep may place (> 48h, e.g. a giveaway prize) is LEFT OUT of `/feed` (`setAsideSkus` in `lib/rep-holds.js`): listed as out of stock for weeks, Meta flags it as a product issue.
+- A set-only pair gets ONE feed row (`SET_LISTINGS` in `lib/set-only.js`), filed under one SKU of the pair, priced at both less any live package, second photo in `additional_image_link`. The cart adds the partner itself.
 - Note: there is also a pre-existing Google Shopping feed at `/api/merchant-feed` (RSS). `/feed` is the Meta-tuned one (adds `sale_price`).
 
 ### Live Meta asset IDs
 - Business portfolio: **Bargain Bay - Shopify**, `business_id=1324307745784770`.
 - Pixel / Dataset: **"Bargain Bay's Online Data"**, ID `1485393316082981` → this is `NEXT_PUBLIC_FB_PIXEL_ID`.
 - Catalog (owned, NOT Shopify-managed): **"Bargain Bay - Vercel feed"**, Catalog ID `4715561388714620`. Scheduled hourly data feed pulling `https://bargainbay.ca/feed`, currency CAD. Pixel is connected to this catalog.
-- Commerce account: "Bargain bay", ID `1061914982830967`.
+- Commerce account (Facebook + Instagram shop): "Bargain Bay", ID `1211523878112561`, on the owned catalog above (created 2026-12-03). The old Shopify-fed account `1061914982830967` was permanently deactivated that day: it was why the shop went stale. **Never attach the shop to a Shopify catalog.** The shop's checkout link is `/meta-checkout?products=SKU:1&coupon=CODE` (`app/meta-checkout`, `lib/meta-checkout.js`).
 - Two **Shopify-managed** catalogs also exist (partner-controlled) — do NOT use them for ads; that's exactly the problem we left behind.
 
+## Google Analytics / Google Ads (added 2026-11-30)
+- GA4 `G-QL992BMC7Z` (property 487622317, under `bargain.bay.save@gmail.com`), linked to Google Ads 709-651-0801.
+  `lib/gtag.js` + `components/GoogleTag.jsx`; `view_item`, `add_to_cart`, `begin_checkout` hang off the `lib/fpixel`
+  helpers, `order_placed` fires at checkout.
+- **Only public shop pages report** (`isPublicPage`, an ALLOW-list) with ad parameters only on the address: invoice,
+  quote, order and client URLs carry private tokens. A new public section must be added to that list. The stream's
+  history-based page views are OFF on purpose; `GoogleTag` sends `page_view`.
+- **`purchase` counts PAID orders only**, sent by `lib/google-purchases.js` from the meta-purchases cron through the
+  Measurement Protocol, on the same `PAID_WHERE` as Meta. Needs `GA4_API_SECRET` in Vercel (set in Production
+  2026-11-30); unset, nothing is sent.
+- In Google Ads the imported `purchase` is primary and `order_placed` secondary (observed only).
+- **Store sales** (added 2026-11-30): `lib/google-store-sales.js` + `/api/cron/google-store-sales` (daily) rewrite a
+  Google Sheet with every PAID staff invoice of the last 60 days (not web or salvage, Bargain Bay only), matched on
+  SHA-256 hashed email / phone, for Google Ads Data Manager to import as the conversion `Store sale`. Anyone who opted
+  out of email or texts is left out. ON since 2026-11-30: `GOOGLE_STORE_SALES_SHEET_ID` is set, the sheet is shared with
+  the service account, the owner accepted the Ads customer data terms and the privacy policy says so ("Measuring our
+  ads"). Change what is sent and that paragraph changes with it.
+- **RS Solutions seats** (added 2026-11-30): `lib/google-rs-sales.js`, run by the same cron, reads
+  rssolutions.ca `/api/ops/store-sales` (key `META_LEADS_KEY`, contacts already hashed) into RS's OWN sheet
+  (`GOOGLE_RS_STORE_SALES_SHEET_ID`, set in Production 2026-11-30) for RS Ads 999-600-4611, conversion
+  `Workshop seat paid in person`.
+- **Enquiry forms** (added 2026-11-30): `gaEnquiry(name)` in `lib/gtag.js`, one event per form (`ENQUIRY_EVENTS`):
+  quote request, price offer, reseller / affiliate / seller application, giveaway entry, text sign-up. Fired only after
+  the server accepted it, never with anything typed, and only on public pages (the same forms on `/account` or an
+  order page send nothing). A new public form needs its name added there. Phone and text taps on the shop send `phone_click` / `text_click`
+  (`components/ContactButtons.jsx`) and the visit form sends `visit_request`. Not imported into Ads, so bidding is unchanged.
+
 ## Pricing rules (don't break these)
-- **HST 13%**, $79 delivery / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (re-anchored Jul 2026; fees unchanged).
+- **Every shown price ends in .49 or .99** (owner, 2026-12-02): `charmPrice` in `lib/constants.js`, nearest ending, never under cost or a
+  consignment floor. Applied where our stock is read (`lib/inventory`), in `unitPrices` (public, member, typed), clearance and package
+  prices. Delivery zones and online add-ons follow the same rule
+  ($94.99 / $139.99 / $224.99; catalog overrides are rounded too). NOT applied to: client billing rate sheets (`lib/delivery-rates.js`), HST-in totals, retail strike-through, sellers' or Vesta prices, the tracker cells, or
+  existing invoices/quotes.
+- **HST 13%**, delivery from $95 / free Pickering pickup. CAD throughout. Delivery zones in `/policies/shipping` are distance-from-Pickering (`lib/delivery-zones.js`).
 - **Member/wholesale:** 55% of retail on regular items, and 10% off the clearance
   price on clearance items. Approval-gated (`role=member`, `member_status=approved`).
   **Both are floored at the HIGHER of cost + 10% and $200 clear, and the floor is in
@@ -324,6 +405,49 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   kept today) and a quote request from the tray (it links to /bundle).
 - **Clearance keeps the standard ONE-YEAR warranty** (`warranty_months` default 12 — NOT the 3 months that was originally spec'd). Clearance threshold = units aged > 45 days.
 - A real bug we already fixed: checkout/cart once charged full catalog price on clearance units. `lib/pricing.js` is now authoritative for both display AND checkout. Keep it that way.
+
+## Reaching us, shop shelves and trust (added 2026-11-30)
+- **Sales line** `SALES_PHONE` in `lib/constants.js`: (647) 943-7714 (owner). The Christina voice agent
+  built for it is NOT taking calls. Call / Text in the header, product page, contact, footer, chat.
+- **`/visit`** (`lib/visit-requests.js`): a REQUEST for a pickup or viewing time. It becomes an unassigned
+  My Day follow-up plus an email to sales; a person confirms. It holds no unit and no order slot.
+- **`/shop` has three tabs** (in stock / coming soon / Vesta, `shelfOf` in `lib/group-units.js`), 24 models
+  a page, `?tab=&page=`. Grids order ready stock first (`readyFirst`). Filter counts are of the
+  tab being looked at (`lib/shop-facets`).
+- **Google reviews** (`components/GoogleReviews`, `lib/google-reviews`): up to 5, with the score, read
+  LIVE in the shopper's browser from the Pickering listing "Bargain Bay" (`GOOGLE_RATING.placeId`) once
+  the section scrolls into view. Never stored (Google's terms). Places API (New) is on in Google Cloud
+  project `bargain-bay-sync`. Billable per view, held by a daily quota there; past it the typed score
+  shows. Product pages show only the typed score. `REVIEW_URL` (delivery emails)
+  points at the same listing; the driver QR is the `google_review_url` setting. The older "Bargain Bay
+  Inc." listing is no longer linked.
+- **Product page:** rating, warranty and the dead-on-arrival exchange sit above a plain final-sale note.
+  The policy itself is unchanged and checkout still requires the tick.
+- **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
+  the `abandoned_carts_handled` setting; a cart returns only if something new goes into it.
+- **The abandoned-cart list fills in what the cart lacks** (2026-12-07): phone/name from the account, customer
+  record or a past order (labelled with where it came from), photo, condition, age, bought-before, and a
+  customer link on every cart.
+
+## Route map and Optimize route (added 2026-11-30)
+- **A map is always on the dispatch Board and at the top of the driver app** (`components/RouteMap.jsx`,
+  `DayRouteMap`, `DriverRouteMap`; data `lib/route-map.js`, `GET /api/admin/dispatch?view=route_map` and
+  `/api/driver/route`, which shows a driver only their own stops). Drivers ALSO see where the other
+  drivers and tracked vans are (`/api/driver/live`, `crewPositions`: name, position and age only, last
+  12h; owner 2026-11-30), and their location chip says so. Keep it saying so. Unassigned stops show as "?" pins on the
+  board. Pins carry the numbers on the cards. The road line comes from the Routes API with
+  `GOOGLE_MAPS_SERVER_KEY` (`lib/route-geometry.js`), cached per run in the `route_geo_cache` setting.
+- **Optimize route** (`routeDay`; a button on every driver column): finished stops keep their numbers, the
+  stop the van is at stays next, the rest is ordered from there (else the last finished stop, else the base:
+  CDA's depot for a CDA run, otherwise the warehouse). A second crew member gets the run they ride on. "Return to base" stays last and a load-at-base stop
+  first. At most 24 stops are ordered (the rest follow). It runs ONLY when pressed, and ignores a
+  transfer's pickup end. Drive times use traffic (`TRAFFIC_AWARE`: live today, forecast for 9am on a
+  later day; plain times if that fails) and both maps draw Google's traffic layer. The traffic matrix
+  is a dearer Google SKU, billed per stop PAIR on each press.
+  Windows are constraints, not tiers (`lib/route-order.js`): late costs far more than driving, and a window
+  that cannot be met is named. `dryRun: true` on the API works it out without saving. The old version put
+  any window starting after 10:00 last, started in Kitchener by default and ordered the empty "To assign"
+  column unless a driver was picked.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 See `.env.example` for the full annotated list. The site builds and browses with none of them set.
@@ -418,6 +542,9 @@ An invoice raises its **fulfilment order immediately**, not when it's paid — s
   unpaid invoices; `backfillAllInvoiceOrders({ all: true })` — the Sync button —
   is the opt-in full pass. Reaching further on a schedule would move historical
   revenue and delist stock behind invoices nobody expects to be paid.
+
+**A unit picked from stock starts with its condition's warranty** (2026-11-28): `defaultWarrantyMonths` (lib/constants) gives Refurbished
+3 months and everything else 12, carried on `stockForInvoicing`. The rep can still change it. Invoices already issued were not touched.
 
 `listInvoices({ q, status, limit, offset })` searches **every** invoice (number,
 BB order number, name/email/phone, memo, line description, SKU); `status:
@@ -904,6 +1031,18 @@ cannot drift.
   this vendor has to be able to see off the tracker that the money is owed
   **on sale**, not already paid. The books know it too — see below.
 
+### Tracker status "Returned to Vendor" (owner, 2026-11-30)
+For a unit sent back: off the website and every picker, out of the vendor and stock-value reports, and its Cost of Product is
+not counted (`lib/returned-formula.js` in the sheet; `isReturnedStatus` + `dropReturnedCost` in the sync). Parts and labour
+spent on it still count. `POST /api/admin/tracker-writeback` `{ returnedStatus: { dryRun } }` installs the dropdown value and
+formulas; `unsold` with `unsoldStatus: 'Returned to Vendor'` marks a unit. A consigned unit's agreement row is left as it is.
+
+### Retail beats the drop-off floor (owner, 2026-11-30)
+`consignmentFloor(cost, retail)` stops at 90% of retail (`CONSIGNMENT_MAX_FLOOR_PCT`; never under cost, never over retail; `consignmentFloors` reads `products.compare_at`), and an Abi row whose
+condition the list rule does not name is held at retail too. A price a person types (clearance, list-price override) is not capped.
+The tracker's old +20% Abi formula survived on the template row every new row copies; `vendorListRule` now takes `rows: [..]`
+and swaps that buried wrapper for the retail-share rule (`upgradeLegacyUplift`), and never double-wraps a cell.
+
 ### Nothing a vendor dropped off is sold thin (added 2026-09-22)
 **The owner's rule: a consigned unit goes out at no less than cost + 20%**, and
 below that an invoice is REFUSED (an admin can override, per save). Consignment
@@ -1095,6 +1234,20 @@ card is then a category placeholder AND `/feed` skips the unit entirely
 form; the first drop-off shipped exactly this way and was noticed days later.
 It **warns, never blocks** — the unit is perfectly sellable without one.
 
+## A video of every unit (added 2026-12-03)
+`lib/unit-videos.js` / `lib/video-rules.js` (no imports) / `lib/video-queue.js`, table `unit_videos` (migration 0092),
+`/api/admin/unit-videos` (staff), public player `/api/video/<id>`, `components/{UnitVideo,VideoQueue}.jsx`.
+Owner: photos can hide dents; a walk-around video leaves no room for error.
+- Filmed on a phone from `/admin/photos` ("To film" list, or "Find a unit"). One video per unit; a new one replaces it.
+- The file uploads **straight from the browser to the private Blob store** (client upload token); it never passes
+  through a function. 250 MB cap. **iPhone HEVC is refused** with the camera setting to change.
+- The player route **must keep answering byte ranges** (iPhone requires them), 4 MB per request.
+- Product page: slide 2 of the gallery plus a "Watch the video of this exact unit" button. Not in feeds, cards or checkout.
+- Videos are excluded from the off-site Blob backup.
+- RS Ops has its own **Videos** tab (sales and floor) over `/api/ops/unit-videos` (`RSOPS_INTAKE_KEY`); it stores nothing.
+  RS Ops keeps a copy of `lib/video-rules.js`: keep the two in step.
+  Its cleaning job and unit page also film (`floor: true` on that route: the unit need not be on sale yet; the video waits by SKU).
+
 ## Internal notes and extras on orders and stops (added 2026-10-29)
 `lib/order-notes.js`, migration `0044_order_notes` (**run Run schema migration after deploy**), `components/OrderNotes.jsx`,
 `/api/admin/order-notes` (anyone with dispatch access: sales, coordinator, owner), driver notes via `PATCH /api/driver/jobs`
@@ -1125,6 +1278,28 @@ Sales get the **whole** board, cancel and edit/refund included (`/api/admin/orde
 and the `[number]/edit` screen are staff for the same reason the invoice editor
 is). The order editor carries `cost` through its state to preserve it on save and
 renders it nowhere — check that stays true if that screen ever grows a column.
+
+## Returns policy — final sale, 20% on every refund (2026-11-27, owner)
+`lib/return-rules.js` (no imports) is the one definition; `lib/final-sale.js` stamps sales; `lib/refund-guard.js` enforces;
+migration `0086_final_sale` (also applied at runtime by `ensureInvoiceSchema`); `test/return-rules.test.mjs`.
+
+- **Rules:** sold for MORE than 30% off retail = final sale (no returns, refunds or exchanges); exactly 30% is not. Every refund
+  keeps 20%. DOA within 24h of pickup/delivery = exchange (store credit if none comparable), final sale included. Damage /
+  missing parts / wrong item: 24h; full refund only if WE got it wrong and cannot replace. Warranty is unchanged.
+- **Dated** (`RETURN_RULES_FROM`): earlier sales keep the old terms — `returnTermsFor(createdAt)` prints the old summary on old
+  invoices and the guard ignores them. Do not remove the old text.
+- **"Sold for" is pre-tax, after discount lines / promo codes spread over the appliances.** A trade-in is not a discount.
+  Retail = the product's `compare_at`, else the tracker's Retail. **No retail on record = not flagged**, and so is a typed line
+  with no SKU.
+- **Stamped on `invoice_items.final_sale` / `retail_price` at the sale** (create and edit); an edit re-judges against the
+  recorded retail, never a newer one.
+- **Enforced in `/api/admin/invoices` and Sarah's `refund_invoice`, not in the refund functions** (a seller who cannot fulfil
+  must still be reversible). Staff cannot refund a final sale line, waive the fee, or give back more than 80% as money; an ADMIN
+  can with "Override the returns policy" plus a reason (audit log says POLICY OVERRIDE). Money-only on an invoice with a final
+  sale line: store credit, before delivery only (the cancellation button).
+- Shown on: product page, cart, checkout (required tick box, browser only), order page and email, invoice page/PDF/email, the
+  invoice line editor, Facebook captions, `/policies/returns`, and every agent prompt (`returnsPolicyBrief`).
+- Not covered: the manager's money-only refund (owner-instructed), quotes carry no final-sale note, product cards in grids.
 
 ## Refunds — three shapes, one ledger (added 2026-08-26)
 `/admin/invoices/<INV>/refund` is the whole refund surface (`RefundControl`).
@@ -1162,7 +1337,7 @@ off the LINES, and that is the only thing that stops a fee kept on an earlier
 partial return from being refunded back out on a later one (totals-based maths
 treats the retained fee as refundable and gives 80% of it away).
 
-Refunds are **not** exposed to Sarah with a fee — `refund_invoice` still calls
+(Superseded 2026-11-27: Sarah's `refund_invoice` now keeps the fee by default — see the returns policy above.) Before then she called
 both functions with the default 0%. Keeping a fifth of a customer's money is the
 owner's call, not the phone agent's.
 
@@ -1922,6 +2097,12 @@ make visible.
 - **Invoices section** on the portal (`listClientInvoices`): invoices raised from that client's stops, balance owing, due, overdue.
 - Staff copy the link with **Copy client link** on the client row; an RS invoice page also links to it.
 
+### When the bank asks for a sign-in again (added 2026-11-30)
+`ITEM_LOGIN_REQUIRED` sets `needsReauth` on the item; the balance card at the top of `/admin/financial` shows **Sign in again** (admin only,
+`components/plaid-link.js`, shared with the bank feed panel). Plaid's update mode keeps the same token, so success posts `reconnected`
+(clear the flag, pull) and **never exchanges a token or resets the cursor** - a reset re-reads history in "details only" mode and the missed
+lines would not become expenses. A newly linked bank starts at `DETAILS_V` for the same reason.
+
 ## Dispatch — deliveries & service calls (added 2026-08-25)
 The daily run sheet used to be built by hand because the work comes from several
 client companies through several channels (email, spreadsheet, phone) and no one
@@ -2536,6 +2717,13 @@ the person doing it. **It is jobs now** (`lib/driver-jobs.js`), and the old
 order-based `/api/driver/{deliveries,start,pod}` + `DriverDeliveries` /
 `PodCapture` are deleted.
 
+- **Each stop shows what the customer was charged** (`components/DriverInvoice.jsx`):
+  Delivery / Installation / Haul-away / Door removal with the amount or "NOT on
+  invoice", then every invoice line and the totals, paid invoices included
+  (`lib/stop-invoices.js`, never cost). The reading is `lib/invoice-charges.js`,
+  matched on line text. A stop tag or cash-at-the-door note that points the other
+  way reads "Check with office", never "not on invoice". Only invoices linked to
+  the stop's order are seen. The packing slip still shows no prices.
 - **Sign-in is a text message.** The office adds a driver by NAME + MOBILE
   (`addDriverByPhone`); they get an SMS, tap it once, and that phone is signed in
   for 180 days. No signup, no password — that friction is what kept drivers on
@@ -3611,6 +3799,31 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
   last 24 turns sent back; a thread idle 4h starts fresh). Rate limit counts rows
   in Postgres, not memory.
 
+### The live call (added 2026-12-05)
+The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
+`components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
+`lib/assistant/stream.js` (SSE reader), `runAssistantLive` in `engine.js`, `handleLiveTurn` in `http.js`,
+`POST /api/assistant/live` and `/api/ops/assistant/live`, `test/live-voice.test.mjs`. The old walkie-talkie mic and typed chat are unchanged.
+
+- **Streamed NDJSON, one event per line** (`heard`, `working`, `say` with that sentence's mp3, `done`, `error`). Each sentence is
+  synthesised the moment it is complete, all in parallel, and SENT in order. The model, STT and TTS are still three round trips,
+  not one speech-to-speech socket; first sound is roughly one sentence of model time plus one TTS call.
+- **A faster model on a live call**: `ASSISTANT_LIVE_MODEL` (default `claude-sonnet-5-5`), `ASSISTANT_LIVE_EFFORT` (`low`), no extended
+  thinking. Voice uses ElevenLabs Flash (`ELEVENLABS_MODEL_LIVE`) only for `ELEVENLABS_LIVE_LANGS` (en, es, hi, ta); Urdu and Punjabi keep
+  the slower models that can speak them. **Not yet run against the live APIs** — check the first real call for model-id and `effort` errors.
+- **Audio is raw PCM -> 16 kHz WAV built in the browser** (ScriptProcessor), not MediaRecorder, so a rolling pre-roll keeps the first
+  syllable and iOS and Chrome send the same thing. The VAD runs in EVERY state; that is what makes barge-in work.
+- **Barge-in needs longer (320ms) and louder than a normal start**, and the threshold rises with the speaker's own output level
+  (`echoFactor`), because the assistant's voice leaking into the mic must not cut it off. A headset beats a loud van speaker. The
+  "Stop talking" button is the fallback.
+- **INTERRUPTING A READ-BACK CANCELS THE PENDING ACTION, IN THE DATABASE.** If the caller talks over an answer that was still playing,
+  the next turn carries `cutOff=1` and `prepareTurn` cancels everything waiting for a yes, so a "yes" can never run a change whose
+  read-back was not heard. The model is told it was cancelled and re-proposes. Hanging up mid-turn also stops any NEW tool call or
+  proposal (`signal.aborted` is checked before each tool).
+- Not built: speech-to-text streaming (Scribe is still one upload per utterance), a native wake word, and the RS Ops screen calling
+  `/api/ops/assistant/live` (the route exists; the RS Ops app is another repo). A web page still cannot hear the mic once the phone locks.
+
+
 ## Marketing consent — CASL (added 2026-09-24)
 `lib/consent.js`, table `consent_events`, `/unsubscribe`, `/api/sms/inbound`.
 
@@ -4368,6 +4581,50 @@ page of cards: one click to the hub, one to the report.
   added to a route and not to that file is reachable only by URL, which is the
   exact failure this section exists to stop.
 
+## Model numbers on invoices, and the driver's load checklist (added 2026-11-27)
+- **Invoices show `Model: X` under an appliance line** (hosted page, PDF, invoice / paid / re-sent emails, packing slip).
+  `lib/line-models.js` looks it up AT RENDER TIME from the line's SKU (products, then the tracker), so old invoices
+  get it too; nothing is stored and the description is never rewritten (other code matches on it). `modelNote`
+  (lib/stock-match.js) hides it when the description already says it or the value is not a model ("Laundry Centre").
+  A line with no SKU shows only what was typed. RS Solutions client invoices (delivery jobs) are unchanged.
+- **Driver app -> "Load checklist"** (`components/DriverLoad.jsx`): every item on today's open stops (and tomorrow's),
+  with picture, kind of appliance, model, serial, SKU, warehouse spot, and a tick. Ticks are `job_items.loaded_at /
+  loaded_by / loaded_for` (migration 0087, also in `ensureJobSchema`), sent through the offline outbox
+  (`PATCH /api/driver/jobs` action `load`). **A tick counts only while the stop is on the day it was made for.** Shared
+  by both drivers; the dispatch card shows "N of M loaded". Ticking is optional: nothing refuses a finish without it.
+- **Pictures** (`lib/load-list.js`, only when `driverJobs(..., { details: true })`): our own unit photos, then RS Ops'
+  (`GET /api/intake/unit-photos` there, key-protected; sale photos, else intake ones), then the stock picture of the
+  model. Each is captioned "This exact unit" or "Stock picture"; keep that. A typed line gets a model and stock picture
+  from a model number in its text.
+- **`updateJob` no longer rewrites items the form sends back unchanged** — doing so stripped every SKU on any edit.
+- **A later change to the sale moves the stop's items** (`lib/stop-sync.js`): callers read `stopCargo(orderId)` before
+  changing the order and call `syncStopItems(orderId, before)` after (invoice edit, refund, void/delete, order edit,
+  order cancel/reopen, Stock gaps linking). **It applies the difference only**, so hand-typed stop items, split stops
+  and ticks survive. Only delivery stops not done/cancelled (not return pickups). A unit removed after it was ticked
+  loaded, or a cancelled sale, puts a bracketed instruction at the front of the stop notes. **A new path that changes
+  `order_items` must call it.** Not covered: changes made before 2026-11-27, and a unit added after every stop on the
+  order is finished (book a new stop).
+
+## Coming soon stock — listed before it arrives (added 2026-11-28)
+`lib/coming-soon.js` (+ `-rules.js`, no imports; `-publish.js`), `lib/rsops-incoming.js`, setting `coming_soon`
+(`{SKU:{eta,lot,soon}}` — not on `products`, which every sync rewrites), `/api/admin/coming-soon` (ADMIN),
+Operations fold "Coming soon stock", `test/coming-soon.test.mjs`.
+
+- **Publish**: commit the units first (tracker + RS Ops manifest, status Untested), THEN `POST /api/admin/coming-soon
+  {action:'publish', lot, eta, condition:'Refurbished', skip, dryRun}`. It flags, writes Tested Working + condition, syncs.
+- **soon=true** = labelled on the site and sold as a **PRE-ORDER** (owner, 2026-11-28); left out of both ad feeds, photo
+  queue, Facebook kit and partner posting. Order and invoice lines say "(Pre-order, due ...)"; `orders.preorder_eta`
+  (migration 0088, also added by `ensureAbuseSchema`) makes the unpaid-order hold count from ARRIVAL, for the sweep and
+  the reservation both. The price is whatever was ordered, even if it later grades higher.
+- **RS Ops reports never overwrite a unit this site has sold** (`products.sold_at`; a refund clears it). A "not working"
+  or salvage report on a pre-ordered unit emails sales and Service@.
+- **While an entry exists, RS Ops's "Untested" stamp is HELD** (manifest, check-in, lot re-assert), or it would blank the
+  condition and delist the unit. The first real report (cleaning, QA, repair, final grade) is written, the site synced,
+  and the entry removed. QA's grade reprices it as usual; RS Ops sale photos join the gallery (stock photo still leads).
+- `{action:'condition', lot, condition}` regrades a listed lot (used 2026-11-28: S-ORD116275 to Like New; the lot is
+  also in RS Ops' `LIKE_NEW_LOTS` so a "Refurb" grade stays Like New).
+- **"Mark arrived"** sells them as ordinary stock before processing; the hold stays until RS Ops looks at each one.
+
 ## LANDMINES (learned the hard way)
 1. **`NEXT_PUBLIC_*` vars are inlined at BUILD time.** Adding/changing one requires a FRESH build — a "Redeploy" of an existing/older deployment will NOT pick it up, and Vercel sometimes promotes an out-of-order older build. Fix: push a trivial commit to force a new build that becomes Production. (This exact trap cost us an hour with the pixel.)
 2. Don't mark `NEXT_PUBLIC_*` vars "Sensitive" — pointless; their value ships in the public browser bundle by design.
@@ -4577,6 +4834,60 @@ old "By salesperson" panel on `/admin/dashboard`.
   A one-unit order's profit does reveal its cost by subtraction; that was accepted.
 - **No card for a login that matches no rep** (`resolveViewerRep`), same as the quota card.
 - Commission shown here is what to PAY; nothing pays it automatically.
+
+## Sales by day, and today's sales in detail (added 2026-11-26)
+`monthDays` / `profitRows` / `saleDetails` in `lib/analytics.js`, `lib/month-sales.js` (no imports),
+`components/MonthSales.jsx` (Sales dashboard, under the gross-profit card), `components/SalesDetail.jsx`
+(inside that card, admin), `GET /api/admin/month-days?months=YYYY-MM,...` (staff; max 6), `test/month-sales.test.mjs`.
+- **`profitRows` is the one per-sale query** behind the commission cards, the company card and the chart. Change gross profit there only.
+- A day still to come is NULL, not zero. When a chosen month is still running, the change compares the same days of each month.
+- Gross profit is computed and sent for an admin only; sales staff get sales, with-tax and count.
+- Today's table: customer, delivery/pickup, lead, payment/owing, before and with tax, cost, profit, margin, every line. A service line is "not counted" in profit.
+
+## Day by day on the Sales dashboard: net profit and restock money (added 2026-11-27)
+`lib/day-money.js`, `lib/day-money-math.js` (pure), `components/DayMoney.jsx`, `GET /api/admin/day-money` (ADMIN;
+`?day=` returns that day's sales via `ordersOnDay`), `test/day-money.test.mjs`. The company cards also carry net
+profit and "keep aside for product" (`withNet`, soft-fails to hiding them).
+
+- **Built on `dailyPnl()`** and split with `cash-split-math`, so net agrees with the Daily P&L and "Where the money
+  goes". The ONE difference: it costs people still clocked in up to now (`asOf`), so today can read lower here than
+  on the Daily P&L until everyone has clocked out.
+- **Keep aside for product = product cost + the tax inside consigned units' costs** (`vendorTax` on each dailyPnl
+  row). Profit counts a drop-off unit at cost / 1.13 (owner, 2026-11-10), but the vendor is paid the full figure.
+- **TWO net profits (owner, 2026-11-27).** *Proposed* = our own numbers (clock-ins, dispatch costs, cost list), as above.
+  *Actual* = the same gross profit and delivery income less every running-cost payment in `expenses` (bank, cash, own
+  pocket; amount + tax; recurring templates excluded), dated the day it was paid, filtered by `notOperatingCost` (the
+  P&L's rule: stock, owner draws, loan repayment, receipt payback, passed on are not costs). Money out still unsorted in
+  `bank_activity` is NOT counted and is shown beside it. Null (not zero) before the bank feed begins. Opening a day also
+  lists its payments (`spendLines`).
+- Net profit does not take off rep commission, and is only as complete as the cost list, fuel entries and clock-ins;
+  the panel says so (`notes`). Sales logins get none of it.
+- **The bank dates a line when it POSTS** (TD gives no send date), so weekend e-transfers show on Monday. Fix by
+  changing the line's date; a changed date sets `expenses.date_set` (migration 0090) and the feed never moves it back.
+
+## The flat sales plan (added 2026-11-28)
+`lib/flat-commission-rules.js` (no imports), `lib/flat-plan.js` (who is on it), `lib/flat-commission.js`
+(figures), `lib/flat-discount.js`, `/api/admin/flat-commission`, `components/FlatCommission.jsx`
+(Sales dashboard and /admin/sales-commission), `test/flat-commission.test.mjs`. Owner's rules for new reps:
+own leads pay **$25 / $50 / $100 / $150 / $200 / $250 per sale** (under $1k, then each $1k, capped at $5k+) to
+whoever BROUGHT the lead; the CLOSER gets the **day tiers already set for John** (`getTiers()`, % of the whole
+day's total) on everything they close, company leads included; **$1,000** when own-lead sales reach $100,000 in
+a month. Before tax (order total less HST and sellers' items, so delivery counts), **only once paid in full**,
+on the day paid off; refunded/cancelled excluded. Same customer + same day = one sale. The $800/week base is
+not calculated anywhere here.
+- **Nobody is on it until an admin adds them** (name as on their invoices + start date; setting
+  `flat_commission_reps`). Roushi and John are NOT added. From the start date an enrolled rep loses the old
+  gross-profit card and table row (`repProfit`), so no cost-derived figure reaches them.
+- **No ITEM more than 10% under its website price** (owner, 2026-11-28; every enrolled rep, per-sale-only too,
+  from their start date): invoice create/edit, quote create/edit/convert, order edit. Each unit judged alone,
+  discount lines spread over units, trade-ins and delivery excluded. Only an admin can allow it (invoice
+  approval request). Degrades open. A trade-in line is not checked.
+- Figures are derived on every read: no approved-statement lock, so a later refund changes a past month.
+- **Per sale only** (John, 2026-11-28): enrolment can carry `email` + `perSaleOnly`. They get the per-sale amounts
+  and the monthly bonus here, no daily from this plan (their daily shown is read from their Sales Hub plan).
+- **Whose lead:** the "sent by" name; if nobody is named, the customer account's `owner_email`. The invoice form
+  makes an enrolled rep choose "My lead" or "Company lead". The panel (dashboard, /sales) refreshes every 15s and
+  lists each sale as entered. Self-declared: check the live list.
 
 ## Affiliates (added 2026-10-26)
 `lib/affiliates.js`, migration `0037_affiliates`, `/affiliate` (public pitch + application +
@@ -5016,7 +5327,7 @@ not shown anywhere until the storefront slice.
 ## The General Manager: the business review (added 2026-11-26)
 `lib/exec-rules.js` (pure judgement), `lib/exec-data.js` + `lib/exec-sql.js` (read-only facts), `lib/exec.js`
 (memory, brief, targets), `/admin/manager` (`components/ManagerCommand.jsx`, `/api/admin/manager-exec`, ADMIN),
-`/api/cron/exec-brief` (every 30 min, 11-23 UTC), migration `0084_manager_assignments` (also created at runtime),
+`/api/cron/exec-brief` (every 30 min, 11:00-01:30 UTC), migrations `0084_manager_assignments` + `0085_manager_pushes` (also created at runtime),
 RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mjs`.
 - **Owner: the manager must be a manager, not an alert list.** Money by revenue line against the same days last
   month, ranked money moves (each says what its dollar figure IS; estimates say estimate), the refurb bottleneck,
@@ -5025,8 +5336,13 @@ RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mj
   optional, the brief goes without it and says so).
 - **A source that cannot be read is named in `blind`, never counted as zero**, and nobody is judged or flagged off it.
 - **"Nothing recorded" is never "did nothing"** — keep that wording. Driver-clock days are never flagged.
-- **Texting staff their target is OFF until the owner ticks it** on the page; then once, to their own number, only
-  while clocked in, 7am-6pm. No money, price or customer action exists in any of this.
+- **Texting staff is two switches on the page, both switched on by the owner 2026-11-26.** The target goes once
+  when they clock in (one text however many targets); then a push every 2-3 hours (`PUSH_GAP_MIN`, max
+  `MAX_PUSHES`) with progress and encouragement, stopping once they have been told they hit it. Own number only,
+  only while clocked in, 7am-8pm. An unreadable source sends no count, never "nothing recorded". Driver pushes
+  never ask anyone to hurry. **It is the operations number: a STOP reply also blocks that person's sign-in
+  codes.** No money, price or customer action exists in any of this.
+- **Client delivery work up to 2026-11-25 is billed and paid** (owner, 2026-11-26), set as `billedThrough`.
 - The phone Manager reads the STORED review (`company_scoreboard`, `people_review`, `floor_flow`, `todays_plan`);
   it never rebuilds one mid-call. The issue scan raises bottleneck / unlisted units / people / unbilled work from it.
 - **Not covered:** workshop course revenue (lives in rs-solutions, only its Board calls are read), ad return,
@@ -5073,13 +5389,19 @@ RS Ops `GET /api/intake/floor` (`lib/floor-report.js` there), `test/exec.test.mj
 
 ## Vesta Kitchen's range (added 2026-10-26)
 `lib/vesta.js`, migration 0039 (`vesta_products`), `/api/cron/vesta` (daily) + `/api/admin/vesta` (sync now).
+**Since 2026-12-04 orderable, pictured Vesta units ARE in the Meta feed and the Google product feed, and Vesta
+pages are in the sitemap (owner). They stay out of the local-inventory feed: they are not in our warehouse.**
 Mirrors ca.vesta.kitchen's public `/products.json` into its OWN table and merges it into the storefront readers
 that pass `{ marketplace: true }`, exactly like seller units: never the feeds, Sarah, pickers or the tracker.
 SKUs are `VS-<shopify id>`; they are NOT one-of-a-kind so reservations skip them.
+- **Invoices and quotes CAN pick them** (2026-12-03): `stockForInvoicing` appends the mirror. They are not
+  one-of-a-kind (repeatable on lines, never held or written to the tracker), and we hold no cost, so the
+  cost box shows on a Vesta line (kept through edits).
 - **Imported:** each product's base variant, every image Vesta publishes, Vesta's price and compare-at.
   **Not imported:** the 63 `warranty` add-ons and placeholder prices (under $5 or $9,000+).
-- **Browsing is on** (`VESTA_STOREFRONT=off` hides it); **buying is off** until `VESTA_ORDERING=1`, and only
-  in-stock items are orderable. We hold no cost for these, so no member price, clearance or promo applies.
+- **Browsing is on** (`VESTA_STOREFRONT=off` hides it); **buying is ON since 2026-12-04** (owner; `VESTA_ORDERING=1` in
+  Vercel Production), and only in-stock items are orderable. **Orderable items are also in the Meta feed** (not Google's);
+  they leave it if ordering is switched off. Nothing tells Vesta about an order: the team orders it from them by hand. We hold no cost for these, so no member price, clearance or promo applies.
 - A feed that returns under half of what we hold retires nothing (a partial read must not delist the range).
 
 ## Facebook Marketplace listing kit (added 2026-11-05)
@@ -5228,6 +5550,48 @@ dashboard still SHOWS them under net profit.
 Consequence: until marked, the books' bank figure still includes that money; direct stock purchases with no invoice
 claim no HST until the invoice is uploaded.
 
+## Monthly P&L by week (added 2026-12-02)
+`/admin/monthly-pnl` (ADMIN; nav tab and Reports hub), `lib/monthly-pnl.js`, `lib/monthly-pnl-math.js` (no imports),
+`/api/admin/monthly-pnl`, migration `0091_expense_for_month` (the table also creates itself), `test/monthly-pnl.test.mjs`.
+- **The owner's layout:** Profit 1 = product revenue - cost of goods + delivery income - delivery costs; Profit 2 = less
+  labour; Profit 3 = less everything else, plus bank money labelled "Scrap or other sale". Weeks are Monday-Sunday cut to
+  the month, shown once started. Read live; nothing is stored or refreshed.
+- Sales and delivery income come from `dailyPnl()`; **costs are what was really paid** (`expenses`, HST included, recurring
+  templates left out, `notOperatingCost` categories excluded). Unsorted bank money is NOT in it and is warned about.
+- **A late bill is moved with `expense_for_month`**, never by changing the expense's date. It leaves the paid month
+  ("Paid this month for other months") and counts in its own ("Paid outside the month" column).
+- Dividend check: $2,500 a week each; tax 12.2% (accountant to confirm) and $221.80/week loan principal come off.
+  `MONTH_TARGETS` holds the agreed December 2026 targets; add a month there or it shows no target column.
+
+## Build your own package, and "goes well with this" (added 2026-12-02)
+`lib/build-bundle-rules.js` (pure), `lib/build-bundle.js`, `/bundle` (the builder; the old quote request is a fold under it),
+`components/{PackageBuilder,PairPrompt,PairSuggestions,SaveLadder,BuildRulesPanel}.jsx`, `/api/build-quote` (public preview),
+`/api/admin/build-bundle` (ADMIN; panel on `/admin/bundles`), `test/build-bundle.test.mjs`. No migration (settings key `build_bundle`).
+- **Defaults (editable): 2 pieces 5%, 3 8%, 4 10%, 5+ 12%, matching brand +3%, a unit counts from $200.** A "piece" is a DIFFERENT
+  kind of appliance; one unit per kind (the dearest) is discounted. Accessories and small appliances never count.
+- **One discount per order**: competes with a typed code, automatic promotion and curated package, in `/api/checkout` and
+  `/api/coupon` (order code `BUILD-<pieces>`). Floors are cost, cost + 20% consigned; member prices, accepted offers, sellers',
+  Vesta and (unless switched on) clearance units earn nothing.
+- The builder's package IS the cart. The prompt opens off the `bb_added` event from `AddToCartButton`; the cart shows
+  "complete your kitchen/laundry" and now shows the automatic discount in its total.
+- Unreadable rules = no discount (never the defaults).
+
+## Christmas 2026 look and the 12 Days promo (added 2026-12-04)
+`app/christmas.css` + `components/ChristmasSeason.jsx` (switch) + `components/TwelveArt.jsx`. Every colour change is keyed on
+`:root:has(.xmas-lights)`, and that element renders only in the SHOP header (not `/invoice`, never admin/driver/client pages)
+between the `CHRISTMAS` dates in `lib/deals-config.js` (Dec 4 to Jan 1, Toronto), so it switches itself off. The
+`twelve-days` deal (Dec 4-24) is the banner's second link while New Arrivals runs and takes the homepage hero from Dec 9.
+The home slideshow gets a 12 Days slide first (`giveawaySlide`) and seasonal colours.
+Product cards, product pages and the shop title are dressed there too; in season EVERY card of our own stock carries a "Holiday season price" banner (`.season-banner` in `ProductCard`,
+not sellers' or Vesta units) and the "Clearance" pill is hidden. 3D: `components/SeasonFx.jsx` writes `--px`/`--py`
+for card tilt and the hero stage; `TwelveArt` is pure CSS 3D. The giveaway hero carries the reel (`components/GiveawayReel.jsx`,
+`public/giveaway/reel-12days.mp4`, a 540x960 re-encode of the posted reel with "Christmas Eve" painted over as
+"December 24"): starts muted (browsers require it), has a sound button, and holds the slideshow while sound is on. Say "holiday season" in anything customers see, not "Christmas" (owner).
+The holiday season PRICES are clearance rows with no end date and are NOT removed by any of this.
+
+## French privacy and returns pages (added 2026-12-04)
+`/policies/privacy/fr` and `/policies/returns/fr` translate the English pages (Meta asks for French versions to show the full shop in Canada). **Change an English policy, change its French page**; `test/policies-fr.test.mjs` only catches added or removed sections and bullets, not reworded text. Not reviewed by a lawyer or a native translator.
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 
@@ -5267,8 +5631,8 @@ For John Tobias (Business Development Manager, starts 2026-11-09). Plan: three P
 (the Drive toolkit as data), migrations `0053_sales_rep_role` + `0054_leads` (**run Run schema migration after deploy**),
 `test/sales-role.test.mjs`, `test/leads.test.mjs`.
 - **`sales_rep` is its own role** (`SALES_REP_EMAILS` or a `staff_access` grant, "Business development rep" on Staff access).
-  A rep is also `isSales` (shared selling pages open) but never admin. **`canSeeCost(session)` = admin or rep** is the ONE
-  place cost visibility is decided; a plain `sales` associate stays cost-blind. PR 1 shows no cost anywhere yet.
+  A rep is also `isSales` (shared selling pages open) but never admin. **`canSeeCost(session)`** is the ONE place
+  cost visibility is decided. Since 2026-11-30 (owner) it is **every sales login** and admins, plain `sales` included.
 - **A rep sees only their own leads**; the pool and everyone else's are admin's. A duplicate (email / phone / folded company name)
   is blocked and names the owner. First real touch (not a note) stops the 24h clock; 60 days from the last activity returns
   the lead to the pool (nightly, `returnStaleLeads`). **Won is never set by hand** — it will come from a recorded payment (PR 3).
@@ -5332,13 +5696,19 @@ tests `quote-profit`, `sales-phase2`, `sales-api-access`.
 - **An address that cannot be measured is charged Zone A and FLAGGED**, never given an invented distance: the web invoice memo says
   "DELIVERY DISTANCE NOT VERIFIED — charged Zone A; check the address". **With no `GOOGLE_MAPS_SERVER_KEY` every order is in that state**, which
   is why the key matters. Staff correct the fee by hand if the address is farther.
-- **Our shipment is distance-priced; a marketplace seller's own shipment (lane C) stays the flat `DELIVERY_FEE` ($79)** — it does not ship
+- **Our shipment is distance-priced; a marketplace seller's own shipment (lane C) stays the flat `DELIVERY_FEE` ($95 since 2026-11-30; also what the assistant's `price_sale` adds)** — it does not ship
   from Pickering. `createVendorOrdersTx` still receives the flat fee in `feeCents`.
 - `/policies/shipping` reads the same `DELIVERY_ZONES`, so it shows the standard rate sheet; checkout shows the live (catalog) price.
 - **Free local delivery over $5,000 is APPLIED now** (`FREE_DELIVERY_OVER`, `freeDeliveryApplies`): goods after any discount, before tax and
   add-ons, strictly over $5,000, to an address within 150 km (or one we could not measure, which is flagged anyway). It waives OUR shipment's
-  zone fee only; past 150 km the per-km charge stays and a seller's own shipment stays the flat fee. A free order has no delivery line on the
-  invoice. The browser's "free" is display only; the server decides.
+  zone fee only; past 150 km the per-km charge stays and a seller's own shipment stays the flat fee. **A free order still SHOWS a $95
+  "Delivery — included" line, and the same $95 comes off the dearest appliance (owner, 2026-11-30), so the total is unchanged**: staff
+  invoices (`applyFreeDelivery`, idempotent; a tax-in price loses $95 plus HST) and web orders (the unit price on the order itself). A
+  seller's unit is never repriced; with none of ours the line is $0. The browser's "free" is display only; the server decides.
+- **Every delivery invoice carries a delivery line (owner, 2026-11-30; `lib/delivery-line.js`, pure).** The staff invoice route (create and
+  edit, sales dated from 2026-11-30), the approval request and Sarah's `create_invoice` REFUSE a delivery with no priced delivery service line
+  (or the free one). Picking Delivery on either invoice screen adds the `DELIVERY_FEE` line; going back to Pickup removes it if untouched.
+  It is never added silently on the server, which would charge more than was quoted. Pickups, client billing and salvage are unaffected.
 
 ## Online-order add-ons: installation and haul-away (added 2026-11-08)
 `lib/addons.js` (PURE, no imports: the rate-sheet definitions, eligibility, `priceAddons`), `lib/addon-prices.js` (reads the owner's
@@ -5407,11 +5777,16 @@ activity of every rep. It covers BOTH businesses and ignores the side toggle. It
 accepts `?owner=<email>` / `?owner=pool` (and Pipeline too) **for an admin only** — `listLeads` ignores `owner` for anyone else, so a rep asking for
 another rep's leads still gets only their own (tested).
 
-### The rep's header on the selling pages (2026-11-08)
-`components/PortalNav.jsx`: on `/admin/quotes`, the quote edit page and `/admin/invoices`, the business-development rep (a rep who is not admin) gets the SAME Sales Hub
-header (side toggle and tabs, with Quotes and Invoices tabs) instead of the full Sales Portal menu (orders, warehouse, dispatch, intake…), which is not theirs. Everyone
-else gets `AdminNav` exactly as before. On the invoice form a rep sees the per-line cost box (`repCost` = `canSeeCost`) but still NOT the admin-only below-cost-floor override
-(`hideCost` stays `!isAdmin`). A rep can still reach other `/admin/*` pages by typing the address — those gates are unchanged; this is menu hygiene, not a permission.
+### Every sales login sees the same sales portal (owner, 2026-11-30)
+A business-development rep (`sales_rep`) gets the SAME `AdminNav` and sales dashboard as a plain `sales` associate (dashboard,
+orders, dispatch, intake, Facebook and the rest). `/admin` lands them on `/admin/dashboard`, not `/sales`. Their extra is a
+**Sales Hub** tab (`components/HubLink.jsx`), and the Hub's header carries a **Sales portal** tab back. The earlier
+`PortalNav`, which gave a rep only the Hub menu on Quotes and Invoices, is removed. The sales dashboard now shows the
+portal menu for any non-admin. Never hide staff tabs from a rep again; cost visibility is still decided only by `canSeeCost`.
+**Unit costs** (same day): all sales logins see cost on typed invoice lines, the quote profit panel and the **Unit costs** tab
+(`/sales/catalog`, `catalogViewer`; a plain associate gets the list only, no holds or other Hub pages). The sales dashboard's
+Profit KPI, the below-floor override, the order editor and the warehouse By vendor costs stay admin-only. Older "sales stay
+cost-blind" wording elsewhere in this file is superseded for those surfaces.
 
 ## Referral partners are ORGANISATIONS with two links (SecondShop, added 2026-11-09)
 Migration `0063_partner_org` (**run Run schema migration after deploy**). Owner: "set up his portal as if it is a SecondShop portal":
@@ -5788,15 +6163,26 @@ prefills the optional "Referred by" box; `RefCapture` also keeps it for affiliat
 `test/bf-hero.test.mjs`. Replaces the one-unit 3D stage ("ONE UNIT. ONE CHANCE.", a "1/1 LEFT" badge on a placeholder dishwasher the
 owner called cheesy, and which made a claim about a unit that was not actually a doorbuster). `app/page.jsx` uses it when the running
 deal's hero has `scene: 'blackfriday'`; every other promotion still goes through the generic hero.
-- **Every figure is a fact about stock we hold NOW**: "up to X% off retail" is `topOffPct` (deepest real markdown on our own units, never a
-  seller's or Vesta's), and the four cards are `pickDoorbusters` — biggest markdowns first, ONE PER MODEL ("N available, from $X"), a spread
-  of appliance types before any repeats, real photography only (a placeholder drawing is never headlined), retail >= $500 and >= 30% off.
-  Nothing is typed in, so a sold unit drops off by itself. **Do not hand-write units or percentages into this hero.**
+- **Every figure is a fact about stock we hold NOW**: "up to X% off retail" is the deepest markdown among the live slides, and "units on
+  sale" is their count. Nothing is typed in. **Do not hand-write units or percentages into this hero.**
+- **The slideshow shows EVERY unit still carrying the Black Friday banner** (2026-11-28, owner: "everything we have left on sale"), whatever
+  its condition, one slide per model, biggest dollar saving first, with a thumbnail strip (`components/BfSlides.jsx`). `onSlides` in
+  `lib/bf-lots.js` is the rule: own stock, clearance note "Black Friday", not coming soon. This replaced four auto-picked doorbusters, and it
+  includes refurbished units that carry the banner. `bf-daily` (the email) still uses `inSale` / `pickDoorbusters`.
+- **A sold model keeps its slide with a red SOLD OUT stamp.** Each model shown is snapshotted into setting `bf_lots_2026_all` (kept in step
+  while it is live, new deals appended). A unit still listed but without the banner is dropped, not stamped. An empty catalogue read draws
+  nothing; an unreadable setting writes nothing.
+- **Slide names are short** (`lib/short-name.js`: width + kind, e.g. 33" Side-by-Side Fridge). The product page keeps the full title.
+- **Lots are saved at the PUBLIC price (`clientPrice`)**, whoever renders first — never snapshot a viewer's price.
+- "Sold" means "no longer available", so a 30-minute checkout hold also stamps a slide until it lapses.
+- **No "one of a kind" / "one unit each" wording in anything customers see (owner).** Versioned legal documents were left as they are.
+- **Refurbished = 3 months.** Any sentence that covers mixed stock uses `WARRANTY_SUMMARY` (lib/constants); feed text goes through
+  `listedWarrantyMonths` (lib/specs). Never write a bare "one-year warranty" over a list that can hold refurbished units.
 - **No code is mentioned unless one is live**: `promo.code` comes from the `BLACKFRIDAY` coupon (lib/deals.js); with none the hero names no code.
 - The countdown ends 23:59:59 Toronto on `promo.ends` (`endOfTorontoDayMs`, DST-safe). The server renders the plain end date; digits appear
   after mount, so the cached HTML never shows a stale clock.
-- **`.bfh-photo` is a flex item: it needs `min-height: 0` and an absolutely positioned image** or the source file's height beats
-  `aspect-ratio` and the cards balloon (same trap as `.thumb`; found in the first render).
+- **`.bfs-photo` needs `min-height: 0` and an absolutely positioned image** or the source file's height beats `aspect-ratio`
+  (same trap as `.thumb`).
 - Local preview note: a symlinked `node_modules` breaks Turbopack AND webpack dev here; `cp -Rc` (APFS clone) works instantly.
 
 ## The hours key — fixing hours without the owner's two-step code (added 2026-11-18)
@@ -5837,11 +6223,159 @@ Owner's ask: after past cash erosion, a running total of how much of what we tak
 - **A sales associate ON that list** may open `/sales/leads` for their own leads only (`leadViewer`, "My leads" tab): no import,
   no convert, no other Hub page, no cost.
 - **Black Friday email** (`lib/bf-daily.js`, `/api/cron/bf-email` 15:00 UTC, panel on `/admin/campaigns`, setting `bf_daily`):
-  OFF until switched on, Nov 26 to the chosen last day (default Nov 30). Plain text, live stock, goes through
-  `sendEmailCampaign` (consent gate and unsubscribe unchanged). Once per day. Gmail still chooses the tab.
+  OFF until switched on, Nov 26 to the chosen last day (default Nov 30). Designed email from live Black Friday units (see
+  "Campaign emails are designed"), goes through `sendEmailCampaign` (consent gate and unsubscribe unchanged). Once per day.
+
+## Campaign emails are designed (owner, 2026-11-29)
+`lib/campaign-design.js` (pure), `lib/campaign-compose.js`, `emailHtml` in `lib/campaigns.js`, `test/campaign-design.test.mjs`.
+- **Never send a plain, letter-style campaign** (the owner has said so twice). Banner, product photos, prices, buttons. The daily
+  email and every `/admin/campaigns` email use it: subject = banner, typed message under it, 7 deals from live stock, with a Preview
+  button. No stock with photos = nothing is sent. A Black Friday / Cyber Monday campaign shows only the marked units.
+- **Price through `decorate(…, null)`.** The daily email first read `getAvailable()` raw and mailed pre-sale prices.
+- **Photos only from our own domain and AJ Madison** (`emailImage`): square, and other manufacturer CDNs refuse mail image fetchers.
+- Over 30% off retail prints "Final sale" on the card. Refurbished / Like New are not featured (the `inSale` rule).
+- **Gmail tab:** it will normally be Promotions and no sender can force Primary (two plain tests on 11-25 landed there too). Do not
+  strip the unsubscribe headers or write plain letters to chase it. Instead the email carries Gmail's Promotions markup
+  (`promoAnnotations`: DiscountOffer + PromotionCard JSON-LD in `<head>`; Google decides whether to show it) and a line asking
+  readers to drag it to Primary. SPF, DKIM and DMARC records exist for bargainbay.ca.
 
 ## Payroll: the double-count warning (added 2026-11-25)
 `addPayment` (`lib/pay-ledger.js`) returns `needsConfirm` (route: 409, nothing written) when a bank line is counted as pay
 while the person has a typed bank payment still waiting (10 days either side), or a bank payment is typed within 6 days of
 transfers already counted. Amounts need not match: one week was typed as $725 and also counted as the two transfers that
 made it up. Both screens ask, then resend `confirmDouble: true`. A new caller of `addPayment` must handle `needsConfirm`.
+
+## Phone layout (2026-12-02)
+The block at the end of `app/globals.css` ("Phones: header, menus and filters"). At <=760px `.header-actions` is
+`display: contents` and the staff/vendor buttons (`.hdr-portals`) take their own row: in one row they squeezed the
+logo to zero width and pushed the cart and menu off screen. **Test the header SIGNED IN as staff at 375px.**
+`components/AdminNavShell.jsx` folds the portal tabs behind one button on phones; `/shop` filters sit behind
+"Filters & sort".
+Portal and dashboard tables (`table.admin` with a `<thead>`) become one card per row under 700px
+(`components/StackTables.jsx` labels the cells; `data-nostack` opts out). Product pages pin price + Add to cart
+to the bottom on phones (`.buy-bar` in `ProductBuyPanel`).
+
+## Descriptions, features and size, by model (added 2026-12-02)
+`data/model-specs.json` (by MODEL, spelled as the tracker spells it) + `lib/model-specs.js` (`specFor`, `dimensions`,
+`productName`), `test/model-specs.test.mjs`. Feeds the product page (description, Features, Size and dimensions), its
+meta title/description and Product + Breadcrumb JSON-LD, the Google feed, the website chat, shop search and the FB captions.
+- **Only confirmed facts; every size keeps its `source_url`.** No size on file -> the page asks the shopper to call. Never
+  copy a similar model's dimensions: a wrong width sends a fridge back from the doorway.
+- Copy is by model: never price, condition or warranty in it.
+- **A new model needs an entry.** The sync buttons name models with no size (`report.noSpecs`).
+- The Google feed uses the PAGE's public price (`decorate`), and page `itemCondition` must match the feed's `g:condition`.
+- Merchant Center (account 5585026654, bargain.bay.save@gmail.com) fetches `/api/merchant-feed` daily ("PRODUCTS SOURCE 2").
+  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is fetched daily too (local inventory source, connected
+  2026-12-02 after removing the old Shopify data provider). Free local listings still needs Google's inventory verification.
+
+  `/api/merchant-local-inventory` (store code `GOOGLE_STORE_CODE`) is built; connecting it in Merchant Center is a separate step.
+
+## Shop growth features (added 2026-12-02)
+- **Width filter** ("Fits up to N in. wide", /shop, `?width=`): `lib/widths.js`. A width is only one somebody STATED: title,
+  `data/model-specs.json`, `data/specs.json` (looked up per model, source kept). Never read off a model number. Units with
+  none are left out of the filter and counted on screen. New models go in `data/model-specs.json`.
+- **Arrival alerts** ("Alert me", /shop, product and local pages): `lib/stock-alerts.js`, `/api/cron/stock-alerts` (hourly,
+  9am-8pm Toronto). New = a SKU not seen when they asked. One message per contact per 20h, 6 months, unsubscribe/STOP wins,
+  nothing sent or marked outside production. Texts go from the marketing number.
+- **Delivery cost by postal code** on product pages: `components/DeliveryCheck.jsx` -> `/api/delivery-quote` (postal alone).
+- **Local pages** `/appliances/<town>` (`lib/local-areas.js`; give each true, specific text) and **guides** `/guides`
+  (`lib/guides.js`; no rule lives only there).
+- **Review follow-up**: one email 3-10 days after delivery, `lib/review-reminders.js`, `/api/cron/review-reminders`.
+  **OFF until `REVIEW_REMINDERS=on`.** Everyone is asked alike (no review gating).
+- Migration `0091_stock_alerts` (also created at runtime by `lib/growth-schema.js`).
+
+## Every member is a referral partner (added 2026-12-02)
+`ensureMemberPartner` / `endMemberPartner` / `syncMemberPartners` at the foot of `lib/referral-partners.js`, `test/member-codes.test.mjs`. No migration.
+- An approved member gets a `referral_partners` row marked `granted_by = 'member-programme'`: made on approval, on their first visit to `/account/member`, and by the nightly pass. Own code from the business name, `/join/<code>/shop` link (5% off), `/partner` page.
+- **Deal (owner chose 2026-12-02):** 6% of sale price on a client's purchases, 8% when the client is an approved reseller, capped at 35% of profit. `generators` off, no team panel. **Members are never shown profit or cost** (page, statement, CSV).
+- Ending membership revokes only a programme-made grant; a hand-made partner is never touched, and one the owner revoked by hand stays off.
+- An approved member signed in cannot apply ANY member's client code on top of reseller pricing. A typed partner code still credits the partner when an automatic promotion beats it.
+- No owner "first sign-in" email for members; the partner portfolio hides members with no clients.
+
+## Set-only units (added 2026-12-03)
+`lib/set-only.js` `SOLD_WITH` maps a SKU that may not be bought on its own to the partner it needs (first: Electrolux
+washer S-ORD116266-023 with dryer S-ORD116266-024). The cart adds the partner, removing the partner removes both, checkout
+refuses the unit alone, and it is left out of the ad feeds. The Electrolux pair is listed in both directions, so neither sells alone. Price is the two units'
+prices (use `/admin/bundles` for a set discount). Staff cannot sell them apart either (owner, 2026-12-03): `setProblem` refuses an
+invoice (create or edit, so quote conversion and Sarah too), a quote and an order edit carrying only one of them.
+
+## Permanent search pages (added 2026-12-03)
+`lib/seo-pages.js` (pure), `/category/<collection>` (the shop grid; `/shop?collection=` canonicals to it), `/brands`, `/brands/<make>`,
+`/models/<make-model>` (built from `getCatalogueHistory()`, sold units included; noindex when no stock and no confirmed spec).
+Page titles: the layout adds "| Bargain Bay", so **never put the brand in a page's own title**. A new public page sets `alternates.canonical`.
+Product offers carry `lib/return-schema.js`, derived from `lib/return-rules` (final sale = no returns). Delivery is NOT in structured data: it is priced by distance.
+
+## Who sees offers and abandoned carts (added 2026-12-03)
+Sales logins have both tabs. On `/admin/offers` they accept, counter and decline (owner, 2026-12-03; floors still enforced in `decideOffer`);
+cost, tracker price and IP are stripped server-side (`offersForSales`). Force open/closed and reactivating a lapsed offer stay ADMIN. `/admin/abandoned-carts` is the dashboard's carts panel on its own page (staff).
+
+## Sign-up codes for rssolutions.ca (added 2026-12-03)
+`POST /api/ops/rs-signup-code` (header `x-meta-leads-key` = `META_LEADS_KEY`) texts a six-digit code from the OPERATIONS
+number for the workshop sign-up form on rssolutions.ca, which has no Twilio. Canadian/US `+1` numbers only; the wording is
+fixed here, so the key cannot send arbitrary texts. 422 = the number cannot receive it; 503 = our fault (the website then
+accepts the sign-up marked unverified).
+
+## Price stickers, 4 x 6 (added 2026-12-04)
+`/admin/price-stickers` (staff, nav "Price stickers"), `lib/price-tag.js`, `components/{PriceTag,PriceTags}.jsx`, `public/bargain-bay-logo-print.png`
+(1-bit black logo). Replaces the hand-written floor sticker: PUBLIC price and retail from the same read the site uses (no session), model, condition,
+SKU; the Sold to / Invoice / Delivery lines stay blank. No retail on file = blank box. Printer: Zebra ZD421, 4x6 direct thermal. `?skus=A,B` pre-ticks.
+Not tried on the real printer when shipped.
+
+## Sort money — the one sorting list (added 2026-12-04)
+`/admin/categorize` is the to-do list (`components/SortInbox.jsx`, `lib/sort-queue.js`, `lib/sort-suggest.js`,
+`/api/admin/sort-queue`); `?view=all` is the old searchable table. It holds BOTH queues: unsorted bank transfers
+(`bank_activity`, in no profit figure) and expense rows nobody has confirmed. Cards are one per named payee, or one per
+sender tag (SALA/SUPP/EXP) when unnamed. A suggestion needs 70% agreement in the payee's history; nothing is applied
+without a press. Undo puts a transfer back into `bank_activity`. Filing a supplier payment marks no invoice paid.
+
+## The Manager by text, marketing and chased tasks (added 2026-12-05)
+- **Texting**: a text to the operations number from a number in `CALLERS` is a Manager conversation (`lib/manager-text.js`,
+  `manager_calls` trigger `text`, never counted as a call). A bare STOP keyword still opts out. A staff member's
+  `DONE <n>` closes their own task.
+- **Missed call**: an outbound call nobody spoke on becomes one text a day with the top three decisions.
+- **No spoken PIN** (owner, 2026-12-05: built, then removed). Money actions need the read-back and a later yes.
+  Migration 0094's `pin_*` columns are unused; the migration is applied, so leave it.
+- **A yes expires after 30 minutes.** Stored arguments are compared ignoring key order (jsonb reorders keys, which had
+  stopped a confirmed action from running).
+- **Marketing** (`lib/manager-marketing.js`): spend/leads/sales report and a post list he approves by voice, text or on the
+  page. Approval publishes nothing.
+- **Tasks** (`lib/manager-chase.js`): staff only, texted while clocked in, 2 a day, behind the "text each person" switch;
+  late ones appear in the end-of-day report. Migration 0094 (also created at first use).
+
+## The Manager's ten habits (added 2026-12-05)
+`lib/elite.js` (+ `elite-rules.js`, no imports), `lib/manager-tools-d.js`, `components/ManagerHabits.jsx` on
+`/admin/manager`, `/api/admin/manager-elite`, `/api/cron/lead-speed` (every 5 min), migration 0095 (also created at
+first use), `test/manager-elite.test.mjs`. Monday's brief carries the week; other days only decisions due and failures
+with no cause.
+- **Scorecard** last 7 days against his target, else the weekly average of the 28 before. No target is invented.
+- **Cash** 13 weeks from the bankroll figure and 8 weeks of settled bank lines (own-account transfers dropped). No bank
+  balance = no forecast. Unpaid bills and receivables are shown, not added.
+- **Aging** ladder 45/60/90/120 days = 5/10/20/30% off tracker price, floored at cost + 10%. Proposals only.
+- **Leads**: 5 min texts the lead's owner (else the chaser's rep), 30 min texts him; once each, 9am-8pm, leads under 4h
+  old, only while "text each person" is on.
+- **Customer pulse is OFF until switched on**: one text the day after our own delivery, once a month per number, never
+  after STOP; 1-3 emails and texts him.
+- Decision log, causes of failed stops/refunds, one-on-ones, one test at a time. All records; none moves money or price.
+
+## Realtime voice for the Manager (trial, added 2026-12-05)
+`lib/realtime.js`, `/api/manager/llm/v1/chat/completions`. ElevenLabs Agents holds the audio; the brain is our
+`managerTurn`. Twilio stays ours (register-call returns the TwiML). **Hard cap US$25** (`CAP_USD`, counted at a generous
+US$0.13/min, 10 min per call); at the cap, switched off, or on any error, calls use the ordinary Gather voice. A repeated
+request never counts as a new turn, and revised words clear any pending action. Set up / on / off on `/admin/manager`.
+The turn-by-turn voice is Twilio speech recognition + ElevenLabs speech (Polly fallback) + Claude. Wispr Flow is not used.
+
+### The Manager talks like a person, and "it's done" means done (2026-12-05)
+- Greeting raises ONE thing, no counts, no verdict figures. The HOW YOU TALK block in `SYSTEM` (lib/manager-call.js) is the voice.
+- `mark_handled` removes something from the list for good (`{done: count}` in `manager_snoozes`; returns only if the count grows). For e-transfers it runs `clearFlagged`.
+- E-transfer flags are raised only when an invoice still owes that exact amount (`owingFlags`).
+- Realtime voice settings are `voiceSettings()` (lib/realtime.js); apply to the live agent with `realtime_tune` on /api/admin/manager-elite.
+- **The realtime brain must NEVER answer with nothing.** ElevenLabs asks again for the same words while the first answer is still
+  being worked out; an empty reply ends the call ("custom_llm generation failed"). A repeat now waits for the first answer, and the
+  route sends a silent "... " at 1.2s and a spoken filler at 5s.
+
+## Applying supplier payments (added 2026-12-07)
+`lib/payment-apply.js`, `/admin/apply-payments` (ADMIN; Reports hub), migration 0098, `test/payment-apply.test.mjs`.
+A bank line filed as "Supplier Payment ..." is tied to supplier invoices and sold consigned units, each link with an amount.
+Something is marked paid only when its links cover it, dated to the latest of those bank lines (same `paid_at` / `paid_on`
+as "Mark paid", so the ledger needs nothing new). Sorting a supplier payment opens the picker. A line that is undone,
+refiled or deleted releases what it paid (`releaseOrphans`). A part-paid item stays owing in the books until covered.

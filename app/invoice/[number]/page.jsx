@@ -1,15 +1,19 @@
 import { notFound } from 'next/navigation';
 import { hasDb } from '../../../lib/db';
 import { getInvoiceByNumber } from '../../../lib/invoices';
+import { withModels } from '../../../lib/line-models';
+import { modelNote } from '../../../lib/stock-match';
 import { getSession, isAdmin } from '../../../lib/auth';
 import { verifyLinkToken } from '../../../lib/links';
 import { query } from '../../../lib/db';
 import { clientPortalPath, jobsForInvoice, takeJobFor } from '../../../lib/client-portal';
 import { linkToken } from '../../../lib/links';
 import RsInvoiceDocument from '../../../components/RsInvoiceDocument';
+import DeliveryScope from '../../../components/DeliveryScope';
 import { brandFor } from '../../../lib/brands';
 import { money, SALES_EMAIL, ETRANSFER_EMAIL, warrantyLabel,
-         publicSku, BUSINESS_NAME, BUSINESS_LEGAL, BUSINESS_ADDRESS, HST_NUMBER, PICKUP_ADDRESS, SERVICE_EMAIL, RETURN_POLICY_SUMMARY, DEPOSIT_NOTE, isQuickSaleEmail } from '../../../lib/constants';
+         publicSku, BUSINESS_NAME, BUSINESS_LEGAL, BUSINESS_ADDRESS, HST_NUMBER, PICKUP_ADDRESS, SERVICE_EMAIL, returnTermsFor, isQuickSaleEmail } from '../../../lib/constants';
+import { FINAL_SALE_LABEL } from '../../../lib/return-rules';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Invoice' };
@@ -101,7 +105,7 @@ export default async function InvoicePage({ params, searchParams }) {
       />
     );
   }
-
+  const items = await withModels(invoice.items);
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto' }}>
@@ -171,16 +175,21 @@ export default async function InvoicePage({ params, searchParams }) {
         </div>
       )}
 
+      {delivery && !voided && !refunded && <div style={{ marginBottom: 14 }}><DeliveryScope /></div>}
+
       <div className="panel">
         <h2>Items</h2>
-        {invoice.items.map((it) => {
+        {items.map((it) => {
           const w = warrantyLabel(it.warranty_months);
+          const model = modelNote(it.description, it.model);
           const lineRefunded = !!it.refunded_at && (partialRefund || refunded);
           return (
             <div className="summary-row" key={it.id} style={{ alignItems: 'flex-start', opacity: lineRefunded ? 0.6 : 1 }}>
               <span style={{ textDecoration: lineRefunded ? 'line-through' : 'none' }}>
                 {it.description}{it.sku ? <span style={{ color: 'var(--muted)', fontSize: 12 }}> ({publicSku(it.sku)})</span> : null}
                 {lineRefunded && <span className="pill sold" style={{ fontSize: 11, marginLeft: 6 }}>Refunded</span>}
+                {model && <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)' }}>Model: {model}</span>}
+                {it.final_sale && !lineRefunded && <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--danger, #b3261e)' }}>{FINAL_SALE_LABEL}</span>}
                 {w && !lineRefunded && <span style={{ display: 'block', fontSize: 12.5, color: 'var(--green, #0f6e56)' }}>✓ {w}</span>}
                 {it.kind === 'trade_in' && (
                   <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)' }}>
@@ -211,7 +220,7 @@ export default async function InvoicePage({ params, searchParams }) {
             <div className="summary-row total"><span>Net after refund</span><span>{money(Math.max(0, Number(invoice.total) - refundTotal))}</span></div>
           </>
         )}
-        <p style={{ margin: '10px 0 0', fontSize: 12.5, fontWeight: 600 }}>{DEPOSIT_NOTE}</p>
+        <p style={{ margin: '10px 0 0', fontSize: 12.5, fontWeight: 600 }}>{returnTermsFor(invoice.created_at).note}</p>
         {portalHref && (
           <p style={{ margin: '10px 0 0' }}><a className="btn" href={portalHref}>View each delivery — times, proof of delivery &amp; photos →</a></p>
         )}
@@ -224,7 +233,7 @@ export default async function InvoicePage({ params, searchParams }) {
       <div className="panel">
         <h2 style={{ marginTop: 0 }}>Returns &amp; warranty</h2>
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--muted)', lineHeight: 1.55 }}>
-          {RETURN_POLICY_SUMMARY.map((p, i) => <li key={i} style={{ marginBottom: 5 }}>{p}</li>)}
+          {returnTermsFor(invoice.created_at).summary.map((p, i) => <li key={i} style={{ marginBottom: 5 }}>{p}</li>)}
         </ul>
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 0 }}>
           Returns &amp; warranty claims: <a href={`mailto:${SERVICE_EMAIL}`} style={{ textDecoration: 'underline' }}>{SERVICE_EMAIL}</a> (with your invoice number, model, issue &amp; photos).

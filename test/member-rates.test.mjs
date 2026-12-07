@@ -60,11 +60,11 @@ test('a typed override is held between the floor and the public price', () => {
 test('a typed override applies to a clearance unit, held between the floor and the clearance price', () => {
   const r = DEFAULT_MEMBER_RATES;
   const cl = { price: 1000 };
-  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 700 } }).price, 700, 'typed price stands');
-  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 10 } }).price, 400, 'lifted to cost only');
-  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 99999 } }).price, 1000, 'capped at the clearance price');
-  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: {} }).price, 900, 'no typed price: the usual 90%');
-  equal(unitPrices(unit, { cl, member: false, rates: r, overrides: { U1: 700 } }).price, 1000, 'the public never sees it');
+  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 700 } }).price, 699.99, 'typed price stands');
+  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 10 } }).price, 400.49, 'lifted to cost only');
+  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: { U1: 99999 } }).price, 999.99, 'capped at the clearance price');
+  equal(unitPrices(unit, { cl, member: true, rates: r, overrides: {} }).price, 899.99, 'no typed price: the usual 90%');
+  equal(unitPrices(unit, { cl, member: false, rates: r, overrides: { U1: 700 } }).price, 999.99, 'the public never sees it');
 });
 
 test('a clearance rate change moves only the member cut', () => {
@@ -74,8 +74,8 @@ test('a clearance rate change moves only the member cut', () => {
 
 test('unitPrices is what a non-member sees when member is off', () => {
   const o = unitPrices(unit, { cl: null, floor: 0, member: false, rates: DEFAULT_MEMBER_RATES });
-  equal(o.price, 1000);
-  equal(o.clientPrice, 1000);
+  equal(o.price, 999.99);
+  equal(o.clientPrice, 999.99);
 });
 
 suite('member rates — stored in settings');

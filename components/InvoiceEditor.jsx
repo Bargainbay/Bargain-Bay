@@ -2,11 +2,14 @@
 import { useState } from 'react';
 import InvoiceLines, { fromInvoice, toPayload, stockLineProblem } from './InvoiceLines';
 import TaxMode, { previewTotals, modeOf, NO_TAX, servicesBeforeTax } from './TaxMode';
+import useFreeDelivery from './useFreeDelivery';
+import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
 import { toInclusiveLines } from '../lib/tax';
 import { isCreditLine } from '../lib/invoice-lines';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
 import { INVOICE_SERVICES } from '../lib/constants';
+import AskOwner from './AskOwner';
 
 // Edit an invoice: the customer's details, the line items (add, remove, reprice,
 // change warranty, add a service or a unit from stock), HST, memo and issue date.
@@ -77,12 +80,14 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   // The shared stock search — stove finds ranges, 24\" is a size (lib/stock-match.js).
   const matches = searchStockUnits(inventory, q).units;
   function pickInventory(u) {
-    setItems((xs) => [...xs, { description: u.description, amount: String(u.price), sku: u.id, kind: 'unit', warrantyMonths: 12 }]);
+    setItems((xs) => [...xs, { description: u.description, amount: String(u.price), sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 }]);
     setQ('');
   }
 
-  const signed = toPayload(items).map((it) => Number(it.amount) || 0);
-  const preview = previewTotals(signed, taxMode, toPayload(items).map((it) => it.kind), invoiceDate || invoice.invoiceDate);
+  const free = useFreeDelivery({ lines: toPayload(items), taxInclusive: taxMode === 'inclusive', deliveryMethod, address, city, postal,
+    date: invoiceDate || invoice.invoiceDate, previous: invoice.items });
+  const signed = free.lines.map((it) => Number(it.amount) || 0);
+  const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate || invoice.invoiceDate);
   const { subtotal, hst, total } = preview;
 
   // Same as the new-invoice form: switching only re-reads what's in the boxes,
@@ -117,6 +122,8 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
     // existed are marked legacy and pass untouched.
     const stockWrong = stockLineProblem(items);
     if (stockWrong) { setErr(stockWrong); return; }
+    const noLine = deliveryLineProblem(free.lines, deliveryMethod, { date: invoiceDate || invoice.invoiceDate });
+    if (noLine) { setErr(noLine); return; }
     setBusy(true); setErr('');
     try {
       const res = await fetch('/api/admin/invoices', {
@@ -180,10 +187,10 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         <label>Fulfilment</label>
         <div style={{ display: 'flex', gap: 18, margin: '2px 0 6px' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} /> Pickup
+            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => { setDeliveryMethod('pickup'); setItems(withoutAutoDeliveryLine); }} /> Pickup
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} /> Delivery
+            <input type="radio" name="edm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => { setDeliveryMethod('delivery'); setItems(withDeliveryLine); }} /> Delivery
           </label>
         </div>
         {deliveryMethod === 'delivery' && (
@@ -218,6 +225,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
       )}
 
       <InvoiceLines items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
+      {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>
         <TaxMode mode={taxMode} onChange={changeTaxMode} onDate={invoiceDate || invoice.invoiceDate} />
@@ -291,6 +299,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         </div>
         {/* With the button, not at the top of the page — see InvoiceForm. */}
         {err && <div className="error-box" style={{ marginTop: 10 }}>{err}</div>}
+        <AskOwner error={err} what={`Change to invoice ${invoice.number}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')}`} />
         {belowFloor && (
           <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, fontSize: 13.5 }}>
             <input type="checkbox" checked={belowFloorOk} onChange={(e) => setBelowFloorOk(e.target.checked)} />

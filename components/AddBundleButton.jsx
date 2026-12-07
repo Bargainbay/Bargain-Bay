@@ -12,6 +12,13 @@ export default function AddBundleButton({ skus }) {
     check();
     return onCartChange(check);
   }, [skus]);
-  if (all) return <a href="/cart" className="btn block">✓ Package in cart — view</a>;
-  return <button className="btn accent block" onClick={() => { skus.forEach(addToCart); setAll(true); }}>Add the package to cart</button>;
+  const buy = () => { skus.forEach(addToCart); window.location.href = '/checkout'; };
+  return (
+    <>
+      <button className="btn accent block" onClick={buy}>Buy this package</button>
+      {all
+        ? <a href="/cart" className="btn block" style={{ marginTop: 6 }}>✓ In your cart — view</a>
+        : <button className="btn block" style={{ marginTop: 6 }} onClick={() => { skus.forEach(addToCart); setAll(true); }}>Add to cart</button>}
+    </>
+  );
 }

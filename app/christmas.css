@@ -1,0 +1,175 @@
+/* The holiday season look: quiet and modern. Deep evergreen, warm white, one champagne accent; no clip art, no
+   blinking, no falling anything. EVERYTHING here is scoped to the page carrying .xmas-lights
+   (components/ChristmasSeason.jsx, shop header only, on the dates in lib/deals-config CHRISTMAS), so admin, driver and
+   client pages never change and it switches itself off. To remove for good: delete this file, ChristmasSeason and its prop. */
+
+:root:has(.xmas-lights) {
+  --charcoal: #10261e;       /* evergreen ink: buttons, headings, announcement bar */
+  --charcoal-soft: #1d3d31;
+  --charcoal-deep: #0a1a14;  /* footer */
+  --taupe: #9f2f2c;          /* deep berry: badges, cart count */
+  --taupe-dark: #8a2624;     /* prices and link hovers */
+  --bg: #f8f6f2;
+  --line: #d8d2c6;
+  --line-soft: #ebe7de;
+  --tint: #f1eee7;
+}
+
+/* The one seasonal mark in the header: a fine champagne rule. */
+.xmas-lights { height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, #c9a56a 30%, #c9a56a 70%, transparent); }
+
+/* Plain home hero (outside the slideshow). */
+:root:has(.xmas-lights) .hero:not(.hero-promo) { background: radial-gradient(90% 120% at 85% 10%, #285443 0%, transparent 60%), #10261e; }
+
+/* 12 Days: soft light on evergreen, and a large "12" behind the prize. */
+.hero-promo.hero-scene-xmas, .arr-twelve {
+  background: radial-gradient(60% 90% at 82% 18%, rgba(201,165,106,.30) 0%, transparent 62%),
+    radial-gradient(70% 90% at 8% 105%, rgba(159,47,44,.38) 0%, transparent 60%), #0e231b;
+}
+.arr-twelve { color: #fff; }
+.hero-scene-xmas .hero-kicker { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); color: #ecd9b4; }
+.arr-twelve .arr-kicker, .arr-twelve .arr-title em, .arr-twelve .arr-perk { color: #e4c894; }
+.arr .arr-twelve .arr-perk { border: 0; padding: 0; font-weight: 600; }
+.arr-twelve .arr-btn { background: #f8f6f2; color: #10261e; }
+.arr .arr-nav-twelve { color: #fff; }
+
+/* The other slides, in the same family. */
+:root:has(.xmas-lights) .arr-slide { border: 0; border-radius: 0; }
+:root:has(.xmas-lights) .arr-less { background: radial-gradient(70% 100% at 0% 0%, #fff 0%, transparent 70%), #ece7dc; color: #10261e; }
+:root:has(.xmas-lights) .arr-less .arr-kicker, :root:has(.xmas-lights) .arr-less .arr-title em { color: #9f2f2c; }
+:root:has(.xmas-lights) .arr-less .arr-btn { background: #10261e; color: #fff; }
+:root:has(.xmas-lights) .arr .arr-nav-less { color: #10261e; }
+:root:has(.xmas-lights) .arr-optional { background: radial-gradient(70% 100% at 85% 0%, rgba(255,255,255,.14) 0%, transparent 60%), #5c1a1d; }
+:root:has(.xmas-lights) .arr-optional .arr-kicker, :root:has(.xmas-lights) .arr-optional .arr-title em, :root:has(.xmas-lights) .arr-optional .arr-perk { color: #f0cfa0; }
+:root:has(.xmas-lights) .arr-optional .arr-btn { background: #f8f6f2; color: #5c1a1d; }
+:root:has(.xmas-lights) .arr-host { background: radial-gradient(70% 100% at 85% 0%, rgba(201,165,106,.26) 0%, transparent 60%), #10261e; color: #f6f1e6; }
+:root:has(.xmas-lights) .arr-host .arr-btn { background: #f8f6f2; color: #10261e; }
+:root:has(.xmas-lights) .arr-btn, :root:has(.xmas-lights) .arr-perk { border-radius: 999px; }
+:root:has(.xmas-lights) .arr .arr-perk { border-width: 1px; font-weight: 600; padding-inline: 16px; }
+:root:has(.xmas-lights) .arr .arr-twelve .arr-perk { border: 0; padding: 0; }
+
+/* The 3D stage. --px / --py (-0.5..0.5) come from components/SeasonFx.jsx and stay 0 without a mouse. */
+.arr-shelf, .hero-twelve { transform-style: preserve-3d; }
+:root:has(.xmas-lights) .arr-slide { perspective: 1200px; overflow: hidden; }
+:root:has(.xmas-lights) .arr .arr-shelf { transform: rotateY(calc(var(--px, 0) * 20deg - 7deg)) rotateX(calc(var(--py, 0) * -14deg + 3deg)); transition: transform .25s ease-out; box-shadow: 0 40px 70px -20px rgba(0,0,0,.45); }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img { transform: translateZ(70px); filter: drop-shadow(0 18px 14px rgba(0,0,0,.28)); animation: s-bob 5s ease-in-out infinite; }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(2) { animation-delay: -1.7s; }
+:root:has(.xmas-lights) .arr-slide:not(.arr-twelve) .arr-shelf img:nth-of-type(3) { animation-delay: -3.4s; }
+.arr .arr-twelve .arr-title { text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.5); }
+.arr-twelve .arr-title em { background: linear-gradient(100deg, #c9a56a 0%, #fff4d8 30%, #c9a56a 55%, #f6e2b4 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; animation: s-shine 5s linear infinite; }
+
+.hero-twelve { position: relative; z-index: 1; flex: 0 0 auto; width: 340px; height: 320px; align-self: center; perspective: 900px; }
+.hero-promo .hero-twelve { margin-right: 6%; transform: rotateY(calc(var(--px, 0) * 24deg)) rotateX(calc(var(--py, 0) * -16deg)); }
+.t12-num { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; animation: s-turn 8s ease-in-out infinite; }
+.t12-num b { grid-area: 1 / 1; font: 900 230px/1 var(--arr-sans, var(--font-head)), var(--font-head); letter-spacing: -.07em; padding-right: .07em; transform: translateZ(calc(var(--d) * -4px)); color: #7d6036; }
+.t12-num b:nth-child(-n+5) { color: #5f4727; }
+.t12-num b:last-child { background: linear-gradient(115deg, #8e6d3d 0%, #e9cf9a 28%, #fffaf0 45%, #d6b576 62%, #a8854e 100%) 0 0 / 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: s-shine 5s linear infinite; }
+.t12-ring { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px; border-radius: 50%; transform: translateY(116px) rotateX(78deg);
+  background: conic-gradient(from 0deg, transparent, rgba(246,226,180,.95) 12%, transparent 30%, transparent 50%, rgba(246,226,180,.7) 62%, transparent 80%);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63% 66%, transparent 67%); mask: radial-gradient(circle, transparent 62%, #000 63% 66%, transparent 67%); animation: s-ring 7s linear infinite; }
+.gift { --s: 62px; position: absolute; width: var(--s); height: var(--s); transform-style: preserve-3d; animation: s-gift 12s linear infinite; }
+.gift-a { left: -14px; bottom: 26px; }
+.gift-b { --s: 40px; right: -4px; top: 14px; animation-duration: 9s; animation-direction: reverse; }
+.face { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, transparent 42%, #f3dcae 42% 58%, transparent 58%), linear-gradient(135deg, #b83b37, #7a201f); }
+.gift-b .face { background: linear-gradient(90deg, transparent 42%, #f3dcae 42% 58%, transparent 58%), linear-gradient(135deg, #2f6a54, #143a2c); }
+.face-front { transform: translateZ(calc(var(--s) / 2)); }
+.face-back { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.face-right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
+.face-left { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
+.face-top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(1.2); }
+.face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.6); }
+.orb { position: absolute; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff8e6, #d8b676 45%, #6f5027); box-shadow: 0 0 26px rgba(232,200,140,.55); animation: s-bob 5s ease-in-out infinite; }
+.orb-a { width: 22px; height: 22px; left: 22px; top: 40px; transform: translateZ(60px); }
+.orb-b { width: 12px; height: 12px; right: 30px; bottom: 60px; animation-delay: -2s; }
+.orb-c { width: 8px; height: 8px; left: 46%; top: 8px; animation-delay: -3.5s; }
+@keyframes s-bob { 50% { translate: 0 -10px; } }
+@keyframes s-prize { 50% { translate: 0 -12px; rotate: y 14deg; } }
+@keyframes s-turn { 0%, 100% { transform: rotateY(-28deg) rotateX(6deg); } 50% { transform: rotateY(24deg) rotateX(-3deg); } }
+@keyframes s-shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes s-ring { from { transform: translateY(116px) rotateX(78deg) rotateZ(0deg); } to { transform: translateY(116px) rotateX(78deg) rotateZ(360deg); } }
+@keyframes s-gift { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+
+/* Product cards: they lean toward the mouse in 3D, with a moving sheen and a product that lifts off the tile. */
+:root:has(.xmas-lights) .card { position: relative; border: 1px solid var(--line-soft); outline: 0; border-radius: 18px; overflow: hidden;
+  transform: perspective(900px) rotateY(calc(var(--px, 0) * 11deg)) rotateX(calc(var(--py, 0) * -11deg)); transition: transform .18s ease-out, box-shadow .25s ease; box-shadow: 0 2px 10px rgba(16,38,30,.05); }
+:root:has(.xmas-lights) .card:hover { z-index: 2; box-shadow: 0 30px 50px -18px rgba(16,38,30,.34), 0 0 0 1.5px #c9a56a; }
+:root:has(.xmas-lights) .card::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .25s ease; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at calc(50% + var(--px, 0) * 100%) calc(50% + var(--py, 0) * 100%), rgba(255,244,214,1) 0%, rgba(255,244,214,0) 55%); }
+:root:has(.xmas-lights) .card:hover::after { opacity: 1; }
+:root:has(.xmas-lights) .card .thumb { overflow: hidden; background: radial-gradient(60% 18% at 50% 94%, rgba(16,38,30,.10), transparent 70%), #fff; }
+:root:has(.xmas-lights) .card .thumb img { padding: 46px 10px 12px; transition: transform .25s ease-out; }
+:root:has(.xmas-lights) .card:hover .thumb img { transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px - 4px)) scale(1.08); }
+:root:has(.xmas-lights) .card-body .btn { border-radius: 999px; }
+/* Cards rise into place in 3D as they are scrolled to, where the browser can tie that to scrolling. */
+@supports (animation-timeline: view()) {
+  :root:has(.xmas-lights) .card { animation: s-rise both ease-out; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+}
+@keyframes s-rise { from { opacity: .25; translate: 0 36px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* The holiday banner across the top of every one of our cards, in place of the "Clearance" pill. */
+.season-banner { display: none; }
+:root:has(.xmas-lights) .card .season-banner { display: block; position: absolute; left: 0; right: 0; top: 0; z-index: 3; pointer-events: none; text-align: center; padding: 8px 6px;
+  font: 700 11px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #f6e6c2; white-space: nowrap;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,244,214,.38) 50%, transparent 62%) 0 0 / 260% 100%, linear-gradient(90deg, #10261e, #1f4a3a 50%, #10261e); animation: s-shine 4.5s linear infinite; }
+:root:has(.xmas-lights) .card .clearance-badge:not(.bf-badge):not(.soon-badge) { display: none; }
+:root:has(.xmas-lights) .card .clearance-badge, :root:has(.xmas-lights) .card .off-badge { top: 40px; }
+:root:has(.xmas-lights) .card .off-badge { left: auto; right: 10px; }
+@media (max-width: 480px) {
+  :root:has(.xmas-lights) .card .season-banner { font-size: 8.5px; letter-spacing: .08em; padding: 6px 2px; }
+  :root:has(.xmas-lights) .card .clearance-badge, :root:has(.xmas-lights) .card .off-badge { top: 29px; font-size: 9px; padding: 1px 6px; }
+  :root:has(.xmas-lights) .card .off-badge { right: 6px; }
+  :root:has(.xmas-lights) .card .thumb img { padding: 36px 4px 4px; }
+}
+
+/* Shop and category pages. */
+:root:has(.xmas-lights) .shop-title { color: #fff; border-radius: 20px; padding: 30px 28px 26px; margin: 22px 0 16px;
+  background: radial-gradient(60% 140% at 88% 0%, rgba(201,165,106,.32) 0%, transparent 62%), #10261e; }
+:root:has(.xmas-lights) .shop-title::after { content: 'Holiday season prices are on. Tested, working and warranty included.';
+  display: block; margin-top: 8px; font-family: var(--font-body); font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #e9dcc0; }
+:root:has(.xmas-lights) .shop-filters input, :root:has(.xmas-lights) .shop-filters select { border-radius: 999px; }
+@media (max-width: 600px) { :root:has(.xmas-lights) .shop-title { padding: 20px 18px 18px; border-radius: 16px; } }
+
+/* Product pages. */
+:root:has(.xmas-lights) .product-img { border-color: var(--line-soft); border-radius: 20px; }
+:root:has(.xmas-lights) .product-img img { padding-top: 40px; }
+:root:has(.xmas-lights) .product-clearance-badge:not(.bf-badge):not(.soon-badge),
+:root:has(.xmas-lights) .product-layout .clearance-pill { font-size: 0; background: #10261e; color: #f3e3c2; border-radius: 999px; box-shadow: none; }
+:root:has(.xmas-lights) .product-clearance-badge:not(.bf-badge):not(.soon-badge)::after,
+:root:has(.xmas-lights) .product-layout .clearance-pill::after { content: 'Holiday season price'; font-size: 11.5px; letter-spacing: .02em; }
+:root:has(.xmas-lights) .product-price { color: var(--taupe-dark); }
+:root:has(.xmas-lights) .trust-box, :root:has(.xmas-lights) .cond-box { border-radius: 14px; }
+:root:has(.xmas-lights) .product-layout .btn.block { border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.xmas-lights) .card, :root:has(.xmas-lights) .card .season-banner { animation: none; transition: none; }
+  :root:has(.xmas-lights) .card:hover .thumb img { transform: none; }
+  :root:has(.xmas-lights) .arr-shelf img, .arr-twelve .arr-title em, .t12-num, .t12-num b, .t12-ring, .gift, .orb { animation: none !important; }
+}
+@media print { .xmas-lights { display: none; } }
+
+/* The giveaway reel beside the 3D "12": a tall phone-shaped screen, so the hero is taller while it is there. */
+.arr-stage, .hero-stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 18px; min-width: 0; }
+.arr-stage { flex: 1; padding: 22px 26px 56px 0; }
+.hero-stage { flex: 0 0 auto; margin-right: 3%; }
+.arr-stage .hero-twelve, .hero-stage .hero-twelve { zoom: .72; margin: 0; }
+.reel { position: relative; flex: 0 0 auto; height: 440px; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #0a1a14;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.10), 0 0 0 6px rgba(201,165,106,.65), 0 34px 60px -14px rgba(0,0,0,.65);
+  transform: perspective(1000px) rotateY(calc(var(--px, 0) * 12deg - 6deg)) rotateX(calc(var(--py, 0) * -8deg)); transition: transform .25s ease-out; }
+.reel video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.reel-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.6); pointer-events: none; }
+.reel-sound { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 8px 13px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; cursor: pointer;
+  background: rgba(8,20,15,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 12px/1 var(--font-body); }
+.reel-sound svg { width: 16px; height: 16px; }
+@media (max-width: 1100px) and (min-width: 761px) { .arr-stage .hero-twelve, .hero-stage .hero-twelve { display: none; } }
+@media (prefers-reduced-motion: reduce) { .reel { transition: none; transform: none; } }
+
+/* Phones: no picture shelf in the hero (the real products come straight after it). The reel sits under the words. */
+@media (max-width: 760px) {
+  .arr .arr-slide .arr-shelf { display: none; }
+  .arr .arr-slide .arr-copy { flex: 1 0 auto; padding-bottom: 48px; }
+  .arr .arr-slide.arr-twelve .arr-copy { flex: 0 0 auto; padding-bottom: 0; }
+  .arr-stage { flex: 0 0 auto; padding: 18px 0 54px; }
+  .arr-stage .hero-twelve, .hero-stage .hero-twelve { display: none; }
+  .hero-stage { align-self: center; margin: 0 0 22px; }
+  .reel { height: 360px; transform: none; }
+}

@@ -108,6 +108,30 @@ export default function VoiceManager() {
         ))}
       </>)}
 
+      <h2>Marketing posts</h2>
+      <p className="hint">Approving records your decision. It publishes nothing by itself and spends nothing.</p>
+      {!(data.posts || []).length && <p>No posts waiting.</p>}
+      {(data.posts || []).map((p) => (
+        <div key={p.id} style={{ borderTop: '1px solid #e4e7ea', padding: '10px 0' }}>
+          <b>{p.id}. {p.title}</b> <span className="hint">{p.brand}, {p.channel}{p.planned_for ? `, ${p.planned_for}` : ''}: {p.status}{p.note ? ` (${p.note})` : ''}</span>
+          {p.image_url && <div><img src={p.image_url} alt="" style={{ maxWidth: 220, marginTop: 6 }} /></div>}
+          {p.caption && <div style={{ whiteSpace: 'pre-line', marginTop: 4 }}>{p.caption}</div>}
+          {['pending', 'changes'].includes(p.status) && <div style={{ marginTop: 6 }}>
+            <button className="btn primary" disabled={busy} onClick={async () => { await post({ action: 'decide_post', id: p.id, decision: 'approve' }); load(); }}>Approve</button>{' '}
+            <button className="btn" disabled={busy} onClick={async () => { const n = prompt('What should change?'); if (n) { await post({ action: 'decide_post', id: p.id, decision: 'changes', note: n }); load(); } }}>Ask for changes</button>{' '}
+            <button className="btn" disabled={busy} onClick={async () => { await post({ action: 'decide_post', id: p.id, decision: 'reject' }); load(); }}>Reject</button>
+          </div>}
+        </div>
+      ))}
+
+      <h2>Tasks being chased</h2>
+      {!(data.tasks || []).length && <p>Nothing open.</p>}
+      {(data.tasks || []).map((t) => (
+        <div key={t.id} style={{ padding: '4px 0' }}><b>{t.owner_name}</b>: {t.title} <span className="hint">due {t.due_on}</span>
+          {Number(t.days_late) > 0 && <span style={{ color: '#b3261e' }}> {t.days_late} days late</span>}{' '}
+          <button className="btn" disabled={busy} onClick={async () => { await post({ action: 'close_task', id: t.id }); load(); }}>Done</button></div>
+      ))}
+
       <h2>Uncalled Facebook leads</h2>
       <p className="hint">{data.chaser?.rep
         ? `${data.chaser.rep} is reminded while clocked in, by text or by email if there is no mobile on file (${data.chaser.startHour}:00 to ${data.chaser.endHour}:00, at most ${data.chaser.perDay} a day), and your end-of-day report shows their calls and entries.`
@@ -135,7 +159,7 @@ export default function VoiceManager() {
       <h2>Recent calls</h2>
       <div className="table-wrap"><table className="admin"><thead><tr><th>When</th><th>How</th><th>Result</th><th>What it did</th></tr></thead><tbody>
         {data.calls.map((c) => (
-          <tr key={c.id}><td>{new Date(c.started_at).toLocaleString()}</td><td>{c.trigger === 'cron' ? 'Scheduled' : 'You asked'}</td>
+          <tr key={c.id}><td>{new Date(c.started_at).toLocaleString()}</td><td>{c.trigger === 'cron' ? 'Scheduled' : c.trigger === 'text' ? 'Text' : 'You asked'}</td>
             <td>{c.status}</td>
             <td>{(c.actions || []).map((a) => a.tool === 'set_photo_from_model' ? `photo ${a.model}` : a.tool).join(', ') || '—'}</td></tr>
         ))}

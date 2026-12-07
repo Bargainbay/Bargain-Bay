@@ -1,9 +1,13 @@
-export const metadata = { title: 'Privacy Policy — Bargain Bay' };
+import { CLARITY_ID, TIKTOK_PIXEL_ID } from '../../../lib/visitor-tools';
+
+export const metadata = {
+  alternates: { canonical: '/policies/privacy' }, title: 'Privacy Policy' };
 
 export default function PrivacyPage() {
   return (
     <div className="prose">
       <h1>Privacy Policy</h1>
+      <p style={{ fontSize: 13 }}><a href="/policies/privacy/fr" hrefLang="fr" style={{ textDecoration: 'underline' }}>Version française</a></p>
       <p>
         Bargain Bay (&quot;we,&quot; &quot;us,&quot; &quot;our&quot;), operated by RS Solutions, respects your
         privacy. This policy explains what personal information we collect when you visit or buy from our online
@@ -36,6 +40,33 @@ export default function PrivacyPage() {
         <li><b>Authorities</b> when required by law.</li>
       </ul>
       <p>We do <b>not</b> sell your personal information.</p>
+
+      <h2>Measuring our ads</h2>
+      <p>
+        When you buy from us, including in our store, we may send Google a scrambled copy of your email address or
+        phone number, with the sale amount and date, so we can tell whether an ad led to the sale. If you have
+        unsubscribed from our emails or texts, you are left out.
+      </p>
+      <p>
+        Our shop pages also carry Google&rsquo;s advertising tag. It may pick up an email address, phone number, name
+        or address that you type or see on those pages, even if you do not finish an order, and send Google a
+        scrambled copy so that visits and sales can be matched to our ads. We do not use it to build personalised
+        ad audiences.
+      </p>
+
+      {CLARITY_ID && (
+        <p>
+          We use Microsoft Clarity to see how our shop pages are used, including recordings of clicks, scrolling and
+          page visits and heatmaps made from them. What you type into forms is masked. Microsoft processes this data
+          under its own privacy statement.
+        </p>
+      )}
+      {TIKTOK_PIXEL_ID && (
+        <p>
+          Our shop pages carry TikTok&rsquo;s advertising pixel, which tells TikTok which pages and products were
+          viewed or added to a cart so that we can measure our TikTok ads.
+        </p>
+      )}
 
       <h2>Business bank data</h2>
       <p>

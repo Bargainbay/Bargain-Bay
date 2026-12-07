@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { routeDay, addBaseStop } from '../../../../lib/route-plan';
+import { dayRoutes } from '../../../../lib/route-map';
 import { isAdmin, validEmail, normalizeEmail } from '../../../../lib/auth';
 import { dispatchAccess } from '../../../../lib/dispatch-access';
 import { listDispatchers, grantDispatcher, revokeDispatcher, markTourSeen } from '../../../../lib/dispatchers';
@@ -177,6 +178,9 @@ export async function GET(req) {
     // board's picker needs both to avoid offering a driver twice.
     if (sp.get('view') === 'drivers_out') {
       return NextResponse.json({ drivers: await driversOut(sp.get('date')) });
+    }
+    if (sp.get('view') === 'route_map') {
+      return NextResponse.json(await dayRoutes(sp.get('date')));
     }
     if (sp.get('view') === 'review_link') {
       return NextResponse.json({ url: (await getSetting('google_review_url', '')) || '' });
@@ -623,7 +627,7 @@ export async function PATCH(req) {
     // order from a base. Writes the running order and nothing else.
     if (body.action === 'route_day') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ''))) return NextResponse.json({ error: 'Which day?' }, { status: 400 });
-      return NextResponse.json({ ok: true, plan: await routeDay(body.date, body.driverId || null, body.baseKey || 'cda', body.firstJobId || null) });
+      return NextResponse.json({ ok: true, plan: await routeDay(body.date, body.driverId || null, body.baseKey || 'auto', body.firstJobId || null, { dryRun: body.dryRun === true }) });
     }
     if (body.action === 'resequence') {
       return NextResponse.json({ ok: true, ...(await resequence(body.driverId, body.date, body.jobIds, who(s))) });

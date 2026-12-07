@@ -5,6 +5,8 @@ import { repScorecard } from '../../lib/analytics';
 import { repToday } from '../../lib/sales-commission';
 import RepClock from '../../components/RepClock';
 import RepTodayCard from '../../components/RepTodayCard';
+import FlatCommission from '../../components/FlatCommission';
+import { flatCommission } from '../../lib/flat-commission';
 import SalesNav from '../../components/SalesNav';
 import MyQuota from '../../components/MyQuota';
 import MyDay from '../../components/MyDay';
@@ -33,14 +35,16 @@ export default async function SalesHome() {
 
   if (!hasDb()) return <div className="panel">Database not configured — set POSTGRES_URL.</div>;
 
-  const [home, team, sla, today] = await Promise.all([
+  const [home, team, sla, today, flat] = await Promise.all([
     homeSummary(viewer, { side }),
     // The month's quota card (reuses the scorecard). Absent when the login does not
     // resolve to a rep on the team list — somebody else's quota is worse than none.
     repScorecard('month', { name: viewer.name, email: viewer.email }).catch(() => null),
     viewer.admin ? slaBreaches() : Promise.resolve([]),
     // Only a rep with a commission plan has a tracker; everybody else gets null and no card.
-    repToday(viewer.email).catch(() => null)
+    repToday(viewer.email).catch(() => null),
+    // Per-sale commission, live, for a rep on the flat plan.
+    flatCommission({ name: viewer.name, email: viewer.email }).catch(() => null)
   ]);
 
   return (
@@ -58,6 +62,7 @@ export default async function SalesHome() {
 
       {today && <RepClock />}
       {today && <RepTodayCard t={today} />}
+      {flat?.me && <FlatCommission initial={flat} />}
       {/* The older monthly-quota card is for reps without a commission plan; one on the plan has the card above. */}
       {!today && team?.me && <div className="panel"><MyQuota data={team} /></div>}
 

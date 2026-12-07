@@ -1,3 +1,4 @@
+import DeliveryScope from '../../../components/DeliveryScope';
 import SmsSubscribe from '../../../components/SmsSubscribe';
 import { notFound } from 'next/navigation';
 import { hasDb } from '../../../lib/db';
@@ -8,9 +9,10 @@ import { publicSku, money, STATUS_LABELS, PICKUP_ADDRESS, SALES_EMAIL, ETRANSFER
 import { availableSlots, pickupLabel } from '../../../lib/pickup';
 import PickupBooker from '../../../components/PickupBooker';
 import OrderLiveRefresh from '../../../components/OrderLiveRefresh';
+import { query } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Order Status — Bargain Bay' };
+export const metadata = { title: 'Order Status' };
 
 function timelineSteps(order) {
   const pickup = order.delivery_method !== 'delivery';
@@ -61,6 +63,11 @@ export default async function OrderPage({ params, searchParams }) {
   }
 
   const steps = timelineSteps(order);
+  // Final sale is recorded on the sale's invoice line.
+  const finalSkus = new Set(await query(
+    `SELECT upper(ii.sku) AS sku FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id
+      WHERE i.order_id = $1 AND ii.final_sale`, [order.id]
+  ).then((r) => r.rows.map((x) => x.sku)).catch(() => []));
   // An offline order is "Confirmed" the moment it's placed; payment is a separate
   // pending→paid state shown as a badge. So pending_payment lights the Confirmed
   // step, and marking it paid advances the order to Ready (for pickup/delivery).
@@ -178,6 +185,7 @@ export default async function OrderPage({ params, searchParams }) {
               {/* Service, discount and trade-in lines carry no SKU — an empty
                   pair of brackets after every one of them reads as a bug. */}
               {it.sku ? <span style={{ color: 'var(--muted)', fontSize: 12 }}> ({publicSku(it.sku)})</span> : null}
+              {it.sku && finalSkus.has(String(it.sku).toUpperCase()) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}
               {it.kind === 'trade_in' && (
                 <span style={{ display: 'block', fontSize: 12.5, color: 'var(--muted)' }}>
                   We&apos;ll collect this at {order.delivery_method === 'delivery' ? 'delivery' : 'pickup'}.
@@ -216,7 +224,7 @@ export default async function OrderPage({ params, searchParams }) {
         {order.delivery_method === 'delivery' ? (
           <p style={{ margin: 0, fontSize: 14.5 }}>
             {order.address}, {order.city}, ON {order.postal}<br />
-            <span style={{ color: 'var(--muted)', fontSize: 13.5 }}>We&apos;ll call {order.phone || 'you'} to arrange a delivery window. Delivery is to your door / ground floor.</span>
+            <span style={{ color: 'var(--muted)', fontSize: 13.5 }}>We&apos;ll call {order.phone || 'you'} to arrange a delivery window.</span>
           </p>
         ) : (
           <p style={{ margin: 0, fontSize: 14.5 }}>
@@ -225,6 +233,10 @@ export default async function OrderPage({ params, searchParams }) {
           </p>
         )}
       </div>
+
+      {order.delivery_method === 'delivery' && !cancelled && order.status !== 'refunded' && (
+        <div style={{ marginBottom: 14 }}><DeliveryScope /></div>
+      )}
 
       <SmsSubscribe where="order page" defaultPhone={order.phone || ''} />
 

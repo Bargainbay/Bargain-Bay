@@ -14,13 +14,18 @@
 //
 // (If Advanced Opt-Out is switched on in Twilio, the keyword webhook is
 // delivered here too. Either way this route is harmless and idempotent.)
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import crypto from 'crypto';
 import { withdrawConsent, grantConsent, normPhone } from '../../../../lib/consent';
 import { captureError, captureMessage } from '../../../../lib/observe';
+import { callerFor } from '../../../../lib/manager-policy';
+import { claimText, answerText } from '../../../../lib/manager-text';
+import { staffDoneReply } from '../../../../lib/manager-chase';
+import { pulseReply } from '../../../../lib/elite';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 // Same verification as /api/sarah/whatsapp: HMAC-SHA1 over the exact URL plus
 // every POST parameter sorted by name, keyed by the auth token. Without it
@@ -41,6 +46,9 @@ function webhookUrl(req) {
   const proto = req.headers.get('x-forwarded-proto') || 'https';
   return `${proto}://${host}/api/sms/inbound`;
 }
+
+// What the carrier itself treats as an opt-out: the keyword and nothing else.
+const BARE_STOP = /^(stop|stopall|unsubscribe|cancel|end|quit|optout|opt-out|remove)[.!]?$/i;
 
 // The carrier-standard keywords. Matched on the WHOLE message after trimming:
 // "stop" opts out, "please stop sending me these" also should, but "one-stop
@@ -86,7 +94,27 @@ export async function POST(req) {
     : to && mktNumber && to === mktNumber ? 'marketing'
       : 'unknown';
 
+  // The owner (or Ravi) texting the operations number is talking to the Manager;
+  // "cancel that stop" is an instruction, not an opt-out. A bare STOP still is.
+  if (which === 'operations' && callerFor(from) && body && !BARE_STOP.test(body)) {
+    try {
+      if (await claimText(params.MessageSid)) after(() => answerText({ from, body }));
+    } catch (e) {
+      await captureError(e, { tags: { where: 'sms-manager' }, fingerprint: 'sms-manager:failed' });
+      return new NextResponse('error', { status: 500 });
+    }
+    return twiml('');
+  }
+
   try {
+    if (which === 'operations') {
+      const closed = await staffDoneReply(from, body).catch(() => null);
+      if (closed) return twiml(closed);
+      // A number from 1 to 5 from somebody we asked about their delivery.
+      const rated = await pulseReply(from, body).catch(() => null);
+      if (rated) return twiml(rated);
+    }
+
     if (STOP_WORDS.test(body)) {
       await withdrawConsent({
         channel: 'sms', phone: from, source: 'sms_stop',

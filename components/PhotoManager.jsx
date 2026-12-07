@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DownloadPhoto from './DownloadPhoto';
 import PhotoQueue from './PhotoQueue';
+import VideoQueue from './VideoQueue';
+import VideoCapture from './UnitVideo';
 import { compressPhotos } from './photo-pick';
 import { postUnitPhotos } from './unit-photo-upload';
 
@@ -142,6 +144,37 @@ function StockPhotos() {
   );
 }
 
+function UnitVideoPanel({ sku }) {
+  const [video, setVideo] = useState(undefined);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let on = true;
+    fetch('/api/admin/unit-videos?sku=' + encodeURIComponent(sku), { cache: 'no-store' })
+      .then((r) => r.json()).then((d) => on && setVideo(d.video || null)).catch(() => on && setVideo(null));
+    return () => { on = false; };
+  }, [sku]);
+  const del = async () => {
+    if (!confirm('Delete this video? It comes off the product page.')) return;
+    setErr('');
+    const r = await fetch('/api/admin/unit-videos?id=' + video.id, { method: 'DELETE' });
+    if (r.ok) setVideo(null); else setErr('Could not delete.');
+  };
+  if (video === undefined) return null;
+  return (
+    <div style={{ marginTop: 18, borderTop: '1px solid var(--line)', paddingTop: 12 }}>
+      <b>Video</b>
+      {video ? (
+        <div style={{ marginTop: 6 }}>
+          <video src={video.url + '#t=0.1'} controls playsInline preload="metadata" style={{ width: '100%', maxWidth: 360, borderRadius: 8, background: '#000' }} />
+          <div><button className="btn" style={{ padding: '3px 12px', fontSize: 12 }} onClick={del}>Delete video</button></div>
+        </div>
+      ) : <p className="hint">No video of {sku} yet.</p>}
+      {err && <div className="error-box">{err}</div>}
+      <VideoCapture sku={sku} label={video ? 'a new video' : 'video'} onSaved={setVideo} />
+    </div>
+  );
+}
+
 function UnitPhotos() {
   // The unit is CHOSEN from matches, never typed in full: a SKU typed by hand is how
   // two photos ended up filed under a model number and belonging to nothing.
@@ -264,6 +297,7 @@ function UnitPhotos() {
             <a className="pq-btn" target="_blank" rel="noopener noreferrer" href={'/product/' + encodeURIComponent(unit.sku)}>View product page</a>
           </div>
           {busy && <p className="hint">Working…</p>}
+          <UnitVideoPanel key={unit.sku} sku={unit.sku} />
         </div>
       )}
     </div>
@@ -274,19 +308,24 @@ export default function PhotoManager() {
   // Opens on the list sales works down; the other two tabs are for looking up one thing.
   const [tab, setTab] = useState('queue');
   const [left, setLeft] = useState(null);
+  const [filmed, setFilmed] = useState(false);
+  useEffect(() => { if (tab === 'video') setFilmed(true); }, [tab]);
   const tabBtn = (k, label) => (
     <button className={'btn' + (tab === k ? ' primary' : '')} style={{ padding: '7px 14px' }} onClick={() => setTab(k)}>{label}</button>
   );
   return (
     <div className="panel pq-panel" style={{ marginTop: 18 }}>
-      <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Photos</h1>
+      <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Photos &amp; videos</h1>
       <div className="pq-tabs">
         {tabBtn('queue', left == null ? 'To photograph' : `To photograph (${left})`)}
+        {tabBtn('video', 'To film')}
         {tabBtn('unit', 'Find a unit')}
         {tabBtn('model', 'Stock photos by model')}
       </div>
       {/* Kept mounted so the list and what was done this visit survive a look at another tab. */}
       <div hidden={tab !== 'queue'}><PhotoQueue onCount={setLeft} /></div>
+      {/* Mounted once opened, so an upload keeps going while another tab is looked at. */}
+      {filmed && <div hidden={tab !== 'video'}><VideoQueue /></div>}
       {tab === 'model' && <StockPhotos />}
       {tab === 'unit' && <UnitPhotos />}
     </div>

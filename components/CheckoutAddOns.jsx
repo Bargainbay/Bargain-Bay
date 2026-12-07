@@ -2,7 +2,7 @@
 import { addonsFor } from '../lib/addons';
 import { money } from '../lib/constants';
 
-// Installation and haul-away, offered per appliance on a DELIVERY order. The price shown is
+// Installation, haul-away and door removal, offered per appliance on a DELIVERY order. The price shown is
 // the catalog price handed down by the page; /api/checkout prices it again on the server, and
 // anything that does not hold there is dropped rather than charged. Two options in one group
 // (existing waterline OR a new one; plain laundry install OR stacking) are alternatives.
@@ -25,7 +25,7 @@ export default function CheckoutAddOns({ items, selection, onChange, priceOverri
 
   return (
     <fieldset style={{ border: '1px solid var(--line)', borderRadius: 8, padding: '10px 12px', margin: '12px 0' }}>
-      <legend style={{ fontWeight: 700, fontSize: 14, padding: '0 6px' }}>Add installation or haul-away (optional)</legend>
+      <legend style={{ fontWeight: 700, fontSize: 14, padding: '0 6px' }}>Add installation, haul-away or door removal (optional)</legend>
       {rows.map(({ u, offers }) => (
         <div key={u.id} style={{ padding: '6px 0', borderTop: '1px solid var(--line-soft, #eee)' }}>
           <div style={{ fontWeight: 600, fontSize: 13.5 }}>{u.make} {u.model}</div>

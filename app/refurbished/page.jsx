@@ -3,12 +3,13 @@ import { getSession } from '../../lib/auth';
 import { decorate } from '../../lib/pricing';
 import { CONDITIONS, money } from '../../lib/constants';
 import ProductCard from '../../components/ProductCard';
-import { groupByModel } from '../../lib/group-units';
+import { groupByModel, readyFirst } from '../../lib/group-units';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Refurbished Appliances — Inspected, Repaired & Bench-Tested | Bargain Bay',
+  alternates: { canonical: '/refurbished' },
+  title: 'Refurbished Appliances — Inspected, Repaired & Bench-Tested',
   description:
     'Refurbished appliances at Bargain Bay — professionally inspected, repaired where needed and bench-tested back to full working order, with a 3-month warranty. Pickup, delivery & freight serving Pickering, Scarborough and the GTA.'
 };
@@ -31,7 +32,7 @@ export default async function RefurbishedPage() {
           <h1>Inspected, repaired and bench-tested.</h1>
           <p>
             {CONDITIONS.Refurbished} Every refurbished appliance is backed by a{' '}
-            <b>3-month warranty</b>. One of each — when it&apos;s gone, it&apos;s gone.
+            <b>3-month warranty</b>.
           </p>
         </div>
       </section>
@@ -47,7 +48,7 @@ export default async function RefurbishedPage() {
             {totalSaved > 0 && <> · {money(totalSaved)} in total savings off retail</>}
           </div>
           <div className="grid">
-            {groupByModel(units).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
+            {readyFirst(groupByModel(units)).map((g) => <ProductCard key={g.rep.id} unit={g.rep} count={g.count} />)}
           </div>
         </>
       )}

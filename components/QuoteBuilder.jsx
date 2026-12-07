@@ -3,6 +3,7 @@ import { useState } from 'react';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
 import ProfitPanel from './ProfitPanel';
+import AskOwner from './AskOwner';
 
 const blankItem = () => ({ description: '', retail: '', amount: '', sku: '' });
 
@@ -48,7 +49,7 @@ const fmt = (n) => '$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFract
 // editQuote = { quoteId, number, bundlePct, cashDeal, freeDelivery, addHst, daysValid, memo, leadSource, leadBy }
 // switches the builder into edit-in-place mode: same Q- number, PATCH instead of create.
 // `profit` = { services, threshold } turns on the live profit panel; the page passes it ONLY to a
-// login that may see cost (admin or the business-development rep), and the cost route refuses anyone else.
+// login that may see cost (sales or admin), and the cost route refuses anyone else.
 export default function QuoteBuilder({ inventory = [], customers = [], initial = null, editQuote = null, senders = [], profit = null }) {
   const [name, setName] = useState(initial?.name || '');
   const [email, setEmail] = useState(initial?.email || '');
@@ -183,6 +184,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   return (
     <form onSubmit={submit}>
       {err && <div className="error-box">{err}</div>}
+      <AskOwner error={err} what={`Quote for ${name || email}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')} (bundle ${bundlePct || 0}%${cashDeal ? `, cash deal $${cashDeal}` : ''})`} />
       {sourceQuoteId && (
         <div className="notice-box" style={{ marginBottom: 12 }}>
           Pricing a customer request — set your bundle discount and send. The original request is filed away once you send this quote.
@@ -257,7 +259,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
               </button>
             </div>
           ) : (it.description.trim() || Number(it.amount) > 0) && (
-            <LineStock inventory={inventory} exclude={new Set(items.map((x) => x.sku).filter(Boolean))}
+            <LineStock inventory={inventory} exclude={new Set(items.map((x) => x.sku).filter((s) => s && !/^VS-\d+$/.test(s)))}
               initial={it.description}
               onPick={(u) => setItems((xs) => xs.map((x, j) => (j === i
                 ? { ...x, sku: u.id, description: u.description, retail: u.retail ? String(u.retail) : x.retail, amount: x.amount || (u.price > 0 ? String(u.price) : '') }

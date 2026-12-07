@@ -117,7 +117,7 @@ export default async function PartnerPage({ searchParams }) {
         </div>
       )}
 
-      {!preview && <PartnerTeam team={r.team} me={session.email} generators={r.partner.generators} />}
+      {!preview && !r.partner.member && <PartnerTeam team={r.team} me={session.email} generators={r.partner.generators} />}
       {!preview && r.partner.generators && <RateSheet admin />}
       {!preview && r.partner.generators && <div style={{ marginBottom: 12 }}><PartnerLeadDesk role="admin" /></div>}
       {!preview && r.partner.generators && <PartnerPostingKit />}
@@ -131,7 +131,13 @@ export default async function PartnerPage({ searchParams }) {
         {stat('Paid to you', money(t.paid))}
         {stat('Balance owed to you', money(t.balance))}
       </div>
-      <p className="hint" style={{ margin: '8px 2px 16px' }}>
+      {r.partner.member && (
+        <p className="hint" style={{ margin: '8px 2px 16px' }}>
+          Commission is {r.partner.pricePctRetail}% of the sale price (after any discount, before tax) on what your clients buy, and {r.partner.pricePct}% on clients who are approved resellers, but never more than {r.partner.capPct}% of what we make on that order. Delivery fees and HST are not included.
+          It becomes earned once the order is delivered and paid for. Cancelled and refunded orders drop off automatically.
+        </p>
+      )}
+      {!r.partner.member && <p className="hint" style={{ margin: '8px 2px 16px' }}>
         {r.partner.basis === 'spread'
           ? <>Everything a customer pays above our member price of the unit is yours (the customer's {r.partner.customerPct}% code discount comes out of it). When we sell at member price there is nothing above it, so you earn {r.partner.leadPct}% of the profit on that unit instead. </>
           : r.partner.basis === 'price'
@@ -141,7 +147,7 @@ export default async function PartnerPage({ searchParams }) {
         Cancelled and refunded orders drop off automatically.
         <br /><b>How profit is worked out:</b> the order's sale price before tax, less any discount or promo code the customer used, less what the units cost Bargain Bay (what we paid, plus any parts and labour on that unit). Delivery fees and HST are not included. An order that lost money earns $0. Commission is the rate on that line applied to the profit (or to the sale price, where your deal is a share of price, up to the profit cap). Ask us and we will walk you through any order.
         {t.missingCost > 0 ? ' Some units are still waiting for their cost to be entered, so those orders may show less commission until it is.' : ''}
-      </p>
+      </p>}
 
       {r.clients.length === 0 && <div className="panel">No clients are linked to you yet.</div>}
       {r.clients.map((c) => (
@@ -155,11 +161,11 @@ export default async function PartnerPage({ searchParams }) {
           </div>
           {c.orders.length === 0 ? <p className="hint" style={{ marginBottom: 0 }}>No orders yet.</p> : (
             <div className="table-wrap"><table className="admin" style={{ minWidth: 0 }}>
-              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>How</th><th>Total (pre-tax)</th><th>Discount</th><th>Profit</th><th>Rate</th><th>Status</th><th>Commission</th></tr></thead>
+              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>How</th><th>Total (pre-tax)</th><th>Discount</th>{!r.partner.member && <th>Profit</th>}<th>Rate</th><th>Status</th><th>Commission</th></tr></thead>
               <tbody>{c.orders.map((o) => (
                 <tr key={o.number}>
                   <td>{o.number}</td><td>{fmt(o.at)}</td><td>{o.items || '—'}</td><td>{o.own ? 'your own team (no commission)' : o.source === 'lead' ? 'from a lead' : o.source === 'code' ? 'with a code' : 'reseller'}</td>
-                  <td>{money(o.subtotal)}</td><td>{o.discount > 0 ? money(o.discount) : '—'}</td><td>{money(o.profit)}</td><td>{rateText(o)}</td><td>{o.statusLabel}</td><td>{money(o.commission)} <span className="hint">{o.earned ? 'earned' : 'pending'}</span></td>
+                  <td>{money(o.subtotal)}</td><td>{o.discount > 0 ? money(o.discount) : '—'}</td>{!r.partner.member && <td>{money(o.profit)}</td>}<td>{rateText(o)}</td><td>{o.statusLabel}</td><td>{money(o.commission)} <span className="hint">{o.earned ? 'earned' : 'pending'}</span></td>
                 </tr>))}</tbody>
             </table></div>
           )}

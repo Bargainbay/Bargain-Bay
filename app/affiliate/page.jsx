@@ -1,6 +1,7 @@
 import { getSession } from '../../lib/auth';
 import { hasDb } from '../../lib/db';
 import { SITE_URL } from '../../lib/site';
+import { WARRANTY_SUMMARY } from '../../lib/constants';
 import { dashboardFor } from '../../lib/affiliates';
 import { AFFILIATE_DEFAULT_PCT, AFFILIATE_HOLD_DAYS } from '../../lib/commission-rules';
 import AffiliateApply from '../../components/AffiliateApply';
@@ -8,7 +9,8 @@ import AffiliateDashboard from '../../components/AffiliateDashboard';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Earn commission selling appliances — Bargain Bay Affiliates',
+  alternates: { canonical: '/affiliate' },
+  title: 'Earn commission selling appliances',
   description: `Share Bargain Bay's discounted appliances your way and earn ${AFFILIATE_DEFAULT_PCT}% of every sale made with your code.`
 };
 
@@ -26,7 +28,7 @@ export default async function AffiliatePage() {
       <div className="panel" style={{ marginBottom: 14 }}>
         <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Earn {AFFILIATE_DEFAULT_PCT}% on every appliance you sell</h1>
         <p style={{ fontSize: 16 }}>
-          Bargain Bay sells open-box, scratch-and-dent and refurbished appliances at deep discounts, each with a one-year warranty.
+          Bargain Bay sells open-box, scratch-and-dent and refurbished appliances at deep discounts, each with a {WARRANTY_SUMMARY}.
           Share them your way — Reels, Marketplace, groups, word of mouth — and earn <b>{AFFILIATE_DEFAULT_PCT}% of the goods on every sale made with your code</b>.
           A $10,000 range pays you $500. There is no cap, no hours, and no boss.
         </p>

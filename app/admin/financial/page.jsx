@@ -24,6 +24,7 @@ import ExpenseRules from '../../../components/ExpenseRules';
 import RuleSuggestions from '../../../components/RuleSuggestions';
 import FinancialKpis from '../../../components/FinancialKpis';
 import FinInsights from '../../../components/FinInsights';
+import { rollUp } from '../../../lib/category-picks';
 import { HBars, TrendChart } from '../../../components/charts';
 
 export const dynamic = 'force-dynamic';
@@ -78,7 +79,7 @@ export default async function FinancialDashboardPage({ searchParams }) {
     <DashboardShell active="financial">
       <FinFoldBar />
       {bankroll
-        ? <Bankroll initial={bankroll} />
+        ? <Bankroll initial={bankroll} canLink={admin} />
         : <div className="panel"><b>Bankroll</b> could not load. If this is the first time, press <b>Run schema migration</b> on the admin page, then reload.</div>}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, margin: '18px 0 14px' }}>
@@ -179,10 +180,10 @@ export default async function FinancialDashboardPage({ searchParams }) {
       {plaid.connected && (
         <div className="panel" style={{ marginTop: 18, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 320px' }}>
-            <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Categorize transactions</h2>
-            <p className="hint" style={{ margin: '4px 0 0' }}>Go through the bank feed by payee, see who each one went to and the memo, and sort many at once.</p>
+            <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Sort money</h2>
+            <p className="hint" style={{ margin: '4px 0 0' }}>One list of everything still waiting to be sorted. Tap what it was.</p>
           </div>
-          <a className="btn accent" href="/admin/categorize">Open the categorizer →</a>
+          <a className="btn accent" href="/admin/categorize">Sort money →</a>
         </div>
       )}
 
@@ -209,7 +210,13 @@ export default async function FinancialDashboardPage({ searchParams }) {
       <div className="panel" style={{ marginTop: 18 }}>
         {d.expensesByCategory.length > 0 && (
           <div style={{ marginBottom: 14 }}>
-            <HBars money rows={d.expensesByCategory.map((e, i) => ({ label: e.category, value: e.amount, color: ['var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'][i % 5] }))} />
+            <HBars money rows={rollUp(d.expensesByCategory).map((e, i) => ({ label: e.main, value: e.amount, color: ['var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'][i % 5] }))} />
+            <details style={{ marginTop: 8 }}>
+              <summary style={{ cursor: 'pointer', fontSize: 13 }}>Subcategories</summary>
+              {rollUp(d.expensesByCategory).map((m) => (
+                <p key={m.main} className="hint" style={{ margin: '6px 0 0' }}><b>{m.main} {money(m.amount)}:</b> {m.subs.map((x) => `${x.sub} ${money(x.amount)}`).join(' · ')}</p>
+              ))}
+            </details>
           </div>
         )}
         <p className="hint" style={{ marginTop: 0 }}>Log expenses to turn gross profit into <strong>true net profit</strong>. With the bank feed or QuickBooks connected above, card and account spends arrive on their own — this manual entry is for cash and anything neither can see.</p>

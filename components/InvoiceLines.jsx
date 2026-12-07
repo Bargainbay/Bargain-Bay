@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { isCreditLine, isUnitLine, isHaulAwayLine, INTAKE_CATEGORIES, EXTENDED_WARRANTY_YEARS, extendedWarrantyText, extendedWarrantyYears } from '../lib/constants';
 import { searchStockUnits, OFF_STOCK_REASONS, OFF_STOCK_OTHER } from '../lib/stock-match';
-import { blankItem, serviceItem, creditItem, subtotalOf, goodsOf, toPayload, fromInvoice, stockLineProblem } from '../lib/invoice-lines';
+import { isFinalSale, discountFactor } from '../lib/return-rules';
+import { blankItem, serviceItem, creditItem, subtotalOf, goodsOf, toPayload, fromInvoice, stockLineProblem, priceToType } from '../lib/invoice-lines';
 
 // The line-item editor shared by the invoice FORM (new) and the invoice EDITOR
 // (existing). It was copy-pasted between the two, which is how they drifted —
@@ -22,19 +23,25 @@ const PLACEHOLDER = {
 function searchStock(stock, q, exclude) {
   return searchStockUnits(stock, q, { exclude, limit: 8 });
 }
+// Vesta's SKUs (lib/vesta.js, spelled out so the browser never pulls in ./db).
+const isVesta = (sku) => /^VS-\d+$/.test(String(sku || ''));
+
 export default function InvoiceLines({ items, setItems, showCost = false, services = [], stock = [], taxInclusive = false }) {
   const setItem = (i, k, v) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
   const patchItem = (i, patch) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, ...patch } : it)));
-  // A unit already on another line can't be picked twice.
-  const onLines = new Set(items.map((it) => it.sku).filter(Boolean));
+  // A unit already on another line can't be picked twice. A Vesta item is not
+  // one-of-a-kind, so it can be.
+  const onLines = new Set(items.map((it) => it.sku).filter((s) => s && !isVesta(s)));
   // minPrice rides along with the unit: consigned stock (a vendor's drop-off)
   // may not be sold under cost + 20%, and the rep has to see the line before
   // they quote a number, not after the save is refused.
   const pick = (i, u) => patchItem(i, {
     sku: u.id, description: u.description, q: '', offStock: false, offStockReason: null,
-    minPrice: u.minPrice || 0, consignedTo: u.consignedTo || null,
+    minPrice: u.minPrice || 0, consignedTo: u.consignedTo || null, retail: u.retail || 0,
+    // Refurbished units start at 3 months. A unit chosen from the book-in check carries no term, so it is looked up.
+    warrantyMonths: u.warrantyMonths || stock.find((s) => s.id === u.id)?.warrantyMonths || 12,
     // Keep a price the rep already typed; otherwise take the list price when there is one.
-    amount: String(items[i]?.amount || '') || (u.price > 0 ? String(u.price) : '')
+    amount: String(items[i]?.amount || '') || priceToType(u.price, taxInclusive)
   });
   const addRow = () => setItems((xs) => [...xs, blankItem()]);
   const removeRow = (i) => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : xs));
@@ -47,6 +54,8 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
   });
 
   const goods = goodsOf(items);
+  // Discount lines are typed as positive figures here and stored negative on the way out.
+  const paidShare = discountFactor(items.map((x) => ({ kind: x.kind, amount: x.kind === 'discount' ? -Math.abs(Number(x.amount) || 0) : Number(x.amount) || 0 })));
   // A percentage is snapshotted to dollars the moment it's added: an invoice
   // line is a figure, and re-deriving it later would silently move a total
   // somebody has already quoted out loud.
@@ -94,7 +103,7 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
           ) : (
             <span className={'pill inv-tag' + (isCreditLine(it.kind) ? ' is-credit' : '')}>{TAG[it.kind]}</span>
           )}
-          {isUnitLine(it.kind) && !it.sku && showCost && (
+          {isUnitLine(it.kind) && (!it.sku || isVesta(it.sku)) && showCost && (
             <input className="inv-cost" type="number" inputMode="decimal" min="0" step="0.01"
               value={it.cost ?? ''} onChange={(e) => setItem(i, 'cost', e.target.value)}
               placeholder="cost" title="Your cost for this unit (for margin) — fill in for a unit that isn't in inventory" />
@@ -118,6 +127,11 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
             </div>
           );
         })()}
+        {isUnitLine(it.kind) && it.sku && it.retail > 0 && isFinalSale((taxInclusive ? (Number(it.amount) || 0) / 1.13 : Number(it.amount) || 0) * paidShare, it.retail) && (
+          <div className="final-sale-tag" style={{ margin: '-4px 0 6px' }}>
+            Final sale (more than 30% off ${Number(it.retail).toFixed(2)} retail) — tell the customer: no refunds or exchanges.
+          </div>
+        )}
         {isUnitLine(it.kind) && it.sku && (
           <div className="hint" style={{ margin: '-4px 0 8px' }}>
             From stock: <b style={{ fontFamily: 'monospace' }}>{it.sku}</b>

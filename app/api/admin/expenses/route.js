@@ -1,6 +1,7 @@
 // Operating expenses CRUD (one-off + recurring templates). Admin-only.
 import { NextResponse } from 'next/server';
 import { getSession, canKeepBooks } from '../../../../lib/auth';
+import { releaseOrphans } from '../../../../lib/payment-apply';
 import { listExpenses, addExpense, updateExpense, deleteExpense, bulkSetExpenseTax, splitExpense, unsplitExpense,
          listRecurringExpenses, addRecurringExpense, deleteRecurringExpense } from '../../../../lib/finance';
 
@@ -84,6 +85,7 @@ export async function PATCH(req) {
   try {
     const changed = await updateExpense(id, patch);
     if (!changed) return NextResponse.json({ error: 'That expense no longer exists.' }, { status: 404 });
+    await releaseOrphans();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e?.message || 'Could not save.' }, { status: 500 });
@@ -98,7 +100,7 @@ export async function DELETE(req) {
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
   try {
     if (recurring) await deleteRecurringExpense(id);
-    else await deleteExpense(id);
+    else { await deleteExpense(id); await releaseOrphans(); }
     return NextResponse.json({ ok: true });
   } catch (e) { return NextResponse.json({ error: e?.message || 'Could not delete.' }, { status: 500 }); }
 }

@@ -14,6 +14,7 @@ import { createQuoteRequest } from '../../../../lib/quotes';
 import { notifyOwner } from '../../../../lib/email';
 import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from '../../../../lib/constants';
 import { hasDb } from '../../../../lib/db';
+import { returnsPolicyBrief } from '../../../../lib/return-rules';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -44,7 +45,7 @@ function authorized(req) {
 function speakUnit(u) {
   const bits = [u.make, u.model, u.category].filter(Boolean).join(' ');
   const cond = u.condition ? `, ${u.condition}` : '';
-  return `${bits}${cond} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.`;
+  return `${bits}${cond} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.${u.comingSoon ? ` ${u.comingSoon.label}: not here yet, pre-order only.` : ''}`;
 }
 
 export async function POST(req) {
@@ -86,7 +87,7 @@ export async function POST(req) {
         const hit = units.find((u) => String(u.id).toUpperCase() === sku);
         return NextResponse.json(hit
           ? { available: true, detail: speakUnit(hit) }
-          : { available: false, detail: 'That one is no longer available — every unit is one of a kind.' });
+          : { available: false, detail: 'That one is no longer available.' });
       }
 
       // ---- store facts ------------------------------------------------------
@@ -95,8 +96,9 @@ export async function POST(req) {
           address: PICKUP_ADDRESS,
           hours: BUSINESS_HOURS,
           pickup: 'Free pickup at the Pickering warehouse, by appointment.',
-          delivery: `Priced by distance from Pickering: $95 within 50 km, $140 to 100 km, $225 to 150 km; farther is $2 per km extra. Free local delivery on orders over $5,000.`,
-          warranty: 'Every unit is tested, working, and carries a one-year warranty.',
+          delivery: `Priced by distance from Pickering: $94.99 within 50 km, $139.99 to 100 km, $224.99 to 150 km; farther is $2 per km extra. Free local delivery on orders over $5,000.`,
+          warranty: 'Every unit is tested and working, with a one-year warranty (3 months on refurbished units).',
+          returns: returnsPolicyBrief(),
           email: SALES_EMAIL,
           staffed_now: isStaffedNow()
         });

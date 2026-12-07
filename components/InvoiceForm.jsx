@@ -4,12 +4,15 @@ import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceLines';
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
+import useFreeDelivery from './useFreeDelivery';
+import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
+import { priceToType } from '../lib/invoice-lines';
 import { searchStockUnits } from '../lib/stock-match';
-import { INVOICE_SERVICES } from '../lib/constants';
+import { INVOICE_SERVICES, QUICK_SALE_EMAIL } from '../lib/constants';
 // Business days run on Toronto time (same as the dashboard's buckets).
 const todayToronto = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 
-export default function InvoiceForm({ inventory = [], customers = [], senders = [], hideCost = false, repCost = false }) {
+export default function InvoiceForm({ inventory = [], customers = [], senders = [], hideCost = false, repCost = false, myLead = '' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [items, setItems] = useState([blankItem()]);
@@ -21,7 +24,8 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   const addHst = true;
   const [sendEmail, setSendEmail] = useState(true);
   const [quickSale, setQuickSale] = useState(false);   // walk-in, no customer details, nothing emailed
-  const [paidNow, setPaidNow] = useState('cash');       // quick sales are taken as paid on the spot ('' = leave open)
+  // How a quick sale was paid. No default, so nobody is booked as cash unless somebody said so ('unpaid' = leave open).
+  const [paidNow, setPaidNow] = useState('');
   const [hideHst, setHideHst] = useState(false);        // cash + tax-in: customer copy leaves our HST number off
   const [daysUntilDue, setDaysUntilDue] = useState(14);
   const [invoiceDate, setInvoiceDate] = useState(todayToronto());
@@ -31,6 +35,13 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   // in ten say walk-in because nobody looked is worse than no report.
   const [leadSource, setLeadSource] = useState('');
   const [leadBy, setLeadBy] = useState('');
+  // Reps on the commission plan answer this on every sale: it is what pays them.
+  const [whose, setWhose] = useState('');
+  function pickWhose(v) {
+    setWhose(v);
+    if (v === 'mine') setLeadBy(myLead);
+    else if (leadBy === myLead) setLeadBy('');
+  }
   const [deliveryMethod, setDeliveryMethod] = useState('pickup');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
@@ -103,7 +114,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   function pickInventory(u) {
     // Keep the SKU on the line so the server can delist the unit when paid.
     // A unit still in cleaning or repair has no list price yet — the rep types what it sold for.
-    const filled = { description: u.description, amount: u.price > 0 ? String(u.price) : '', sku: u.id, kind: 'unit', warrantyMonths: 12 };
+    const filled = { description: u.description, amount: priceToType(u.price, taxMode === 'inclusive'), sku: u.id, kind: 'unit', warrantyMonths: u.warrantyMonths || 12 };
     setItems((xs) => {
       const empty = xs.findIndex((it) => !it.description && !it.amount && !it.q);
       return empty >= 0 ? xs.map((it, j) => (j === empty ? filled : it)) : [...xs, filled];
@@ -112,8 +123,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   }
 
   // Signed amounts, exactly as the lines are stored (a credit line is negative).
-  const signed = toPayload(items).map((it) => Number(it.amount) || 0);
-  const preview = previewTotals(signed, taxMode, toPayload(items).map((it) => it.kind), invoiceDate);
+  const free = useFreeDelivery({ lines: toPayload(items), taxInclusive: taxMode === 'inclusive', deliveryMethod, address, city, postal, date: invoiceDate });
+  const signed = free.lines.map((it) => Number(it.amount) || 0);
+  const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate);
   const { subtotal, hst, total } = preview;
 
   // Switching only changes how the boxes are READ. The typed figures are left
@@ -135,6 +147,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     if (!quickSale && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim().toLowerCase())) {
       return `“${email.trim() || 'blank'}” isn’t a complete email address — it needs a domain with a dot, like jane@gmail.com.`;
     }
+    if (quickSale && !paidNow) return 'Pick how they paid (or “Not paid yet”).';
     const priced = toPayload(items).filter((it) => String(it.description || '').trim() && Number(it.amount) > 0);
     if (!priced.length) {
       const named = items.find((it) => String(it.description || '').trim() && !(Number(it.amount) > 0));
@@ -147,11 +160,14 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     if (deliveryMethod === 'delivery') {
       const missing = [!address.trim() && 'street address', !city.trim() && 'city', !postal.trim() && 'postal code'].filter(Boolean);
       if (missing.length) return `Delivery needs a ${missing.join(', a ')}. Type it in if the address lookup didn’t fill it.`;
+      const noLine = deliveryLineProblem(free.lines, deliveryMethod);
+      if (noLine) return noLine;
     }
     // Asked for here and not on the server: the server accepts a blank source so
     // that Sarah's phone orders, quote conversions and the storefront can keep
     // raising invoices without one. This is the screen where a person is sitting
     // in front of the answer, so this is where it's insisted on.
+    if (myLead && !whose) return 'Say whose lead this is — yours or the company’s. It decides your commission.';
     const lead = whatsWrongWithLead(leadSource, leadBy);
     if (lead) return lead;
     return '';
@@ -162,15 +178,16 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     try {
       const res = await fetch('/api/admin/invoice-approvals', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
-          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate, leadSource, leadBy, repNote })
+        // A walk-in quick sale has no name or email of its own.
+        body: JSON.stringify({ name: quickSale ? (name || 'Walk-in sale') : name, email: quickSale ? QUICK_SALE_EMAIL : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
+          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote })
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not send the request.'); return; }
       setErr(''); setBelowFloor(false); setBelowFloorRep(false); setAsked({ customer: name || email });
       setName(''); setEmail(''); setItems([blankItem()]); setMemo(''); setInvoiceDate(todayToronto());
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
-      setLeadSource(''); setLeadBy(''); setRepNote('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setRepNote('');
     } catch { setErr('Network error — please try again.'); }
     finally { setBusy(false); }
   }
@@ -204,7 +221,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
       // Cleared like every other field: the next customer is a different lead,
       // and a source left over from the last sale is a wrong answer nobody typed.
-      setLeadSource(''); setLeadBy('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setPaidNow('');
     } catch {
       setErr('Network error — please try again.');
     } finally {
@@ -263,8 +280,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
             Paid by
             <select value={paidNow} onChange={(e) => setPaidNow(e.target.value)}>
+              <option value="" disabled>Choose…</option>
               <option value="cash">Cash</option><option value="etransfer">E-transfer</option>
-              <option value="card">Card</option><option value="">Not paid yet</option>
+              <option value="card">Card</option><option value="unpaid">Not paid yet</option>
             </select>
           </label>
           <label style={{ fontSize: 14 }}>Label (optional){' '}
@@ -345,10 +363,10 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         <label>Fulfilment</label>
         <div style={{ display: 'flex', gap: 18, margin: '2px 0 6px' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} /> Pickup
+            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'pickup'} onChange={() => { setDeliveryMethod('pickup'); setItems(withoutAutoDeliveryLine); }} /> Pickup
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
-            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} /> Delivery
+            <input type="radio" name="dm" style={{ width: 'auto' }} checked={deliveryMethod === 'delivery'} onChange={() => { setDeliveryMethod('delivery'); setItems(withDeliveryLine); }} /> Delivery
           </label>
         </div>
         <div className="hint" style={{ marginTop: 0 }}>A matching <b>{deliveryMethod}</b> order goes onto the Operations board as soon as you create this invoice — so you can schedule it on a deposit — and its units come off the website straight away.</div>
@@ -362,10 +380,23 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
             {hasMaps && <div className="hint" style={{ marginTop: 4 }}>Pick the address from the dropdown and the city + postal fill in automatically.</div>}
           </div>
         )}
+        {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
         <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
       </div>
 
-      <LeadSource source={leadSource} setSource={setLeadSource} by={leadBy} setBy={setLeadBy} senders={senders} />
+      {myLead && (
+        <div className="field">
+          <label>Whose lead is this? *</label>
+          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+            {[['mine', `My lead (${myLead}) — pays me per sale`], ['company', 'Company lead']].map(([v, label]) => (
+              <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 400 }}>
+                <input type="radio" name="whose-lead" style={{ width: 'auto' }} checked={whose === v} onChange={() => pickWhose(v)} /> {label}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      <LeadSource source={leadSource} setSource={setLeadSource} by={leadBy} setBy={setLeadBy} senders={myLead ? [myLead, ...senders] : senders} />
 
       <div className="field">
         <label>Memo / notes (optional)</label>
@@ -391,7 +422,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       {belowFloorRep && (
         <div style={{ marginTop: 8 }}>
           <input value={repNote} onChange={(e) => setRepNote(e.target.value)} placeholder="Why this price? (optional, shown to the admin)" style={{ width: '100%', marginBottom: 6 }} />
-          <button type="button" className="btn" disabled={busy} onClick={askAdmin}>Ask an admin to approve this price</button>
+          <button type="button" className="btn" disabled={busy} onClick={askAdmin}>Ask the owner to approve this price</button>
           <span className="hint" style={{ marginLeft: 8 }}>They get an email and a card on their dashboard; approving sends the invoice for you.</span>
         </div>
       )}

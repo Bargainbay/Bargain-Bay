@@ -3,10 +3,11 @@
 import { NextResponse } from 'next/server';
 import { getSession, canKeepBooks } from '../../../../lib/auth';
 import { audit } from '../../../../lib/audit';
+import { sortCategories } from '../../../../lib/sort-queue';
 import { nameTransfersFromEmail } from '../../../../lib/interac-names';
 import {
   listForCategorize, payeeGroups, categorizeStats, categorizeAccounts,
-  bulkCategorize, annotateExpenses, markNeedsReview, restoreCategorized, idsForCategorize, EXPENSE_CATEGORIES
+  categoryPicks, bulkCategorize, annotateExpenses, markNeedsReview, restoreCategorized, idsForCategorize
 } from '../../../../lib/finance';
 
 export const dynamic = 'force-dynamic';
@@ -26,8 +27,8 @@ export async function GET(req) {
   try {
     const view = sp.get('view') || 'rows';
     if (view === 'meta') {
-      const [stats, accounts] = await Promise.all([categorizeStats(), categorizeAccounts()]);
-      return NextResponse.json({ ok: true, stats, accounts, categories: EXPENSE_CATEGORIES });
+      const [stats, accounts, categories] = await Promise.all([categorizeStats(), categorizeAccounts(), sortCategories()]);
+      return NextResponse.json({ ok: true, stats, accounts, categories, picks: await categoryPicks(categories) });
     }
     if (view === 'ids') return NextResponse.json({ ok: true, ...(await idsForCategorize(filtersOf(sp))) });
     if (view === 'groups') return NextResponse.json({ ok: true, ...(await payeeGroups(filtersOf(sp))) });
