@@ -24,7 +24,9 @@ export async function POST(req) {
     if (!order) return NextResponse.json({ error: 'Order not found or not a delivery order.' }, { status: 404 });
     return NextResponse.json({
       ok: true,
-      order: { id: order.id, deliveryDate: order.delivery_date ? order.delivery_date.toISOString().slice(0, 10) : null, driverId: order.driver_id }
+      order: { id: order.id, deliveryDate: order.delivery_date ? order.delivery_date.toISOString().slice(0, 10) : null, driverId: order.driver_id },
+      // ok: false means the order was saved but its stop is NOT on the dispatch board.
+      board: order.board || null
     });
   } catch (e) {
     return NextResponse.json({ error: e?.message || 'Update failed' }, { status: 500 });
