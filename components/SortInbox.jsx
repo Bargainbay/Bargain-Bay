@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { money } from '../lib/constants';
 import { TAG_WORDS } from '../lib/sort-suggest';
 import CategoryPicker, { CategoryButtons } from './CategoryPicker';
+import PaymentApply from './PaymentApply';
 
 // One list of everything waiting to be sorted, biggest first. One card is open at a time; pressing a category
 // sorts it, the next card opens, and Undo is right there. Nothing needs a dropdown or a Save button.
@@ -49,6 +50,7 @@ export default function SortInbox({ initialPeriod = 'all' }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState(null);
+  const [toApply, setToApply] = useState([]);   // supplier payments just filed, waiting to be tied to what they paid
   const wide = useWide();
 
   const load = useCallback(async () => {
@@ -101,10 +103,11 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       text: `${money(sum)}${who ? ` to ${who}` : ''} filed under ${category}${r.rules.length ? '. Future ones will file themselves.' : '.'}${r.failed.length ? ` ${r.failed.length} could not be saved: ${r.failed[0]}` : ''}`,
       undo: r.undo
     });
+    if (r.supplierPayments?.length) setToApply((q) => [...new Set([...q, ...r.supplierPayments])]);
     setOpenKey(null);
     await load();
   });
-  const undo = () => run(async () => { await api({ action: 'undo', undo: toast.undo }); setToast({ text: 'Put back.' }); await load(); });
+  const undo = () => run(async () => { await api({ action: 'undo', undo: toast.undo }); setToApply([]); setToast({ text: 'Put back.' }); await load(); });
   const rename = (items, name) => run(async () => { await api({ action: 'name', items: items.map((i) => ({ kind: i.kind, id: i.id })), name }); setOpenKey(null); await load(); });
   const split = (activityId, parts) => run(async () => { await api({ action: 'split', activityId, parts }); setToast({ text: 'Split and filed.' }); await load(); });
   const addCategory = async () => {
@@ -143,6 +146,15 @@ export default function SortInbox({ initialPeriod = 'all' }) {
       </div>
 
       {err && <div className="error-box" style={{ marginBottom: 10 }}>{err}</div>}
+      {toApply.length > 0 && (
+        <div style={{ ...box, borderColor: '#2f9e6f', borderWidth: 2, padding: 16, marginBottom: 14 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
+            <b style={{ flex: 1, fontSize: 18 }}>What did this supplier payment pay for?{toApply.length > 1 ? ` (${toApply.length} to go)` : ''}</b>
+            <button style={chip(false)} onClick={() => setToApply((q) => q.slice(1))}>{toApply.length > 1 ? 'Next one' : 'Done'}</button>
+          </div>
+          <PaymentApply key={toApply[0]} expenseId={toApply[0]} />
+        </div>
+      )}
       {!all && <div style={{ ...box, padding: 28, textAlign: 'center' }}><div style={{ fontSize: 20, fontWeight: 800 }}>All sorted</div><div style={muted}>Nothing is waiting{period === 'all' ? '' : ' in this period'}.</div></div>}
       {all > 0 && !cards.length && <div style={{ ...box, padding: 18 }}>Nothing matches.</div>}
 
@@ -285,7 +297,7 @@ function Detail({ card, busy, categories, picks, maybe, onSort, onName, onSplit,
               <span style={muted}>Suggested: {card.suggest.why}</span>
             </div>
           )}
-          {supplier && <p style={{ ...muted, margin: '0 0 12px' }}>Filing a stock payment does not mark any supplier invoice paid. <a href="/admin/financial" style={{ textDecoration: 'underline' }}>Mark paid is on the Financial page.</a></p>}
+          {supplier && <p style={{ ...muted, margin: '0 0 12px' }}>After you file it you can tick the invoices or consigned units it paid. <a href="/admin/apply-payments" style={{ textDecoration: 'underline' }}>Earlier supplier payments are here.</a></p>}
 
           <div style={{ ...muted, fontWeight: 700, marginBottom: 8 }}>{card.suggest ? 'Or it was:' : 'What was it?'}</div>
           <CategoryButtons categories={categories} picks={picks} onPick={pick} disabled={busy || !chosen.length}>

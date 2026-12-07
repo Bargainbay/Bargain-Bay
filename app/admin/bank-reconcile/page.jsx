@@ -37,6 +37,7 @@ export default async function BankReconcilePage() {
       </div>
       <div className="panel">
         <h2 style={{ marginTop: 0 }}>Suppliers: invoiced against paid</h2>
+        <p><Link href="/admin/apply-payments">Apply payments to invoices and units</Link></p>
         <p className="hint">&ldquo;Paid at the bank&rdquo; is what bank lines filed as a payment to that supplier add up to. Payments rarely equal one invoice, so the honest
           check is the running balance: invoiced minus paid, compared with the supplier&rsquo;s own statement. &ldquo;Marked unpaid&rdquo; is what the books still list as owed.</p>
         <div className="table-wrap"><table className="admin">
