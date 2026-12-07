@@ -119,6 +119,8 @@ export default function AdminOrders({ initialOrders, total: initialTotal = null,
       const data = await res.json();
       if (!res.ok) { setError(data.error || 'Update failed'); return; }
       setOrders((os) => os.map((o) => (o.id === id ? { ...o, delivery_date: deliveryDate || null, driver_id: driverId || null } : o)));
+      // Saved on the order but not on the dispatch board: say so, or the driver never gets it.
+      if (data.board && data.board.ok === false) setError(`Saved on the order, but NOT on the dispatch board: ${data.board.reason}`);
     } catch {
       setError('Network error');
     } finally {
