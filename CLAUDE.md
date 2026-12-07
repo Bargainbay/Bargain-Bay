@@ -425,6 +425,9 @@ Photograph -> Take photo (repeatable) / Choose from phone -> Save -> it leaves t
   The policy itself is unchanged and checkout still requires the tick.
 - **Abandoned carts** can be cleared ("Spoken to") on the Sales dashboard: `clearAbandonedCarts`, kept in
   the `abandoned_carts_handled` setting; a cart returns only if something new goes into it.
+- **The abandoned-cart list fills in what the cart lacks** (2026-12-07): phone/name from the account, customer
+  record or a past order (labelled with where it came from), photo, condition, age, bought-before, and a
+  customer link on every cart.
 
 ## Route map and Optimize route (added 2026-11-30)
 - **A map is always on the dispatch Board and at the top of the driver app** (`components/RouteMap.jsx`,

@@ -149,3 +149,21 @@ test('a cleared cart leaves the list, closes its follow-up, and returns only for
   } finally { done(); }
 });
 
+test('a signed-in cart with no phone borrows it from their account, and shows history', async () => {
+  const { done } = await fresh();
+  try {
+    await unit('A1');
+    await query(`INSERT INTO users (email, name, phone, password_hash) VALUES ('sam@example.com','Sam Lee','416-555-0100','x')`);
+    await query(`INSERT INTO orders (email, status, total) VALUES ('sam@example.com','delivered', 800)`);
+    await recordCart({ token: 'tok-mail-0009', skus: ['A1'], email: 'sam@example.com' });
+    await age('tok-mail-0009', 6);
+    await query(`UPDATE orders SET created_at = now() - interval '30 days'`);
+    await query(`UPDATE cart_sessions SET created_at = now() - interval '7 hours'`);
+    const [c] = await abandonedCarts({ hours: 4 });
+    equal(c.phone, '416-555-0100');
+    equal(c.phoneFrom, 'their account');
+    equal(c.name, 'Sam Lee');
+    equal(c.history.orders, 1);
+    assert(c.units[0].image, 'unit carries a picture');
+  } finally { done(); }
+});

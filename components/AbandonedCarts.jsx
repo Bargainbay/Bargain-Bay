@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 // to the shopper (CASL — a typed email at checkout is not marketing consent).
 // A follow-up is also raised for each in My Day; this is the detail behind it.
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+const ago = (h) => { const n = Number(h) || 0; return n < 1 ? 'under an hour ago' : n < 24 ? `${Math.round(n)}h ago` : `${Math.round(n / 24)}d ago`; };
 const STATE = { available: ['still for sale', 'var(--charcoal)'], sold: ['SOLD', '#b3261e'], held: ['held by someone', '#a15c00'], gone: ['no longer listed', '#b3261e'] };
 
 export default function AbandonedCarts({ page = false }) {
@@ -61,18 +62,30 @@ export default function AbandonedCarts({ page = false }) {
             <div style={{ fontSize: 14 }}>
               <strong>{c.name || c.email || c.phone}</strong>
               {c.email && c.name && <span className="hint" style={{ marginLeft: 8 }}>{c.email}</span>}
-              {c.phone && <a href={`tel:${c.phone}`} style={{ marginLeft: 8, fontSize: 12.5 }}>{c.phone}</a>}
-              <span className="hint" style={{ marginLeft: 8, fontSize: 12 }}>{new Date(c.updatedAt).toLocaleString('en-CA')}</span>
+              {c.phone
+                ? <><a href={`tel:${c.phone}`} style={{ marginLeft: 8, fontSize: 12.5 }}>{c.phone}</a>{c.phoneFrom && c.phoneFrom !== 'cart' && <span className="hint" style={{ marginLeft: 4, fontSize: 11.5 }}>(from {c.phoneFrom})</span>}</>
+                : <span className="hint" style={{ marginLeft: 8, fontSize: 12 }}>no phone on file</span>}
               {c.customerId && <a href={`/admin/customers/${c.customerId}`} style={{ marginLeft: 8, fontSize: 12.5 }}>customer</a>}
               <button type="button" className="btn" disabled={busy} onClick={() => clear([c.id])} style={{ marginLeft: 8, padding: '2px 8px', fontSize: 12 }}>Spoken to · clear</button>
             </div>
-            <ul style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 13 }}>
+            <div className="hint" style={{ fontSize: 12, marginTop: 2 }}>
+              left {ago(c.ageHours)} · {new Date(c.updatedAt).toLocaleString('en-CA')} ·{' '}
+              {c.history && c.history.orders
+                ? <strong>bought before: {c.history.orders} order{c.history.orders === 1 ? '' : 's'}, {money(c.history.spent)}</strong>
+                : 'new customer'}
+            </div>
+            <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, fontSize: 13 }}>
               {c.units.map((u) => {
                 const [label, color] = STATE[u.state] || STATE.gone;
                 return (
-                  <li key={u.sku}>
-                    {u.title} <span className="hint">({u.sku})</span>{u.price != null && <> — {money(u.price)}</>}
-                    {' '}<span style={{ color, fontWeight: u.state === 'available' ? 400 : 700 }}>· {label}</span>
+                  <li key={u.sku} style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 4 }}>
+                    {u.image && <img src={u.image} alt="" loading="lazy" style={{ width: 44, height: 44, objectFit: 'contain', background: '#fff', border: '1px solid var(--line, #eee)', borderRadius: 4, flex: 'none' }} />}
+                    <span>
+                      <a href={`/product/${encodeURIComponent(u.sku)}`} target="_blank" rel="noreferrer">{u.title}</a> <span className="hint">({u.sku})</span>
+                      {u.condition && <span className="hint"> · {u.condition}</span>}
+                      {u.price != null && <> — {money(u.price)}</>}
+                      {' '}<span style={{ color, fontWeight: u.state === 'available' ? 400 : 700 }}>· {label}</span>
+                    </span>
                   </li>
                 );
               })}
