@@ -1,0 +1,50 @@
+import { suite, test, assert, equal } from './_harness.mjs';
+import { spreadRent, isRent } from '../lib/rent-spread.js';
+import { withTestDb } from './db.mjs';
+import { upsertExpense } from '../lib/finance.js';
+import { financialDashboard } from '../lib/analytics.js';
+import { financeInsights } from '../lib/finance-insights.js';
+
+suite('rent by the day');
+const dec = [{ month: '2026-12', category: 'Rent / storage', amount: 3100 }];
+const total = (r) => r.reduce((s, x) => s + x.amount, 0);
+
+test('month to date counts only the days so far', () => {
+  equal(total(spreadRent(dec, '2026-12-01', '2027-01-01', '2026-12-07')), 700);
+});
+
+test('a finished month counts exactly what was paid', () => {
+  equal(total(spreadRent(dec, '2026-12-01', '2027-01-01', '2027-01-15')), 3100);
+});
+
+test('a week across two months takes each month at its own rate', () => {
+  const rows = [{ month: '2026-11', category: 'Rent / storage', amount: 3000 }, ...dec];
+  // Nov 30 (100) + Dec 1-6 (600)
+  equal(total(spreadRent(rows, '2026-11-30', '2026-12-07', '2026-12-07')), 700);
+});
+
+test('only rent is rent', () => {
+  assert(isRent('Rent / storage'));
+  assert(!isRent('Rental truck'));
+  assert(!isRent('Insurance'));
+});
+
+test('the Financial page counts the days so far and still reports what was paid', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await client.query(`CREATE TABLE IF NOT EXISTS ad_spend (spent_on date, amount numeric, channel text, campaign text)`);
+    const { rows: [now] } = await client.query(`SELECT to_char(date_trunc('month', now() AT TIME ZONE 'America/Toronto'), 'YYYY-MM-DD') AS first,
+      extract(day from now() AT TIME ZONE 'America/Toronto')::int AS day,
+      extract(day from date_trunc('month', now() AT TIME ZONE 'America/Toronto') + interval '1 month - 1 day')::int AS days`);
+    await upsertExpense({ incurredOn: now.first, vendor: 'Landlord', category: 'Rent / storage', amount: 3100, extId: 'rent:1', source: 'plaid' });
+    const d = await financialDashboard('month');
+    const share = Math.round((3100 * now.day * 100) / now.days) / 100;
+    equal(d.rent.paid, 3100);
+    equal(d.rent.counted, share);
+    equal(d.kpis.expenses, share);
+    equal((await financialDashboard('today')).rent.counted, Math.round((3100 * 100) / now.days) / 100);
+    // The month-by-month table must not disagree with the cards.
+    await client.query(`INSERT INTO orders (order_number,email,name,status,total,hst,subtotal,created_at) VALUES ('BB-R1','a@b.ca','A','confirmed',113,13,100,now())`);
+    equal((await financeInsights({ period: 'month', bankroll: null })).trend.rows[0].costs, share);
+  } finally { done(); }
+});

@@ -113,7 +113,7 @@ export default function FinancialKpis({ d, periodLabel }) {
       <Line label="− Ad spend" value={money(k.adSpend)} />
       <Line label="− Labor" value={money(k.labor || 0)} />
       <Line label="= Net profit" value={money(k.netProfit)} strong />
-      <p className="hint" style={{ marginTop: 10 }}>Open <em>Operating costs</em> to see each expense. This is a cash-style view: stock you bought but have not sold is not a cost here (it is in Inventory capital), but rows the bank feed filed under a stock or draw category are left out too.</p>
+      <p className="hint" style={{ marginTop: 10 }}>Open <em>Operating costs</em> to see each expense. This is a cash-style view (except rent, which is spread by day): stock you bought but have not sold is not a cost here (it is in Inventory capital), but rows the bank feed filed under a stock or draw category are left out too.</p>
     </>);
   } else if (open === 'inv') {
     const inv = d.inventory || {};
@@ -126,6 +126,10 @@ export default function FinancialKpis({ d, periodLabel }) {
     </>);
   }
   const current = cards.find((c) => c.key === open);
+  const rent = d.rent || { counted: 0, paid: 0 };
+  const rentNote = (rent.counted > 0 || rent.paid > 0) && (open === 'net' || open === 'opex') ? (
+    <p className="hint" style={{ marginTop: 10 }}>Rent is counted by the day: <strong>{money(rent.counted)}</strong> belongs to {periodLabel}; {money(rent.paid)} of rent was paid in it. The payments listed show the full amounts. A month&apos;s rent not yet paid is not counted until it is.</p>
+  ) : null;
 
   return (
     <>
@@ -144,6 +148,7 @@ export default function FinancialKpis({ d, periodLabel }) {
       {current && (
         <div className="panel" style={{ marginTop: 14 }}>
           <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>{current.label} · {periodLabel}</h2>
+          {rentNote}
           {body}
         </div>
       )}

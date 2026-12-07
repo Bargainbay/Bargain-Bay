@@ -73,7 +73,7 @@ async function seed(client) {
     VALUES ('BB-F1','a@b.ca','A','confirmed',1130,130,1000,'google',now()) RETURNING id`);
   await client.query(`INSERT INTO order_items (order_id, sku, title, price, kind, cost) VALUES ($1,'U1','Unit',1000,'unit',400)`, [rows[0].id]);
   const today = torontoToday();
-  for (const [category, amount, source] of [['Wages', 200, 'plaid'], ['Rent / storage', 100, 'plaid'], ['Owner draw - Sai', 50, 'plaid'],
+  for (const [category, amount, source] of [['Wages', 200, 'plaid'], ['Utilities', 100, 'plaid'], ['Owner draw - Sai', 50, 'plaid'],
     ['Supplier Payment Secondshop', 300, 'plaid'], ['Advertising - Google', 20, 'plaid']]) {
     await client.query(`INSERT INTO expenses (incurred_on, category, vendor, amount, source) VALUES ($1,$2,'V',$3,$4)`, [today, category, amount, source]);
   }
