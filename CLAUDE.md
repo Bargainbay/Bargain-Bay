@@ -6375,3 +6375,13 @@ The finance team is Claude Code agents in `~/Claude/finance-team` (not in this r
 that fails is listed in `notRead`, never zero); `POST` files the team's report (setting `manager_finance_brief`).
 Jarvis reads it with `finance_team_report` (General Manager only, **caller must be Owner**, not Ravi), it is in the
 owner's call memory and in the 7am brief email. Nothing here posts, pays, sorts or edits the books.
+
+## The Manager's charter and learned rules (added 2026-12-07)
+`lib/manager-charter.js`, `lib/manager-charter-text.js` (NO imports: the defaults), edited on `/admin/agent`, `test/manager-charter.test.mjs`.
+- Three playbook sections: `manager_charter` (role, definition of good, routines as look at / do / hand back; the default applies until saved),
+  `manager_rules` (owner only) and `team_rules` (everyone).
+- Read by the phone/text Manager (with the company playbook, which it did not read before), the morning review, and the crew widget.
+  **The crew widget gets `TEAM_CHARTER` and `team_rules` only**; owner rules reach it only for an admin.
+- `remember_rule` (every department hat) saves a correction. It cannot loosen anything: money approvals and limits are enforced in code.
+- The call memory now carries the team roster, the saved sales target and how closed decisions turned out.
+- Not done: no runtime check of spoken figures against tool results, rehearsals are still run by hand, and the phone prompt is still one piece.

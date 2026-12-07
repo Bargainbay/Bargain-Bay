@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { CHARTER_DEPT, RULES_DEPT, TEAM_RULES_DEPT, DEFAULT_CHARTER } from '../lib/manager-charter-text';
 
 const GLOBAL_TEMPLATE = `# Bargain Bay Playbook — how we run, in my words
 
@@ -14,7 +15,15 @@ We sell tested, name-brand liquidation appliances (one of each unit, 1-year warr
 - Write these as "if X, do Y" — the agents will follow them exactly.`;
 
 // Per-department starter prompts so the owner knows what to train each specialist on.
+// What the Manager reads on every call (lib/manager-charter.js).
+const MANAGER_SECTIONS = [
+  { dept: CHARTER_DEPT, label: 'Manager: charter and routines' },
+  { dept: RULES_DEPT, label: 'Manager: rules it learned from you' },
+  { dept: TEAM_RULES_DEPT, label: 'Rules for the whole team' }
+];
+
 const DEPT_TEMPLATE = {
+  [CHARTER_DEPT]: DEFAULT_CHARTER,
   sales: `# Sales playbook\n\n- Lowest price I'll accept / haggling room: ...\n- Bundle deals (fridge+stove+dishwasher, etc.): ...\n- Holds & deposits: ...\n- Customer stuck between two units: ...`,
   customer_service: `# Customer Service playbook\n\n- Handling complaints: ...\n- Returns / exchanges / refunds: ...\n- Warranty claims: ...\n- When to escalate to me: ...`,
   delivery_dispatch: `# Delivery playbook (for the drivers)\n\n- Unit damaged on arrival: ...\n- Customer not home: ...\n- Stairs / tight access / doesn't fit: ...\n- Taking payment on delivery: ...\n- Delivery hours / areas: ...`,
@@ -25,7 +34,7 @@ const DEPT_TEMPLATE = {
 };
 
 export default function PlaybookEditor() {
-  const [depts, setDepts] = useState([{ dept: 'global', label: 'Company-wide (all agents)' }]);
+  const [depts, setDepts] = useState([{ dept: 'global', label: 'Company-wide (all agents)' }, ...MANAGER_SECTIONS]);
   const [dept, setDept] = useState('global');
   const [content, setContent] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -39,7 +48,7 @@ export default function PlaybookEditor() {
       const specialists = d.agents
         .filter((a) => a.dept && a.dept !== 'global')
         .map((a) => ({ dept: a.dept, label: `${a.name} — ${a.title}` }));
-      setDepts([{ dept: 'global', label: 'Company-wide (all agents)' }, ...specialists]);
+      setDepts([{ dept: 'global', label: 'Company-wide (all agents)' }, ...MANAGER_SECTIONS, ...specialists]);
     }).catch(() => {});
   }, []);
 
