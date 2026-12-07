@@ -63,7 +63,7 @@ test('each day agrees with the daily P&L, a drop-off unit is set aside tax inclu
     for (const [period, from] of [['today', today], ['month', `${today.slice(0, 7)}-01`]]) {
       const page = (await financialDashboard(period)).kpis.netProfit;
       const here = (await dayMoney({ from, to: today })).totals.actualNet;
-      if (here != null) assert(Math.abs(page - here) < 0.2, `${period}: Financial ${page}, Sales ${here}`);
+      if (here != null) assert(Math.abs(page - here) < 0.005, `${period}: Financial ${page}, Sales ${here}`);
     }
     equal(orders.length, 1); equal(orders[0].lines.length, 2); equal(orders[0].gp, 350);
     equal((await ordersOnDay('nonsense')).length, 0);
