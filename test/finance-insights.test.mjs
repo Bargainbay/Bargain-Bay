@@ -119,6 +119,15 @@ test('unsorted e-transfers out are in the forecast and flagged against profit, n
     assert(d.forecast.weeklyStock >= d.forecast.weeklyUnsorted && d.forecast.weeklyUnsorted > 0);
   } finally { done(); }
 });
+test('a payment counted to a person is listed under their name, not the bank\'s', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await seed(client);
+    await client.query(`UPDATE expenses SET vendor = 'ACCOUNT HOLDER', payee_override = 'Roushi' WHERE category = 'Wages'`);
+    const d = await financialDashboard('month');
+    equal(d.detail.expenseRows.find((r) => r.isWage).vendor, 'Roushi');
+  } finally { done(); }
+});
 test('net worth is saved once a month, only when every line is known', async () => {
   const { done } = await withTestDb();
   try {
