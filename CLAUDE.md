@@ -6368,3 +6368,10 @@ A bank line filed as "Supplier Payment ..." is tied to supplier invoices and sol
 Something is marked paid only when its links cover it, dated to the latest of those bank lines (same `paid_at` / `paid_on`
 as "Mark paid", so the ledger needs nothing new). Sorting a supplier payment opens the picker. A line that is undone,
 refiled or deleted releases what it paid (`releaseOrphans`). A part-paid item stays owing in the books until covered.
+
+## The finance team's door into Jarvis (added 2026-12-07)
+The finance team is Claude Code agents in `~/Claude/finance-team` (not in this repo). `lib/finance-team.js` +
+`/api/admin/finance-team` (ADMIN): `GET` is a read-only data pack (all sums in code, no customer names, a part
+that fails is listed in `notRead`, never zero); `POST` files the team's report (setting `manager_finance_brief`).
+Jarvis reads it with `finance_team_report` (General Manager only, **caller must be Owner**, not Ravi), it is in the
+owner's call memory and in the 7am brief email. Nothing here posts, pays, sorts or edits the books.
