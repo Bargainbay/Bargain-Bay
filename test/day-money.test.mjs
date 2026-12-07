@@ -53,7 +53,7 @@ test('each day agrees with the daily P&L, a drop-off unit is set aside tax inclu
     await client.query(`INSERT INTO bank_activity (ext_id, activity_date, amount, pending) VALUES ('plaid:9',$1,-75,false), ('plaid:10',$1,-20,true), ('plaid:11',$1,300,false)`, [today]);
     const a = await dayMoney({});
     const at = a.rows[a.rows.length - 1];
-    equal(at.spent, 40, 'a day: fuel only; the wage payment and carrier bill are for the month'); equal(at.monthSpent, 440);
+    equal(at.spent, 40, 'a day: fuel only; wages count when earned and the carrier is for the month'); equal(at.monthSpent, 340);
     equal(at.unsorted, 75); equal(at.actualNet, 297); equal(at.net, 340, 'the proposed figure does not move');
     equal(a.rows[0].actualNet, null, 'before the bank is on record there is no actual figure');
     equal(a.totals.actualNet, null);

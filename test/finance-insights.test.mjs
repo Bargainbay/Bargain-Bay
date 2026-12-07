@@ -77,6 +77,10 @@ async function seed(client) {
     ['Supplier Payment Secondshop', 300, 'plaid'], ['Advertising - Google', 20, 'plaid']]) {
     await client.query(`INSERT INTO expenses (incurred_on, category, vendor, amount, source) VALUES ($1,$2,'V',$3,$4)`, [today, category, amount, source]);
   }
+  // Wages count when earned, so somebody has to have worked: 10 hours at $20 today.
+  const { rows: [e] } = await client.query(`INSERT INTO employees (email, name) VALUES ('w@b.ca','Worker') RETURNING id`);
+  await client.query(`INSERT INTO staff_shifts (employee_id, started_at, ended_at, rate) VALUES
+    ($1, ($2::date + time '00:00') AT TIME ZONE 'America/Toronto', ($2::date + time '10:00') AT TIME ZONE 'America/Toronto', 20)`, [e.id, torontoToday()]);
 }
 test('WAGES MOVE TO THE LABOR LINE AND NET PROFIT IS UNCHANGED', async () => {
   const { client, done } = await withTestDb();

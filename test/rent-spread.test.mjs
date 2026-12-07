@@ -3,6 +3,8 @@ import { spreadRent, isRent } from '../lib/rent-spread.js';
 import { withTestDb } from './db.mjs';
 import { upsertExpense } from '../lib/finance.js';
 import { torontoToday } from '../lib/constants.js';
+import { wagesEarned } from '../lib/payroll-week.js';
+import { ensurePayLedgerSchema } from '../lib/pay-ledger.js';
 import { financialDashboard } from '../lib/analytics.js';
 import { financeInsights } from '../lib/finance-insights.js';
 
@@ -64,6 +66,24 @@ test('a week counts pay earned on the clock, not last week\'s pay or a carrier b
     equal(week.kpis.labor, 80); equal(week.kpis.expenses, 0);
     equal([week.monthOnly.wages, week.monthOnly.carriers], [900, 725]);
     const month = await financialDashboard('month');
-    equal(month.kpis.labor, 900); equal(month.kpis.expenses, 725);
+    equal(month.kpis.labor, 80, 'the month counts pay earned in it too'); equal(month.kpis.expenses, 725);
+  } finally { done(); }
+});
+
+test('wages sit in the month they were earned; somebody who never clocks counts when paid', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    await ensurePayLedgerSchema();
+    const { rows: [e] } = await client.query(`INSERT INTO employees (email, name) VALUES ('pat@b.ca','Pat') RETURNING id`);
+    for (const day of ['2026-11-30', '2026-12-01']) {
+      await client.query(`INSERT INTO staff_shifts (employee_id, started_at, ended_at, rate) VALUES
+        ($1, ($2::date + time '09:00') AT TIME ZONE 'America/Toronto', ($2::date + time '14:00') AT TIME ZONE 'America/Toronto', 20)`, [e.id, day]);
+    }
+    await client.query(`INSERT INTO pay_ledger (person, kind, amount, paid_on, how) VALUES ('Pat','paid',999,'2026-12-01','bank'), ('Alvin','paid',50,'2026-12-01','cash')`);
+    await client.query(`INSERT INTO pay_ledger (person, kind, amount, period_start, period_end, source) VALUES ('Pat','owed',100,'2026-11-30','2026-11-30','hours'), ('Pat','owed',70,'2026-11-30','2026-12-06','manual')`);
+    const nov = await wagesEarned('2026-11-01', '2026-11-30');
+    const dec = await wagesEarned('2026-12-01', '2026-12-01');
+    equal(nov.total, 110, 'Nov 30: 100 on the clock and a seventh of the bonus');
+    equal(dec.total, 160, 'Dec 1: 100 on the clock, 10 of the bonus, Alvin 50; the 999 sent is not a cost again');
   } finally { done(); }
 });

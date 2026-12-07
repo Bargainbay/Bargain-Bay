@@ -43,7 +43,7 @@ export default function FinancialKpis({ d, periodLabel }) {
   const cards = [
     { key: 'revenue', label: 'Revenue', value: money(k.revenue) },
     { key: 'gross', label: 'Gross profit', value: money(k.grossProfit), sub: `${k.marginPct.toFixed(1)}% margin · COGS ${money(k.cogs)}` },
-    { key: 'labor', label: 'Labor', value: money(k.labor || 0), sub: d.short ? 'earned from the clock in this period' : 'wages paid this period' },
+    { key: 'labor', label: 'Labor', value: money(k.labor || 0), sub: 'earned in this period' },
     { key: 'opex', label: 'Operating costs', value: money(k.opex), sub: `${money(k.expenses)} running + ${money(k.labor || 0)} wages + ${money(k.adSpend)} ads` },
     { key: 'net', label: 'Net profit', value: money(k.netProfit), sub: 'gross − labor − expenses − ads' },
     { key: 'inv', label: 'Inventory capital', value: money(k.inventoryCost), sub: 'COGS in stock' }
@@ -70,11 +70,11 @@ export default function FinancialKpis({ d, periodLabel }) {
   } else if (open === 'labor') {
     const wageRows = (det.expenseRows || []).filter((r) => r.isWage);
     body = (<>
-      <p className="hint" style={{ marginTop: 0 }}>{d.short ? <>Pay earned in {periodLabel} from clocked hours, whenever it is sent.</> : <>Wages that actually left the bank or the till in {periodLabel}. Pay earned but not yet paid is not here:</>} See <a href="/admin/payroll" style={{ textDecoration: 'underline' }}>Payroll</a>.</p>
-      <Line label={d.short ? 'Earned on the clock' : 'Wage payments recorded'} value={money((k.labor || 0) - (k.pieceLabor || 0))} />
+      <p className="hint" style={{ marginTop: 0 }}>Pay <strong>earned</strong> in {periodLabel}, whenever it is sent: clocked hours and pay entered as owed. Somebody who never clocks counts when paid. See <a href="/admin/payroll" style={{ textDecoration: 'underline' }}>Payroll</a>.</p>
+      <Table rows={d.wages || []} cols={[{ h: 'Person', f: (r) => r.name }, { h: 'Earned', right: true, f: (r) => money(r.earned) }]} />
       {k.pieceLabor > 0 && <Line label="Piece-rate labour log" value={money(k.pieceLabor)} />}
       <Line label="Labor" value={money(k.labor || 0)} strong />
-      <h3 style={{ margin: '14px 0 6px' }}>{d.short ? 'Wage payments sent in this period (not counted here)' : 'Each payment'}</h3>
+      <h3 style={{ margin: '14px 0 6px' }}>Wage payments sent in this period (for reference, not what is counted)</h3>
       <Table rows={wageRows} cols={[
         { h: 'Date', f: (r) => r.day }, { h: 'Paid to', f: (r) => r.vendor }, { h: 'Note', f: (r) => r.note },
         { h: 'Source', f: (r) => r.source }, { h: 'Amount', right: true, f: (r) => money(r.amount) }]} />
@@ -127,7 +127,7 @@ export default function FinancialKpis({ d, periodLabel }) {
   }
   const current = cards.find((c) => c.key === open);
   const monthNote = d.short && (open === 'net' || open === 'opex') ? (
-    <p className="hint" style={{ marginTop: 10 }}>A day or a week counts pay <strong>earned</strong> in it. Wage payments ({money(d.monthOnly.wages)}) and carrier bills ({money(d.monthOnly.carriers)}) paid in {periodLabel} are judged in the month view, not here.</p>
+    <p className="hint" style={{ marginTop: 10 }}>Carrier bills ({money(d.monthOnly.carriers)}) paid in {periodLabel} are judged in the month view, not here.</p>
   ) : null;
   const rent = d.rent || { counted: 0, paid: 0 };
   const rentNote = (rent.counted > 0 || rent.paid > 0) && (open === 'net' || open === 'opex') ? (
