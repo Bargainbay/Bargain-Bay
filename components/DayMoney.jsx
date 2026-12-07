@@ -108,7 +108,7 @@ export default function DayMoney() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginTop: 12 }}>
         {[
           ['Proposed net profit', $(t.net), `our numbers: ${$(t.wages + t.truck + t.bills)} wages, truck and bills`, netColour(t.net)],
-          ['Actual net profit', known(t.actualNet), t.actualNet == null ? 'no bank record for all these days' : `bank spending: ${$(t.spent)} actually spent`, netColour(t.actualNet)],
+          ['Actual net profit', known(t.actualNet), t.actualNet == null ? 'no bank record for all these days' : `sales − product cost − ${$(t.spent)} costs`, netColour(t.actualNet)],
           ['Keep aside for product', $(t.restock), t.vendorTax > 0 ? `includes ${$(t.vendorTax)} tax paid to drop-off vendors` : 'what the units sold cost'],
           ['Gross profit', $(t.grossProfit), `appliances less their cost · plus ${$(t.deliveryIn)} delivery and services`]
         ].map(([label, value, hint, colour]) => (
@@ -124,7 +124,7 @@ export default function DayMoney() {
         <table className="admin" style={{ minWidth: 960 }}>
           <thead><tr>
             <th>Day</th><th style={head}>Proposed net profit</th><th style={head}>Actual net profit</th><th style={head}>Keep aside for product</th><th style={head}>Sales before tax</th>
-            <th style={head}>Gross profit</th><th style={head}>+ Delivery &amp; services</th><th style={head}>Proposed costs</th><th style={head}>Actually spent</th>
+            <th style={head}>Gross profit</th><th style={head}>+ Delivery &amp; services</th><th style={head}>Proposed costs</th><th style={head}>Actual costs</th>
           </tr></thead>
           <tbody>
             {rows.map((r) => (
