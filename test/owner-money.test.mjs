@@ -9,8 +9,8 @@ import { buildMonth } from '../lib/monthly-pnl-math.js';
 
 // A real monthlyPnl total column: 25 of wages earned, 15 paid.
 const column = () => buildMonth({ month: '2026-11', today: '2026-12-05',
-  days: [{ day: '2026-11-03', productRevenue: 100, cogs: 40, deliveryIn: 10, clocked: 25 }],
-  lines: [{ id: 1, day: '2026-11-04', category: 'Wages', paid: 15 }, { id: 2, day: '2026-11-04', category: 'Fuel', paid: 5 }] }).total;
+  days: [{ day: '2026-11-03', productRevenue: 100, cogs: 40, deliveryIn: 10, wagesSent: 15 }],
+  lines: [{ id: 1, day: '2026-11-04', category: 'Wages earned', paid: 25 }, { id: 2, day: '2026-11-04', category: 'Fuel', paid: 5 }] }).total;
 
 suite('lib/owner-money: dividends from profit or from cash');
 
@@ -48,6 +48,7 @@ test('the statement adds up across months and matches the monthly P&L column, wa
   const col = column();
   const s = statement([col, col]);
   equal(s.labour, 50);
+  equal(s.wagesPaid, 30, 'cash sent is carried, not counted');
   equal(s.profit3, 2 * col.profit3);
 });
 
