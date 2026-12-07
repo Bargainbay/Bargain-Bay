@@ -7,6 +7,7 @@ import { mapActivity, recordActivity, deleteActivity, sortIncome, splitActivity,
 import { parseInteracReceived, nameTransfersFromEmail, matchTransfers } from '../lib/interac-names.js';
 import { bankrollSummary, addEntry, clearEntry } from '../lib/bankroll.js';
 
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
 
 suite('live ledger');
@@ -84,7 +85,7 @@ test('A TRANSFER THE BANK CALLS A TRANSFER BECOMES AN EXPENSE ONLY WHEN A PERSON
   const { done } = await withTestDb();
   try {
     const { promoteActivity } = await import('../lib/bank-activity.js');
-    await recordActivity(mapActivity({ transaction_id: 'tr1', date: '2026-11-06', amount: 720, name: 'SEND E-TFR *tgn SALA', original_description: 'SEND E-TFR *tgn SALA' }));
+    await recordActivity(mapActivity({ transaction_id: 'tr1', date: daysAgo(5), amount: 720, name: 'SEND E-TFR *tgn SALA', original_description: 'SEND E-TFR *tgn SALA' }));
     await recordActivity(mapActivity({ transaction_id: 'tr2', date: today(), amount: 50, pending: true, name: 'SEND E-TFR *p' }));
     const id = (await query(`SELECT id FROM bank_activity WHERE ext_id = 'plaid:tr1'`)).rows[0].id;
     assert((await bankrollSummary(today(), { days: 30 })).live.some((l) => l.activityId === id), 'a settled transfer offers to be sorted');
