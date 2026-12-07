@@ -70,3 +70,50 @@ test('a long report folds its days into Monday-to-Sunday weeks that add up', () 
   const g = groupWeeks([{ day: '2026-11-02', net: 10 }, { day: '2026-11-08', net: 5 }, { day: '2026-11-09', net: 1 }]);
   equal(g.length, 2); equal(g[0].net, 15); equal(g[1].net, 1);
 });
+
+import { methodBucket, foldPayments } from '../lib/sales-money.js';
+import { renderMoneyBlock } from '../lib/pnl-email.js';
+
+test('payment methods fall into cash / e-transfer / card / other', () => {
+  equal(methodBucket('Cash'), 'cash');
+  equal(methodBucket('E-transfer'), 'etransfer');
+  equal(methodBucket('Card (manual)'), 'card');
+  equal(methodBucket('Stripe'), 'card');
+  equal(methodBucket('Cheque'), 'other');
+  equal(methodBucket('Store credit'), 'credit');
+});
+
+test('received folds by method and leaves store credit out of real money', () => {
+  const r = foldPayments([{ method: 'Cash', amount: 100 }, { method: 'Card (manual)', amount: 250.5 }, { method: 'E-transfer', amount: 40 }, { method: 'Store credit', amount: 30 }]);
+  equal(r.money, 390.5);
+  equal(r.credit, 30);
+});
+
+test('the weekend report is Saturday + Sunday and goes out on Sunday only', () => {
+  equal(periodRange('weekend', '2026-12-06'), { from: '2026-12-05', to: '2026-12-06' });
+  assert(isPeriodEnd('weekend', '2026-12-06'));
+  assert(!isPeriodEnd('weekend', '2026-12-05'));
+});
+
+test('the money block shows sales, each method, pending, gross and net', () => {
+  const money = { sold: { count: 3, preTax: 1000, withTax: 1130 }, received: foldPayments([{ method: 'Card', amount: 500 }, { method: 'Cash', amount: 100 }]), pending: { amount: 530, count: 1 } };
+  const html = renderMoneyBlock({ money, totals: { productProfit: 300, deliveryIncome: 100, marketplaceIncome: 0, net: 250 } });
+  for (const t of ['$1,000.00', '$1,130.00', '$600.00', '$500.00', '$530.00', '$400.00', '$250.00']) assert(html.includes(t), t);
+});
+
+import { salesMoney } from '../lib/sales-money.js';
+
+test('salesMoney reads sold, received by method, and pending from real invoices', async () => {
+  const { done } = await withTestDb();
+  try {
+    const mk = async (num, total, status) => (await query(
+      `INSERT INTO invoices (number, email, name, status, subtotal, hst, total, created_at) VALUES ($1,'a@b.ca','A',$2,$3,$4,$5,'2026-12-05 15:00:00-05') RETURNING id`,
+      [num, status, total / 1.13, total - total / 1.13, total])).rows[0].id;
+    const a = await mk('INV-T1', 1130, 'paid'), b = await mk('INV-T2', 565, 'partial');
+    await query(`INSERT INTO invoice_payments (invoice_id, amount, method, paid_at) VALUES ($1,1130,'Card (manual)','2026-12-05 16:00:00-05'),($2,200,'Cash','2026-12-05 17:00:00-05')`, [a, b]);
+    const m = await salesMoney({ from: '2026-12-05', to: '2026-12-06' });
+    equal(m.sold.count, 2); equal(m.sold.withTax, 1695);
+    equal(m.received.card, 1130); equal(m.received.cash, 200);
+    equal(m.pending, { amount: 365, count: 1 });
+  } finally { await done(); }
+});
