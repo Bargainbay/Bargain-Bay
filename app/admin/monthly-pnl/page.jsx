@@ -27,9 +27,9 @@ export default async function MonthlyPnlPage({ searchParams }) {
 
   const thisMonth = torontoToday().slice(0, 7);
   const r = await monthlyPnl(sp?.month);
-  const cols = [...r.weeks, ...(r.outside ? [r.outside] : []), r.total];
+  const cols = [...r.weeks, ...(r.carriers ? [r.carriers] : []), ...(r.outside ? [r.outside] : []), r.total];
   const t = r.target;
-  const head = (c) => (c.key === 'month' ? 'Month so far' : c.key === 'outside' ? 'Paid outside the month' : `${short(c.from)}–${short(c.to)}${c.current ? ' (this week)' : ''}`);
+  const head = (c) => (c.key === 'month' ? 'Month so far' : c.key === 'outside' ? 'Paid outside the month' : c.key === 'carriers' ? 'Carrier bills (month)' : `${short(c.from)}–${short(c.to)}${c.current ? ' (this week)' : ''}`);
   const names = (block) => Object.keys(r.total.blocks[block]).sort((a, b) => r.total.blocks[block][b] - r.total.blocks[block][a]);
 
   const row = (label, get, { strong, target, key } = {}) => (
@@ -49,7 +49,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
         <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>{monthName(r.month)} profit &amp; loss, week by week</h1>
         <p className="hint">
           Live: sales on the invoice date and delivery income as the <a href="/admin/daily-pnl">Daily P&amp;L</a> counts them,
-          costs as really paid (bank, cash and own pocket, HST included). Sales are before HST. Stock payments, owner draws,
+          wages as earned (not when sent), carrier bills in the month only, other costs as really paid (bank, cash and own pocket, HST included). Sales are before HST. Stock payments, owner draws,
           loan repayments and passed-on money are not costs. A bill paid late for another month can be moved in the list below.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0 16px' }}>
@@ -77,7 +77,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
             {row('PROFIT 1', (c) => c.profit1, { strong: true })}
             {title('Labour')}
             {block('labour')}
-            {row('Total labour paid', (c) => -c.labourTotal, { target: t ? -t.labourTotal : null })}
+            {row('Total labour', (c) => -c.labourTotal, { target: t ? -t.labourTotal : null })}
             {row('PROFIT 2', (c) => c.profit2, { strong: true })}
             {title('All other expenses')}
             {block('other')}
@@ -85,9 +85,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
             {row('Scrap & other income', (c) => c.otherIncome)}
             {row('PROFIT 3', (c) => c.profit3, { strong: true, target: t?.profit3 })}
             {title('Dividend check ($2,500 a week each)')}
-            {row('Wages paid', (c) => c.wagesPaid)}
-            {row('Wages worked (clock-ins)', (c) => c.clocked)}
-            {row('Profit 3 counting wages worked', (c) => c.profit3Clocked, { strong: true })}
+            {row('Wage money sent (for reference)', (c) => c.wagesPaid)}
             <tr><td>Profit 3 needed</td>{cols.map((c) => <td key={c.key} style={R}>{c.profit3Needed == null ? '' : money(c.profit3Needed)}</td>)}{t && <td />}</tr>
             <tr style={{ fontWeight: 700 }}><td>Dividends this supports (both of you)</td>{cols.map((c) => <td key={c.key} style={R}>{c.draw == null ? '' : money(c.draw)}</td>)}{t && <td />}</tr>
           </tbody>

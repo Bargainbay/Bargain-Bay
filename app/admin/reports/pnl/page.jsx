@@ -137,7 +137,7 @@ export default async function PnlPage({ searchParams }) {
       )}
 
       <p className="hint" style={{ lineHeight: 1.6 }}>
-        Revenue counts on the day the sale was made and expenses on the day they were incurred — the same basis
+        Revenue counts on the day the sale was made and expenses on the day they were incurred (wages on the day they were earned) — the same basis
         as the Sales dashboard, so the two agree. HST is excluded throughout: it is collected for the CRA, not
         earned. Have your accountant check it before it goes anywhere official.
         {c.supplierPayments > 0 && <> Payments to suppliers ({money(c.supplierPayments)} in this period) are not listed as costs: that stock is already counted in cost of goods sold when it sells.</>}
