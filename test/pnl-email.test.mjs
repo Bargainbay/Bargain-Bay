@@ -144,3 +144,10 @@ test('profit on received scales gross by the paid share but charges costs in ful
   equal(v.whole, { gross: 400, net: 250 });
   equal(v.received, { gross: 200, net: 50 });
 });
+
+import { lastPeriodEnd } from '../lib/pnl-email.js';
+
+test('a test copy covers the last finished period', () => {
+  equal(lastPeriodEnd('daily', '2026-12-07'), '2026-12-06');
+  equal(lastPeriodEnd('weekend', '2026-12-07'), '2026-12-06');
+});
