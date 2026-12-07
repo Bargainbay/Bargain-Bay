@@ -28,8 +28,8 @@ export default function MyProfit({ initial }) {
     return (
       <div className="panel" style={{ marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Whole company · sales and gross profit</h2>
-          <span className="hint" style={{ margin: 0 }}>Every sale, whoever closed it · gross profit is before HST · weeks run Monday to Sunday · per-rep figures are in Rep commission below</span>
+          <h2 style={{ margin: 0, color: 'var(--charcoal)' }}>Whole company · today, week, month</h2>
+          <span className="hint" style={{ margin: 0 }}>Every sale, whoever closed it · all before HST unless it says so · weeks run Monday to Sunday · per-rep figures are in Rep commission below</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14, marginTop: 12 }}>
           {[['Today', co.today], ['This week', co.week], ['This month', co.month]].map(([label, p]) => (
@@ -44,29 +44,21 @@ export default function MyProfit({ initial }) {
                 <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.revenueWithTax)}</div>
               </div>
               <div style={{ marginTop: 6 }}>
-                <div className="hint" style={{ margin: 0 }}>Gross profit</div>
+                <div className="hint" style={{ margin: 0 }}>Appliance profit</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.gp)}</div>
               </div>
               {(p.net != null || p.netLater) && (
                 <>
-                  {p.netLater ? (
-                    <div style={{ marginTop: 6 }}>
-                      <div className="hint" style={{ margin: 0 }}>Net profit</div>
-                      <div className="hint" style={{ margin: 0 }}>Shows after 7 pm</div>
-                    </div>
-                  ) : (
                   <div style={{ marginTop: 6 }}>
-                    <div className="hint" style={{ margin: 0 }}>Proposed net profit (our numbers){p.upToYesterday && ' · up to yesterday'}</div>
-                    <div style={{ fontSize: 24, fontWeight: 700, color: p.net < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.net)}</div>
+                    <div className="hint" style={{ margin: 0 }}>Net profit{p.upToYesterday && ' · up to yesterday'}</div>
+                    {p.netLater ? <div className="hint" style={{ margin: 0 }}>Shows after 7 pm</div>
+                      : p.actualNet == null ? <div className="hint" style={{ margin: 0 }}>No bank record yet</div> : (
+                        <>
+                          <div style={{ fontSize: 24, fontWeight: 700, color: p.actualNet < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.actualNet)}</div>
+                          <div className="hint" style={{ margin: 0 }}>sales − product cost − {$(p.spent)} wages and bills{p.unsorted > 0 && <> · <a href="/admin/categorize" style={{ textDecoration: 'underline' }}>{$(p.unsorted)} not sorted yet</a></>}</div>
+                        </>
+                      )}
                   </div>
-                  )}
-                  {p.actualNet != null && (
-                    <div style={{ marginTop: 6 }}>
-                      <div className="hint" style={{ margin: 0 }}>Actual net profit{p.upToYesterday && ' · up to yesterday'}</div>
-                      <div style={{ fontSize: 24, fontWeight: 700, color: p.actualNet < 0 ? 'var(--danger)' : 'var(--ok)' }}>{$(p.actualNet)}</div>
-                      <div className="hint" style={{ margin: 0 }}>{p.upToYesterday ? '' : 'same as Financial: '}sales − product cost − {$(p.spent)} costs{p.unsorted > 0 && <> · <a href={`/admin/categorize?period=${label === 'This week' ? 'week' : label === 'This month' ? 'month' : 'all'}`} style={{ textDecoration: 'underline' }}>{$(p.unsorted)} not sorted yet</a></>}</div>
-                    </div>
-                  )}
                   <div style={{ marginTop: 6 }}>
                     <div className="hint" style={{ margin: 0 }}>Keep aside for product</div>
                     <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.restock)}</div>

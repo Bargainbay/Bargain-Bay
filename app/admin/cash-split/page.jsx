@@ -87,7 +87,7 @@ export default async function CashSplitPage({ searchParams }) {
 
         {r.bankroll && (
           <div style={{ border: '1px solid var(--line)', borderRadius: 14, padding: 14, marginBottom: 16, fontSize: 14 }}>
-            <b>Bankroll today: {money(r.bankroll.total)}</b> <a href="/admin/financial">(see it →)</a>
+            <b>Bankroll today: {money(r.bankroll.total)}</b> <a href="/admin/bookkeeping">(see it →)</a>
             {free != null && <> · after the {money(Math.max(0, r.restock.toPutBack))} still owed to stock it is <b style={{ color: free < 0 ? 'var(--danger)' : undefined }}>{signed(free)}</b>.
               {free < 0 && ' You do not have enough to put the sold stock back.'}</>}
             <div className="hint">Labour and running costs are not taken off here, because wages paid and bills paid are not tracked against these days.</div>

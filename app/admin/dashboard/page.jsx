@@ -2,8 +2,10 @@ import { redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import { money } from '../../../lib/constants';
-import { revenueDashboard, hstRemittance, leadReport, repScorecard, repProfit, DASH_PERIODS } from '../../../lib/analytics';
+import { revenueDashboard, leadReport, repScorecard, repProfit, DASH_PERIODS } from '../../../lib/analytics';
 import { getSetting } from '../../../lib/settings';
+import { salesTarget } from '../../../lib/monthly-pnl-math';
+import { torontoToday } from '../../../lib/constants';
 import DashboardShell from '../../../components/DashboardShell';
 import AdminNav from '../../../components/AdminNav';
 import DashboardFilters from '../../../components/DashboardFilters';
@@ -21,7 +23,6 @@ import { listReps } from '../../../lib/reps';
 import MonthSales from '../../../components/MonthSales';
 import DayMoney from '../../../components/DayMoney';
 import { withNet } from '../../../lib/day-money';
-import TaxOwed from '../../../components/TaxOwed';
 import LeadSources from '../../../components/LeadSources';
 import { Kpi, Donut, Funnel, TrendChart } from '../../../components/charts';
 
@@ -56,22 +57,24 @@ export default async function SalesDashboardPage({ searchParams }) {
   }
 
   const period = DASH_PERIODS.some((p) => p.key === sParams?.period) ? sParams.period : 'month';
+  // Two jobs, two tabs: what to do today, and how selling is going. A rep lands on their day.
+  const view = ['today', 'performance'].includes(sParams?.view) ? sParams.view
+    : sParams?.period ? 'performance' : salesOnly ? 'today' : 'performance';
 
-  let data = null, goal = 0, tax = null, leads = null, team = null, profit = null, flat = null, repNames = [], error = '';
+  let data = null, goal = 0, leads = null, team = null, profit = null, flat = null, repNames = [], error = '';
+  const who = { name: session.name, email: session.email };
+  const now = view === 'today';
   try {
-    // The tax panel is owner-only, so a sales associate's page never pays for it.
-    // Where the sales came from is NOT owner-only: it is the selling side's own
-    // work, and the rep who recorded the answer should be able to see it land.
-    [data, goal, tax, leads, team, profit, flat, repNames] = await Promise.all([
+    // Each tab only pays for what it shows. Where the sales came from is not owner-only: it is the selling side's
+    // own work.
+    [data, goal, leads, team, profit, flat, repNames] = await Promise.all([
       revenueDashboard(period), getSetting('revenue_goal_monthly', 0),
-      salesOnly ? null : hstRemittance(period).catch(() => null),
-      leadReport(period).catch(() => null),
-      repScorecard(period, { name: session.name, email: session.email }).catch((e) => { console.error('repScorecard failed', e.message); return null; }),
-      // The rep's own gross profit and commission. The whole-team table rides
-      // along for an admin only: it carries everyone's profit.
-      repProfit({ name: session.name, email: session.email }, { all: !salesOnly }).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; }),
-      flatCommission({ name: session.name, email: session.email }, { all: !salesOnly }).catch((e) => { console.error('flatCommission failed', e.message); return null; }),
-      salesOnly ? [] : listReps().catch(() => [])
+      now ? null : leadReport(period).catch(() => null),
+      repScorecard(period, who).catch((e) => { console.error('repScorecard failed', e.message); return null; }),
+      // The rep's own gross profit and commission. The whole-team table rides along for an admin only.
+      now ? repProfit(who, { all: !salesOnly }).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; }) : null,
+      now ? flatCommission(who, { all: !salesOnly }).catch((e) => { console.error('flatCommission failed', e.message); return null; }) : null,
+      now && !salesOnly ? listReps().catch(() => []) : []
     ]);
   } catch (e) {
     console.error('sales dashboard load failed', e.message);
@@ -86,7 +89,9 @@ export default async function SalesDashboardPage({ searchParams }) {
   const deals = data.deals;
   const vs = data.hasPrev ? ` vs ${data.prevLabel}` : '';
   const goalN = Number(goal) || 0;
-  const goalPct = goalN > 0 ? Math.min((k.revenue / goalN) * 100, 100) : 0;
+  const today = torontoToday();
+  const pace = period === 'month' ? salesTarget(today.slice(0, 7), today, goalN) : null;
+  const goalPct = pace ? Math.min((k.revenue / pace.target) * 100, 100) : 0;
   const trend = data.series.map((s) => ({ label: s.label, value: s.revenue, hint: `${s.orders} order${s.orders === 1 ? '' : 's'}` }));
 
   return (
@@ -94,125 +99,27 @@ export default async function SalesDashboardPage({ searchParams }) {
       {/* A sales login lands here, so the whole sales menu has to be on this page. */}
       {salesOnly && <AdminNav active="dashboard" salesOnly />}
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, margin: '0 0 14px' }}>
-        <h1 style={{ margin: 0 }}>Sales performance</h1>
-        <span className="hint" style={{ margin: 0 }}>Showing <strong>{periodLabel(period)}</strong>{vs ? ` — compared${vs}` : ''}</span>
+        <h1 style={{ margin: 0 }}>{now ? 'Sales · today' : `Sales performance · ${periodLabel(period)}`}</h1>
+        {!now && vs && <span className="hint" style={{ margin: 0 }}>compared{vs}</span>}
       </div>
+      <nav className="dash-filters" aria-label="Sales view">
+        <a className={'dash-filter' + (now ? ' active' : '')} aria-current={now ? 'page' : undefined} href="/admin/dashboard?view=today">Today: what to do</a>
+        <a className={'dash-filter' + (now ? '' : ' active')} aria-current={now ? undefined : 'page'} href="/admin/dashboard?view=performance">Performance: how it is going</a>
+      </nav>
 
-      {/* A rep's own quota comes first: it is the number they are working to. */}
-      {salesOnly && flat?.me && <FlatCommission initial={flat} />}
-      {(profit?.company || profit?.me) && <MyProfit initial={profit} />}
-      {!salesOnly && flat && <FlatCommission initial={flat} admin repNames={repNames} />}
-      {team?.me && <MyQuota data={team} />}
-      {!salesOnly && <DayMoney />}
-      <MonthSales />
-      {!salesOnly && <TeamProfit data={profit} />}
-
-      {/* Before the numbers. A dashboard tells you how the month went; this is
-          the only thing on the page that is owed to somebody TODAY. */}
+      {now ? (<>
+      {/* Owed to somebody today comes first. */}
       <ApprovalRequests />
       <MyDay />
       <AbandonedCarts />
 
-      <DashboardFilters periods={DASH_PERIODS} active={period} />
-
-      <div className="dash-kpis">
-        <Kpi label={`Sales before tax · ${periodLabel(period)}`} value={money(k.revenue)} delta={k.revenueDelta}
-          sub={k.owing > 0
-            ? `${money(k.collected)} collected · ${money(k.owing)} still owing (before tax)`
-            : 'all collected'} />
-        <Kpi label={`Sales with tax · ${periodLabel(period)}`} value={money(k.revenue + k.hstCollected)}
-          sub={`includes ${money(k.hstCollected)} HST`} />
-        {!salesOnly && (
-          <Kpi label="Profit" value={money(k.profit)} delta={k.profitDelta}
-            sub={k.unitsWithCost
-              ? `${k.marginPct.toFixed(1)}% margin · on ${Math.round(k.costCoverage)}% of sales w/ cost`
-              : 'no cost data yet'} />
-        )}
-        <Kpi label="Orders" value={k.orders} delta={k.ordersDelta} />
-        <Kpi label="Units sold" value={k.units} />
-        <Kpi label="Avg order" value={money(k.avgOrder)} delta={k.avgDelta} />
-      </div>
-
-      {/* Directly under the revenue KPIs: the part of that money that was never
-          the shop's. Owner-only — a sales associate sees selling performance. */}
-      {!salesOnly && <TaxOwed data={tax} />}
-
-      {/* Marketplace money, kept apart from the revenue above on purpose: a seller's sale is the seller's.
-          What is ours is the commission and fees; the sellers' sales are shown only so nobody mistakes them
-          for revenue. Owner-only, and only once there is something to show. */}
-      {!salesOnly && data.marketplace && (data.marketplace.gmv > 0 || data.marketplace.revenue > 0) && (
-        <div className="panel" style={{ marginTop: 18 }}>
-          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Marketplace · {periodLabel(period)}</h2>
-          <div className="dash-kpis">
-            <Kpi label="Commission + fees earned" value={money(data.marketplace.revenue)} sub={`${money(data.marketplace.commission)} commission · ${money(data.marketplace.fees)} delivery service & insurance`} />
-            <Kpi label="Sellers' sales (not our revenue)" value={money(data.marketplace.gmv)} sub={`${data.marketplace.orders} settled order${data.marketplace.orders === 1 ? '' : 's'}`} />
-          </div>
-          <p className="hint" style={{ marginBottom: 0 }}>Counted when an order is delivered and settled. Our revenue above excludes sellers' items and the HST on them.</p>
-        </div>
-      )}
-
-      {period === 'month' && (
-        <div className="panel" style={{ marginTop: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-            <h2 style={{ marginTop: 0, marginBottom: 0, color: 'var(--charcoal)' }}>Monthly revenue goal</h2>
-            <GoalEditor current={goalN} />
-          </div>
-          {goalN > 0 ? (
-            <div style={{ marginTop: 12 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, marginBottom: 6 }}>
-                <span style={{ color: 'var(--charcoal)' }}>{money(k.revenue)} of {money(goalN)}</span>
-                <span style={{ color: 'var(--muted)' }}>{goalPct.toFixed(0)}% · {money(Math.max(goalN - k.revenue, 0))} to go</span>
-              </div>
-              <div className="goalbar"><span style={{ width: `${goalPct}%` }} /></div>
-            </div>
-          ) : (
-            <p className="hint" style={{ marginTop: 10 }}>Set a monthly revenue target to track progress here.</p>
-          )}
-        </div>
-      )}
-
-      <div className="dash-2col">
-        <div className="panel">
-          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Deals won / lost · {periodLabel(period)}</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-            <Donut
-              label="Deals won and lost"
-              segments={[
-                { label: 'Won', value: deals.won, color: 'var(--c1)' },
-                { label: 'Lost', value: deals.lost, color: 'var(--c5)' },
-                { label: 'Open', value: deals.open, color: 'var(--c3)' }
-              ]}
-              centerTop={deals.won + deals.lost > 0 ? `${deals.winRate.toFixed(0)}%` : '—'}
-              centerSub={deals.won + deals.lost > 0 ? 'win rate' : 'no quotes'}
-            />
-            <div style={{ flex: '1 1 160px' }}>
-              <div className="legend" style={{ flexDirection: 'column', gap: 8 }}>
-                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c1)' }} /> Won — {deals.won} ({money(deals.wonValue)})</span>
-                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c5)' }} /> Lost — {deals.lost}</span>
-                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c3)' }} /> Open — {deals.open}</span>
-              </div>
-              <p className="hint" style={{ marginTop: 12 }}>From quotes created this period. Won = accepted/converted; lost = voided/expired.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="panel">
-          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Sales funnel · {periodLabel(period)}</h2>
-          <Funnel stages={[
-            { label: 'Quotes created', value: data.funnel.quotes, color: 'var(--c3)' },
-            { label: 'Quotes converted', value: data.funnel.converted, color: 'var(--c2)' },
-            { label: 'Invoices paid', value: data.funnel.invoicesPaid, sub: money(data.funnel.paidValue), color: 'var(--c1)' },
-            { label: 'Orders delivered', value: data.funnel.delivered, color: 'var(--c6)' }
-          ]} />
-        </div>
-      </div>
-
-      {/* Team: quotas, the scorecard, and who sends the leads */}
-      {team ? <RepScorecard data={team} period={periodLabel(period)} admin={!salesOnly} /> : (
-        <div className="panel" style={{ marginTop: 18 }}><p className="hint" style={{ margin: 0 }}>The sales team scorecard couldn&apos;t load — try again in a moment.</p></div>
-      )}
-
-      <LeadSources data={leads} period={periodLabel(period)} />
+      {salesOnly && flat?.me && <FlatCommission initial={flat} />}
+      {team?.me && <MyQuota data={team} />}
+      {(profit?.company || profit?.me) && <MyProfit initial={profit} />}
+      {!salesOnly && <DayMoney />}
+      <MonthSales />
+      {!salesOnly && flat && <FlatCommission initial={flat} admin repNames={repNames} />}
+      {!salesOnly && <TeamProfit data={profit} />}
 
       <div className="panel" style={{ marginTop: 18 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
@@ -238,6 +145,47 @@ export default async function SalesDashboardPage({ searchParams }) {
         )}
       </div>
 
+      </>) : (<>
+      <DashboardFilters periods={DASH_PERIODS} active={period} />
+
+      {period === 'month' && (
+        <div className="panel" style={{ marginTop: 18 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <h2 style={{ marginTop: 0, marginBottom: 0, color: 'var(--charcoal)' }}>This month against target</h2>
+            {!salesOnly && <GoalEditor current={goalN} />}
+          </div>
+          {pace ? (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 13.5, marginBottom: 6 }}>
+                <span style={{ color: 'var(--charcoal)' }}>{money(k.revenue)} of {money(pace.target)} · <b style={{ color: k.revenue >= pace.byNow ? 'var(--ok)' : 'var(--danger)' }}>{money(Math.abs(k.revenue - pace.byNow))} {k.revenue >= pace.byNow ? 'ahead of' : 'behind'} pace</b></span>
+                <span style={{ color: 'var(--muted)' }}>day {pace.day} of {pace.days} · {money(Math.max(pace.target - k.revenue, 0) / Math.max(pace.days - pace.day + 1, 1))} a day from here</span>
+              </div>
+              <div className="goalbar"><span style={{ width: `${goalPct}%` }} /></div>
+            </div>
+          ) : (
+            <p className="hint" style={{ marginTop: 10 }}>No sales target is set for this month.</p>
+          )}
+        </div>
+      )}
+
+      <div className="dash-kpis">
+        <Kpi label={`Sales before tax · ${periodLabel(period)}`} value={money(k.revenue)} delta={k.revenueDelta}
+          sub={k.owing > 0
+            ? `${money(k.collected)} collected · ${money(k.owing)} still owing (before tax)`
+            : 'all collected'} />
+        <Kpi label={`Sales with tax · ${periodLabel(period)}`} value={money(k.revenue + k.hstCollected)}
+          sub={`includes ${money(k.hstCollected)} HST`} />
+        {!salesOnly && (
+          <Kpi label="Appliance profit" value={money(k.profit)} delta={k.profitDelta}
+            sub={k.unitsWithCost
+              ? `${k.marginPct.toFixed(1)}% margin before wages and bills · ${Math.round(k.costCoverage)}% of sales have a cost`
+              : 'no cost data yet'} />
+        )}
+        <Kpi label="Orders" value={k.orders} delta={k.ordersDelta} />
+        <Kpi label="Units sold" value={k.units} />
+        <Kpi label="Avg order" value={money(k.avgOrder)} delta={k.avgDelta} />
+      </div>
+
       <div className="panel" style={{ marginTop: 18 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <h2 style={{ marginTop: 0, marginBottom: 0, color: 'var(--charcoal)' }}>Revenue trend</h2>
@@ -245,6 +193,13 @@ export default async function SalesDashboardPage({ searchParams }) {
         </div>
         <div style={{ marginTop: 10 }}><TrendChart series={trend} label="revenue" /></div>
       </div>
+
+      {/* Team: quotas, the scorecard, and who sends the leads */}
+      {team ? <RepScorecard data={team} period={periodLabel(period)} admin={!salesOnly} /> : (
+        <div className="panel" style={{ marginTop: 18 }}><p className="hint" style={{ margin: 0 }}>The sales team scorecard couldn&apos;t load — try again in a moment.</p></div>
+      )}
+
+      <LeadSources data={leads} period={periodLabel(period)} />
 
       <div className="dash-2col">
         <div className="panel">
@@ -314,6 +269,60 @@ export default async function SalesDashboardPage({ searchParams }) {
           </table></div>
         </div>
       </div>
+
+      {data.funnel.quotes > 0 && (<>
+      <div className="dash-2col">
+        <div className="panel">
+          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Deals won / lost · {periodLabel(period)}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+            <Donut
+              label="Deals won and lost"
+              segments={[
+                { label: 'Won', value: deals.won, color: 'var(--c1)' },
+                { label: 'Lost', value: deals.lost, color: 'var(--c5)' },
+                { label: 'Open', value: deals.open, color: 'var(--c3)' }
+              ]}
+              centerTop={deals.won + deals.lost > 0 ? `${deals.winRate.toFixed(0)}%` : '—'}
+              centerSub={deals.won + deals.lost > 0 ? 'win rate' : 'no quotes'}
+            />
+            <div style={{ flex: '1 1 160px' }}>
+              <div className="legend" style={{ flexDirection: 'column', gap: 8 }}>
+                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c1)' }} /> Won — {deals.won} ({money(deals.wonValue)})</span>
+                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c5)' }} /> Lost — {deals.lost}</span>
+                <span className="legend-item"><span className="legend-swatch" style={{ background: 'var(--c3)' }} /> Open — {deals.open}</span>
+              </div>
+              <p className="hint" style={{ marginTop: 12 }}>From quotes created this period. Won = accepted/converted; lost = voided/expired.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Sales funnel · {periodLabel(period)}</h2>
+          <Funnel stages={[
+            { label: 'Quotes created', value: data.funnel.quotes, color: 'var(--c3)' },
+            { label: 'Quotes converted', value: data.funnel.converted, color: 'var(--c2)' },
+            { label: 'Invoices paid', value: data.funnel.invoicesPaid, sub: money(data.funnel.paidValue), color: 'var(--c1)' },
+            { label: 'Orders delivered', value: data.funnel.delivered, color: 'var(--c6)' }
+          ]} />
+        </div>
+      </div>
+      </>)}
+
+      {/* Marketplace money, kept apart from the revenue above on purpose: a seller's sale is the seller's.
+          What is ours is the commission and fees; the sellers' sales are shown only so nobody mistakes them
+          for revenue. Owner-only, and only once there is something to show. */}
+      {!salesOnly && data.marketplace && (data.marketplace.gmv > 0 || data.marketplace.revenue > 0) && (
+        <div className="panel" style={{ marginTop: 18 }}>
+          <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Marketplace · {periodLabel(period)}</h2>
+          <div className="dash-kpis">
+            <Kpi label="Commission + fees earned" value={money(data.marketplace.revenue)} sub={`${money(data.marketplace.commission)} commission · ${money(data.marketplace.fees)} delivery service & insurance`} />
+            <Kpi label="Sellers' sales (not our revenue)" value={money(data.marketplace.gmv)} sub={`${data.marketplace.orders} settled order${data.marketplace.orders === 1 ? '' : 's'}`} />
+          </div>
+          <p className="hint" style={{ marginBottom: 0 }}>Counted when an order is delivered and settled. Our revenue above excludes sellers' items and the HST on them.</p>
+        </div>
+      )}
+
+      </>)}
     </DashboardShell>
   );
 }

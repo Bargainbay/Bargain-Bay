@@ -66,7 +66,8 @@ test('a week counts pay earned on the clock, not last week\'s pay or a carrier b
     equal(week.kpis.labor, 80); equal(week.kpis.expenses, 0);
     equal([week.monthOnly.wages, week.monthOnly.carriers], [900, 725]);
     const month = await financialDashboard('month');
-    equal(month.kpis.labor, 80, 'the month counts pay earned in it too'); equal(month.kpis.expenses, 725);
+    equal(month.kpis.labor, 80, 'a month counts wages as worked too'); equal(month.kpis.expenses, 725);
+    equal(month.kpis.wagesPaid, 900, 'what was sent is still reported');
   } finally { done(); }
 });
 

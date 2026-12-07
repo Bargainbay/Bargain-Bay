@@ -20,7 +20,7 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 // The accrual predicate: settled orders PLUS a pending_payment order backed by
 // an open/partial invoice, so a deposit counts on the day of sale.
-const ACCRUAL_FILES = ['lib/analytics.js', 'lib/pnl.js', 'lib/books.js', 'lib/ledger.js'];
+const ACCRUAL_FILES = ['lib/analytics.js', 'lib/pnl.js', 'lib/books.js', 'lib/ledger.js', 'lib/profit.js'];
 
 // The plain status list, used where the invoice bridge is not wanted.
 const STATUS_LIST_FILES = ['lib/campaigns.js', 'lib/customers.js', 'lib/payroll.js', 'lib/finance-report.js'];
@@ -43,9 +43,9 @@ function statusListBody(file) {
   return m[1].replace(/\s+/g, ' ').trim();
 }
 
-suite('SALE — the four accrual copies must be identical');
+suite('SALE — the accrual copies must be identical');
 
-test('all four are character-identical once the alias is normalised', () => {
+test('all of them are character-identical once the alias is normalised', () => {
   const bodies = ACCRUAL_FILES.map((f) => [f, accrualBody(f)]);
   const [firstFile, first] = bodies[0];
   for (const [file, body] of bodies.slice(1)) {
@@ -68,7 +68,7 @@ test('and each one actually contains the invoice bridge', () => {
 test('lib/ledger.js is one of them — CLAUDE.md lists only three', () => {
   // The doc says analytics, pnl and books. ledger.js has a fourth identical
   // copy and is named nowhere. Pinned so the count in the docs is checkable.
-  equal(ACCRUAL_FILES.length, 4, 'four files carry the accrual predicate');
+  equal(ACCRUAL_FILES.length, 5, 'five files carry the accrual predicate');
   assert(ACCRUAL_FILES.includes('lib/ledger.js'));
 });
 

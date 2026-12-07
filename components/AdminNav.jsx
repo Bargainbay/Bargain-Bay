@@ -106,7 +106,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
        { key: 'pnl', label: 'Profit & loss', href: '/admin/reports/pnl' },
        { key: 'team', label: 'Team', href: '/team' },
        { key: 'ledger', label: 'Trial balance', href: '/admin/reports/ledger' },
-       { key: 'financial', label: 'Expenses', href: '/admin/financial' }]
+       { key: 'financial', label: 'Expenses', href: '/admin/bookkeeping' }]
     : (salesOnly ? all.filter((i) => i.sales) : all);
   return (
     <AdminNavShell current={items.find((i) => i.key === active)?.label} collapse={items.length > 4}>

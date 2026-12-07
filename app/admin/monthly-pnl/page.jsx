@@ -48,9 +48,9 @@ export default async function MonthlyPnlPage({ searchParams }) {
       <div className="panel">
         <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>{monthName(r.month)} profit &amp; loss, week by week</h1>
         <p className="hint">
-          Live: sales on the invoice date and delivery income as the <a href="/admin/daily-pnl">Daily P&amp;L</a> counts them,
-          wages as earned (not when sent), carrier bills in the month only, rent by the day, other costs as really paid (bank, cash and own pocket, HST included). Sales are before HST. Stock payments, owner draws,
-          loan repayments and passed-on money are not costs. A bill paid late for another month can be moved in the list below.
+          The same profit figure as the <a href="/admin/financial">Financial page</a>: sales on the invoice date before HST,
+          costs before HST in the month each bill is for, rent by the day, wages as earned, carrier bills against the month. Stock payments,
+          owner draws, loan repayments, tax payments and passed-on money are not costs.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0 16px' }}>
           <a className="dash-filter" href={`?month=${shiftMonth(r.month, -1)}`}>‹ {monthName(shiftMonth(r.month, -1))}</a>
@@ -85,14 +85,14 @@ export default async function MonthlyPnlPage({ searchParams }) {
             {row('Scrap & other income', (c) => c.otherIncome)}
             {row('PROFIT 3', (c) => c.profit3, { strong: true, target: t?.profit3 })}
             {title('Dividend check ($2,500 a week each)')}
-            {row('Wage money sent (for reference)', (c) => c.wagesPaid)}
+            {row('Wages sent out (cash, for reference)', (c) => c.wagesSent)}
             <tr><td>Profit 3 needed</td>{cols.map((c) => <td key={c.key} style={R}>{c.profit3Needed == null ? '' : money(c.profit3Needed)}</td>)}{t && <td />}</tr>
             <tr style={{ fontWeight: 700 }}><td>Dividends this supports (both of you)</td>{cols.map((c) => <td key={c.key} style={R}>{c.draw == null ? '' : money(c.draw)}</td>)}{t && <td />}</tr>
           </tbody>
         </table></div>
         <p className="hint">
           A week needs about {money(PROFIT3_PER_WEEK)} of Profit 3 to pay $5,000. The figure supported takes off corporate tax
-          (12.2%, confirm with the accountant) and the loan principal. Weeks that pay other monthly bills will look low.
+          (12.2%, confirm with the accountant) and the loan principal. Weeks that pay rent or other monthly bills will look low.
         </p>
 
         {r.elsewhere.total > 0 && (

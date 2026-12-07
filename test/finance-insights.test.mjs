@@ -129,7 +129,7 @@ test('a payment counted to a person is listed under their name, not the bank\'s'
     await seed(client);
     await client.query(`UPDATE expenses SET vendor = 'ACCOUNT HOLDER', payee_override = 'Roushi' WHERE category = 'Wages'`);
     const d = await financialDashboard('month');
-    equal(d.detail.expenseRows.find((r) => r.isWage).vendor, 'Roushi');
+    equal(d.detail.wagePayments[0].vendor, 'Roushi');
   } finally { done(); }
 });
 test('net worth is saved once a month, only when every line is known', async () => {

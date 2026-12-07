@@ -108,7 +108,7 @@ export default async function BooksPage({ searchParams }) {
           <a className="btn accent" href={`/admin/reports/pnl?period=${period}`}>Profit &amp; loss statement →</a>
           <a className="btn" href={`/api/admin/pnl?period=${period}`}>P&amp;L as CSV</a>
           <a className="btn" href="/admin/reports/ledger">Trial balance &amp; balance sheet →</a>
-          <a className="btn" href="/admin/financial">Expense ledger →</a>
+          <a className="btn" href="/admin/bookkeeping">Expense ledger →</a>
         </div>
       </div>
 

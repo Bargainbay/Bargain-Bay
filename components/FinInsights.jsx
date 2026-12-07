@@ -76,11 +76,11 @@ export default async function FinInsights({ period, periodLabel, bankroll, admin
     <>
       <h2 style={{ margin: '26px 0 0' }}>Owner view</h2>
 
-      <Section id="profit" open bad={broken(p)} title={`1. True net profit · ${periodLabel}${broken(p) ? '' : ` · ${money(p.net)}`}`}>
+      <Section id="profit" open bad={broken(p)} title={`1. Left after owners and loan · ${periodLabel}${broken(p) ? '' : ` · ${money(p.kept)}`}`}>
         {!broken(p) && (<>
           <Table rows={[
             line('Sales (before tax)', p.revenue), line('− Cost of goods sold', -p.cogs), line('= Gross profit', p.gross, true),
-            line('− Wages paid', -p.wages), line('− Running bills', -p.running), line('− Advertising logged on Marketing', -p.ads),
+            line('+ Scrap and other income', p.other), line('− Labour', -p.wages), line('− Running costs', -p.running),
             line('= Net profit', p.net, true), line('− Owner draws', -p.draws), line('− Loan repayments', -p.loans),
             line('= Left in the business', p.kept, true)
           ]} cols={[
@@ -89,9 +89,6 @@ export default async function FinInsights({ period, periodLabel, bankroll, admin
           ]} />
           {p.unsorted && p.unsorted.total > 0 && (
             <p className="hint" style={red}>{money(p.unsorted.total)} left the bank in {p.unsorted.count} e-transfers that are not sorted into anything, so none of it is in these costs. Any of it that was a bill or wages makes net profit lower. <a href="/admin/categorize" style={{ textDecoration: 'underline' }}>Sort them</a>.</p>
-          )}
-          {p.owed && (p.owed.total > 0 || p.owed.thisWeek > 0) && (
-            <p className="hint">Not in these figures yet: {money(p.owed.total)} wages owed through last week and {money(p.owed.thisWeek)} earned this week. Once all of it is paid, net profit is that much lower.</p>
           )}
         </>)}
       </Section>

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const back = (q) => NextResponse.redirect(`${SITE_URL}/admin/financial${q || ''}`);
+const back = (q) => NextResponse.redirect(`${SITE_URL}/admin/bookkeeping${q || ''}`);
 
 export async function GET(req) {
   const s = await getSession();

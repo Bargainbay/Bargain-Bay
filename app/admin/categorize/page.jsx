@@ -28,7 +28,7 @@ export default async function CategorizePage({ searchParams }) {
         <h1 style={{ margin: 0, marginRight: 8 }}>Sort money</h1>
         <a href="/admin/categorize" className={`dash-filter${all ? '' : ' active'}`}>To sort</a>
         <a href="/admin/categorize?view=all" className={`dash-filter${all ? ' active' : ''}`}>All transactions</a>
-        <a href="/admin/financial" className="hint" style={{ marginLeft: 'auto' }}>← Financial health</a>
+        <a href="/admin/financial" className="hint" style={{ marginLeft: 'auto' }}>← Money</a>
       </div>
       {all ? <CategorizeWorkspace categories={await sortCategories()} /> : <SortInbox initialPeriod={String(sp.period || 'all')} />}
       </div>
