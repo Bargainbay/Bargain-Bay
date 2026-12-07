@@ -49,7 +49,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
         <h1 style={{ marginTop: 0, color: 'var(--charcoal)' }}>{monthName(r.month)} profit &amp; loss, week by week</h1>
         <p className="hint">
           Live: sales on the invoice date and delivery income as the <a href="/admin/daily-pnl">Daily P&amp;L</a> counts them,
-          wages as earned (not when sent), carrier bills in the month only, other costs as really paid (bank, cash and own pocket, HST included). Sales are before HST. Stock payments, owner draws,
+          wages as earned (not when sent), carrier bills in the month only, rent by the day, other costs as really paid (bank, cash and own pocket, HST included). Sales are before HST. Stock payments, owner draws,
           loan repayments and passed-on money are not costs. A bill paid late for another month can be moved in the list below.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0 16px' }}>
@@ -92,7 +92,7 @@ export default async function MonthlyPnlPage({ searchParams }) {
         </table></div>
         <p className="hint">
           A week needs about {money(PROFIT3_PER_WEEK)} of Profit 3 to pay $5,000. The figure supported takes off corporate tax
-          (12.2%, confirm with the accountant) and the loan principal. Weeks that pay rent or other monthly bills will look low.
+          (12.2%, confirm with the accountant) and the loan principal. Weeks that pay other monthly bills will look low.
         </p>
 
         {r.elsewhere.total > 0 && (

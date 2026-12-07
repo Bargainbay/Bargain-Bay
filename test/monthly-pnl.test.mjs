@@ -35,20 +35,20 @@ test('PROFIT 1, 2 AND 3, WITH LATE BILLS COUNTED IN THEIR OWN MONTH', () => {
   });
   const [w1, w2] = r.weeks;
   equal(w1.days, 6); equal(w2.days, 3, 'the week in progress counts only the days it has had'); equal(r.total.days, 9);
-  equal(w1.profit1, 645); equal(w1.profit2, 495, 'wages worked (150), not wages sent (100)'); equal(w1.profit3, 495);
-  equal(w2.profit3, 40);
+  equal(w1.profit1, 645); equal(w1.profit2, 495, 'wages worked (150), not wages sent (100)'); equal(w1.profit3, 436.94);
+  equal(w2.profit3, 310.96, 'rent by the day: 3 of 31 days of 300, not all of it');
   equal(r.outside.profit3, -20);
-  equal(r.total.profit3, 515);
+  equal(r.total.profit3, 727.9);
   equal(Math.round((w1.profit3 + w2.profit3 + r.outside.profit3) * 100) / 100, r.total.profit3, 'the columns add up');
   equal(r.elsewhere.total, 70); equal(r.elsewhere.byMonth['2026-11'], 70);
   equal(r.target.productRevenue, 112600);
-  assert(w2.draw === 0, 'a losing week supports no dividend');
+  assert(w2.draw > 0, 'rent by the day, so paying it does not wipe out that week');
 });
 
 test('a carrier bill is the month\'s, not the week\'s', () => {
   const r = buildMonth({ month: '2026-12', today: '2026-12-09', days: [{ day: '2026-12-02', productRevenue: 1000, cogs: 400, deliveryIn: 0, clocked: 0 }],
     lines: [{ id: 1, day: '2026-12-02', category: 'Delivery (carriers we pay)', paid: 725, forMonth: null }] });
-  equal(r.weeks[0].profit3, 600); equal(r.carriers.profit3, -725); equal(r.total.profit3, -125);
+  equal(r.weeks[0].profit3, 600); equal(r.carriers.profit3, -725); equal(r.total.profit3, -125); equal(r.total.draw, 0, 'a loss supports no dividend');
 });
 
 suite('monthly P&L feed');
