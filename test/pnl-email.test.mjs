@@ -151,3 +151,10 @@ test('a test copy covers the last finished period', () => {
   equal(lastPeriodEnd('daily', '2026-12-07'), '2026-12-06');
   equal(lastPeriodEnd('weekend', '2026-12-07'), '2026-12-06');
 });
+
+import { endedRecently } from '../lib/pnl-email.js';
+
+test('the card-not-in-the-bank note is only for a period that just ended', () => {
+  assert(endedRecently('2026-12-06', '2026-12-07'));
+  assert(!endedRecently('2026-11-30', '2026-12-07'));
+});
