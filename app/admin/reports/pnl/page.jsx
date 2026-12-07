@@ -104,9 +104,9 @@ export default async function PnlPage({ searchParams }) {
                 ...(open ? m.subs.map((x) => row(x.sub, x.amount, undefined, { sub: true, cost: true, note: unanswered(x.unreviewed) })) : [])
               ];
             })}
-            {c.ads > 0 && row('Ad spend', c.ads, p.ads, { indent: true, cost: true })}
             {c.labor > 0 && row('Labour', c.labor, p.labor, { indent: true, cost: true })}
             {row('Total operating expenses', c.opex, p.opex, { cost: true, strong: true })}
+            {c.otherIncome > 0 && row('Scrap and other income', c.otherIncome, p.otherIncome, { note: '' })}
 
             <tr><td colSpan={3} style={{ borderTop: '2px solid var(--line)', paddingTop: 4 }} /></tr>
             {row('Net profit', c.netProfit, p.netProfit, { strong: true, note: pct(c.netMarginPct) })}
@@ -137,8 +137,8 @@ export default async function PnlPage({ searchParams }) {
       )}
 
       <p className="hint" style={{ lineHeight: 1.6 }}>
-        Revenue counts on the day the sale was made and expenses on the day they were incurred (wages on the day they were earned, rent by the day) — the same basis
-        as the Sales dashboard, so the two agree. HST is excluded throughout: it is collected for the CRA, not
+        The same profit figure as the Financial page and Monthly P&amp;L: sales on the day made, each bill in the month it is for,
+        wages on the day they were earned, rent by the day. HST is excluded throughout: it is collected for the CRA, not
         earned. Have your accountant check it before it goes anywhere official.
         {c.supplierPayments > 0 && <> Payments to suppliers ({money(c.supplierPayments)} in this period) are not listed as costs: that stock is already counted in cost of goods sold when it sells.</>}
         {c.ownerDraws > 0 && <> Owner draws ({money(c.ownerDraws)} in this period) are not listed as costs: that is profit taken out.</>}

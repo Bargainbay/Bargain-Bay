@@ -6406,14 +6406,13 @@ owner's call memory and in the 7am brief email. Nothing here posts, pays, sorts 
 ## One profit figure (added 2026-12-07)
 `lib/profit.js` (`costBook`, `incomeBook`), `lib/profit-notes.js`, `test/profit.test.mjs`. November read -$594 on the
 Financial page and +$6,294 on the Monthly P&L; both were wrong. **Every screen that shows net profit reads this file**
-(Financial, Sales dashboard, Monthly P&L, finance report). Never write another net-profit query.
+(Financial, Sales dashboard, Monthly P&L, `/admin/reports/pnl`, finance report). Never write another net-profit query.
 - net = invoiced sales before HST + scrap income - cost of units sold - costs BEFORE HST - labour.
 - A bill counts in the month it is FOR (`expense_for_month`), rent by the day, recurring templates not counted.
 - **Wages count when EARNED (`wagesEarned`, lib/payroll-week.js), not when sent**; contractor / commission when
   paid. Somebody who never clocks counts when paid.
 - Carrier bills (`carrier` lines) are left out of a day or week. `ad_spend` is NOT added (ads are in the bank).
 - Drop-off units costed before tax (owner's rule, 2026-11-10); the dollar effect is shown as a note.
-- Still different on purpose / not yet moved: Daily P&L page and its report emails (cost-list estimate),
-  `/admin/reports/pnl` (accountant's).
+- Still different on purpose / not yet moved: Daily P&L page and its report emails (cost-list estimate).
 - **Pages:** `/admin/financial` is read-only (headlines, "Needs you" by dollars, breakdown); the working tools and
   bankroll are on `/admin/bookkeeping`. `/admin/dashboard` has Today (`?view=today`) and Performance tabs.

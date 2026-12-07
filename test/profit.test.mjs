@@ -1,9 +1,10 @@
-// One profit figure: the Financial page and the Monthly P&L must never disagree again.
+// One profit figure: the Financial page, the Monthly P&L and the statement must never disagree again.
 import { suite, test, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { bucketDay } from '../lib/profit.js';
 import { financialDashboard } from '../lib/analytics.js';
 import { monthlyPnl, setLineMonth } from '../lib/monthly-pnl.js';
+import { profitAndLoss } from '../lib/pnl.js';
 import { ensureFinanceSchema } from '../lib/finance.js';
 import { ensureBankActivitySchema } from '../lib/bank-activity.js';
 import { torontoToday } from '../lib/constants.js';
@@ -45,5 +46,8 @@ test('FINANCIAL AND MONTHLY P&L AGREE: before HST, right month, wages worked, sc
     equal(m.total.profit3, f.kpis.netProfit, 'the two pages agree');
     equal(m.total.productRevenue + m.total.deliveryIn, f.kpis.revenue);
     equal(m.total.wagesSent, 300, 'cash sent is still shown');
+    const st = (await profitAndLoss('month')).current;
+    equal(st.netProfit, f.kpis.netProfit, 'the accountant statement agrees too');
+    equal(st.labor, 160); equal(st.expenses, 100); equal(st.otherIncome, 60);
   } finally { done(); }
 });
