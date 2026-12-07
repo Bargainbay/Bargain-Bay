@@ -6384,4 +6384,9 @@ owner's call memory and in the 7am brief email. Nothing here posts, pays, sorts 
   **The crew widget gets `TEAM_CHARTER` and `team_rules` only**; owner rules reach it only for an admin.
 - `remember_rule` (every department hat) saves a correction. It cannot loosen anything: money approvals and limits are enforced in code.
 - The call memory now carries the team roster, the saved sales target and how closed decisions turned out.
-- Not done: no runtime check of spoken figures against tool results, rehearsals are still run by hand, and the phone prompt is still one piece.
+- **Figure check** (`lib/figure-check.js`, no imports; phone, text, crew widget and live call): after a turn, every dollar amount and percentage
+  said is looked for in the facts, tool results and what the person said. A miss appends "Hang on, I can't match ... to the records" and logs
+  `figure_check` in the call's actions. Rounded "about" figures and ones it calls its own arithmetic pass. It cannot tell a right number attached
+  to the wrong thing, and the words are already spoken when the correction follows.
+- The default charter carries the standing rules (money, people, customers, safety and law, itself). A charter saved on `/admin/agent` REPLACES it.
+- Not done: rehearsals are still run by hand, and the phone prompt is still one piece.
