@@ -62,6 +62,11 @@ test('if it says nothing before a lookup, the silence is filled', async () => {
   assert(said[0] === 'One sec.', said.join(' | '));
 });
 
+test('a live call is told to keep it to two sentences', async () => {
+  const { systems } = await events(TOOL(null));
+  assert(systems[0].includes('SPOKEN REPLY, HARD LIMIT'), 'a long lookup must not become a spoken list');
+});
+
 test('the slow stock-photo duty is not given to a live call', async () => {
   const { systems } = await events(TOOL(null));
   assert(!systems[0].includes('STANDING DUTY'), 'would add many seconds of silence');
