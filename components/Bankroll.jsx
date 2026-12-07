@@ -170,8 +170,14 @@ export default function Bankroll({ initial, canLink = false }) {
         <div className="hint" style={{ margin: 0 }}>Bankroll — what we have right now</div>
         <div style={{ fontSize: 44, fontWeight: 800, margin: '4px 0' }}>{cad(d.total)}</div>
         <div className="hint" style={{ margin: 0 }}>
-          bank <b>{d.bankKnown ? cad(d.bank) : 'not read yet'}</b> · cash <b>{d.cashKnown ? cad(d.cash) : 'not counted'}</b> · on its way <b>{cad(d.pending)}</b>
+          bank <b>{d.bankKnown ? cad(d.bank) : 'not read yet'}</b> · cash <b>{d.cashKnown ? cad(d.cash) : 'not counted'}</b> · on its way <b>{cad(d.pending)}</b> · card not deposited yet <b>{cad(d.card || 0)}</b>
         </div>
+        {d.cardTransit && d.cardTransit.inTransit.length > 0 && (
+          <p className="hint" style={{ margin: '4px 0 0', fontSize: 12 }}>
+            Card on its way (estimate, before the processor's fee): {d.cardTransit.inTransit.map((p) => `${p.number || 'payment'} ${cad(p.amount)} (${p.date})`).join(' · ')}.
+            It drops out when a card-processor deposit lands in the bank; label that bank line "Card sales deposit" if it does not drop out by itself. Payments older than 5 days count as deposited.
+          </p>
+        )}
         {d.cashKnown && (
           <p className="hint" style={{ margin: '4px 0 0', fontSize: 12 }}>
             Cash = {cad(cashParts.count)} counted for {cashParts.countedOn}
