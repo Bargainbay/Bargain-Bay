@@ -11,7 +11,8 @@ async function run(req) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: 'Not authorized' }, { status: 401 });
   try {
     const dry = new URL(req.url).searchParams.get('dry') === '1';
-    const r = await sendReportWhenReady({ kind: 'weekend', send: !dry, force: dry });
+    const test = new URL(req.url).searchParams.get('test') === '1';
+    const r = await sendReportWhenReady({ kind: 'weekend', send: !dry, force: dry || test, test });
     if (r.action === 'send' && r.sent && r.sent.ok === false && !r.sent.skipped) return NextResponse.json({ ok: false, ...r }, { status: 502 });
     return NextResponse.json({ ok: true, ...r });
   } catch (e) {
