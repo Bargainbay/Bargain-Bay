@@ -48,21 +48,23 @@ test('each day agrees with the daily P&L, a drop-off unit is set aside tax inclu
     await client.query(`INSERT INTO expenses (incurred_on,category,vendor,amount,tax,source,ext_id) VALUES
       ($1,'Wages','Pat',100,0,'plaid','plaid:1'), ($1,'Fuel','Esso',40,5.2,'plaid','plaid:2'),
       ($1,'Supplier Payment - Abi','Abi',999,NULL,'plaid','plaid:3'), ($1,'Owner draw - Sai','Sai',500,NULL,'plaid','plaid:4'),
-      ($1,'Receipt payback','Ravi',40,NULL,'plaid','plaid:5')`, [today]);
+      ($1,'Receipt payback','Ravi',40,NULL,'plaid','plaid:5'),
+      ($1,'Delivery (carriers we pay)','Carrier',300,NULL,'plaid','plaid:6')`, [today]);
     await client.query(`INSERT INTO bank_activity (ext_id, activity_date, amount, pending) VALUES ('plaid:9',$1,-75,false), ('plaid:10',$1,-20,true), ('plaid:11',$1,300,false)`, [today]);
     const a = await dayMoney({});
     const at = a.rows[a.rows.length - 1];
-    equal(at.spent, 140, 'wages and fuel before tax; stock, draws and paybacks are not costs');
-    equal(at.unsorted, 75); equal(at.actualNet, 197); equal(at.net, 340, 'the proposed figure does not move');
+    equal(at.spent, 40, 'a day: fuel only; the wage payment and carrier bill are for the month'); equal(at.monthSpent, 440);
+    equal(at.unsorted, 75); equal(at.actualNet, 297); equal(at.net, 340, 'the proposed figure does not move');
     equal(a.rows[0].actualNet, null, 'before the bank is on record there is no actual figure');
     equal(a.totals.actualNet, null);
-    equal((await dayMoney({ from: today, to: today })).totals.actualNet, 197);
-    equal((await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 23 })).company.today.actualNet, 197);
+    equal((await dayMoney({ from: today, to: today })).totals.actualNet, 297);
+    equal((await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 23 })).company.today.actualNet, 297);
     // Rent is by the day here too, and the figure is the Financial page's own.
     await client.query(`INSERT INTO expenses (incurred_on,category,vendor,amount,source,ext_id) VALUES ($1,'Rent / storage','Landlord',3100,'plaid','plaid:r')`, [`${today.slice(0, 7)}-01`]);
-    for (const [period, from] of [['today', today], ['month', `${today.slice(0, 7)}-01`]]) {
+    const cards = (await withNet(await repProfit({ name: 'Owner' }, { all: true }), { hour: 23 })).company;
+    for (const period of ['today', 'week', 'month']) {
       const page = (await financialDashboard(period)).kpis.netProfit;
-      const here = (await dayMoney({ from, to: today })).totals.actualNet;
+      const here = cards[period].actualNet;
       if (here != null) assert(Math.abs(page - here) < 0.005, `${period}: Financial ${page}, Sales ${here}`);
     }
     equal(orders.length, 1); equal(orders[0].lines.length, 2); equal(orders[0].gp, 350);
