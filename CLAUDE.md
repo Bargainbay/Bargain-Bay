@@ -3801,6 +3801,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **`delivery_stops` (2026-12-07)**: staff (sales/admin) can ask for any day's stops; same loader as the dispatch board, no charge or pay in the result. Drivers keep `my_stops`; RS Ops crew get neither (customer names).
 
+- **Quiet unless asked (owner, 2026-12-07)**: `QUIET_RULE` (lib/manager-charter-text.js) is added to both rulebooks after the editable charter: answer only what was asked, speak up unasked only for a real problem. The assistant no longer runs the stock-photo duty when a chat starts (the sync already fixes photos). Do not add prompts that volunteer news.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
