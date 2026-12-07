@@ -44,13 +44,25 @@ test('an earlier FAILED stop is reopened and rebooked, not left behind', async (
   } finally { done(); }
 });
 
-test('a stop marked DONE is not undone: the screen is told why', async () => {
+test('a stop marked DONE on an order that is not delivered is reopened too', async () => {
   const { client, done } = await withTestDb();
   try {
     const { d, o } = await seed(client, ['done']);
     const r = await assignDelivery(o.id, { deliveryDate: '2026-12-07', driverId: d.id });
+    assert(r.board.ok, JSON.stringify(r.board));
+    const rows = await day(client, o.id);
+    equal(rows.length, 1); equal(rows[0].d, '2026-12-07'); equal(rows[0].status, 'scheduled');
+  } finally { done(); }
+});
+
+test('but never undoes a delivery the order says happened: the screen is told why', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    const { d, o } = await seed(client, ['done']);
+    await client.query(`UPDATE orders SET status = 'delivered' WHERE id = $1`, [o.id]);
+    const r = await assignDelivery(o.id, { deliveryDate: '2026-12-07', driverId: d.id });
     equal(r.board.ok, false);
-    assert(/marked done/.test(r.board.reason) && /RS-6001/.test(r.board.reason), r.board.reason);
+    assert(/RS-6001/.test(r.board.reason), r.board.reason);
     equal((await day(client, o.id))[0].status, 'done');
   } finally { done(); }
 });
@@ -64,5 +76,16 @@ test('a live stop is chosen over an older closed one', async () => {
     const rows = await day(client, o.id);
     equal(rows.find((x) => x.d === '2026-12-07').status, 'scheduled');
     equal(rows.find((x) => x.status === 'failed').d, '2026-11-25'); // the failed one is untouched
+  } finally { done(); }
+});
+
+test('"already on the board" names the stop, its state and its day', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    const { o } = await seed(client, ['failed']);
+    const { importOneBargainBayOrder } = await import('../lib/jobs.js');
+    const msg = await importOneBargainBayOrder('BB-1483', {}).catch((e) => e.message);
+    assert(/RS-6001 \(failed on 2026-11-25\)/.test(msg), msg);
+    void o;
   } finally { done(); }
 });
