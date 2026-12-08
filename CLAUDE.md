@@ -6462,6 +6462,8 @@ The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` se
 - Recordings stay in Twilio and are streamed through us. If the app cannot place a call the driver is offered their own
   dialler, labelled not recorded. The paper run sheet still prints numbers, so not every call can be forced through this.
 
+- **RingCentral path (2026-12-08), for the caller NAME.** Twilio cannot set a name on Canadian calls. With `RC_CLIENT_ID` / `RC_CLIENT_SECRET` / `RC_JWT` set AND a RingCentral number saved on /admin/delivery-calls, driver calls go out by RingOut (`lib/ringcentral.js`) from that number ((647) 256-6989, caller ID name "APPLIANCES DEL.", set in RingCentral, owner saw it on a phone). Recordings come from RingCentral's automatic recording and are matched from its call log when the calls page is opened (`call_sid` / `recording_sid` prefixed `rc:`). The recording announcement on this path is a RingCentral account setting, not our code.
+
 ## Supplier serial sheets — "fill in Barb's serials" (added 2026-12-08)
 `lib/serial-sheet.js`, `lib/manager-tools-n.js` (Manager tools `fill_supplier_serials` / `send_supplier_serials`, General Manager only), RS Ops `GET /api/intake/serials`, `test/serial-sheet.test.mjs`.
 SecondShop sends BOL / MODEL / SERIAL with serials blank. The Manager fills it from RS Ops, adds a NOTES column, mails HIM the file to check, and sends only that checked file, only to a secondshop address, once, after his yes.

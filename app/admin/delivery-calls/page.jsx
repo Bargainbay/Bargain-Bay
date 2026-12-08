@@ -3,7 +3,8 @@ import { isAdmin } from '../../../lib/auth';
 import { dispatchAccess } from '../../../lib/dispatch-access';
 import { hasDb } from '../../../lib/db';
 import AdminNav from '../../../components/AdminNav';
-import { listDeliveryCalls, deliveryNumber, officeNumber } from '../../../lib/delivery-calls';
+import { listDeliveryCalls, deliveryNumber, officeNumber, ringCentralNumber, syncRingCentralRecordings } from '../../../lib/delivery-calls';
+import { ringCentralKeys } from '../../../lib/ringcentral';
 import { formatPhone, torontoDate, torontoTime } from '../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,9 @@ export default async function DeliveryCallsPage({ searchParams }) {
   if (!hasDb()) return <div className="panel">Database not configured.</div>;
   const sp = await searchParams;
   const jobId = Number(sp?.job) || null;
-  const [calls, number, office] = await Promise.all([listDeliveryCalls({ jobId }), deliveryNumber(), officeNumber()]);
+  await syncRingCentralRecordings().catch((e) => console.error('ringcentral recordings', e.message));
+  const [calls, number, office, rcNumber] = await Promise.all([listDeliveryCalls({ jobId }), deliveryNumber(), officeNumber(), ringCentralNumber()]);
+  const rcOn = !!rcNumber && ringCentralKeys();
   const admin = isAdmin(session);
   const show = (p) => formatPhone(String(p || '').replace(/^\+1/, ''));
   return (
@@ -28,8 +31,10 @@ export default async function DeliveryCallsPage({ searchParams }) {
       <div className="panel">
         <h1 style={{ marginTop: 0 }}>Delivery calls</h1>
         <p className="hint">
+          {rcOn && <>Driver calls go out from <b>{show(rcNumber)}</b> through RingCentral. </>}
+          {rcNumber && !rcOn && <>The RingCentral number is saved but its access key is not added yet, so calls still use Twilio. </>}
           {number
-            ? <>On. Clients see <b>{show(number)}</b>. Drivers tap Call on the stop, answer their phone and press 1. Both sides are told the call is recorded. Call-backs the driver misses go to <b>{show(office)}</b>.</>
+            ? <>On. {rcOn ? 'Call-backs answer on' : 'Clients see'} <b>{show(number)}</b>. Drivers tap Call on the stop, answer their phone and press 1. Both sides are told the call is recorded. Call-backs the driver misses go to <b>{show(office)}</b>.</>
             : <>Off. Drivers are still dialling from their own phones, so nothing is recorded. Enter the delivery number below to switch it on.</>}
         </p>
         {sp?.saved && <p style={{ color: 'green' }}>Saved.</p>}
@@ -38,6 +43,7 @@ export default async function DeliveryCallsPage({ searchParams }) {
           <form method="post" action="/api/admin/delivery-calls" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '12px 0' }}>
             <input name="number" defaultValue={number ? show(number) : ''} placeholder="Delivery number (Twilio)" />
             <input name="office" defaultValue={show(office)} placeholder="Office number for missed call-backs" />
+            <input name="rcNumber" defaultValue={rcNumber ? show(rcNumber) : ''} placeholder="RingCentral number (shows caller name)" />
             <button className="btn">Save</button>
           </form>
         )}

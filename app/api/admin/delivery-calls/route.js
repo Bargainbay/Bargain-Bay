@@ -11,7 +11,7 @@ export async function POST(req) {
   const form = await req.formData();
   const back = new URL('/admin/delivery-calls', req.url);
   try {
-    await saveCallSettings({ number: form.get('number'), office: form.get('office') });
+    await saveCallSettings({ number: form.get('number'), office: form.get('office'), rcNumber: form.get('rcNumber') });
     back.searchParams.set('saved', '1');
   } catch (e) {
     back.searchParams.set('error', e.message);

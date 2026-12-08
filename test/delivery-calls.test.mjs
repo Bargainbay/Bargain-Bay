@@ -5,7 +5,7 @@ import { withTestDb } from './db.mjs';
 import { ensureJobSchema } from '../lib/jobs.js';
 import {
   saveCallSettings, recordedCallingOn, startDriverCall, connectTwiml, dialTwiml, noticeTwiml,
-  inboundTwiml, screenTwiml, afterTwiml, saveRecording, listDeliveryCalls, callToken, callTokenOk
+  inboundTwiml, screenTwiml, afterTwiml, saveRecording, syncRingCentralRecordings, recordingAudio, listDeliveryCalls, callToken, callTokenOk
 } from '../lib/delivery-calls.js';
 
 suite('lib/delivery-calls');
@@ -61,8 +61,30 @@ test('a recorded call from stop to client and back again', async () => {
     const rows = await listDeliveryCalls({ jobId: j.rows[0].id });
     equal(rows.find((r) => r.id === id).duration_sec, 61);
     equal(rows.length, 2);
+
+    // With RingCentral keys and its number saved, the call goes out that way.
+    Object.assign(process.env, { RC_CLIENT_ID: 'c', RC_CLIENT_SECRET: 's', RC_JWT: 'j' });
+    await saveCallSettings({ number: '(289) 555-0100', office: '(647) 555-0199', rcNumber: '(647) 555-0142' });
+    const rc = [];
+    let recording = [];
+    const rcFetch = async (url, opts = {}) => {
+      rc.push({ url, body: opts.body });
+      const data = url.includes('/oauth/token') ? { access_token: 't', expires_in: 3600 }
+        : url.includes('/ring-out') ? { id: 'r1' } : { records: recording };
+      return { ok: true, json: async () => data };
+    };
+    const viaRc = await startDriverCall({ jobId: j.rows[0].id, userId: u.rows[0].id }, { fetchImpl: rcFetch });
+    const out = JSON.parse(rc.find((r) => r.url.includes('/ring-out')).body);
+    equal(out.from.phoneNumber, '+14165550111');
+    equal(out.to.phoneNumber, '+19055550133');
+    equal(out.callerId.phoneNumber, '+16475550142');
+    equal(await syncRingCentralRecordings({ fetchImpl: rcFetch }), 0);
+    recording = [{ startTime: new Date().toISOString(), duration: 30, to: { phoneNumber: '+19055550133' }, recording: { id: '77' } }];
+    equal(await syncRingCentralRecordings({ fetchImpl: rcFetch }), 1);
+    await recordingAudio(viaRc.id, { fetchImpl: rcFetch });
+    assert(rc.at(-1).url.endsWith('/recording/77/content'), 'plays from RingCentral');
   } finally {
-    for (const k of ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'ALLOW_REAL_OUTBOUND']) {
+    for (const k of ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'ALLOW_REAL_OUTBOUND', 'RC_CLIENT_ID', 'RC_CLIENT_SECRET', 'RC_JWT']) {
       if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k];
     }
     done();
