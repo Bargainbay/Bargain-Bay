@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runSaleIntegrity } from '../../../../lib/sale-integrity';
+import { runSaleIntegrity, delistGoneUnits } from '../../../../lib/sale-integrity';
 import { endCyberMondaySale } from '../../../../lib/sale-end';
 import { cronAuthorized } from '../../../../lib/cron-auth';
 import { withHeartbeat } from '../../../../lib/heartbeat';
@@ -16,11 +16,14 @@ async function run(req) {
   // in 20 minutes and fails this run so the health email names it.
   const saleEnd = await endCyberMondaySale().catch((e) => ({ error: e?.message || 'failed' }));
   if (saleEnd.error) console.error('sale end failed', saleEnd.error);
+  // Sold on the tracker by hand => off the website now, not at tonight's sync.
+  const delist = await delistGoneUnits().catch((e) => ({ delisted: [], error: e?.message || 'failed' }));
+  if (delist.error) console.error('delist sold units failed', delist.error);
   try {
     const r = await runSaleIntegrity();
     // Problems left over are a failed run, so the daily health email says so too.
-    const bad = Boolean(r.problems?.length || saleEnd.error);
-    return NextResponse.json({ ok: !bad, ...r, saleEnd }, { status: bad ? 502 : 200 });
+    const bad = Boolean(r.problems?.length || saleEnd.error || delist.error);
+    return NextResponse.json({ ok: !bad, ...r, saleEnd, delist }, { status: bad ? 502 : 200 });
   } catch (e) {
     console.error('sale integrity failed', e?.message || e);
     return NextResponse.json({ ok: false, error: e?.message || 'failed', saleEnd }, { status: 500 });

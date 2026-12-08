@@ -602,6 +602,11 @@ record anywhere. Rules that must hold:
   total is reported as `overpaid`; no refund record is invented, because no money
   has physically moved.
 
+## Sold units leave the website on their own (2026-12-07, owner)
+An invoice holds its unit off the site at once; any payment marks it Sold. A unit marked Sold / Returned to
+Vendor / Salvage by hand on the tracker is deactivated by `delistGoneUnits` (lib/sale-integrity.js) inside the
+20-minute `sale-integrity` cron. It only removes; the nightly sync relists a row that is changed back.
+
 ## Where the sale came from (added 2026-09-15)
 Every sale now records **how the customer reached us** and, where a person sent
 them, **who**. `LEAD_SOURCES` in `lib/constants.js` is the fixed list;
