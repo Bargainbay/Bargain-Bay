@@ -61,5 +61,8 @@ test('being cut off is noticed, a full hearing is not', () => {
   const m = (a) => [{ role: 'assistant', content: a }, { role: 'user', content: 'no wait' }];
   assert(cutOff(m('The one I would look at first'), said));
   equal(cutOff(m(said), said), null);
+  // Only the "hang on" reached him: nothing of a read-back was heard.
+  assert(cutOff(m('... Hang on.'), said));
+  equal(cutOff(m(`Let me look. ${said}`), said), null);
   equal(cutOff(m('Something completely different'), said), null);
 });

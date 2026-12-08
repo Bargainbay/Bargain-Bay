@@ -2,7 +2,7 @@
 // completions, streamed). Locked twice: the bearer key we gave ElevenLabs, and the token for
 // the one call it is about. It runs the same managerTurn a turn-by-turn call does.
 import { NextResponse } from 'next/server';
-import { llmKeyOk, realtimeTurn } from '../../../../../../../lib/realtime';
+import { llmKeyOk, realtimeTurn, FILLERS } from '../../../../../../../lib/realtime';
 import { callTokenOk, markEnded } from '../../../../../../../lib/manager-call';
 import { hasDb } from '../../../../../../../lib/db';
 
@@ -25,17 +25,28 @@ export async function POST(req) {
     async start(out) {
       const send = (delta, finish = null) => out.enqueue(enc.encode(`data: ${JSON.stringify({ id, object: 'chat.completion.chunk', created: Math.floor(Date.now() / 1000), model: 'manager', choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`));
       send({ role: 'assistant', content: '' });
-      // The answer is spoken as it is written. The pause and the filler only cover the
-      // wait for the first word; the pause is silent and comes before ElevenLabs asks again.
-      const fillers = ['Hang on. ', 'Let me look. ', 'Yeah, one sec. ', 'Okay, checking. '];
+      // The answer is spoken as it is written. The voice service drops the line when
+      // no words reach it for a few seconds (2026-12-08: it hung up on him), so real
+      // words go out early, and again whenever the work goes quiet. The first pause
+      // is silent and comes before ElevenLabs asks again.
       let spoke = false;
-      const pause = setTimeout(() => send({ content: '... ' }), 1200);
-      const filler = setTimeout(() => send({ content: fillers[Math.floor(Math.random() * fillers.length)] }), 5000);
-      const quiet = () => { clearTimeout(pause); clearTimeout(filler); };
+      let fill = null;
+      const say = (t) => { try { send({ content: t }); } catch { /* he hung up or cut in; the work still finishes */ } };
+      const pause = setTimeout(() => say('... '), 1200);
+      const hold = (ms, n) => {
+        clearTimeout(fill);
+        fill = setTimeout(() => {
+          say(n ? 'Still on it. ' : FILLERS[Math.floor(Math.random() * 4)]);
+          hold(6000, n + 1);
+        }, ms);
+      };
+      hold(2000, 0);
+      const quiet = () => { clearTimeout(pause); clearTimeout(fill); };
       const onText = (t) => {
-        if (!spoke) { spoke = true; quiet(); }
-        // He may have hung up or cut in and the stream gone: the work still finishes.
-        try { send({ content: t }); } catch { /* nobody listening */ }
+        spoke = true;
+        clearTimeout(pause);
+        say(t);
+        hold(6000, 1);
       };
       let r;
       try { r = await realtimeTurn(callId, body.messages, { onText }); }

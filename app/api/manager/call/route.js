@@ -86,6 +86,6 @@ export async function POST(req) {
     return twiml(await sayTwiml(say, { gatherTo, hangUp: done }));
   } catch (e) {
     console.error('manager call turn failed', e?.message || e);
-    return twiml(await sayTwiml('Something went wrong at my end. Nothing was changed. Goodbye.', { hangUp: true }));
+    return twiml(await sayTwiml('Something went wrong at my end. Say that again?', { gatherTo }));
   }
 }
