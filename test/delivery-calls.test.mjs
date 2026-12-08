@@ -83,6 +83,15 @@ test('a recorded call from stop to client and back again', async () => {
     equal(await syncRingCentralRecordings({ fetchImpl: rcFetch }), 1);
     await recordingAudio(viaRc.id, { fetchImpl: rcFetch });
     assert(rc.at(-1).url.endsWith('/recording/77/content'), 'plays from RingCentral');
+
+    // An attempt that never reached the client must not take the next call's recording.
+    await client.query(`UPDATE delivery_calls SET created_at = now() - interval '4 minutes' WHERE id = $1`, [viaRc.id]);
+    const second = await startDriverCall({ jobId: j.rows[0].id, userId: u.rows[0].id }, { fetchImpl: rcFetch });
+    recording = [{ startTime: new Date().toISOString(), duration: 30, to: { phoneNumber: '+19055550133' }, recording: { id: '77' } }];
+    equal(await syncRingCentralRecordings({ fetchImpl: rcFetch }), 1);
+    const after = await listDeliveryCalls();
+    equal(after.find((r) => r.id === viaRc.id).recording_sid, null);
+    equal(after.find((r) => r.id === second.id).recording_sid, 'rc:77');
   } finally {
     for (const k of ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'ALLOW_REAL_OUTBOUND', 'RC_CLIENT_ID', 'RC_CLIENT_SECRET', 'RC_JWT']) {
       if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k];

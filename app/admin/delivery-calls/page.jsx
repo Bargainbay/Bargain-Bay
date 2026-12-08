@@ -35,7 +35,7 @@ export default async function DeliveryCallsPage({ searchParams }) {
           {rcOn && <>Driver calls go out from <b>{show(rcNumber)}</b> through RingCentral. </>}
           {rcNumber && !rcOn && <>The RingCentral number is saved but its access key is not added yet, so calls still use Twilio. </>}
           {number
-            ? <>On. {rcOn ? 'Call-backs answer on' : 'Clients see'} <b>{show(number)}</b>. Drivers tap Call on the stop, answer their phone and press 1. Both sides are told the call is recorded. Call-backs the driver misses go to <b>{show(office)}</b>.</>
+            ? <>On. {rcOn ? 'Call-backs answer on' : 'Clients see'} <b>{show(number)}</b>. Drivers tap Call on the stop, answer their phone and press 1. {!rcOn && 'Both sides are told the call is recorded. '} Call-backs the driver misses go to <b>{show(office)}</b>.</>
             : <>Off. Drivers are still dialling from their own phones, so nothing is recorded. Enter the delivery number below to switch it on.</>}
         </p>
         {rcStatus && (
@@ -68,7 +68,7 @@ export default async function DeliveryCallsPage({ searchParams }) {
                   <td>{c.job_id ? <a href={`/admin/delivery-calls?job=${c.job_id}`}>{c.job_number || c.job_id}</a> : '—'}</td>
                   <td>{c.recording_sid
                     ? <audio controls preload="none" src={`/api/admin/delivery-calls/recording?id=${c.id}`} />
-                    : <span style={{ color: 'var(--muted)' }}>Not connected</span>}</td>
+                    : <span style={{ color: 'var(--muted)' }}>No recording</span>}</td>
                 </tr>
               ))}
             </tbody>
