@@ -13,6 +13,7 @@ import {
   managerTurn, greeting, getCall, callTokenOk, twilioSignatureOk, sayTwiml, callBaseUrl,
   markAnswered, markEnded
 } from '../../../../lib/manager-call';
+import { onCallStatusPH } from '../../../../lib/manager-next-phone';
 import { textIfCallMissed } from '../../../../lib/manager-text';
 import { realtimeTwiml, realtimeEnded } from '../../../../lib/realtime';
 import { hasDb } from '../../../../lib/db';
@@ -49,6 +50,7 @@ export async function POST(req) {
   if (url.searchParams.get('status') === '1') {
     try { await realtimeEnded(callId, params.CallDuration); await textIfCallMissed(callId, { seconds: params.CallDuration }); }
     catch (e) { console.error('manager missed-call text failed', e?.message || e); }
+    await onCallStatusPH(callId, params);
     return twiml('<?xml version="1.0" encoding="UTF-8"?><Response/>');
   }
 

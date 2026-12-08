@@ -1,7 +1,8 @@
 // The parts drawers and shelf sections are created once, for both screens.
 import { suite, test, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { listLocations, listAreas, updateSpot } from '../lib/locations.js';
+// A fresh copy: lib/locations seeds once per process and an earlier test file may have used it.
+const { listLocations, listAreas, updateSpot } = await import('../lib/locations.js?parts-storage');
 
 suite('Parts storage spots');
 

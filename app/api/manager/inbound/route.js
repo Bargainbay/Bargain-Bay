@@ -20,7 +20,8 @@
 import { NextResponse } from 'next/server';
 import { startInboundCall, greeting, callToken, twilioSignatureOk, sayTwiml, callBaseUrl } from '../../../../lib/manager-call';
 import { hasDb } from '../../../../lib/db';
-import { realtimeTwiml } from '../../../../lib/realtime';
+import { realtimeTwiml, realtimeEnded } from '../../../../lib/realtime';
+import { callIdForSidPH, onCallStatusPH } from '../../../../lib/manager-next-phone';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -38,6 +39,15 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   }
   if (!hasDb()) return twiml(await sayTwiml('The system is offline. Please try again shortly.', { hangUp: true }));
+
+  // Twilio saying a call he made to us is over ("Call status changes" on the number).
+  if (url.searchParams.get('status') === '1') {
+    try {
+      const id = await callIdForSidPH(params.CallSid);
+      if (id) { await realtimeEnded(id, params.CallDuration); await onCallStatusPH(id, params); }
+    } catch (e) { console.error('manager inbound status failed', e?.message || e); }
+    return twiml('<?xml version="1.0" encoding="UTF-8"?><Response/>');
+  }
 
   try {
     const dept = url.searchParams.get('dept') || 'gm';
