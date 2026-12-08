@@ -3830,6 +3830,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Forty more (2026-12-08)**: lib/manager-grow-{gaps,sales,clients,floor,self}.js, migrations 0126-0130. All new jobs are off. He can switch a rarely used tool off the offered list (`disabledToolsGH`).
 
+- **Forty more again (2026-12-08)**: lib/manager-next40-{workshop,partners,selling,records,time}.js, migrations 0131-0135. All new jobs are off. The off-site database copy (docs/BACKUP.md) is off until he turns it on; it needs a Shared drive folder.
+
 - **Never hang up on him (2026-12-08).** The phone call dropped with ElevenLabs' "LLM response took too long": a cold server, nothing said for 8s. Fillers now start at 2s and repeat while quiet, the agent waits 15s (apply with `realtime_tune`), calls run to 20 minutes, and a model error asks him to repeat instead of saying goodbye. Keep the llm route fed with words.
 
 ### The live call (added 2026-12-05)

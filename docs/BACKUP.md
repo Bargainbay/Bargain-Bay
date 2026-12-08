@@ -165,5 +165,45 @@ runs catch up over several hourly passes.
 **Restoring a Blob file:** find it in `blobs/`, the name is the original path with
 `/` as `__`. Re-upload it to the same pathname.
 
-**Not covered:** Postgres older than Neon's retention still relies on
-`npm run backup` run by hand. Worth scheduling next.
+Postgres has its own switch, below.
+
+---
+
+## Off-site copy of the database (off until switched on)
+
+`backupDatabase` in `lib/offsite-backup.js`, run by the same hourly cron. One
+`database/db-YYYY-MM-DD.json.gz` a day, the newest **14** kept (older ones of its
+own go to the Drive bin; nothing else is ever touched).
+
+**The file holds ALL customer data**: names, addresses, phones, emails, orders,
+invoices, password hashes, staff records. Anyone who can open the folder can read
+it. Share the folder with named people only, and delete downloaded copies.
+
+Turning it on:
+1. The backup folder must be in a **Google Shared drive** (a service account has
+   no storage in a personal My Drive and cannot own files there).
+2. Add the service account (`client_email` in `GOOGLE_CREDENTIALS`) as
+   **Content manager**, so it can also bin its old copies.
+3. `BACKUP_DRIVE_FOLDER_ID` set in Vercel (redeploy after changing it).
+4. Tell the Manager to turn on the database copy, and say yes. (Setting
+   `db_offsite_backup`.) "Turn it off" stops it; existing files stay.
+
+It runs in production only. It reads everything in one snapshot, uploads only a
+complete file, reads it back and compares row counts per table before giving it
+its real name (`.unchecked` files are ones that were never checked: do not use
+them). Over 600 MB of tables, or more than two minutes of reading, it writes
+nothing and the health email says so.
+
+**Restoring:**
+
+```bash
+gunzip -k db-YYYY-MM-DD.json.gz
+npm run backup -- --verify db-YYYY-MM-DD.json
+POSTGRES_URL='<a NEW Neon branch>' npm run migrate
+POSTGRES_URL='<that branch>' npm run backup -- --restore db-YYYY-MM-DD.json --truncate --yes
+rm db-YYYY-MM-DD.json
+```
+
+Look at the branch before pointing the site at it. Tables that the app creates at
+runtime and no migration carries must exist first; the restore names any missing.
+Vendor bank details stay encrypted and need the same `BANK_ENCRYPTION_KEY`.
