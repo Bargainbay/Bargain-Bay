@@ -120,7 +120,7 @@ test('a deposit: 80% of it as credit, once, and it says the invoice stays open',
   equal(await credits(), 240);
 }));
 
-test('customer history: paid, owing, open call; no cost; two people is a question', () => db(async () => {
+test('customer history: paid, owing, open call; no cost; two people go to the one with business open', () => db(async () => {
   const made = await sell('Ann Lee', 'ann@example.com');
   const { id } = await one('SELECT id FROM invoices WHERE number = $1', [made.number]);
   await recordInvoicePayment(id, { amount: 130, method: 'cash', silent: true });
@@ -130,7 +130,9 @@ test('customer history: paid, owing, open call; no cost; two people is a questio
   equal([r.paid, r.owing, r.openServiceCalls.length, r.bought.length], ['$130.00', '$1,000.00', 1, 1]);
   assert(!/cost|111/.test(JSON.stringify(r)));
   await sell('Ann Park', 'park@example.com', 500, { phone: '4165550199' });
-  assert(/Which one/.test((await run('customer_history', { who: 'Ann' })).error));
+  // Ann Park has paid nothing, so that is the Ann he means.
+  const picked = await run('customer_history', { who: 'Ann' });
+  assert(/Ann Park/.test(JSON.stringify(picked)), JSON.stringify(picked));
   equal(log.length, 0);
 }));
 

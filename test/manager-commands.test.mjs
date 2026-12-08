@@ -167,3 +167,8 @@ test('trying a command reads the real records and changes nothing', () => onACal
   const { rows: [j] } = await query('SELECT driver_id FROM jobs WHERE id = $1', [job.id]);
   assert(Number(j.driver_id) !== Number(nick), 'the stop must not have moved');
 }));
+
+test('a unit given as plain words is still looked for, not garbled', () => onACall(async () => {
+  const r = await tryTool('send_quote', { who: 'Ann Lee', items: ['zzz fridge'] });
+  assert(!/native code/.test(JSON.stringify(r)), JSON.stringify(r));
+}));
