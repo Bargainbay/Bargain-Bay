@@ -157,7 +157,7 @@ test('preferences are saved per caller and change the prompt', () => db(async ()
   equal(await P.phonePromptPH('Owner'), '');
   await go({ action: 'driving', value: 'on' });
   const t = await go({ action: 'language', value: 'Tamil' });
-  assert(/keep speaking English/.test(t.said), t.said);
+  assert(/phone will listen in Tamil/.test(t.said), t.said);
   const p = await P.phonePromptPH('Owner');
   assert(/DRIVING MODE/.test(p) && /TAMIL/.test(p));
   equal(await P.phonePromptPH('Ravi'), '');

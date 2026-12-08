@@ -7,8 +7,8 @@ import { JOBS } from '../lib/manager-auto-rules.js';
 import { PLANS } from '../lib/manager-auto-plans.js';
 import { classifyDropPH } from '../lib/manager-next-phone.js';
 
-const READS = ['money_work', 'call_history', 'customer_care', 'team_insight', 'stock_insight', 'trust_check', 'ahead_insight', 'sales_help', 'floor_help', 'owner_desk', 'client_insight', 'web_insight', 'aftersale_insight', 'risk_check', 'crew_help', 'vacation', 'stand_in', 'cover_money', 'cover_customers', 'people_cover', 'standin_day'];
-const GATED = ['money_act', 'customer_message', 'team_record', 'stock_record', 'trust_act', 'ahead_record', 'sales_help_act', 'floor_record', 'owner_record', 'client_action', 'web_record', 'aftersale_action', 'risk_record', 'crew_action', 'vacation_set', 'stand_in_decide', 'standin_do', 'cover_money_act', 'cover_customers_do', 'people_cover_act'];
+const READS = ['grow_look', 'grow_sales', 'client_growth', 'shop_check', 'self_check', 'money_work', 'call_history', 'customer_care', 'team_insight', 'stock_insight', 'trust_check', 'ahead_insight', 'sales_help', 'floor_help', 'owner_desk', 'client_insight', 'web_insight', 'aftersale_insight', 'risk_check', 'crew_help', 'vacation', 'stand_in', 'cover_money', 'cover_customers', 'people_cover', 'standin_day'];
+const GATED = ['grow_do', 'grow_sales_do', 'client_growth_do', 'shop_record', 'self_set', 'money_act', 'customer_message', 'team_record', 'stock_record', 'trust_act', 'ahead_record', 'sales_help_act', 'floor_record', 'owner_record', 'client_action', 'web_record', 'aftersale_action', 'risk_record', 'crew_action', 'vacation_set', 'stand_in_decide', 'standin_do', 'cover_money_act', 'cover_customers_do', 'people_cover_act'];
 
 suite('manager — the next forty are wired in');
 

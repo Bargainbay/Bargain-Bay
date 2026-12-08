@@ -20,9 +20,10 @@
 import { NextResponse } from 'next/server';
 import { startInboundCall, greeting, callToken, twilioSignatureOk, sayTwiml, callBaseUrl } from '../../../../lib/manager-call';
 import { hasDb } from '../../../../lib/db';
+import { callerFor } from '../../../../lib/manager-policy';
 import { realtimeTwiml, realtimeEnded } from '../../../../lib/realtime';
 import { noteSelfCallTR } from '../../../../lib/manager-more-trust';
-import { callIdForSidPH, onCallStatusPH } from '../../../../lib/manager-next-phone';
+import { callIdForSidPH, onCallStatusPH, speechForPH } from '../../../../lib/manager-next-phone';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -57,8 +58,10 @@ export async function POST(req) {
     if (!call) return twiml(await sayTwiml('This is a private line. Goodbye.', { hangUp: true }));
     const gatherTo = `${callBaseUrl()}/api/manager/call?callId=${call.id}&t=${callToken(call.id)}`;
     const hello = await greeting(call.id);
-    const live = await realtimeTwiml(call.id, { from: params.From, to: params.To, direction: 'inbound', firstMessage: hello });
-    return twiml(live || await sayTwiml(hello, { gatherTo }));
+    // The live voice only hears English, so a Tamil call stays turn by turn.
+    const speech = await speechForPH(callerFor(params.From)?.name || 'Owner');
+    const live = speech.language ? null : await realtimeTwiml(call.id, { from: params.From, to: params.To, direction: 'inbound', firstMessage: hello });
+    return twiml(live || await sayTwiml(hello, { gatherTo, ...speech }));
   } catch (e) {
     console.error('manager inbound failed', e?.message || e);
     return twiml(await sayTwiml('Something went wrong at my end. Please try again.', { hangUp: true }));

@@ -19,7 +19,8 @@ import crypto from 'crypto';
 import { withdrawConsent, grantConsent, normPhone } from '../../../../lib/consent';
 import { captureError, captureMessage } from '../../../../lib/observe';
 import { callerFor } from '../../../../lib/manager-policy';
-import { claimText, answerText } from '../../../../lib/manager-text';
+import { claimText, answerText, answerPhoto } from '../../../../lib/manager-text';
+import { mediaFrom } from '../../../../lib/manager-grow-gaps';
 import { staffDoneReply } from '../../../../lib/manager-chase';
 import { pulseReply } from '../../../../lib/elite';
 
@@ -96,9 +97,10 @@ export async function POST(req) {
 
   // The owner (or Ravi) texting the operations number is talking to the Manager;
   // "cancel that stop" is an instruction, not an opt-out. A bare STOP still is.
-  if (which === 'operations' && callerFor(from) && body && !BARE_STOP.test(body)) {
+  const media = mediaFrom(params);
+  if (which === 'operations' && callerFor(from) && (body || media.length) && !BARE_STOP.test(body)) {
     try {
-      if (await claimText(params.MessageSid)) after(() => answerText({ from, body }));
+      if (await claimText(params.MessageSid)) after(() => (media.length ? answerPhoto({ from, body, media }) : answerText({ from, body })));
     } catch (e) {
       await captureError(e, { tags: { where: 'sms-manager' }, fingerprint: 'sms-manager:failed' });
       return new NextResponse('error', { status: 500 });

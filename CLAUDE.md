@@ -3828,6 +3828,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Vacation mode (2026-12-08)**: lib/manager-mandate.js is the ONLY place authority to act alone is written; every stand-in ability asks it. Off unless HE starts it by voice with dates; all limits start at zero; money needs a daily total too; over a limit is held. Never bank money, access, deletes, hiring/firing or buying. Modules lib/manager-vac-{decide,day,money,customers,people}.js, migrations 0121-0125. Its jobs are on by default but do nothing unless vacation mode is active; `vy_chase` (writes to customers) is switched with the chase_invoices permission and never runs while `payment_reminder` is on.
 
+- **Forty more (2026-12-08)**: lib/manager-grow-{gaps,sales,clients,floor,self}.js, migrations 0126-0130. All new jobs are off. He can switch a rarely used tool off the offered list (`disabledToolsGH`).
+
 - **Never hang up on him (2026-12-08).** The phone call dropped with ElevenLabs' "LLM response took too long": a cold server, nothing said for 8s. Fillers now start at 2s and repeat while quiet, the agent waits 15s (apply with `realtime_tune`), calls run to 20 minutes, and a model error asks him to repeat instead of saying goodbye. Keep the llm route fed with words.
 
 ### The live call (added 2026-12-05)
