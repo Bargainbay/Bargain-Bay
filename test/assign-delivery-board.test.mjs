@@ -44,6 +44,18 @@ test('an earlier FAILED stop is reopened and rebooked, not left behind', async (
   } finally { done(); }
 });
 
+test('a CANCELLED stop is reopened too: one RS number per delivery, not a second one', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    const { d, o } = await seed(client, ['cancelled']);
+    const r = await assignDelivery(o.id, { deliveryDate: '2026-12-07', driverId: d.id });
+    assert(r.board.ok, JSON.stringify(r.board));
+    equal(r.board.job, 'RS-6001');
+    const all = (await client.query(`SELECT job_number, status, job_date::text AS d FROM jobs WHERE order_id = $1`, [o.id])).rows;
+    equal(all.length, 1); equal(all[0].status, 'scheduled'); equal(all[0].d, '2026-12-07');
+  } finally { done(); }
+});
+
 test('a stop marked DONE on an order that is not delivered is reopened too', async () => {
   const { client, done } = await withTestDb();
   try {
