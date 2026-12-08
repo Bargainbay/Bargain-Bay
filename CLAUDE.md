@@ -3818,6 +3818,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Another batch (owner, 2026-12-08: "build all 40")**: commands in lib/manager-tools-k/-l/-m.js, jobs in lib/manager-auto-service.js and -risk.js (migration 0101; run Run schema migration). Giving a login by phone is OFF unless `MANAGER_VOICE_GRANTS=on` (caller ID can be faked): do not set it without the owner. Workshop-seat alert not built (that data is in rs-solutions).
 
+- **The analysis layer (owner, 2026-12-08)**: lib/manager-brain-{buying,money,sales,ops,company}.js, one read tool and at most one gated write tool per area (`*_insight` / `*_record`), so 40 abilities add 9 tools. Add a report to an existing tool rather than a new tool. Migrations 0102-0105. Thresholds in those files were chosen by Claude, not the owner.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
