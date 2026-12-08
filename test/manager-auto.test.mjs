@@ -57,7 +57,8 @@ test('every customer job is off by default and sends nothing', async () => {
   try {
     await job(client, { order_id: await order(client), driver_id: driver });
     const state = await autoState();
-    for (const k of JOB_KEYS) equal(state[k].on, JOBS[k].audience !== 'customer', k);
+    // part_arrived and listing_gaps are also his to switch on (backlog / duplicate alerts).
+    for (const k of JOB_KEYS) equal(state[k].on, JOBS[k].audience !== 'customer' && !['part_arrived', 'listing_gaps'].includes(k), k);
     const o = outbox();
     for (const k of JOB_KEYS.filter((x) => JOBS[x].audience === 'customer')) equal((await run(k, at('13:00'), o)).skipped, 'switched off', k);
     equal(o.sent.length, 0);

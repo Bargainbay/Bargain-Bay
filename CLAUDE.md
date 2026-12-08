@@ -3812,6 +3812,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Twenty more (owner, 2026-12-07: "build all 20")**: spoken commands in lib/manager-tools-f.js (invoice, quote, hold, delivery window, service call) and -g.js (finish stop, fix shift, gas, drop-off, part order); automatic jobs in lib/manager-auto*.js, cron /api/cron/manager-auto every 10 min, switches in setting `manager_auto`. The four jobs that message CUSTOMERS are OFF until switched on; preview first. Do not turn one on without the owner.
 
+- **Forty more (owner, 2026-12-07)**: commands in lib/manager-tools-i.js / -j.js; automatic jobs in lib/manager-auto-money.js and -floor.js (same switches and cron). `part_arrived`, `listing_gaps` and every customer-facing job are OFF until switched on. That is a lot of tools for one phone prompt: watch first-word time.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
