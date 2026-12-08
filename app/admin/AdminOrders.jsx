@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, useRef, useState } from 'react';
 import OrderNotes from '../../components/OrderNotes';
+import EmailInvoice from '../../components/EmailInvoice';
 import { money, STATUS_LABELS } from '../../lib/constants';
 import { pageList } from '../../lib/paging';
 
@@ -247,6 +248,7 @@ export default function AdminOrders({ initialOrders, total: initialTotal = null,
                       {notesFor === o.id ? 'Hide notes' : 'Internal notes'}
                     </button>
                   </div>
+                  {o.invoice && <div><EmailInvoice invoice={o.invoice} /></div>}
 
                 </td>
                 <td>

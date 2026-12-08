@@ -6447,7 +6447,8 @@ Card-in-transit now recognises TD's "... MSP" payout. **Till cash still only dro
 reduce it by themselves, so unrecorded deposits count twice in bank + cash.
 
 ## Emailing a paid invoice (added 2026-12-08)
-The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` sends the same document marked PAID (`settled`), with no due date or e-transfer box. Void and refunded invoices cannot be emailed. A send the mail service refuses is now reported instead of showing "Sent".
+**The office gets a copy only when a NEW invoice is sent** (owner, 2026-12-08). `resendInvoice` (resend buttons, "Save & email", the manager) passes `resend: true` and mails the customer only. Payment-received notices are unchanged.
+The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` sends the same document marked PAID (`settled`), with no due date or e-transfer box. Void and refunded invoices cannot be emailed. A send the mail service refuses is now reported instead of showing "Sent". The orders board has the same button (`components/EmailInvoice.jsx`; `loadOrders` attaches the order's newest open/part-paid/paid invoice).
 
 ## Recorded delivery calls (added 2026-12-08)
 `lib/delivery-calls.js`, migration `0106_delivery_calls`, `/api/delivery-calls/[step]` (Twilio, signature + token),
