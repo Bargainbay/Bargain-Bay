@@ -6425,3 +6425,9 @@ Financial page and +$6,294 on the Monthly P&L; both were wrong. **Every screen t
 - Still different on purpose / not yet moved: Daily P&L page and its report emails (cost-list estimate).
 - **Pages:** `/admin/financial` is read-only (headlines, "Needs you" by dollars, breakdown); the working tools and
   bankroll are on `/admin/bookkeeping`. `/admin/dashboard` has Today (`?view=today`) and Performance tabs.
+
+## Sorting bank lines on a Manager call (added 2026-12-07)
+`lib/manager-tools-e.js`: `bank_lines_to_sort`, `sort_bank_line` (gated: read back, yes on a later turn; line AND amount must match),
+`undo_bank_sort` (last day), `record_cash_deposit` (gated). Same functions as Sort money (`lib/sort-queue.js`). GM line only.
+Card-in-transit now recognises TD's "... MSP" payout. **Till cash still only drops when a cash deposit is recorded**: ATM lines do not
+reduce it by themselves, so unrecorded deposits count twice in bank + cash.
