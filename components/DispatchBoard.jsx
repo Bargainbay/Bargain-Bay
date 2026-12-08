@@ -825,6 +825,9 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
           <button type="button" className="btn" onClick={() => setHistory((v) => !v)}>
             {history ? 'Hide history' : 'History'}
           </button>
+          {(job.phone || job.pickup_phone || job.pickupPhone) && (
+            <a className="btn" href={`/admin/delivery-calls?job=${job.id}`} target="_blank" rel="noopener noreferrer">Calls</a>
+          )}
           {job.notes && <p className="disp-notes">{job.notes}</p>}
           {timing && onTimes && (
             <TimesForm job={job} busy={busy} onTimes={onTimes} onDone={() => setTiming(false)} />

@@ -12,6 +12,7 @@ import {
 } from '../../../../lib/jobs';
 import { getSetting } from '../../../../lib/settings';
 import { recordDoorCollection } from '../../../../lib/door-money';
+import { recordedCallingOn } from '../../../../lib/delivery-calls';
 import { addNote, listNotes } from '../../../../lib/order-notes';
 
 export const dynamic = 'force-dynamic';
@@ -46,8 +47,12 @@ export async function GET(req) {
     // The review link rides along with the stop list so it is on the phone
     // BEFORE the driver is standing at a door with one bar of signal.
     const reviewUrl = await getSetting('google_review_url', '').catch(() => '');
+    const day = await driverJobs(s.userId, { date, details: true });
+    if (await recordedCallingOn().catch(() => false)) {
+      for (const list of [day.stops, day.earlier, day.tomorrow]) for (const st of list || []) st.recordedCalls = true;
+    }
     return NextResponse.json({
-      ...(await driverJobs(s.userId, { date, details: true })),
+      ...day,
       driver: { name: s.name || '' },
       reviewUrl: typeof reviewUrl === 'string' ? reviewUrl : ''
     });

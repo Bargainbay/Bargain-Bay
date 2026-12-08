@@ -1,4 +1,5 @@
 'use client';
+import DriverCall from './DriverCall';
 import DriverTeamLink from './DriverTeamLink';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { queueOrSend, flush, queueState, newRef } from '../lib/driver-outbox';
@@ -517,6 +518,13 @@ export default function DriverStops({ initial, driverName }) {
   );
 }
 
+// Recorded through the company number when that is switched on; the phone's own
+// dialler when it is not.
+function CallLink({ stop, phone, end = 'customer', label = '📞 Call' }) {
+  if (stop.recordedCalls) return <DriverCall jobId={stop.id} phone={phone} end={end} label={label} />;
+  return <a className="drv-btn" href={`tel:${phone}`}>{label}</a>;
+}
+
 function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArrive, onFinish, onFail, onAddPhotos, onReview }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const addr = fullAddress(stop);
@@ -537,7 +545,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
           answers the door, or to the office — a Call button alone can't be read
           aloud, and 5483335001 can't be read at all. */}
       {stop.phone && (
-        <div className="drv-phone"><a href={`tel:${stop.phone}`}>{formatPhone(stop.phone)}</a></div>
+        <div className="drv-phone">{stop.recordedCalls ? formatPhone(stop.phone) : <a href={`tel:${stop.phone}`}>{formatPhone(stop.phone)}</a>}</div>
       )}
       {/* Two on one van: both see the stop and either can close it out. Saying
           who else is on it stops both of them finishing it twice. */}
@@ -555,7 +563,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
             <div className="drv-pickup-who">
               {[stop.pickupCompany, stop.pickupName].filter(Boolean).join(' · ')}
               {stop.pickupPhone && (
-                <> · <a href={`tel:${stop.pickupPhone}`}>{formatPhone(stop.pickupPhone)}</a></>
+                <> · {stop.recordedCalls ? formatPhone(stop.pickupPhone) : <a href={`tel:${stop.pickupPhone}`}>{formatPhone(stop.pickupPhone)}</a>}</>
               )}
             </div>
           )}
@@ -654,8 +662,8 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
         <div className="drv-row">
           <a className="drv-btn" href={mapsUrl(addr)} target="_blank" rel="noopener noreferrer"
             onClick={() => markNow('navigate')}>🧭 Navigate</a>
-          {stop.phone && <a className="drv-btn" href={`tel:${stop.phone}`}>📞 Call</a>}
-          {stop.pickupPhone && <a className="drv-btn" href={`tel:${stop.pickupPhone}`}>📞 Call pickup</a>}
+          {stop.phone && <CallLink stop={stop} phone={stop.phone} />}
+          {stop.pickupPhone && <CallLink stop={stop} phone={stop.pickupPhone} end="pickup" label="📞 Call pickup" />}
         </div>
       ) : done ? (
         <>
@@ -687,10 +695,8 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
           <div className="drv-row">
             <a className="drv-btn" href={mapsUrl(addr)} target="_blank" rel="noopener noreferrer"
             onClick={() => markNow('navigate')}>🧭 Navigate</a>
-            {stop.phone && (
-              <a className="drv-btn" href={`tel:${stop.phone}`}>📞 Call{stop.pickupPhone ? ' drop-off' : ''}</a>
-            )}
-            {stop.pickupPhone && <a className="drv-btn" href={`tel:${stop.pickupPhone}`}>📞 Call pickup</a>}
+            {stop.phone && <CallLink stop={stop} phone={stop.phone} label={stop.pickupPhone ? '📞 Call drop-off' : '📞 Call'} />}
+            {stop.pickupPhone && <CallLink stop={stop} phone={stop.pickupPhone} end="pickup" label="📞 Call pickup" />}
           </div>
           <div className="drv-row">
             {stop.status === 'scheduled' || stop.status === 'unscheduled' ? (

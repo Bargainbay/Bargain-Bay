@@ -6448,3 +6448,15 @@ reduce it by themselves, so unrecorded deposits count twice in bank + cash.
 
 ## Emailing a paid invoice (added 2026-12-08)
 The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` sends the same document marked PAID (`settled`), with no due date or e-transfer box. Void and refunded invoices cannot be emailed. A send the mail service refuses is now reported instead of showing "Sent".
+
+## Recorded delivery calls (added 2026-12-08)
+`lib/delivery-calls.js`, migration `0106_delivery_calls`, `/api/delivery-calls/[step]` (Twilio, signature + token),
+`/api/driver/call`, `/admin/delivery-calls` (owner + dispatch coordinator; on the Reports hub), `test/delivery-calls.test.mjs`.
+- **OFF until a number is saved** on `/admin/delivery-calls` (setting `delivery_call_number`). Off = the driver app dials as before.
+- The number's Twilio **"A call comes in" webhook must be** `https://dispatch.rssolutions.ca/api/delivery-calls/inbound` (POST).
+  Use a number of its own: not the sign-in number, not the Manager's.
+- Out: Twilio rings the driver, **press 1** (or their voicemail answers the bridge), client is dialled and told it is recorded.
+- Back: a client ringing the number reaches the driver who rang them in the last 3 days (press 1), else the office
+  (`delivery_call_office`, default the sales line). **Keep both "this call is recorded" notices.**
+- Recordings stay in Twilio and are streamed through us. If the app cannot place a call the driver is offered their own
+  dialler, labelled not recorded. The paper run sheet still prints numbers, so not every call can be forced through this.
