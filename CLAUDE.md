@@ -6443,3 +6443,6 @@ Financial page and +$6,294 on the Monthly P&L; both were wrong. **Every screen t
 `undo_bank_sort` (last day), `record_cash_deposit` (gated). Same functions as Sort money (`lib/sort-queue.js`). GM line only.
 Card-in-transit now recognises TD's "... MSP" payout. **Till cash still only drops when a cash deposit is recorded**: ATM lines do not
 reduce it by themselves, so unrecorded deposits count twice in bank + cash.
+
+## Emailing a paid invoice (added 2026-12-08)
+The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` sends the same document marked PAID (`settled`), with no due date or e-transfer box. Void and refunded invoices cannot be emailed. A send the mail service refuses is now reported instead of showing "Sent".

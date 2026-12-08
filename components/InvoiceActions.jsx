@@ -4,7 +4,7 @@ import { useState } from 'react';
 // Per-row invoice actions in the admin list.
 //   open      → Edit · Resend · Void · Delete · Packing slip
 //   partial   → Edit · Resend (balance-aware) · Void* · Packing slip
-//   paid      → Edit · Refund… · Packing slip
+//   paid      → Edit · Email invoice (a PAID copy) · Refund… · Packing slip
 //   void      → Delete · Packing slip
 //   refunded  → Packing slip
 // Edit reaches SETTLED invoices too: a three-month-old sale is exactly the kind
@@ -35,7 +35,7 @@ export default function InvoiceActions({ invoice }) {
     }
   }
 
-  // Re-email the invoice (payment request) to the customer. No reload — nothing
+  // Re-email the invoice (a payment request, or a PAID copy) to the customer. No reload — nothing
   // on the row changes; show a "Sent ✓" in place instead.
   async function resend() {
     setBusy('resend'); setErr(''); setSent(false);
@@ -72,14 +72,16 @@ export default function InvoiceActions({ invoice }) {
              ? 'Correct this sale — details, lines or prices. Changes adjust the revenue on its original date.'
              : 'Edit this invoice'}>Edit</a>
       )}
-      {(status === 'open' || status === 'partial') && (sent
+      {(status === 'open' || status === 'partial' || status === 'paid') && (sent
         ? <span style={{ color: 'var(--success, #0f6e56)' }}>Sent ✓</span>
         : <button style={btn} disabled={!!busy}
             onClick={resend}
-            title={status === 'partial'
+            title={status === 'paid'
+              ? 'Email the customer a copy of this invoice, marked PAID'
+              : status === 'partial'
               ? 'Re-email this invoice showing payments to date, asking for the balance owing'
               : 'Re-email this invoice (with e-transfer instructions) to the customer'}>
-            {busy === 'resend' ? 'Sending…' : 'Resend email'}
+            {busy === 'resend' ? 'Sending…' : status === 'paid' ? 'Email invoice' : 'Resend email'}
           </button>)}
       {status === 'paid' && !orderNumber && (
         <button style={btn} disabled={!!busy}
