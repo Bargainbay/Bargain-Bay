@@ -247,8 +247,12 @@ test('a flagged e-transfer is listed for the owner and becomes an issue on the n
 });
 
 suite('manager team: it still cannot do the things it must never do');
-test('no tool sends money out, changes access, deletes, or contacts a customer', () => {
+test('no tool sends money out, changes access, deletes, or contacts a customer on its own', () => {
+  // The owner asked for these (2026-12-07). Each must stop and wait for his yes.
+  const toACustomer = ['send_quote', 'raise_invoice', 'book_delivery', 'resend_invoice'];
+  for (const name of toACustomer) assert(isGated(name), `${name} must need his yes`);
   for (const t of MONEY_TOOLS) {
+    if (toACustomer.includes(t.name)) continue;
     assert(!/^(send_|email_customer|delete_|grant_|revoke_|transfer_|pay_out|payout)/.test(t.name), t.name);
   }
 });

@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/cron/manager-auto", "schedule": "*/10 * * * *" },
     {
       "path": "/api/cron/lead-speed",
       "schedule": "*/5 12-23,0 * * *"

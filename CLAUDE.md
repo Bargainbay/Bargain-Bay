@@ -3810,6 +3810,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Spoken commands (owner, 2026-12-07)**: lib/manager-tools-cmd.js — pending_approvals / decide_approval (rep approval requests; yes required) and dispatch_order (customer name to driver; same assignDelivery as the Orders screen). Anything he does on a screen should become a Manager tool; practice call scenario `commands` checks them.
 
+- **Twenty more (owner, 2026-12-07: "build all 20")**: spoken commands in lib/manager-tools-f.js (invoice, quote, hold, delivery window, service call) and -g.js (finish stop, fix shift, gas, drop-off, part order); automatic jobs in lib/manager-auto*.js, cron /api/cron/manager-auto every 10 min, switches in setting `manager_auto`. The four jobs that message CUSTOMERS are OFF until switched on; preview first. Do not turn one on without the owner.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
