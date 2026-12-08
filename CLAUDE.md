@@ -3808,6 +3808,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Quiet unless asked (owner, 2026-12-07)**: `QUIET_RULE` (lib/manager-charter-text.js) is added to both rulebooks after the editable charter: answer only what was asked, speak up unasked only for a real problem. The assistant no longer runs the stock-photo duty when a chat starts (the sync already fixes photos). Do not add prompts that volunteer news.
 
+- **Spoken commands (owner, 2026-12-07)**: lib/manager-tools-cmd.js — pending_approvals / decide_approval (rep approval requests; yes required) and dispatch_order (customer name to driver; same assignDelivery as the Orders screen). Anything he does on a screen should become a Manager tool; practice call scenario `commands` checks them.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),

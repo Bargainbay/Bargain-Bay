@@ -1,0 +1,87 @@
+// The owner's three spoken commands, run through the same door a phone call uses.
+import { suite, test, assert, equal } from './_harness.mjs';
+import { withTestDb } from './db.mjs';
+import { query } from '../lib/db.js';
+import { createJob, ensureJobSchema } from '../lib/jobs.js';
+import { ensureManagerSchema, runTool } from '../lib/manager-call.js';
+import { torontoToday } from '../lib/constants.js';
+
+suite('manager — "dispatch it", "approve it", "tell John"');
+
+async function onACall(fn) {
+  const { done } = await withTestDb();
+  try {
+    await ensureManagerSchema();
+    await ensureJobSchema();
+    const { rows: [c] } = await query(`INSERT INTO manager_calls (to_number, trigger, status, caller) VALUES ('+1','inbound','answered','Owner') RETURNING id`);
+    await fn((name, input, turn = 1) => runTool(c.id, name, input, { turn }));
+  } finally {
+    done();
+  }
+}
+
+const driver = async (name) => (await query(
+  `INSERT INTO users (email, password_hash, name, is_driver) VALUES ($1, 'x', $2, true) RETURNING id`,
+  [`${name.split(' ')[0].toLowerCase()}@example.com`, name])).rows[0].id;
+
+test("dispatch Ariel's order to Nicholas puts the stop on his run today", () => onACall(async (run) => {
+  const nick = await driver('Nicholas Carter');
+  await createJob({ type: 'delivery', customerName: 'Ariel Gomez', address: '1 Main St', city: 'Ajax' }, { name: 'Test' });
+  const r = await run('dispatch_order', { who: 'Ariel', driver_name: 'Nicholas' });
+  assert(r.ok, JSON.stringify(r));
+  const { rows: [j] } = await query(`SELECT driver_id, job_date FROM jobs`);
+  equal(j.driver_id, nick);
+  equal(j.job_date.toISOString().slice(0, 10), torontoToday());
+}));
+
+test('two Ariels is a question, and nothing moves', () => onACall(async (run) => {
+  await driver('Nicholas Carter');
+  await createJob({ type: 'delivery', customerName: 'Ariel Gomez', address: '1 Main St' }, { name: 'Test' });
+  await createJob({ type: 'delivery', customerName: 'Ariel Singh', address: '2 Main St' }, { name: 'Test' });
+  const r = await run('dispatch_order', { who: 'Ariel', driver_name: 'Nicholas' });
+  assert(/Which one/.test(r.error), JSON.stringify(r));
+  const { rows } = await query(`SELECT 1 FROM jobs WHERE driver_id IS NOT NULL`);
+  equal(rows.length, 0);
+}));
+
+test('approving needs his yes, and reads back what the RECORD says', () => onACall(async (run) => {
+  const { rows: [a] } = await query(
+    `INSERT INTO invoice_approval_requests (requested_by, requested_name, payload, payload_hash, reason, customer, total)
+     VALUES ('r@example.com','Roushi','{"items":[{"description":"Fridge","amount":750}]}'::jsonb,'h','Under the floor','Rajani',847.5) RETURNING id`);
+  const seen = await run('pending_approvals', {});
+  equal(seen.waiting[0].askedBy, 'Roushi');
+  const first = await run('decide_approval', { approval_id: a.id, decision: 'reject' }, 1);
+  assert(first.needs_confirmation && /Roushi's sale to Rajani for \$847\.50/.test(first.read_back), JSON.stringify(first));
+  equal((await query('SELECT status FROM invoice_approval_requests')).rows[0].status, 'pending');
+  const done = await run('decide_approval', { approval_id: a.id, decision: 'reject' }, 2);
+  assert(done.ok, JSON.stringify(done));
+  equal((await query('SELECT status FROM invoice_approval_requests')).rows[0].status, 'rejected');
+}));
+
+test('an order that is not on the board yet is put there and assigned', () => onACall(async (run) => {
+  const nick = await driver('Nicholas Carter');
+  await query(`INSERT INTO orders (order_number, name, email, phone, address, city, delivery_method, status, subtotal, hst, total)
+               VALUES ('BB-9001','Ariel Gomez','a@example.com','4165550100','1 Main St','Ajax','delivery','confirmed',100,13,113)`);
+  const r = await run('dispatch_order', { who: 'Ariel', driver_name: 'nicholas' });
+  assert(r.ok, JSON.stringify(r));
+  const { rows: [j] } = await query(`SELECT j.driver_id, o.driver_id AS order_driver FROM jobs j JOIN orders o ON o.id = j.order_id`);
+  equal(j.driver_id, nick);
+  equal(j.order_driver, nick);
+}));
+
+test('"tell John to call Peter" is a task in John\'s name, and says if he was not texted', () => onACall(async (run) => {
+  await query(`INSERT INTO employees (email, name, phone) VALUES ('john@example.com','John Tomais','4165550123')`);
+  const r = await run('assign_task', { who: 'John', title: 'Call Peter 416-555-0199 about the $500 owing on INV-1' });
+  assert(r.ok && r.person === 'John Tomais', JSON.stringify(r));
+  assert(r.texted || /not texted/.test(r.said), r.said);
+  equal((await query('SELECT owner_name FROM manager_tasks')).rows[0].owner_name, 'John Tomais');
+}));
+
+test('a practice call finds the real delivery and moves nothing', () => onACall(async (run) => {
+  await driver('Nicholas Carter');
+  await createJob({ type: 'delivery', customerName: 'Ariel Gomez', address: '1 Main St' }, { name: 'Test' });
+  await query(`UPDATE manager_calls SET trigger = 'rehearsal'`);
+  const r = await run('dispatch_order', { who: 'Ariel', driver_name: 'Nicholas' });
+  assert(/would have/.test(r.said), JSON.stringify(r));
+  equal((await query(`SELECT 1 FROM jobs WHERE driver_id IS NOT NULL`)).rows.length, 0);
+}));
