@@ -305,9 +305,19 @@ export default function AdminOrders({ initialOrders, total: initialTotal = null,
                       🚚 {driverName(o.driver_id) || 'Driver'}{o.delivery_date ? ` · ${String(o.delivery_date).slice(0, 10)}` : ''}
                     </div>
                   )}
+                  {o.stops?.length > 0 && (
+                    <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }} title="Every dispatch stop this order has had">
+                      {o.stops.map((s) => (
+                        <div key={s.number}>
+                          <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{s.number}</span>{' '}
+                          {s.status}{s.date ? ` · ${s.date}` : ''}{s.driver ? ` · ${s.driver}` : ''}{s.reason ? ` (${s.reason})` : ''}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {o.payment_method && (
                     <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                      Pay: {o.payment_method === 'in_person' ? 'In person' : 'E-transfer'}
+                      Pay:{o.payment_method === 'in_person' ? 'In person' : 'E-transfer'}
                     </div>
                   )}
                   {o.pickup_slot && (
