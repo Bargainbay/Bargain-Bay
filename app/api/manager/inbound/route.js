@@ -21,6 +21,7 @@ import { NextResponse } from 'next/server';
 import { startInboundCall, greeting, callToken, twilioSignatureOk, sayTwiml, callBaseUrl } from '../../../../lib/manager-call';
 import { hasDb } from '../../../../lib/db';
 import { realtimeTwiml, realtimeEnded } from '../../../../lib/realtime';
+import { noteSelfCallTR } from '../../../../lib/manager-more-trust';
 import { callIdForSidPH, onCallStatusPH } from '../../../../lib/manager-next-phone';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +51,7 @@ export async function POST(req) {
   }
 
   try {
+    await noteSelfCallTR(params.From);
     const dept = url.searchParams.get('dept') || 'gm';
     const call = await startInboundCall({ from: params.From, callSid: params.CallSid, dept });
     if (!call) return twiml(await sayTwiml('This is a private line. Goodbye.', { hangUp: true }));

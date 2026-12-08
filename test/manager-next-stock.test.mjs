@@ -129,7 +129,7 @@ test('a failed fetch is could not check, never no recall', () => db(async () => 
 test('the weekly job reports each match once, and a cleared one drops out', () => db(async () => {
   const deps = ctx({ fetcher: canada(PAGES) });
   const [first] = await PLANS_ST.recall_check(deps);
-  assert(/MODEL LISTED: U1/.test(first.body) && /Possible: A4/.test(first.body), first.body);
+  assert(/MODEL LISTED: U1/.test(first.body) && !/Possible/.test(first.body), first.body);
   await query('CREATE TABLE IF NOT EXISTS manager_auto_sends (job text, ref text)');
   await query('INSERT INTO manager_auto_sends (job, ref) VALUES ($1,$2)', ['recall_check', first.ref]);
   equal(await PLANS_ST.recall_check(deps), []);

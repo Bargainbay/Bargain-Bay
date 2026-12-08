@@ -3822,6 +3822,10 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **The next forty (2026-12-08)**: lib/manager-next-{money,phone,customer,team,stock}.js (`money_work`/`money_act`, `call_history`/`phone_option`, `customer_care`/`customer_message`, `team_insight`/`team_record`, `stock_insight`/`stock_record`). Migrations 0107-0109. A broken call is rung back once (`onCallStatusPH`, daytime only); for calls HE makes this also needs the Twilio number's "Call status changes" set to /api/manager/inbound?status=1. Staff calling is off (`MANAGER_STAFF_VOICE`). No screen takes a sticker photo yet.
 
+- **Forty more (2026-12-08)**: lib/manager-more-{trust,ahead,customers,floor,owner}.js (`trust_check`/`trust_act`, `ahead_insight`/`ahead_record`, `sales_help`/`sales_help_act`, `floor_help`/`floor_record`, `owner_desk`/`owner_record`). Migrations 0110, 0112-0114. The voice PIN is off unless `MANAGER_VOICE_PIN` is set (he had a PIN removed on 12-05: do not set it without him). `line_test` needs `MANAGER_LINE_NUMBER` and is off. Unprompted summaries are off.
+
+- **Forty more again (2026-12-08)**: lib/manager-third-{clients,web,aftersale,risk,team}.js. Migrations 0116-0120. The backup restore check needs `@electric-sql/pglite`, a dev dependency, so it is off and may not run on the server.
+
 - **Never hang up on him (2026-12-08).** The phone call dropped with ElevenLabs' "LLM response took too long": a cold server, nothing said for 8s. Fillers now start at 2s and repeat while quiet, the agent waits 15s (apply with `realtime_tune`), calls run to 20 minutes, and a model error asks him to repeat instead of saying goodbye. Keep the llm route fed with words.
 
 ### The live call (added 2026-12-05)
