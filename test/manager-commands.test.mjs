@@ -5,6 +5,7 @@ import { query } from '../lib/db.js';
 import { createJob, ensureJobSchema } from '../lib/jobs.js';
 import { ensureManagerSchema, runTool, managerTurn } from '../lib/manager-call.js';
 import { torontoToday } from '../lib/constants.js';
+import { listInvoices } from '../lib/invoices.js';
 
 suite('manager — "dispatch it", "approve it", "tell John"');
 
@@ -104,4 +105,42 @@ test('a turn never ends silent after a lookup fails', () => onACall(async () => 
   } finally {
     if (had === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = had;
   }
+}));
+
+const owes = (number, name) => query(
+  `INSERT INTO invoices (number, name, email, status, total, subtotal, hst) VALUES ($1, $2, $3, 'open', 113, 100, 13)`,
+  [number, name, `${name.split(' ').join('.').toLowerCase()}@example.com`]);
+
+test('two Peters: no task goes out until he says which', () => onACall(async (run) => {
+  await listInvoices();
+  await owes('INV-9001', 'Peter Claydon');
+  await owes('INV-9002', 'Peter Brown');
+  await run('find_invoice', { q: 'Peter' }, 3);
+  const task = { who: 'John', title: 'Call Peter Claydon about INV-9001' };
+  const blocked = await run('assign_task', task, 3);
+  assert(/2 people match/.test(blocked.error || ''), JSON.stringify(blocked));
+  await run('find_invoice', { q: 'Peter' }, 4);
+  const after = await run('assign_task', task, 4);
+  assert(!/people match/.test(after.error || ''), JSON.stringify(after));
+}));
+
+test('a rep’s name that matches their customers’ invoices is not "which one"', () => onACall(async (run) => {
+  await listInvoices();
+  await owes('INV-9003', 'Ann Lee');
+  await owes('INV-9004', 'Bo Kim');
+  await query(`UPDATE invoices SET created_by_name = 'Roushi'`);
+  await run('find_invoice', { q: 'Roushi' }, 1);
+  const r = await run('assign_task', { who: 'John', title: 'Ask Roushi for the paperwork' }, 1);
+  assert(!/people match/.test(r.error || ''), JSON.stringify(r));
+}));
+
+test('find_invoice lists every unpaid match, however old', () => onACall(async (run) => {
+  await listInvoices();
+  await owes('INV-9100', 'Sam Old');
+  for (let i = 1; i <= 8; i += 1) await owes(`INV-91${10 + i}`, 'Sam Old');
+  await query(`UPDATE invoices SET status = 'paid' WHERE number <> 'INV-9100'`);
+  await query(`UPDATE invoices SET created_at = now() - interval '90 days' WHERE number = 'INV-9100'`);
+  const r = await run('find_invoice', { q: 'Sam Old' });
+  equal(r.owing_count, 1);
+  equal(r.owing_invoices[0].number, 'INV-9100');
 }));

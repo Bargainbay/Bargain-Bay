@@ -3814,6 +3814,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Forty more (owner, 2026-12-07)**: commands in lib/manager-tools-i.js / -j.js; automatic jobs in lib/manager-auto-money.js and -floor.js (same switches and cron). `part_arrived`, `listing_gaps` and every customer-facing job are OFF until switched on. That is a lot of tools for one phone prompt: watch first-word time.
 
+- **"Which Peter?" is enforced (lib/manager-which.js, 2026-12-08)**: if a search on a call matched two or more people by name, `assign_task` / `add_followup` naming them is refused until the owner has spoken again. `find_invoice` returns every unpaid match separately from the newest few.
+
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.
 `components/live-call.js` (the browser machine), `lib/live-voice-core.js` (NO imports: VAD, WAV, sentence chunker),
