@@ -6460,3 +6460,10 @@ The invoice list offers **Email invoice** on `paid` invoices: `resendInvoice` se
   (`delivery_call_office`, default the sales line). **Keep both "this call is recorded" notices.**
 - Recordings stay in Twilio and are streamed through us. If the app cannot place a call the driver is offered their own
   dialler, labelled not recorded. The paper run sheet still prints numbers, so not every call can be forced through this.
+
+## Supplier serial sheets — "fill in Barb's serials" (added 2026-12-08)
+`lib/serial-sheet.js`, `lib/manager-tools-n.js` (Manager tools `fill_supplier_serials` / `send_supplier_serials`, General Manager only), RS Ops `GET /api/intake/serials`, `test/serial-sheet.test.mjs`.
+SecondShop sends BOL / MODEL / SERIAL with serials blank. The Manager fills it from RS Ops, adds a NOTES column, mails HIM the file to check, and sends only that checked file, only to a secondshop address, once, after his yes.
+- Barb writes to bargain.bay.save@gmail.com, which the server cannot read: the email must be forwarded to a connected company inbox.
+- Loads are matched by model list, oldest first with rising invoice numbers; the sheet carries no invoice number.
+- An incomplete serial (Midea = 22 characters starting 541) is left blank and listed, never guessed. Units not checked in carry SecondShop's placeholder number, which is never sent. The Manager does not read label photos.

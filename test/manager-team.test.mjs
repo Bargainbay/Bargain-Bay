@@ -249,7 +249,7 @@ test('a flagged e-transfer is listed for the owner and becomes an issue on the n
 suite('manager team: it still cannot do the things it must never do');
 test('no tool sends money out, changes access, deletes, or contacts a customer on its own', () => {
   // The owner asked for these (2026-12-07). Each must stop and wait for his yes.
-  const toACustomer = ['send_quote', 'raise_invoice', 'book_delivery', 'resend_invoice', 'send_receipt', 'send_proof_of_delivery', 'send_unit_photos', 'call_customer', 'cancel_order_credit', 'decide_affiliate'];
+  const toACustomer = ['send_quote', 'raise_invoice', 'book_delivery', 'resend_invoice', 'send_receipt', 'send_proof_of_delivery', 'send_unit_photos', 'call_customer', 'cancel_order_credit', 'decide_affiliate', 'send_supplier_serials'];
   for (const name of ['add_staff_access', 'remove_staff_access', 'add_driver']) assert(isGated(name), `${name} must need his yes`);
   for (const name of toACustomer) assert(isGated(name), `${name} must need his yes`);
   for (const t of MONEY_TOOLS) {
