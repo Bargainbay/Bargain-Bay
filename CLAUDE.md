@@ -3814,7 +3814,9 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Forty more (owner, 2026-12-07)**: commands in lib/manager-tools-i.js / -j.js; automatic jobs in lib/manager-auto-money.js and -floor.js (same switches and cron). `part_arrived`, `listing_gaps` and every customer-facing job are OFF until switched on. That is a lot of tools for one phone prompt: watch first-word time.
 
-- **"Which Peter?" is enforced (lib/manager-which.js, 2026-12-08)**: if a search on a call matched two or more people by name, `assign_task` / `add_followup` naming them is refused until the owner has spoken again. `find_invoice` returns every unpaid match separately from the newest few.
+- **Common sense about names (owner, 2026-12-08; lib/manager-likely.js)**: several matches are narrowed to the one with an unpaid invoice (nothing paid first), then a balance, then an open order, and the Manager goes with them and says who it picked. Only when that cannot tell them apart does it ask (lib/manager-which.js enforces it). Never used for destructive actions (block, scrap). `find_invoice` returns every unpaid match separately from the newest few.
+
+- **Another batch (owner, 2026-12-08: "build all 40")**: commands in lib/manager-tools-k/-l/-m.js, jobs in lib/manager-auto-service.js and -risk.js (migration 0101; run Run schema migration). Giving a login by phone is OFF unless `MANAGER_VOICE_GRANTS=on` (caller ID can be faked): do not set it without the owner. Workshop-seat alert not built (that data is in rs-solutions).
 
 ### The live call (added 2026-12-05)
 The 📞 button on the widget: the mic stays open, it answers sentence by sentence while still writing, and talking over it stops it.

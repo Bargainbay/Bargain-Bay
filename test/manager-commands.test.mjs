@@ -6,6 +6,7 @@ import { createJob, ensureJobSchema } from '../lib/jobs.js';
 import { ensureManagerSchema, runTool, managerTurn } from '../lib/manager-call.js';
 import { torontoToday } from '../lib/constants.js';
 import { listInvoices } from '../lib/invoices.js';
+import { tryTool } from '../lib/manager-rehearse.js';
 
 suite('manager — "dispatch it", "approve it", "tell John"');
 
@@ -111,7 +112,7 @@ const owes = (number, name) => query(
   `INSERT INTO invoices (number, name, email, status, total, subtotal, hst) VALUES ($1, $2, $3, 'open', 113, 100, 13)`,
   [number, name, `${name.split(' ').join('.').toLowerCase()}@example.com`]);
 
-test('two Peters: no task goes out until he says which', () => onACall(async (run) => {
+test('two Peters who both look alike: no task goes out until he says which', () => onACall(async (run) => {
   await listInvoices();
   await owes('INV-9001', 'Peter Claydon');
   await owes('INV-9002', 'Peter Brown');
@@ -143,4 +144,26 @@ test('find_invoice lists every unpaid match, however old', () => onACall(async (
   const r = await run('find_invoice', { q: 'Sam Old' });
   equal(r.owing_count, 1);
   equal(r.owing_invoices[0].number, 'INV-9100');
+}));
+
+test('two Peters, one with nothing paid: it goes with that one and says why', () => onACall(async (run) => {
+  await listInvoices();
+  await owes('INV-9201', 'Peter Claydon');
+  await owes('INV-9202', 'Peter Brown');
+  await query(`UPDATE invoices SET status = 'paid' WHERE number = 'INV-9202'`);
+  const found = await run('find_invoice', { q: 'Peter' }, 2);
+  assert(/He means Peter Claydon/.test(found.probably || ''), JSON.stringify(found.probably));
+  const wrong = await run('assign_task', { who: 'John', title: 'Call Peter Brown about payment' }, 2);
+  assert(/most likely means Peter Claydon/.test(wrong.error || ''), JSON.stringify(wrong));
+  const right = await run('assign_task', { who: 'John', title: 'Call Peter Claydon about INV-9201' }, 2);
+  assert(!/people match|most likely/.test(right.error || ''), JSON.stringify(right));
+}));
+
+test('trying a command reads the real records and changes nothing', () => onACall(async () => {
+  const nick = await driver('Nicholas Carter');
+  const job = await createJob({ type: 'delivery', customerName: 'Ariel Gomez', address: '1 Main St', city: 'Ajax' }, { name: 'Test' });
+  const r = await tryTool('dispatch_order', { who: 'Ariel', driver_name: 'Nicholas' });
+  assert(/would have/.test(r.result?.said || ''), JSON.stringify(r));
+  const { rows: [j] } = await query('SELECT driver_id FROM jobs WHERE id = $1', [job.id]);
+  assert(Number(j.driver_id) !== Number(nick), 'the stop must not have moved');
 }));
