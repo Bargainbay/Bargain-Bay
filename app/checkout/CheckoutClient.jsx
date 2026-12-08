@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { getCart, removeFromCart, clearCart, onCartChange } from '../../lib/cart';
-import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, CARD_PAYMENTS_ENABLED, ETRANSFER_EMAIL } from '../../lib/constants';
+import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, ETRANSFER_EMAIL } from '../../lib/constants';
 import { priceAddons } from '../../lib/addons';
 import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver, freeDeliveryKm, DELIVERY_ZONES } from '../../lib/delivery-zones';
 import DeliveryScope from '../../components/DeliveryScope';
@@ -16,7 +16,7 @@ import { gaOrderPlaced } from '../../lib/gtag';
 import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
 import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
-export default function CheckoutClient({ catalog, session, prefill, addonOverrides = {} }) {
+export default function CheckoutClient({ catalog, session, prefill, addonOverrides = {}, cardOn = false }) {
   const [skus, setSkus] = useState(null);
   const [addonSel, setAddonSel] = useState({});
   // Delivery priced by distance from Pickering: asked of the server once the address is filled in.
@@ -29,7 +29,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     phone: prefill?.phone || '',
     deliveryMethod: 'pickup',
     address: prefill?.address || '', city: prefill?.city || '', postal: prefill?.postal || '',
-    paymentMethod: 'etransfer',
+    paymentMethod: cardOn ? 'card' : 'etransfer',
     password: '',
     // Honeypot — stays '' for every real customer and rides along in the POST
     // body via the {...form} spread in submit().
@@ -235,6 +235,10 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     setApplied(null); setPromo(''); setPromoMsg('');
   }
 
+  const readCardRetry = () => {
+    try { return JSON.parse(sessionStorage.getItem('bb_card_retry') || 'null'); } catch { return null; }
+  };
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError('');
@@ -244,6 +248,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           skus, ...form, deliveryMethod: method,
+          cardRetry: readCardRetry(),
           addons: addons.lines.map((l) => ({ sku: l.sku, key: l.key })),
           couponCode: applied ? applied.code : '',
           storeCreditCode: creditApplied ? creditApplied.code : '',
@@ -268,7 +273,10 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         setApplied(null);
         setError(`${data.couponError} Your order was placed at full price — check the summary before you send payment.`);
       }
-      clearCart();
+      // A card buyer keeps the cart until Clover says paid (the order page clears it).
+      if (data.url) {
+        try { sessionStorage.setItem('bb_card_retry', JSON.stringify(data.cardRetry)); } catch {}
+      } else clearCart();
       gaOrderPlaced({ orderNumber: data.orderNumber, value: data.total });
       window.location.href = data.url || data.orderUrl;
     } catch {
@@ -333,7 +341,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                 </span>
               </label>
               <label className={'radio-card' + (method === 'delivery' ? ' active' : '')}>
-                <input type="radio" name="deliveryMethod" value="delivery" checked={method === 'delivery'} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'delivery', paymentMethod: 'etransfer' }))} />
+                <input type="radio" name="deliveryMethod" value="delivery" checked={method === 'delivery'} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'delivery', paymentMethod: f.paymentMethod === 'in_person' ? 'etransfer' : f.paymentMethod }))} />
                 <span>
                   <b>Delivery — {freeShip ? `FREE over ${money(freeDeliveryOver(zone || { zone: 'A' }))}${zone ? '' : ` within ${freeDeliveryKm({ zone: 'A' })} km`}` : zone ? `${money(zone.fee)} · ${zone.label}` : zoneBusy ? 'pricing your address…' : `from ${money(DELIVERY_ZONES[0].fee)}, priced by distance`}{shipments > 1 ? ` (+ ${money(DELIVERY_FEE)} per seller shipment)` : ''}</b>
                   <span className="sub" style={{ display: 'block' }}>Priced by driving distance from our Pickering warehouse once you enter your address. Room-of-choice delivery. Installation, haul-away and door removal are extra.</span>
@@ -363,14 +371,27 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               )}
             </div>
 
-            {!CARD_PAYMENTS_ENABLED && (
+            {(
               <div className="panel">
                 <h2>How you&apos;ll pay</h2>
                 <p className="hint" style={{ marginTop: 0 }}>
-                  We&apos;re not taking card payments online right now. Place your order and pay by Interac e-transfer
-                  {method === 'pickup' ? ' (or in person at pickup)' : ''} — we hold your unit for 24 hours
-                  while we confirm payment.
+                  {cardOn
+                    ? 'Pay by card now, or place your order and pay by Interac e-transfer.'
+                    : <>We&apos;re not taking card payments online right now. Place your order and pay by Interac e-transfer
+                      {method === 'pickup' ? ' (or in person at pickup)' : ''} — we hold your unit for 24 hours
+                      while we confirm payment.</>}
                 </p>
+                {cardOn && (
+                  <label className={'radio-card' + (form.paymentMethod === 'card' ? ' active' : '')}>
+                    <input type="radio" name="paymentMethod" value="card" checked={form.paymentMethod === 'card'} onChange={set('paymentMethod')} />
+                    <span>
+                      <b>Card, pay now</b>
+                      <span className="sub" style={{ display: 'block' }}>
+                        Secure payment page: <b>Bargain Bay, powered by RS Solutions</b>.
+                      </span>
+                    </span>
+                  </label>
+                )}
                 <label className={'radio-card' + (form.paymentMethod === 'etransfer' ? ' active' : '')}>
                   <input type="radio" name="paymentMethod" value="etransfer" checked={form.paymentMethod === 'etransfer'} onChange={set('paymentMethod')} />
                   <span>
@@ -499,11 +520,11 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               </div>
             )}
             <button className="btn accent block" style={{ marginTop: 14 }} disabled={busy}>
-              {busy ? 'Placing order…' : 'Place order'}
+              {busy ? 'Placing order…' : form.paymentMethod === 'card' ? 'Pay by card' : 'Place order'}
             </button>
             <div className="hint" style={{ marginTop: 10 }}>
-              {CARD_PAYMENTS_ENABLED
-                ? 'Each unit is held for you for 30 minutes while you complete payment.'
+              {form.paymentMethod === 'card'
+                ? 'Your unit is held for 30 minutes while you pay on the Bargain Bay, powered by RS Solutions page.'
                 : form.paymentMethod === 'etransfer'
                   ? <>After you place the order, send your e-transfer to <b>{ETRANSFER_EMAIL}</b> with your order number. We hold your unit until it arrives.</>
                   : <>We&apos;ll hold your unit and email you to arrange {method === 'delivery' ? 'delivery' : 'pickup'} — pay in person then.</>}

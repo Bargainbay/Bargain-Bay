@@ -4664,7 +4664,7 @@ Operations fold "Coming soon stock", `test/coming-soon.test.mjs`.
 5. `data/catalog.json` can lag; availability is sourced live from Postgres — don't "fix" by trusting the JSON for stock.
 6. Some tracker rows have messy/mis-categorized titles (a few units land in a vague "Appliance" category); they render as-is. Clean at the sheet, not in code.
 7. Product photos are manufacturer/dealer stock images (AJ Madison, authorized-dealer) — standard for resellers. Don't scrape copyrighted marketplace images.
-8. **Card payments are OFF** (`CARD_PAYMENTS_ENABLED = false` in `lib/constants.js`, pending the Stripe appeal). This means an order is created with **no payment step at all** while still reserving a qty-1 unit — so anything that weakens the checks in `lib/antifraud.js` directly hands fake orders the power to strip real stock off the storefront. Note the stale references to Clover elsewhere in this file: checkout is on **Stripe** now (`lib/stripe.js`, `app/api/stripe-webhook`).
+8. **Card payments are OFF** until `CARD_PAYMENTS=on` (Clover, see below). This means an order is created with **no payment step at all** while still reserving a qty-1 unit — so anything that weakens the checks in `lib/antifraud.js` directly hands fake orders the power to strip real stock off the storefront. Note the stale references to Clover elsewhere in this file: checkout is on **Stripe** now (`lib/stripe.js`, `app/api/stripe-webhook`).
 
 ## Fake-order defences (added 2026-08-01)
 Because there is no payment step, these stand in for it. All of them **degrade open** — a database error lets the order through, since losing a real sale is worse than admitting a junk one.
@@ -5622,6 +5622,20 @@ The holiday season PRICES are clearance rows with no end date and are NOT remove
 
 ## French privacy and returns pages (added 2026-12-04)
 `/policies/privacy/fr` and `/policies/returns/fr` translate the English pages (Meta asks for French versions to show the full shop in Canada). **Change an English policy, change its French page**; `test/policies-fr.test.mjs` only catches added or removed sections and bullets, not reworded text. Not reviewed by a lawyer or a native translator.
+
+## Online card payment — Clover (added 2026-12-08)
+`lib/clover.js`, `lib/card-pay.js`, `lib/card-schema.js`, table `card_checkouts` (migration 0126), `/api/clover-webhook`,
+`/api/invoice-pay`, `test/card-pay.test.mjs`. Replaces the Stripe checkout path. Owner's call: use the RS Solutions Clover
+account; the card step says "Bargain Bay, powered by RS Solutions".
+
+- **OFF until `CARD_PAYMENTS=on`** with `CLOVER_ENV`, `CLOVER_MERCHANT_ID`, `CLOVER_PRIVATE_TOKEN`, `CLOVER_WEBHOOK_SECRET`
+  (optional `CLOVER_PAGE_CONFIG_ID` for a Bargain Bay named page). **Never regenerate the token or webhook secret**:
+  rssolutions.ca's workshop payments use the same ones.
+- **Clover has one webhook address, on rssolutions.ca**, which forwards anything that is not a workshop session to
+  `/api/clover-webhook` with body and signature untouched (rs-solutions `src/app/api/clover/webhook/route.ts`).
+- A payment is recorded only when read back from Clover for the exact amount; otherwise `review` + email to the office.
+- Card at checkout, and "Pay by card" on a Bargain Bay invoice. Unpaid card orders are cancelled after 2 hours.
+  Store credit cannot be combined with card. Not yet run against the live Clover account.
 
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.

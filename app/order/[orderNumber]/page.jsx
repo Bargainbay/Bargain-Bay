@@ -1,4 +1,5 @@
 import DeliveryScope from '../../../components/DeliveryScope';
+import ClearCartOnPaid from '../../../components/ClearCartOnPaid';
 import SmsSubscribe from '../../../components/SmsSubscribe';
 import { notFound } from 'next/navigation';
 import { hasDb } from '../../../lib/db';
@@ -98,9 +99,13 @@ export default async function OrderPage({ params, searchParams }) {
           Placed {new Date(order.created_at).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
         </span>
       </div>
+      {justPaid && <ClearCartOnPaid />}
       <OrderLiveRefresh orderNumber={order.order_number} token={linkToken('order', order.order_number)} status={order.status} />
 
-      {justPaid && !cancelled && (
+      {justPaid && pendingPayment && (
+        <div className="notice-box">Thank you. Your card payment is being confirmed; this page updates by itself. Please don&apos;t pay twice.</div>
+      )}
+      {justPaid && !cancelled && !pendingPayment && (
         <div className="notice-box">Payment received — thank you! We&apos;ll email you to schedule {order.delivery_method === 'delivery' ? 'delivery' : 'pickup'}.</div>
       )}
       {order.status === 'confirmed' && !justPaid && (
@@ -117,7 +122,9 @@ export default async function OrderPage({ params, searchParams }) {
       )}
       {pendingPayment && !justPaid && (
         <div className="notice-box" style={{ lineHeight: 1.6 }}>
-          {order.payment_method === 'in_person' ? (
+          {order.payment_method === 'card' ? (
+            <>Your card payment wasn’t completed, so this order is not paid. You can check out again.</>
+          ) : order.payment_method === 'in_person' ? (
             <>
               <b>Payment due {order.delivery_method === 'delivery' ? 'on delivery' : 'on pickup'}.</b><br />
               Pay <b>{money(Math.max(0, Number(order.total) - (Number(order.store_credit) || 0)))}</b> by cash, debit, or credit card in person

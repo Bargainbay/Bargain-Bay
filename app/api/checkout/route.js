@@ -4,12 +4,14 @@ import { hasDb, query, withTransaction } from '../../../lib/db';
 import { preorderDate, preorderTitle, preorderHoldMinutes } from '../../../lib/coming-soon-rules';
 import { unavailableSkus, reserveWithClient, expireReservations, RESERVATION_MINUTES, CHECKOUT_HOLD_MINUTES } from '../../../lib/reservations';
 import { ensureOrderLineKind } from '../../../lib/orders';
-import { stripeConfigured, createCheckoutSession } from '../../../lib/stripe';
+import { cardPaymentsOn, createHostedCheckout } from '../../../lib/clover';
+import { rememberCardCheckout, releaseCardAttempt } from '../../../lib/card-pay';
+import { linkToken, verifyLinkToken } from '../../../lib/links';
 import {
   getSession, hashPassword, createSessionToken,
   sessionCookieOptions, SESSION_COOKIE, normalizeEmail, validEmail
 } from '../../../lib/auth';
-import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_EMAIL, torontoToday } from '../../../lib/constants';
+import { round2, money, HST_RATE, DELIVERY_FEE, SERVICE_EMAIL, torontoToday } from '../../../lib/constants';
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
@@ -24,7 +26,7 @@ import { getStoreCredit, spendStoreCredit, normalizeCreditCode } from '../../../
 import { missingPartners } from '../../../lib/set-only';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
-import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, releaseCouponForOrder, ensureCouponSchema } from '../../../lib/coupons';
+import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, ensureCouponSchema } from '../../../lib/coupons';
 import { upsertCustomer } from '../../../lib/customers';
 import { attachPartnerForOrder, isMemberReferralCode } from '../../../lib/referral-partners';
 import { getMembership } from '../../../lib/members';
@@ -58,10 +60,12 @@ export async function POST(req) {
   const city = String(body.city || '').trim();
   const postal = String(body.postal || '').trim();
   const password = String(body.password || '');
-  // Online card checkout is gated by the Stripe appeal (see CARD_PAYMENTS_ENABLED).
-  // When off, the customer chooses how they'll pay offline: e-transfer or in person.
-  const cardOnline = CARD_PAYMENTS_ENABLED && stripeConfigured();
-  const paymentMethod = body.paymentMethod === 'in_person' ? 'in_person' : 'etransfer';
+  // Card (Clover) is one choice beside e-transfer and pay-in-person, only while it is switched on.
+  const cardOnline = body.paymentMethod === 'card' && cardPaymentsOn();
+  if (body.paymentMethod === 'card' && !cardOnline) {
+    return NextResponse.json({ error: 'Card payment is not available right now. Please choose another way to pay.' }, { status: 400 });
+  }
+  const paymentMethod = cardOnline ? 'card' : body.paymentMethod === 'in_person' ? 'in_person' : 'etransfer';
   const couponCode = String(body.couponCode || '').trim();
   const storeCreditRaw = String(body.storeCreditCode || '').trim();
 
@@ -118,6 +122,12 @@ export async function POST(req) {
       { error: "That's a lot of orders in a short time. Please wait an hour, or email sales@bargainbay.ca and we'll help you directly." },
       { status: 429 }
     );
+  }
+
+  // Backing out of the card page and trying again: release their own earlier attempt first.
+  const retry = body.cardRetry;
+  if (retry?.order && verifyLinkToken('cardretry', String(retry.order), retry.token)) {
+    await releaseCardAttempt(String(retry.order)).catch((e) => console.error('card retry release failed', e.message));
   }
 
   // Cap on units held unpaid at once — the highest-damage case is one actor
@@ -376,7 +386,7 @@ export async function POST(req) {
          RETURNING id`,
         [userId, email, name, phone || null, deliveryMethod,
          address || null, city || null, postal || null, orderSubtotal, hst, total,
-         cardOnline ? null : paymentMethod, attr.source, attr.campaign, attr.referrer,
+         paymentMethod, attr.source, attr.campaign, attr.referrer,
          appliedCode, discount,
          ip, userAgent(req), verifyToken, preVerified ? new Date() : null]
       );
@@ -517,37 +527,27 @@ export async function POST(req) {
 
   let payload;
   if (cardOnline) {
-    // ---- hosted payment via Stripe Checkout ----
+    // ---- hosted payment via Clover ----
     try {
-      const lineItems = [
-        ...items.map((u) => ({
-          name: `${u.make} ${u.model}`,
-          priceCents: Math.round(priceOf(u) * 100)
-        })),
-        ...(deliveryFee ? [{ name: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, priceCents: Math.round(deliveryFee * 100) }] : []),
-        ...addonLines.map((l) => ({ name: l.description, priceCents: Math.round(l.amount * 100) })),
-        ...(discount ? [{ name: promoLabel, priceCents: -Math.round(discount * 100) }] : []),
-        { name: 'HST 13% (Ontario)', priceCents: Math.round(hst * 100) }
-      ];
-      const { url, sessionId } = await createCheckoutSession({
-        lineItems,
-        email,
-        orderId: order.id,
-        orderNumber: order.orderNumber,
-        successUrl: `${siteUrl()}${trackUrl}${trackUrl.includes('?') ? '&' : '?'}status=success`,
-        cancelUrl: `${siteUrl()}/checkout?status=failed`
+      const amountCents = Math.round(total * 100);
+      const orderPage = `${siteUrl()}/order/${order.orderNumber}?t=${linkToken('order', order.orderNumber)}`;
+      if (!webInvoice?.id) throw new Error('no invoice to record the payment on');
+      const { url, sessionId } = await createHostedCheckout({
+        amountCents, reference: `order ${order.orderNumber}`,
+        details: items.map((u) => `${u.make} ${u.model}`).join(', '),
+        name, email, phone,
+        successUrl: `${orderPage}&status=success`,
+        failureUrl: `${siteUrl()}/checkout?status=failed`
       });
-      if (sessionId) {
-        await query('UPDATE orders SET stripe_session_id = $2 WHERE id = $1', [order.id, sessionId]).catch(() => {});
-      }
-      payload = { url, orderNumber: order.orderNumber, discount, couponCode: appliedCode, couponError };
+      await rememberCardCheckout({ sessionId, orderId: order.id, invoiceId: webInvoice.id, amountCents });
+      payload = {
+        url, orderNumber: order.orderNumber, total, discount, couponCode: appliedCode, couponError,
+        cardRetry: { order: order.orderNumber, token: linkToken('cardretry', order.orderNumber) }
+      };
     } catch (e) {
-      console.error('Stripe session failed — cancelling order', e);
-      await query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [order.id]).catch(() => {});
-      await query('DELETE FROM reservations WHERE order_id = $1', [order.id]).catch(() => {});
-      // The order never happened, so the promo code shouldn't have been spent.
-      if (coupon) await releaseCouponForOrder(order.id);
-      return NextResponse.json({ error: 'Payment provider is unavailable right now. Please try again in a few minutes.' }, { status: 502 });
+      console.error('Clover checkout failed — cancelling order', e);
+      await releaseCardAttempt(order.orderNumber).catch((err) => console.error('card release failed', err.message));
+      return NextResponse.json({ error: 'Card payment is unavailable right now. Please try again, or choose e-transfer.' }, { status: 502 });
     }
   } else {
     // ---- offline payment: order placed, awaiting e-transfer or pay-on-pickup ----
