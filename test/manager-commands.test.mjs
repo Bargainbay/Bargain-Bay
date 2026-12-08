@@ -3,7 +3,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
 import { createJob, ensureJobSchema } from '../lib/jobs.js';
-import { ensureManagerSchema, runTool } from '../lib/manager-call.js';
+import { ensureManagerSchema, runTool, managerTurn } from '../lib/manager-call.js';
 import { torontoToday } from '../lib/constants.js';
 
 suite('manager — "dispatch it", "approve it", "tell John"');
@@ -84,4 +84,24 @@ test('a practice call finds the real delivery and moves nothing', () => onACall(
   const r = await run('dispatch_order', { who: 'Ariel', driver_name: 'Nicholas' });
   assert(/would have/.test(r.said), JSON.stringify(r));
   equal((await query(`SELECT 1 FROM jobs WHERE driver_id IS NOT NULL`)).rows.length, 0);
+}));
+
+test('a turn never ends silent after a lookup fails', () => onACall(async () => {
+  const had = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = 'test-key';
+  const replies = [
+    [{ type: 'text', text: 'Sending it now.' }, { type: 'tool_use', id: 't1', name: 'dispatch_order', input: { who: 'Nobody', driver_name: 'Nicholas' } }],
+    []
+  ];
+  const fetchImpl = async () => {
+    const body = { content: replies.shift() || [], usage: {}, stop_reason: 'end_turn' };
+    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
+  };
+  try {
+    const { rows: [c] } = await query('SELECT id FROM manager_calls LIMIT 1');
+    const out = await managerTurn(c.id, 'dispatch it', { fetchImpl });
+    assert(/driver called Nicholas|no open delivery/.test(out.say), out.say);
+  } finally {
+    if (had === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = had;
+  }
 }));
