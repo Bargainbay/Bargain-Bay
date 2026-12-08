@@ -33,6 +33,7 @@ test('their sheet is matched load by load and handed back in their layout', () =
     unit('B-001', 'PS-INV101', 'MRF18B4AST', '80027045', { arrived: false })
   ], { now: Date.parse('2026-12-08') });
   equal(result.filled, 1);
+  equal(result.rows[3].note, '');
   equal(result.rows.map((r) => r.serial), [good, '', '', '']);
   assert(/NOT WORKING PROPERLY - leaking/.test(result.rows[1].note));
   assert(result.problems.join('\n').includes('on their sheet twice'));
