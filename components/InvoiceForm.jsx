@@ -160,7 +160,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
     if (deliveryMethod === 'delivery') {
       const missing = [!address.trim() && 'street address', !city.trim() && 'city', !postal.trim() && 'postal code'].filter(Boolean);
       if (missing.length) return `Delivery needs a ${missing.join(', a ')}. Type it in if the address lookup didn’t fill it.`;
-      const noLine = deliveryLineProblem(free.lines, deliveryMethod);
+      const noLine = deliveryLineProblem(free.lines, deliveryMethod, { free: free.applied });
       if (noLine) return noLine;
     }
     // Asked for here and not on the server: the server accepts a blank source so

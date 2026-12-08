@@ -13,8 +13,7 @@ import { round2, money, HST_RATE, DELIVERY_FEE, CARD_PAYMENTS_ENABLED, SERVICE_E
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
-import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver } from '../../../lib/delivery-zones';
-import { freeDeliveryLabel } from '../../../lib/free-delivery';
+import { deliveryTotal, freeDeliveryApplies } from '../../../lib/delivery-zones';
 import { shipmentCount, planVendorOrders } from '../../../lib/marketplace-rules';
 import { createVendorOrdersTx } from '../../../lib/vendor-orders';
 import { resolvePrices } from '../../../lib/pricing';
@@ -265,23 +264,11 @@ export async function POST(req) {
   // browser's preview is never used. An address we cannot measure is charged Zone A and flagged.
   let deliveryQuote = null;
   let deliveryFee = 0;
-  let includedLabel = null;
   if (deliveryMethod === 'delivery') {
     deliveryQuote = await quoteDelivery({ address, city, postal });
     const ship = deliveryTotal(items, deliveryQuote.fee, DELIVERY_FEE, { free: freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), deliveryQuote) });
     deliveryFee = ship.total;
-    // Free delivery still shows as a $94.99 delivery, with that much off our dearest appliance: the total is unchanged.
-    // A seller's unit is never repriced; with none of our own the delivery stays a $0 line.
-    if (ship.free) {
-      includedLabel = freeDeliveryLabel(freeDeliveryOver(deliveryQuote));
-      const dearest = items.filter((u) => !u.marketplace && !u.vesta && priceOf(u) > DELIVERY_FEE)
-        .sort((a, b) => priceOf(b) - priceOf(a))[0];
-      if (dearest) {
-        priced.set(dearest.id, { ...priced.get(dearest.id), price: round2(priceOf(dearest) - DELIVERY_FEE) });
-        subtotal = round2(subtotal - DELIVERY_FEE);
-        deliveryFee = round2(deliveryFee + DELIVERY_FEE);
-      }
-    }
+    // Free delivery puts no line on the invoice and changes no appliance price (owner, 2026-12-08).
   }
   const discounted = round2(Math.max(0, subtotal - discount));
   // Installation and haul-away add-ons: priced HERE from the cart and the catalog, never from
@@ -493,9 +480,7 @@ export async function POST(req) {
       name, email, phone,
       items: [
         ...items.map((u) => ({ description: lineTitle(u), amount: priceOf(u), sku: u.id })),
-        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : includedLabel || `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
-        // A free delivery with nothing of ours to carry it still shows on the paperwork, at $0.
-        ...(!deliveryFee && includedLabel ? [{ description: includedLabel, amount: 0, kind: 'service' }] : []),
+        ...(deliveryFee ? [{ description: shipments > 1 ? `Delivery (${shipments} shipments)` : `Delivery — ${deliveryQuote.label}`, amount: deliveryFee, kind: 'service' }] : []),
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.

@@ -24,8 +24,8 @@ export default function useFreeDelivery({ lines, taxInclusive, deliveryMethod, a
 
   const day = date || todayToronto();
   const charged = previous?.some((l) => isPlainDeliveryLine(l) && Number(l.amount) > 0);
-  if (!wanted || !quote || day < FREE_DELIVERY_AUTO_FROM || charged) return { lines, note: '' };
+  if (!wanted || !quote || day < FREE_DELIVERY_AUTO_FROM || charged) return { lines, note: '', applied: false };
   const r = applyFreeDelivery(lines, { quote, taxInclusive, now: new Date(`${day}T17:00:00Z`) });
-  if (!r.applied) return { lines, note: '' };
-  return { lines: r.items, note: `Free delivery applies (order over $${r.over.toLocaleString('en-CA')}) — delivery shows as $94.99 and $94.99 comes off the appliance, so the total does not change.` };
+  if (!r.applied) return { lines: r.items, note: '', applied: false };
+  return { lines: r.items, applied: true, note: 'Free delivery applies — no delivery line goes on the invoice.' };
 }

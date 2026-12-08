@@ -51,7 +51,7 @@ export async function POST(req) {
   try {
     const free = await withFreeDelivery(items, { deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
       addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: body.invoiceDate || null });
-    const noDeliveryLine = deliveryLineProblem(free.items, body.deliveryMethod);
+    const noDeliveryLine = deliveryLineProblem(free.items, body.deliveryMethod, { free: free.applied });
     if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
     const r = await requestApproval(s, { ...body, items: free.items, email: normalizeEmail(body.email) }, { note: body.repNote });
     return NextResponse.json({ ok: true, ...r });

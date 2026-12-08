@@ -1,7 +1,6 @@
 // Every delivery invoice carries a delivery line; pickups do not.
 import { suite, test, equal, assert } from './_harness.mjs';
 import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line.js';
-import { freeDeliveryLabel } from '../lib/free-delivery.js';
 
 const unit = { kind: 'unit', description: 'Fridge', amount: 900 };
 const line = (description, amount) => ({ kind: 'service', description, amount });
@@ -17,7 +16,7 @@ test('a delivery with no priced delivery line is refused; a pickup is not', () =
 
 test('a priced delivery line or the automatic free one passes', () => {
   equal(deliveryLineProblem([unit, line('Delivery – Zone B', 140)], 'delivery'), '');
-  equal(deliveryLineProblem([unit, line(freeDeliveryLabel(5000), 0)], 'delivery'), '');
+  equal(deliveryLineProblem([unit], 'delivery', { free: true }), '');
 });
 
 test('sales dated before the rule stay editable', () => {

@@ -122,7 +122,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
     // existed are marked legacy and pass untouched.
     const stockWrong = stockLineProblem(items);
     if (stockWrong) { setErr(stockWrong); return; }
-    const noLine = deliveryLineProblem(free.lines, deliveryMethod, { date: invoiceDate || invoice.invoiceDate });
+    const noLine = deliveryLineProblem(free.lines, deliveryMethod, { date: invoiceDate || invoice.invoiceDate, free: free.applied });
     if (noLine) { setErr(noLine); return; }
     setBusy(true); setErr('');
     try {

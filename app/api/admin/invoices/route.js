@@ -147,7 +147,7 @@ export async function POST(req) {
   try {
     // Free delivery comes off by itself for the owner and the reps (checkout's own rule).
     const free = await withFreeDelivery(items, { deliveryMethod, address, city, postal, addHst, taxInclusive, onDate: invoiceDate || null });
-    const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod);
+    const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod, { free: free.applied });
     if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
     const invoice = await createAndSendInvoice({
       name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
@@ -248,6 +248,7 @@ export async function PATCH(req) {
       }
       // Free delivery on an edit: only for a sale dated since the rule, and never over a delivery already charged.
       let editItems = body.items;
+      let freeApplied = false;
       if (Array.isArray(body.items) && has('deliveryMethod')) {
         const { rows: [was] } = await query(
           `SELECT to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
@@ -255,10 +256,12 @@ export async function PATCH(req) {
         const { rows: previous } = await query('SELECT description, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]).catch(() => ({ rows: null }));
         // If the stored sale cannot be read, nothing is changed.
         if (was && previous) {
-          editItems = (await withFreeDelivery(body.items, {
+          const r = await withFreeDelivery(body.items, {
             deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
             addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || was.day, previous
-          })).items;
+          });
+          editItems = r.items;
+          freeApplied = r.applied;
         }
       }
       if (Array.isArray(body.items)) {
@@ -267,7 +270,7 @@ export async function PATCH(req) {
           `SELECT delivery_method, to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
         ).catch(() => ({ rows: [] }));
         const noDeliveryLine = deliveryLineProblem(editItems, has('deliveryMethod') ? body.deliveryMethod : now?.delivery_method,
-          { date: String(body.invoiceDate || '').trim() || now?.day });
+          { date: String(body.invoiceDate || '').trim() || now?.day, free: freeApplied });
         if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
       }
       const updated = await updateInvoice(invoiceId, {
