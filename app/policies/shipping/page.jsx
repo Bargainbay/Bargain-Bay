@@ -73,6 +73,29 @@ export default function ShippingPage() {
         Refund Policy</a>). Title and risk of loss pass to you on pickup or on delivery to your address.
       </p>
 
+      <h2>Damage to your property during delivery</h2>
+      <p>
+        Our crew takes care in your home. Before delivery, please clear the path, protect delicate floors, and
+        tell us about tight corners, stairs or fragile finishes.
+      </p>
+      <p>
+        If our crew sees that an appliance can&apos;t be moved in without a risk of damage, they may stop and leave
+        it at the door or ground floor, or rebook. If you ask us to go ahead anyway and we agree, we may ask you
+        to sign a waiver first.
+      </p>
+      <p>
+        <b>Check floors, walls and doorways before our crew leaves</b>, and note any damage on the delivery form.
+        If you find something later, email{' '}
+        <a href="mailto:Service@rssolutions.ca" style={{ textDecoration: 'underline' }}>Service@rssolutions.ca</a>{' '}
+        within <b>48 hours</b> with photos.
+      </p>
+      <p>
+        If our crew caused the damage through lack of reasonable care, we will repair it or pay the reasonable
+        cost of repair. We are not responsible for existing damage, normal wear from moving heavy items over
+        unprotected surfaces, or damage caused by access that was not as described to us.
+      </p>
+      <p>Nothing here limits your rights under Ontario law.</p>
+
       <h2>Areas we serve</h2>
       <p>Ontario — local delivery around Durham/GTA per the zones above; freight available farther out by quote.</p>
 
