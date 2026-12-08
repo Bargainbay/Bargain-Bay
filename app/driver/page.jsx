@@ -2,6 +2,7 @@ import { getSession } from '../../lib/auth';
 import { hasDb } from '../../lib/db';
 import { isDriver, touchDriverSeen } from '../../lib/drivers';
 import { driverJobs } from '../../lib/driver-jobs';
+import { markRecordedCalls } from '../../lib/delivery-calls';
 import DriverStops from '../../components/DriverStops';
 import DriverShell from '../../components/DriverShell';
 import DriverSignIn from '../../components/DriverSignIn';
@@ -15,6 +16,8 @@ const DRIVER_HOST = (process.env.DISPATCH_HOSTS || 'dispatch.rssolutions.ca').sp
 export const metadata = {
   title: 'My stops',
   robots: { index: false },
+  // iPhones turn any printed number into a dial link, bypassing the recorded Call button.
+  formatDetection: { telephone: false },
   manifest: '/driver.webmanifest',
   // iOS reads apple-touch-icon, NOT the manifest — without this the home screen
   // gets a screenshot of the page instead of the RS mark.
@@ -62,6 +65,7 @@ export default async function DriverPage({ searchParams }) {
   touchDriverSeen(session.userId).catch(() => {});
   const initial = await driverJobs(session.userId, { details: true })
     .catch(() => ({ date: null, today: null, viewingToday: true, stops: [], tomorrow: [], earlier: [] }));
+  await markRecordedCalls(initial);
 
   return (
     <DriverShell>
