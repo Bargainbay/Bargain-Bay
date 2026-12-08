@@ -4,7 +4,7 @@ import { dispatchAccess } from '../../../lib/dispatch-access';
 import { hasDb } from '../../../lib/db';
 import AdminNav from '../../../components/AdminNav';
 import { listDeliveryCalls, deliveryNumber, officeNumber, ringCentralNumber, syncRingCentralRecordings } from '../../../lib/delivery-calls';
-import { ringCentralKeys } from '../../../lib/ringcentral';
+import { ringCentralKeys, ringCentralStatus } from '../../../lib/ringcentral';
 import { formatPhone, torontoDate, torontoTime } from '../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +23,7 @@ export default async function DeliveryCallsPage({ searchParams }) {
   await syncRingCentralRecordings().catch((e) => console.error('ringcentral recordings', e.message));
   const [calls, number, office, rcNumber] = await Promise.all([listDeliveryCalls({ jobId }), deliveryNumber(), officeNumber(), ringCentralNumber()]);
   const rcOn = !!rcNumber && ringCentralKeys();
+  const rcStatus = await ringCentralStatus();
   const admin = isAdmin(session);
   const show = (p) => formatPhone(String(p || '').replace(/^\+1/, ''));
   return (
@@ -37,6 +38,11 @@ export default async function DeliveryCallsPage({ searchParams }) {
             ? <>On. {rcOn ? 'Call-backs answer on' : 'Clients see'} <b>{show(number)}</b>. Drivers tap Call on the stop, answer their phone and press 1. Both sides are told the call is recorded. Call-backs the driver misses go to <b>{show(office)}</b>.</>
             : <>Off. Drivers are still dialling from their own phones, so nothing is recorded. Enter the delivery number below to switch it on.</>}
         </p>
+        {rcStatus && (
+          <p className="hint" style={rcStatus === 'connected' ? { color: 'green' } : { color: 'crimson' }}>
+            RingCentral: {rcStatus}
+          </p>
+        )}
         {sp?.saved && <p style={{ color: 'green' }}>Saved.</p>}
         {sp?.error && <p style={{ color: 'crimson' }}>{String(sp.error)}</p>}
         {admin && (
