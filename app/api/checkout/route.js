@@ -153,7 +153,7 @@ export async function POST(req) {
   const blocked = await unavailableSkus(skus);
   // A unit held for THIS member's accepted offer is theirs to buy: not blocked for them.
   const offers = await import('../../../lib/member-offers');
-  const offerScope = blocked.size ? await offers.offerScope(await getSession()) : null;
+  const offerScope = blocked.size ? await offers.offerScope(await getSession(), email) : null;
   if (offerScope) {
     for (const k of await offers.ownOfferSkus(offerScope)) { for (const b of [...blocked]) if (b.toUpperCase() === k) blocked.delete(b); }
   }
@@ -170,7 +170,7 @@ export async function POST(req) {
 
   // ---- authoritative pricing (clearance + member tier; never trust the client) ----
   const session = await getSession();
-  const priced = await resolvePrices(items, session);
+  const priced = await resolvePrices(items, session, { offerEmail: email });
   const priceOf = (u) => Number(priced.get(u.id)?.price ?? u.price);
 
   // ---- promo code (authoritative — the browser's figure is never used) ----
@@ -387,7 +387,7 @@ export async function POST(req) {
       );
       // Card checkout holds the unit for 30 min (pay-now window); offline orders
       // hold it long-term until the owner confirms payment or cancels a no-show.
-      await offers.consumeOffers(client, await offers.offerScope(session), skus, orderId);
+      await offers.consumeOffers(client, await offers.offerScope(session, email), skus, orderId);
       await reserveWithClient(client, skus, orderId, cardOnline ? RESERVATION_MINUTES : offlineHold);
       if (preorderEta) await client.query('UPDATE orders SET preorder_eta = $2 WHERE id = $1', [orderId, preorderEta]);
       for (const u of items) {

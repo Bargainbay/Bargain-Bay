@@ -4,7 +4,7 @@ import { getById, getSiblings } from '../../../lib/inventory';
 import { decorateOne, decorate, resolvePrices } from '../../../lib/pricing';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { modelGallery } from '../../../lib/images';
-import { openToOffers } from '../../../lib/member-offers';
+import { openToOffers, offerScope, ownOfferSkus } from '../../../lib/member-offers';
 import { getSession } from '../../../lib/auth';
 import { isUnavailable } from '../../../lib/reservations';
 import { conditionCopy, leadSentence, specRows, seoDescription, warrantyPhrase, withWarranty } from '../../../lib/specs';
@@ -95,6 +95,8 @@ function forPanel(x, sold) {
     onClearance: !!x.onClearance,
     bf: /black friday/i.test(x.clearanceNote || ''),
     isMemberPrice: !!x.isMemberPrice,
+    offerAccepted: !!x.offerAccepted,
+    priceBeforeOffer: x.priceBeforeOffer,
     image: x.image,
     stockPhotos: x.vesta ? [] : modelGallery(x),
     // The gallery lives in the buy panel, so the photos have to travel with the
@@ -115,7 +117,9 @@ export default async function Product({ params }) {
   const u = await decorateOne(base, session);
   // An inactive unit has left the shop (sold off the tracker, or pulled) even when no
   // order or hold names it, so its page must not offer it. Checkout already refuses it.
-  const sold = base.active === false || (await isUnavailable(u.id));
+  // A unit held for this viewer's own accepted offer is theirs to buy, not "sold".
+  const mine = (await ownOfferSkus(await offerScope(session))).has(String(u.id).toUpperCase());
+  const sold = base.active === false || (!mine && (await isUnavailable(u.id)));
   const siblings = await decorate(await getSiblings(u.make, u.model, u.id, 8, { marketplace: true }), session);
 
   // Every available unit of this model, cheapest first; the URL's unit is the

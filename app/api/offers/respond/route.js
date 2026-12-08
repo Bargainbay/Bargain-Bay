@@ -16,13 +16,14 @@ export async function POST(req) {
     if (b.action === 'confirm') return NextResponse.json(await confirmOffer(id, token));
     if (b.action === 'withdraw') return NextResponse.json(await withdrawOffer({ token }, id));
     if (b.action === 'accept_counter') return NextResponse.json(await acceptCounter({ token }, id));
-    if (b.action === 'claim') {
-      // Opening an accepted offer's link sets the cookie that lets this browser buy the held unit at the agreed price.
+    if (b.action === 'claim' || b.action === 'remember') {
+      // Opening the offer link marks this browser as the buyer's, so the agreed price follows them around the shop
+      // once the offer is accepted (the cookie does nothing until then).
       const o = await offerByLink(id, token);
-      if (!o || o.status !== 'accepted') throw new OfferError('That offer is not open.', 'notfound');
+      if (!o || (b.action === 'claim' ? o.status !== 'accepted' : !['open', 'countered', 'accepted'].includes(o.status))) throw new OfferError('That offer is not open.', 'notfound');
       const res = NextResponse.json({ ok: true, sku: o.sku });
       const prev = (await cookies()).get(OFFER_COOKIE)?.value || '';
-      res.cookies.set(OFFER_COOKIE, offerCookieValue(prev, id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 3 });
+      res.cookies.set(OFFER_COOKIE, offerCookieValue(prev, id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 14 });
       return res;
     }
     return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });

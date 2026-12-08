@@ -77,9 +77,19 @@ test('the public path: gate, floor, confirm, accept, hold, price, checkout', asy
     __setTestCookies({ bb_offers: `${id}.forged` });
     equal(await offerScope(null), null, 'a forged cookie is ignored');
 
+    // the email typed at checkout finds their own retail offer, and nobody else's
+    __setTestCookies({});
+    equal((await acceptedOfferMap(await offerScope(null, ' PAT@example.com '))).get('CHEAP-1'), 520, 'their email gets the agreed price');
+    equal((await acceptedOfferMap(await offerScope(null, 'other@example.com'))).size, 0, 'another email gets nothing');
+    equal((await decorateOne({ ...(await getById('CHEAP-1')) }, null)).price, 799.99, 'the listed price is unchanged');
+    await query(`UPDATE member_offers SET kind='member' WHERE id=$1`, [id]);
+    equal((await acceptedOfferMap(await offerScope(null, 'pat@example.com'))).size, 0, 'typing an email never gives a reseller price');
+    await query(`UPDATE member_offers SET kind='public' WHERE id=$1`, [id]);
+
     // checkout uses it up and frees the offer hold for the order's own reservation
     __setTestCookies({ bb_offers: `${id}.${offerToken(id)}` });
-    await consumeOffers(t.client, await offerScope(null), ['CHEAP-1'], 99);
+    __setTestCookies({});
+    await consumeOffers(t.client, await offerScope(null, 'pat@example.com'), ['CHEAP-1'], 99);
     equal((await offerByLink(id, offerToken(id))).status, 'purchased');
     assert(!(await unavailableSkus(['CHEAP-1'])).has('CHEAP-1'), 'offer hold cleared');
     __setTestCookies(null);

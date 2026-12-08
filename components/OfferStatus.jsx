@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { money } from '../lib/constants';
 import { addToCart } from '../lib/cart';
 
@@ -7,6 +7,10 @@ import { addToCart } from '../lib/cart';
 export default function OfferStatus({ offer, token }) {
   const [o, setO] = useState(offer);
   const [msg, setMsg] = useState('');
+  useEffect(() => {
+    if (!['open', 'countered', 'accepted'].includes(offer.status)) return;
+    fetch('/api/offers/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: offer.id, t: token, action: 'remember' }) }).catch(() => {});
+  }, [offer.id, offer.status, token]);
   async function act(action) {
     setMsg('');
     const r = await fetch('/api/offers/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, t: token, action }) });

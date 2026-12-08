@@ -6476,3 +6476,11 @@ SecondShop sends BOL / MODEL / SERIAL with serials blank. The Manager fills it f
 - Barb writes to bargain.bay.save@gmail.com, which the server cannot read: the email must be forwarded to a connected company inbox.
 - Loads are matched by model list, oldest first with rising invoice numbers; the sheet carries no invoice number.
 - An incomplete serial (Midea = 22 characters starting 541) is left blank and listed, never guessed. Units not checked in carry SecondShop's placeholder number, which is never sent. The Manager does not read label photos.
+
+## An accepted offer's price follows its buyer (2026-12-08)
+`offerScope(session, guestEmail)` in `lib/member-offers.js` knows the buyer three ways: signed in with the offer's email,
+the `bb_offers` cookie (set whenever their emailed offer link is opened, 14 days), or, at checkout only, the typed email
+(RETAIL offers only). The listed price never changes for anyone else. Not tied to IP address, on purpose (shared and
+changing). The product page must not call a unit "sold" to the person it is held for. The cart and checkout summary
+show the agreed price only for the first two; a typed email alone is applied when the order is placed. Staff invoices
+still do not pick up an agreed price.

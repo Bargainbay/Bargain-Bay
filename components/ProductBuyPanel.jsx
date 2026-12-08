@@ -101,6 +101,7 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
           </div>
         )}
         {off > 0 && <div className="savings">You save {money(sel.compareAt - sel.price)} ({off}% off retail)</div>}
+        {sel.offerAccepted && <div className="member-was">Your agreed price · held for you · listed {money(sel.priceBeforeOffer)}</div>}
         {sel.isMemberPrice && <div className="member-was">Member price · client price {money(sel.clientPrice)}</div>}
         <div className="hint">+ 13% HST at checkout · prices in CAD</div>
         </div>
