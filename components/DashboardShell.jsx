@@ -1,4 +1,9 @@
 import { DASHBOARD_TABS } from '../lib/dashboards';
+import NavMenu from './NavMenu';
+import { GROUPS, pagesFor } from '../lib/nav-registry';
+
+// The dashboards are tabs of ONE page in the portal nav; map the tab to its registry key.
+const NAV_KEY = { sales: 'dashboard', fulfilment: 'fulfilment', customers: 'customers', financial: 'financial', marketing: 'marketing' };
 
 // Dark full-bleed wrapper + 5-tab sub-nav for the analytics dashboards.
 // `active` = one of the tab keys. `children` is the dashboard body.
@@ -12,7 +17,10 @@ export default function DashboardShell({ active, children, salesOnly = false }) 
         <div className="dboard-brand">
           <b>Bargain Bay</b><span>{salesOnly ? 'Sales' : 'Owner'} analytics</span>
         </div>
-        <a href={salesOnly ? '/admin/invoices' : '/admin/operations'} className="dboard-portal">← {salesOnly ? 'Invoices' : 'Portal'}</a>
+      </div>
+      {/* The same grouped menu and page search as the rest of the portal. */}
+      <div className="dboard-menu">
+        <NavMenu groups={GROUPS} pages={pagesFor({ salesOnly })} active={NAV_KEY[active] || active} showRecordSearch />
       </div>
 
       <nav className="dnav" aria-label="Dashboards">

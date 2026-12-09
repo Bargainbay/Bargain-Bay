@@ -57,7 +57,7 @@ export default function NavMenu({ groups, pages, active, showRecordSearch }) {
           <div key={g.key} className="nav-group">
             <button type="button" aria-haspopup="true" aria-expanded={on}
               className={'admin-nav-link nav-group-btn' + (activeGroup === g.key ? ' active' : '')}
-              onClick={() => setOpen(on ? null : g.key)}>
+              onClick={() => { setOpen(on ? null : g.key); setFocus(false); }}>
               {g.label} <span aria-hidden="true" className="nav-caret">▾</span>
               {g.key === 'home' && <PendingBadge url="/api/team?summary=1" field="total" />}
               {g.key === 'customers' && <PendingBadge />}
@@ -78,7 +78,7 @@ export default function NavMenu({ groups, pages, active, showRecordSearch }) {
       })}
       <div className="nav-search">
         <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey}
-          onFocus={() => setFocus(true)} autoComplete="off"
+          onFocus={() => { setFocus(true); setOpen(null); }} autoComplete="off"
           placeholder="Go to a page… (⌘K)" aria-label="Find a page" />
         {focus && q.trim() && (
           <div className="nav-results" role="listbox">
