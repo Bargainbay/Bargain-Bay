@@ -148,3 +148,12 @@ test('weekly review and hand-off, from records', () => db(async () => {
 test('an unconfigured system: jobs return nothing', async () => {
   for (const [k, plan] of Object.entries(PLANS_HT)) equal(await plan({ now }), [], k);
 });
+
+test('email: a sign-in code is never repeated, and a transfer that went through needs no reply', () => db(async () => {
+  equal(sortEmail({ from: 'x', subject: 'Your Vercel security code: 111222' }), { bucket: 'ignore', secret: true });
+  equal(sortEmail({ from: 'TD', subject: 'Interac e-Transfer: Your $5.00 transfer to A B has been successfully deposited' }).bucket, 'ignore');
+  const r = await ask('email', {}, owner({ gmail: { gmailConfigured: () => true, inboxes: () => ['a@x.com'], listRecent: async () => ({ emails: [
+    { from: 'Vercel', subject: 'Your security code: 111222', snippet: '' }, { from: 'Pat', subject: 'Gate 482913 for Tuesday', snippet: '' }] }) } }));
+  const said = JSON.stringify(r);
+  assert(!said.includes('111222') && !said.includes('482913'), said);
+}));
