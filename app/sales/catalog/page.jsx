@@ -7,7 +7,7 @@ import AdminNav from '../../../components/AdminNav';
 import { hasDb } from '../../../lib/db';
 import { getAvailable } from '../../../lib/inventory';
 import { SITE_URL } from '../../../lib/site';
-import { money } from '../../../lib/constants';
+import { linkIn, money } from '../../../lib/constants';
 import SalesNav from '../../../components/SalesNav';
 import CopyButton from '../../../components/CopyButton';
 import { HoldButton, MyHolds } from '../../../components/HoldControls';
@@ -39,6 +39,7 @@ export default async function CatalogPage({ searchParams }) {
   let units = showUnits ? await getAvailable().catch(() => []) : [];
   if (q) units = units.filter((u) => `${u.make} ${u.model} ${u.title} ${u.id} ${u.category}`.toLowerCase().includes(q));
   const shown = units.slice(0, 120);
+  const pathOf = linkIn(units);
   const code = repCode(viewer.name, viewer.email);
   const holds = showUnits && viewer.hub ? await listRepHolds(viewer) : [];
   const costs = viewer.canSeeCost && shown.length ? await costsForSkus(shown.map((u) => u.id)) : (viewer.canSeeCost ? {} : null);
@@ -68,7 +69,7 @@ export default async function CatalogPage({ searchParams }) {
             <thead><tr><th>Unit</th><th>Condition</th><th>Retail</th><th>Price</th>{costs && <th>Cost</th>}{costs && <th>Margin</th>}<th>{viewer.hub ? 'Share / hold' : 'Share'}</th></tr></thead>
             <tbody>
               {shown.map((u) => {
-                const link = `${SITE_URL}/product/${encodeURIComponent(u.id)}?rep=${code}`;
+                const link = `${SITE_URL}${pathOf(u)}${pathOf(u).includes('?') ? '&' : '?'}rep=${code}`;
                 const c = costs ? costs[String(u.id).toUpperCase()] : null;
                 const m = c == null ? null : Number(u.price) - c;
                 return (

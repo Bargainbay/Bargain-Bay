@@ -180,7 +180,7 @@ test('photos: names who and what, sends only for real, and never says sent when 
     const r = await run('send_unit_photos', input);
     assert(r.ok, JSON.stringify(r));
     equal(sent.length, 1);
-    assert(sent[0].html.includes('/product/LG-1') && !sent[0].html.includes('111'), sent[0].html);
+    assert(sent[0].html.includes('/product/LRFCS2503S?unit=LG-1') && !sent[0].html.includes('111'), sent[0].html);
     assert(sent[0].subject.includes('ann@example.com'), sent[0].subject);
   });
 }));
@@ -193,7 +193,7 @@ test('a draft ad lands pending and publishes nothing', () => db(async () => {
   assert(r.ok && /Nothing is published/.test(r.said), JSON.stringify(r));
   const p = await one('SELECT status, channel, caption FROM marketing_posts');
   equal([p.status, p.channel], ['pending', 'Facebook ad']);
-  assert(/\/product\/LG-1/.test(p.caption) && !/111/.test(p.caption), p.caption);
+  assert(/\/product\/LRFCS2503S\?unit=LG-1/.test(p.caption) && !/111/.test(p.caption), p.caption);
   assert(/already an ad draft/.test((await run('draft_ad', { unit: 'LG-1' })).error));
 }));
 

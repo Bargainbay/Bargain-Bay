@@ -81,9 +81,9 @@ export default function PackageBuilder({ units, rules }) {
               <div className="grid">
                 {list.slice(0, shown).map((u) => (
                   <div className="card" key={u.id}>
-                    <a href={productPath(u.id)} className="thumb"><img src={u.image} alt={u.title} loading="lazy" /></a>
+                    <a href={productPath(u)} className="thumb"><img src={u.image} alt={u.title} loading="lazy" /></a>
                     <div className="card-body">
-                      <a href={productPath(u.id)} className="card-title">{u.title}</a>
+                      <a href={productPath(u)} className="card-title">{u.title}</a>
                       <div className="card-model">{u.condition}{mine.has(brandKey(u.make)) ? ' · matches your brand' : ''}</div>
                       <div className="price-row">
                         <span className="price">{money(u.price)}</span>

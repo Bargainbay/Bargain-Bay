@@ -50,7 +50,7 @@ export default async function BundlesPage() {
                 <span className="off-badge">Save {money(b.retailSave)}</span>
                 <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: 4, padding: '40px 8px 8px', background: '#fff' }}>
                   {b.units.map((u) => (
-                    <a key={u.id} href={productPath(u.id)}>
+                    <a key={u.id} href={productPath(u)}>
                       <img src={u.image} alt={u.title || `${u.make} ${u.model}`} loading="lazy" style={{ width: '100%', height: 130, objectFit: 'contain', display: 'block' }} />
                     </a>
                   ))}
@@ -60,7 +60,7 @@ export default async function BundlesPage() {
                   {b.blurb && <div className="card-model">{b.blurb}</div>}
                   <ul style={{ paddingLeft: 18, margin: '8px 0', fontSize: 14 }}>
                     {b.units.map((u) => (
-                      <li key={u.id}><a href={productPath(u.id)}>{u.title || `${u.make} ${u.model}`}</a> <span style={{ color: 'var(--muted)' }}>{u.condition}</span></li>
+                      <li key={u.id}><a href={productPath(u)}>{u.title || `${u.make} ${u.model}`}</a> <span style={{ color: 'var(--muted)' }}>{u.condition}</span></li>
                     ))}
                   </ul>
                   <div className="price-row">

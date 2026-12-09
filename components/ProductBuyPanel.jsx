@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { money, pctOff, PICKUP_ADDRESS, productPath, publicSku } from '../lib/constants';
+import { useEffect, useState } from 'react';
+import { money, pctOff, PICKUP_ADDRESS, modelUrl, productPath, urlModel, publicSku } from '../lib/constants';
 import { warrantyPhrase } from '../lib/specs';
 import ConditionPill from './ConditionPill';
 import AddToCartButton from './AddToCartButton';
@@ -20,7 +20,7 @@ const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // each already decorated for this viewer. Picking a unit swaps the photo,
 // price, condition and Add-to-Cart live — no page reload — and rewrites the
 // URL to the chosen unit so the page stays shareable/bookmarkable.
-export default function ProductBuyPanel({ units, initialId, partners = {} }) {
+export default function ProductBuyPanel({ units, initialId, plainId, partners = {} }) {
   const [id, setId] = useState(initialId);
   const sel = units.find((u) => u.id === id) || units[0];
   const multi = units.length > 1;
@@ -40,12 +40,17 @@ export default function ProductBuyPanel({ units, initialId, partners = {} }) {
     ? <button className="btn block" disabled>Sold as a set — call us</button>
     : <AddToCartButton sku={sel.id} available={!sel.sold} price={sel.price} name={name} label={sel.comingSoon ? 'Pre-order · add to cart' : needs ? 'Add the set to cart' : undefined} />;
 
-  function choose(u) {
-    setId(u.id);
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', productPath(u.id));
-    }
-  }
+  // The address bar shows the model number; ?unit= stays only when it is needed
+  // to bring back this particular unit.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.pathname = modelUrl(sel);
+    if (urlModel(sel) && sel.id !== plainId) url.searchParams.set('unit', publicSku(sel.id));
+    else url.searchParams.delete('unit');
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }, [sel, plainId]);
+
+  const choose = (u) => setId(u.id);
 
   // Stock photo first, then every real photograph of THIS unit: the ones the
   // sales floor took at intake (`photos`), then RS Ops's inspection set. Same

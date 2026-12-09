@@ -17,7 +17,7 @@ function shortTitle(t) {
 export default function ProductCard({ unit, count = 1 }) {
   const grouped = count > 1;
   const off = pctOff(unit.price, unit.compareAt);
-  const href = productPath(unit.id);
+  const href = productPath(unit);
   const name = unit.title || `${unit.make} ${unit.model}`;
   return (
     <div className={'card' + (unit.onClearance ? ' card-clearance' : '')}>

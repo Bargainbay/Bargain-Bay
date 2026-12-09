@@ -1,4 +1,4 @@
-import { productPath, COLLECTIONS, collectionFilter } from '../lib/constants';
+import { modelUrl, COLLECTIONS, collectionFilter } from '../lib/constants';
 import { categoryPath, brandList, modelList } from '../lib/seo-pages';
 import { specFor } from '../lib/model-specs';
 import { LOCAL_AREAS } from '../lib/local-areas';
@@ -37,8 +37,9 @@ export default async function sitemap() {
   const lasting = [...brands, ...models].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 }));
   // Vesta's pages are added to the product list only: they do not shape our brand, model or category pages.
   const vesta = (await vestaUnits()).filter((u) => u.vestaImages.length).map((u) => ({ id: u.id, image: u.vestaImages[0] }));
-  const products = [...units, ...vesta].map((u) => ({
-    url: `${SITE_URL}${productPath(u.id)}`,
+  const pages = new Map([...units, ...vesta].map((u) => [modelUrl(u), u]));
+  const products = [...pages].map(([path, u]) => ({
+    url: `${SITE_URL}${path}`,
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,

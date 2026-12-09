@@ -1,6 +1,7 @@
-import { productPath, publicSku } from '../../../lib/constants';
-import { notFound } from 'next/navigation';
-import { getById, getSiblings } from '../../../lib/inventory';
+import { modelUrl, productPath, urlModel, publicSku } from '../../../lib/constants';
+import { cache } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getById, getSiblings, getAvailable, getCatalogueHistory } from '../../../lib/inventory';
 import { decorateOne, decorate, resolvePrices } from '../../../lib/pricing';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { modelGallery } from '../../../lib/images';
@@ -37,9 +38,37 @@ const CONDITION_SCHEMA = {
   'Refurbished': 'https://schema.org/RefurbishedCondition'
 };
 
-export async function generateMetadata({ params }) {
+// The units sharing a model's address, in the order the plain address picks from.
+async function onSaleAt(slug, session) {
+  const k = slug.toLowerCase();
+  const units = (await getAvailable({ marketplace: true })).filter((x) => urlModel(x).toLowerCase() === k);
+  return (await decorate(units, session)).sort((a, b) => a.price - b.price || String(a.id).localeCompare(String(b.id)));
+}
+
+// What an address names: a model (with ?unit= picking one of them), or an old SKU link.
+const resolve = cache(async (param, wanted) => {
+  const direct = await getById(param, { marketplace: true });
+  if (direct) {
+    const slug = urlModel(direct);
+    return slug && slug.toLowerCase() !== param.toLowerCase() ? { unit: direct, moved: true } : { unit: direct };
+  }
+  const k = param.toLowerCase();
+  const here = (x) => x && urlModel(x).toLowerCase() === k;
+  // The unit asked for still shows (as sold) after it has gone.
+  if (wanted) {
+    const u = await getById(wanted, { marketplace: true });
+    if (here(u)) return { unit: u };
+  }
+  const [first] = await onSaleAt(param, await getSession());
+  const id = first?.id || (await getCatalogueHistory()).find(here)?.id;
+  return { unit: id ? await getById(id, { marketplace: true }) : null };
+});
+
+const one = (v) => (Array.isArray(v) ? v[0] : v) || '';
+
+export async function generateMetadata({ params, searchParams }) {
   const { id } = await params;
-  const u = await getById(decodeURIComponent(id), { marketplace: true });
+  const { unit: u } = await resolve(decodeURIComponent(id), one((await searchParams)?.unit));
   if (!u) return { title: 'Not found' };
   // The public price, as the page and the feed show it.
   const shown = await decorateOne(u, null);
@@ -47,7 +76,7 @@ export async function generateMetadata({ params }) {
   const withModel = name.toLowerCase().includes(String(u.model || '').toLowerCase()) ? name : `${name} ${u.model}`;
   const title = `${withModel} (${u.condition}) | Bargain Bay`;
   const description = seoDescription(shown);
-  const url = `${SITE_URL}${productPath(u.id)}`;
+  const url = `${SITE_URL}${modelUrl(u)}`;
   return {
     // Absolute: the site-wide suffix is long enough to push the model off a search result.
     title: { absolute: title },
@@ -109,10 +138,18 @@ function forPanel(x, sold) {
   };
 }
 
-export default async function Product({ params }) {
+export default async function Product({ params, searchParams }) {
   const { id } = await params;
-  const base = await getById(decodeURIComponent(id), { marketplace: true });
+  const query = (await searchParams) || {};
+  const { unit: base, moved } = await resolve(decodeURIComponent(id), one(query.unit));
   if (!base) return notFound();
+  if (moved) {
+    // Keep whatever else the link carried (ad tags, ?ref, ?rep).
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(query)) for (const x of [].concat(v)) q.append(k, x);
+    q.set('unit', publicSku(base.id));
+    permanentRedirect(`${modelUrl(base)}?${q}`);
+  }
   const session = await getSession();
   const u = await decorateOne(base, session);
   // An inactive unit has left the shop (sold off the tracker, or pulled) even when no
@@ -129,6 +166,8 @@ export default async function Product({ params }) {
   const units = [forPanel(u, sold), ...siblings.map((s) => forPanel(s, false))]
     .map((x) => ({ ...x, openToOffers: open.has(String(x.id).toUpperCase()) }))
     .sort((a, b) => a.price - b.price);
+
+  const plainId = urlModel(u) ? (await onSaleAt(urlModel(u), session))[0]?.id : u.id;
 
   // Partners of any set-only unit on this page, priced for this viewer, only while still for sale.
   const partners = {};
@@ -153,7 +192,7 @@ export default async function Product({ params }) {
   const spec = specFor(u);
   const size = dimensions(spec);
   const name = u.vesta ? (u.title || `${u.make} ${u.model}`) : productName(u);
-  const url = `${SITE_URL}${productPath(u.id)}`;
+  const url = `${SITE_URL}${productPath(u)}`;
   const inches = (label) => {
     const d = size.find((x) => x.label === label);
     return d ? { '@type': 'QuantitativeValue', value: d.inches, unitCode: 'INH' } : undefined;
@@ -213,7 +252,7 @@ export default async function Product({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
       <PixelView id={u.id} name={name} value={u.price} />
 
-      <ProductBuyPanel units={units} initialId={u.id} partners={partners} />
+      <ProductBuyPanel units={units} initialId={u.id} plainId={plainId} partners={partners} />
 
       {alertKind && !u.vesta && !u.marketplace && (
         <StockAlertForm collection={alertKind} title={sold ? 'This one is gone. Get told when another arrives' : 'Want a different one? Get told when more arrive'} />
