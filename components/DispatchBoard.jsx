@@ -865,7 +865,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
   const [closing, setClosing] = useState(null);   // the service visit being closed out
   // Everything dispatch does happens on this page — no tab-hopping to add a
   // client or chase a service call mid-shift.
-  const [view, setView] = useState(['board', 'tickets', 'setup', 'import', 'stale'].includes(initialView) ? initialView : 'board');
+  const [view, setView] = useState([...['board', 'tickets', 'setup', 'import', 'stale', 'live'], ...(canManageClients ? ['times', 'billing', 'pay', 'profit'] : [])].includes(initialView) ? initialView : 'board');
   const [tickets, setTickets] = useState(openTickets);
   const [pull, setPull] = useState(null);        // what the last Bargain Bay pull did
   const [addNum, setAddNum] = useState('');      // order number typed into "add by number"

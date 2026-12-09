@@ -3,6 +3,8 @@ import ClockPill from './ClockPill';
 import HubLink from './HubLink';
 import NavSignOut from './NavSignOut';
 import PendingBadge from './PendingBadge';
+import NavMenu from './NavMenu';
+import { GROUPS, pagesFor } from '../lib/nav-registry';
 
 // Owner-portal top nav. `active` = 'dashboard' | 'operations' | …
 // `salesOnly` renders the sales-associate nav: selling surfaces only.
@@ -108,6 +110,22 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
        { key: 'ledger', label: 'Trial balance', href: '/admin/reports/ledger' },
        { key: 'financial', label: 'Expenses', href: '/admin/bookkeeping' }]
     : (salesOnly ? all.filter((i) => i.sales) : all);
+  // Owner and sales logins get the grouped nav + page search (lib/nav-registry.js).
+  // Coordinators and accountants keep their short flat lists above.
+  if (!dispatchOnly && !booksOnly) {
+    return (
+      <AdminNavShell current={(pagesFor({ salesOnly }).find((p) => p.key === active) || {}).label} collapse>
+        <span className="admin-nav-title">{salesOnly ? 'Sales Portal' : 'Owner Portal'}</span>
+        <div className="admin-nav-links">
+          {salesOnly && <HubLink active={active} />}
+          <NavMenu groups={GROUPS} pages={pagesFor({ salesOnly })} active={active} showRecordSearch />
+          <a href="/" className="admin-nav-link">View store →</a>
+          {/* The clock, for anyone on the team list; hides itself for everyone else. */}
+          <ClockPill />
+        </div>
+      </AdminNavShell>
+    );
+  }
   return (
     <AdminNavShell current={items.find((i) => i.key === active)?.label} collapse={items.length > 4}>
       <span className="admin-nav-title">{dispatchOnly ? 'Dispatch Portal' : booksOnly ? 'Books' : salesOnly ? 'Sales Portal' : 'Owner Portal'}</span>

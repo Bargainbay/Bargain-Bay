@@ -2607,3 +2607,30 @@ a.pq-btn { text-decoration: none; }
   .pl-head .price-row { margin: 8px 0 2px !important; }
   .product-img img { aspect-ratio: 4 / 3; }
 }
+
+/* ---------- Grouped admin nav + page search ---------- */
+.nav-menu { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.nav-group { position: relative; }
+.nav-group-btn { background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+.nav-group-btn.active { border-bottom-color: var(--taupe); }
+.nav-caret { font-size: 10px; margin-left: 2px; }
+.nav-drop { position: absolute; top: 100%; left: -8px; z-index: 60; min-width: 210px; margin-top: 4px; padding: 6px; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.12); display: flex; flex-direction: column; }
+.nav-drop-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; font-size: 14px; color: var(--charcoal); }
+.nav-drop-item:hover, .nav-drop-item.active { background: var(--line-soft); }
+.nav-search { position: relative; margin-left: 8px; }
+.nav-search input { width: 230px; padding: 6px 10px; font-size: 13px; }
+.nav-results { position: absolute; top: 100%; left: 0; z-index: 60; width: 340px; margin-top: 4px; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden; }
+.nav-result { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 9px 12px; font-size: 14px; color: var(--charcoal); }
+.nav-result small { color: var(--muted); font-size: 12px; }
+.nav-result.hi { background: var(--line-soft); }
+.nav-result-none { padding: 10px 12px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 700px) {
+  .nav-menu { flex: 1 0 100%; gap: 8px; }
+  .admin-nav.collapsible:not(.open) .nav-group, .admin-nav.collapsible:not(.open) .nav-menu > .admin-nav-link { display: none; }
+  .nav-group-btn { width: 100%; text-align: left; }
+  .nav-drop { position: static; box-shadow: none; }
+  .nav-search { flex: 1 1 100%; margin-left: 0; }
+  .nav-search input { width: 100%; font-size: 16px; }
+  .nav-results { width: 100%; }
+}
