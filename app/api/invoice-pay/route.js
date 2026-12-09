@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getInvoiceByNumber } from '../../../lib/invoices';
 import { verifyLinkToken, linkToken } from '../../../lib/links';
 import { cardPaymentsOn, createHostedCheckout } from '../../../lib/clover';
-import { rememberCardCheckout } from '../../../lib/card-pay';
+import { rememberCardCheckout, tooManyCardTries } from '../../../lib/card-pay';
+import { isBlocked, clientIp } from '../../../lib/antifraud';
 import { SITE_URL } from '../../../lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,10 @@ export async function POST(req) {
   const amountCents = Math.round(Number(invoice.balance) * 100);
   if (!cardPaymentsOn() || invoice.brand === 'rs_solutions' || !['open', 'partial'].includes(invoice.status) || !(amountCents > 0)) {
     return NextResponse.redirect(page, 303);
+  }
+  // Somebody on the blocklist, or hammering one invoice with card after card, gets no payment page.
+  if (await isBlocked({ email: invoice.email, ip: clientIp(req), phone: invoice.phone }) || await tooManyCardTries(invoice.id)) {
+    return NextResponse.redirect(`${page}&card=failed`, 303);
   }
   try {
     const { url, sessionId } = await createHostedCheckout({

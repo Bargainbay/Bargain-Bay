@@ -1,7 +1,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import crypto from 'node:crypto';
 import { withTestDb } from './db.mjs';
-import { handleCloverWebhook, rememberCardCheckout, releaseCardAttempt } from '../lib/card-pay.js';
+import { handleCloverWebhook, rememberCardCheckout, releaseCardAttempt, tooManyCardTries } from '../lib/card-pay.js';
 import { createAndSendInvoice } from '../lib/invoices.js';
 import { expireReservations } from '../lib/reservations.js';
 import { cardPaymentsOn, createHostedCheckout } from '../lib/clover.js';
@@ -56,6 +56,17 @@ test('card payment: verified amount confirms the order once; anything else is he
     equal(o.status, 'confirmed');
     const pays = (await client.query('SELECT amount, method FROM invoice_payments WHERE invoice_id = $1', [a.invoiceId])).rows;
     equal(pays.map((p) => [Number(p.amount), p.method]), [[113, 'Card (online)']]);
+
+    const notes = (await client.query('SELECT body FROM order_notes WHERE order_id = $1', [a.orderId])).rows;
+    equal(notes.length, 1);
+    equal(notes[0].body.startsWith('TYPED CARD'), true);
+
+    const e = await cardOrder(client, 'BB-9005', 'SKU-E');
+    await rememberCardCheckout({ sessionId: 'sess-e', orderId: e.orderId, invoiceId: e.invoiceId, amountCents: 11300 });
+    equal((await handleCloverWebhook(...notice('sess-e', 'PAYMENT0001'))).note, 'held');
+    equal(await tooManyCardTries(e.invoiceId), false);
+    for (let i = 0; i < 4; i++) await rememberCardCheckout({ sessionId: `sess-e${i}`, invoiceId: e.invoiceId, amountCents: 11300 });
+    equal(await tooManyCardTries(e.invoiceId), true);
 
     const b = await cardOrder(client, 'BB-9002', 'SKU-B');
     await rememberCardCheckout({ sessionId: 'sess-b', orderId: b.orderId, invoiceId: b.invoiceId, amountCents: 11300 });

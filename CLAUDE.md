@@ -5639,7 +5639,10 @@ account; the card step says "Bargain Bay, powered by RS Solutions".
   `/api/clover-webhook` with body and signature untouched (rs-solutions `src/app/api/clover/webhook/route.ts`).
 - A payment is recorded only when read back from Clover for the exact amount; otherwise `review` + email to the office.
 - Card at checkout, and "Pay by card" on a Bargain Bay invoice. Unpaid card orders are cancelled after 2 hours.
-  Store credit cannot be combined with card. Not yet run against the live Clover account.
+  Store credit cannot be combined with card.
+- **Fraud settings (owner: "extremely tight", 2026-12-08).** Clover: 3-D Secure on all cards, CVV void, AVS void on postal or
+  street mismatch, 3 per card / 5 per IP a day. Ours: typed card puts a "see ID" note on the order, a payment id is used once,
+  5 card pages an hour per invoice, blocklist applies. Never loosen these without the owner. Not yet run against the live Clover account.
 
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
