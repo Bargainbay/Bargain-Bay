@@ -172,3 +172,18 @@ test('a unit given as plain words is still looked for, not garbled', () => onACa
   const r = await tryTool('send_quote', { who: 'Ann Lee', items: ['zzz fridge'] });
   assert(!/native code/.test(JSON.stringify(r)), JSON.stringify(r));
 }));
+
+test('several proposals can wait at once, and a yes to the first is not lost when a second is put after it', () => onACall(async (run) => {
+  const mk = async (n) => (await query(
+    `INSERT INTO invoice_approval_requests (requested_by, requested_name, payload, payload_hash, reason, customer, total)
+     VALUES ('r@example.com','Roushi','{"items":[{"description":"Fridge","amount":750}]}'::jsonb,$1,'Under the floor','Cust',847.5) RETURNING id`, ['h' + n])).rows[0].id;
+  const a = await mk(1); const b = await mk(2);
+  assert((await run('decide_approval', { approval_id: a, decision: 'reject' }, 1)).needs_confirmation);
+  assert((await run('decide_approval', { approval_id: b, decision: 'reject' }, 1)).needs_confirmation);
+  // The yes arrives on a later turn for the FIRST one, spelled with different case and spacing.
+  const done = await run('decide_approval', { approval_id: a, decision: ' Reject ' }, 2);
+  assert(!done.needs_confirmation, JSON.stringify(done));
+  // The second, proposed in the same breath, is still waiting for its own yes.
+  const second = await run('decide_approval', { approval_id: b, decision: 'reject' }, 3);
+  assert(!second.needs_confirmation, JSON.stringify(second));
+}));

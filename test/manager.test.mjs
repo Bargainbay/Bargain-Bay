@@ -116,7 +116,9 @@ test('a write only PROPOSES on its first turn and runs on the next turn\'s ident
     await runTool(id, 'set_photo_from_model', args, { turn: 2 }).then((r) => { assert(r.needs_confirmation); });
     const ran = await runTool(id, 'set_photo_from_model', args, { turn: 3 });
     assert(!ran.needs_confirmation && /no photo to copy/.test(ran.error), JSON.stringify(ran));
-    equal((await getCall(id)).pending, null);
+    // What he confirmed is gone; only a different proposal put in the same breath may still be waiting.
+    const left = (await getCall(id)).pending;
+    assert(!left || left.args.model === 'OTHER', JSON.stringify(left));
   });
 });
 test('snooze, notes and issue detail work, and bad keys are refused', async () => {
