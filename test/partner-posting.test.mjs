@@ -91,7 +91,7 @@ test('the kit: public prices only, the generator\'s own link and code in the wor
     const l = v.listings.find((x) => x.sku === 'A1');
     equal(l.price, 500);
     assert(/Use code ALJO-ANNA at checkout for 5% off/.test(l.caption), 'their own code');
-    assert(/\/product\/A1\?ref=ALJO-ANNA/.test(l.caption), 'their own link');
+    assert(/\/product\/M-A1\?unit=A1&ref=ALJO-ANNA/.test(l.caption), 'their own link');
     const text = JSON.stringify(v);
     assert(!/"cost"|member|clearance/i.test(text), 'no cost, member price or clearance floor reaches a generator');
     await setPosted(anna, 'A1', 'posted');
