@@ -53,7 +53,8 @@ test('a recorded call from stop to client and back again', async () => {
 
     assert(screenTwiml(id, null).includes('Press 1'), 'driver screened');
     assert(screenTwiml(id, '1').endsWith('<Response></Response>'), '1 joins');
-    assert((await afterTwiml(id, 'no-answer')).includes('+16475550199'), 'missed goes to office');
+    assert(!(await afterTwiml(id, 'no-answer')).includes('<Dial'), 'missed ends, office not rung');
+    assert(!back.includes('Press 1') && back.includes('timeout="15"'), 'no screen, short ring');
     assert(!(await afterTwiml(id, 'completed')).includes('<Dial'), 'answered ends');
 
     await saveRecording(id, { RecordingSid: 'junk', RecordingDuration: '5' });
