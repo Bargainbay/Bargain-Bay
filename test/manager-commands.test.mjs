@@ -187,3 +187,15 @@ test('several proposals can wait at once, and a yes to the first is not lost whe
   const second = await run('decide_approval', { approval_id: b, decision: 'reject' }, 3);
   assert(!second.needs_confirmation, JSON.stringify(second));
 }));
+
+test('a tool on the quiet list runs without a read-back; the same tool off the list asks first', () => onACall(async (run) => {
+  const { changePerms } = await import('../lib/manager-perms.js');
+  const quiet = await run('set_tracker_status', { sku: 'A-1', status: 'Sold' }, 1);
+  assert(!quiet.needs_confirmation, JSON.stringify(quiet));
+  await changePerms({ action: 'quiet_off', tool: 'set_tracker_status' });
+  const asked = await run('set_tracker_status', { sku: 'A-1', status: 'Sold' }, 2);
+  assert(asked.needs_confirmation, JSON.stringify(asked));
+  // Money is never quiet, whatever the list says.
+  const money = await run('record_payment', { number: 'INV-1', amount: 10 }, 3);
+  assert(money.needs_confirmation || money.error, JSON.stringify(money));
+}));
