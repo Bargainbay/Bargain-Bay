@@ -2634,7 +2634,7 @@ a.pq-btn { text-decoration: none; }
   .nav-search input { width: 100%; font-size: 16px; }
   .nav-results { width: 100%; }
 }
-.dboard-menu { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.dboard-menu { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
 .dboard-menu .nav-menu { gap: 6px 14px; }
 .dboard-menu .admin-nav-link, .dboard-menu .nav-group-btn { color: var(--muted); }
 .dboard-menu .admin-nav-link:hover, .dboard-menu .nav-group-btn:hover { color: var(--charcoal); }
