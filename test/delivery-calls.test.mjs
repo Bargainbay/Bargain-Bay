@@ -49,7 +49,7 @@ test('a recorded call from stop to client and back again', async () => {
     const back = await inboundTwiml('+19055550133', 'CA2');
     assert(back.includes('+14165550111') && back.includes('recorded'), 'call-back reaches the driver who called');
     const stranger = await inboundTwiml('+14375550000', 'CA3');
-    assert(stranger.includes('+16475550199') && !stranger.includes('+14165550111'), 'strangers reach the office');
+    assert(!stranger.includes('<Dial') && !stranger.includes('+14165550111'), 'strangers are told, nobody rung');
 
     assert(screenTwiml(id, null).includes('Press 1'), 'driver screened');
     assert(screenTwiml(id, '1').endsWith('<Response></Response>'), '1 joins');
