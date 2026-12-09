@@ -5642,7 +5642,8 @@ account; the card step says "Bargain Bay, powered by RS Solutions".
   Store credit cannot be combined with card.
 - **Fraud settings (owner: "extremely tight", 2026-12-08).** Clover: 3-D Secure on all cards, CVV void, AVS void on postal or
   street mismatch, 3 per card / 5 per IP a day. Ours: typed card puts a "see ID" note on the order, a payment id is used once,
-  5 card pages an hour per invoice, blocklist applies. Never loosen these without the owner. Not yet run against the live Clover account.
+  5 card pages an hour per invoice, blocklist applies,
+  and no online card payment over $3,000 (`CARD_MAX_ONLINE`; site only, Clover itself has no amount rule). Never loosen these without the owner. Not yet run against the live Clover account.
 
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.

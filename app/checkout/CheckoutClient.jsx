@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { getCart, removeFromCart, clearCart, onCartChange } from '../../lib/cart';
-import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, ETRANSFER_EMAIL } from '../../lib/constants';
+import { money, round2, HST_RATE, DELIVERY_FEE, PICKUP_ADDRESS, ETRANSFER_EMAIL, CARD_MAX_ONLINE } from '../../lib/constants';
 import { priceAddons } from '../../lib/addons';
 import { deliveryTotal, freeDeliveryApplies, freeDeliveryOver, freeDeliveryKm, DELIVERY_ZONES } from '../../lib/delivery-zones';
 import DeliveryScope from '../../components/DeliveryScope';
@@ -197,6 +197,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   const total = round2(subtotal - discount + addons.total + delivery + hst);
   const creditUsed = creditApplied ? round2(Math.min(creditApplied.balance, total)) : 0;
   const dueNow = round2(total - creditUsed);
+  const cardAllowed = cardOn && total <= CARD_MAX_ONLINE;
+  const payBy = form.paymentMethod === 'card' && !cardAllowed ? 'etransfer' : form.paymentMethod;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function applyCredit() {
@@ -249,6 +251,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         body: JSON.stringify({
           skus, ...form, deliveryMethod: method,
           cardRetry: readCardRetry(),
+          paymentMethod: payBy,
           addons: addons.lines.map((l) => ({ sku: l.sku, key: l.key })),
           couponCode: applied ? applied.code : '',
           storeCreditCode: creditApplied ? creditApplied.code : '',
@@ -375,15 +378,17 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               <div className="panel">
                 <h2>How you&apos;ll pay</h2>
                 <p className="hint" style={{ marginTop: 0 }}>
-                  {cardOn
+                  {cardOn && !cardAllowed
+                    ? `Card payment online is for orders up to $${CARD_MAX_ONLINE.toLocaleString('en-CA')}. Pay this one by Interac e-transfer.`
+                    : cardOn
                     ? 'Pay by card now, or place your order and pay by Interac e-transfer.'
                     : <>We&apos;re not taking card payments online right now. Place your order and pay by Interac e-transfer
                       {method === 'pickup' ? ' (or in person at pickup)' : ''} — we hold your unit for 24 hours
                       while we confirm payment.</>}
                 </p>
-                {cardOn && (
-                  <label className={'radio-card' + (form.paymentMethod === 'card' ? ' active' : '')}>
-                    <input type="radio" name="paymentMethod" value="card" checked={form.paymentMethod === 'card'} onChange={set('paymentMethod')} />
+                {cardAllowed && (
+                  <label className={'radio-card' + (payBy === 'card' ? ' active' : '')}>
+                    <input type="radio" name="paymentMethod" value="card" checked={payBy === 'card'} onChange={set('paymentMethod')} />
                     <span>
                       <b>Card, pay now</b>
                       <span className="sub" style={{ display: 'block' }}>
@@ -392,8 +397,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                     </span>
                   </label>
                 )}
-                <label className={'radio-card' + (form.paymentMethod === 'etransfer' ? ' active' : '')}>
-                  <input type="radio" name="paymentMethod" value="etransfer" checked={form.paymentMethod === 'etransfer'} onChange={set('paymentMethod')} />
+                <label className={'radio-card' + (payBy === 'etransfer' ? ' active' : '')}>
+                  <input type="radio" name="paymentMethod" value="etransfer" checked={payBy === 'etransfer'} onChange={set('paymentMethod')} />
                   <span>
                     <b>Interac e-Transfer</b>
                     <span className="sub" style={{ display: 'block' }}>
@@ -402,8 +407,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                   </span>
                 </label>
                 {method === 'pickup' && (
-                  <label className={'radio-card' + (form.paymentMethod === 'in_person' ? ' active' : '')}>
-                    <input type="radio" name="paymentMethod" value="in_person" checked={form.paymentMethod === 'in_person'} onChange={set('paymentMethod')} />
+                  <label className={'radio-card' + (payBy === 'in_person' ? ' active' : '')}>
+                    <input type="radio" name="paymentMethod" value="in_person" checked={payBy === 'in_person'} onChange={set('paymentMethod')} />
                     <span>
                       <b>Pay on pickup</b>
                       <span className="sub" style={{ display: 'block' }}>
@@ -520,12 +525,12 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
               </div>
             )}
             <button className="btn accent block" style={{ marginTop: 14 }} disabled={busy}>
-              {busy ? 'Placing order…' : form.paymentMethod === 'card' ? 'Pay by card' : 'Place order'}
+              {busy ? 'Placing order…' : payBy === 'card' ? 'Pay by card' : 'Place order'}
             </button>
             <div className="hint" style={{ marginTop: 10 }}>
-              {form.paymentMethod === 'card'
+              {payBy === 'card'
                 ? 'Your unit is held for 30 minutes while you pay on the Bargain Bay, powered by RS Solutions page.'
-                : form.paymentMethod === 'etransfer'
+                : payBy === 'etransfer'
                   ? <>After you place the order, send your e-transfer to <b>{ETRANSFER_EMAIL}</b> with your order number. We hold your unit until it arrives.</>
                   : <>We&apos;ll hold your unit and email you to arrange {method === 'delivery' ? 'delivery' : 'pickup'} — pay in person then.</>}
             </div>

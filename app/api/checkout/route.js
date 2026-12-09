@@ -11,7 +11,7 @@ import {
   getSession, hashPassword, createSessionToken,
   sessionCookieOptions, SESSION_COOKIE, normalizeEmail, validEmail
 } from '../../../lib/auth';
-import { round2, money, HST_RATE, DELIVERY_FEE, SERVICE_EMAIL, torontoToday } from '../../../lib/constants';
+import { round2, money, HST_RATE, DELIVERY_FEE, SERVICE_EMAIL, torontoToday, CARD_MAX_ONLINE } from '../../../lib/constants';
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
@@ -299,6 +299,10 @@ export async function POST(req) {
   const orderSubtotal = round2(subtotal + addonsTotal);
   const hst = round2((discounted + addonsTotal + deliveryFee) * HST_RATE);
   const total = round2(discounted + addonsTotal + deliveryFee + hst);
+
+  if (cardOnline && total > CARD_MAX_ONLINE) {
+    return NextResponse.json({ error: `Card payment online is for orders up to $${CARD_MAX_ONLINE.toLocaleString('en-CA')}. Please choose e-transfer for this one.` }, { status: 400 });
+  }
 
   // ---- store credit (authoritative; the browser's figure is never used) ----
   // A transferable code, no expiry. Unlike a promo it is REFUSED rather than

@@ -14,6 +14,7 @@ import { brandFor } from '../../../lib/brands';
 import { money, SALES_EMAIL, ETRANSFER_EMAIL, warrantyLabel,
          publicSku, BUSINESS_NAME, BUSINESS_LEGAL, BUSINESS_ADDRESS, HST_NUMBER, PICKUP_ADDRESS, SERVICE_EMAIL, returnTermsFor, isQuickSaleEmail } from '../../../lib/constants';
 import { cardPaymentsOn } from '../../../lib/clover';
+import { CARD_MAX_ONLINE } from '../../../lib/constants';
 import { FINAL_SALE_LABEL } from '../../../lib/return-rules';
 
 export const dynamic = 'force-dynamic';
@@ -166,7 +167,7 @@ export default async function InvoicePage({ params, searchParams }) {
       {refunded && <div className="notice-box">This invoice was refunded{invoice.refunded_at ? ` on ${fmtDate(invoice.refunded_at)}` : ''}. Questions? Email {B.contactEmail}.</div>}
       {voided && <div className="error-box">This invoice was voided. Questions? Email {B.contactEmail}.</div>}
 
-      {(open || partial) && cardPaymentsOn() && (
+      {(open || partial) && cardPaymentsOn() && Number(partial ? balance : invoice.total) <= CARD_MAX_ONLINE && (
         <form method="POST" action="/api/invoice-pay" className="panel">
           <input type="hidden" name="number" value={invoice.number} />
           <input type="hidden" name="t" value={linkToken('invoice', invoice.number)} />
@@ -179,7 +180,7 @@ export default async function InvoicePage({ params, searchParams }) {
 
       {(open || partial) && (
         <div className="notice-box" style={{ lineHeight: 1.6 }}>
-          <b>{cardPaymentsOn() ? 'Or pay' : 'Pay'} by Interac e-Transfer.</b><br />
+          <b>{cardPaymentsOn() && Number(partial ? balance : invoice.total) <= CARD_MAX_ONLINE ? 'Or pay' : 'Pay'} by Interac e-Transfer.</b><br />
           {partial && <>We&apos;ve received <b>{money(amountPaid)}</b> so far — thank you! </>}
           Send <b>{money(partial ? balance : invoice.total)}</b> to <b>{B.etransferEmail}</b> (auto-deposit — no security question).
           Put invoice number <b>{invoice.number}</b> in the message so we can match it. Prefer to pay in person?

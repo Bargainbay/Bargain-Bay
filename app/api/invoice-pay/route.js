@@ -4,6 +4,7 @@ import { verifyLinkToken, linkToken } from '../../../lib/links';
 import { cardPaymentsOn, createHostedCheckout } from '../../../lib/clover';
 import { rememberCardCheckout, tooManyCardTries } from '../../../lib/card-pay';
 import { isBlocked, clientIp } from '../../../lib/antifraud';
+import { CARD_MAX_ONLINE } from '../../../lib/constants';
 import { SITE_URL } from '../../../lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export async function POST(req) {
   if (!allowed) return NextResponse.json({ error: 'Invoice not found.' }, { status: 404 });
   const page = `${SITE_URL}/invoice/${encodeURIComponent(invoice.number)}?t=${linkToken('invoice', invoice.number)}`;
   const amountCents = Math.round(Number(invoice.balance) * 100);
-  if (!cardPaymentsOn() || invoice.brand === 'rs_solutions' || !['open', 'partial'].includes(invoice.status) || !(amountCents > 0)) {
+  if (!cardPaymentsOn() || invoice.brand === 'rs_solutions' || !['open', 'partial'].includes(invoice.status) || !(amountCents > 0) || amountCents > CARD_MAX_ONLINE * 100) {
     return NextResponse.redirect(page, 303);
   }
   // Somebody on the blocklist, or hammering one invoice with card after card, gets no payment page.
