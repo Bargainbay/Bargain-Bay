@@ -1,5 +1,6 @@
 import { DASHBOARD_TABS } from '../lib/dashboards';
 import NavMenu from './NavMenu';
+import ClockPill from './ClockPill';
 import { GROUPS, pagesFor } from '../lib/nav-registry';
 
 // The dashboards are tabs of ONE page in the portal nav; map the tab to its registry key.
@@ -21,6 +22,8 @@ export default function DashboardShell({ active, children, salesOnly = false }) 
       {/* The same grouped menu and page search as the rest of the portal. */}
       <div className="dboard-menu">
         <NavMenu groups={GROUPS} pages={pagesFor({ salesOnly })} active={NAV_KEY[active] || active} showRecordSearch />
+        <a href="/" className="admin-nav-link">View store →</a>
+        <ClockPill />
       </div>
 
       <nav className="dnav" aria-label="Dashboards">
