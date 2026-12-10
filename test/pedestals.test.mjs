@@ -1,4 +1,5 @@
 import { suite, test, equal, assert } from './_harness.mjs';
+import { pedestalOff, withPedestalLine } from '../lib/invoice-lines.js';
 import { applianceFamily, pedestalFamily, fits, quotePedestals } from '../lib/pedestal-rules.js';
 
 suite('lib/pedestal-rules');
@@ -28,4 +29,15 @@ test('10% per pedestal, one per washer or dryer, never under the floor', () => {
   equal(quotePedestals([dryer, ped('LG', 'WDP6B', 200), ped('LG', 'WDP4V', 150)]).discount, 20);
   equal(quotePedestals([dryer, ped('LG', 'WDP6B', 200, 190)]).discount, 10);
   equal(quotePedestals([dryer, { ...ped('LG', 'WDP6B', 200), eligible: false }]).discount, 0);
+});
+
+test('a staff invoice gets the discount line, and loses it with the dryer', () => {
+  const stock = [{ id: 'D', make: 'LG', model: 'DLEX6700B', category: 'Dryer' }, { id: 'P', make: 'LG', model: 'WDP6B', category: 'Laundry Pedestal' }];
+  const lines = [{ kind: 'unit', sku: 'D', amount: '700' }, { kind: 'unit', sku: 'P', amount: '200' }];
+  equal(pedestalOff(lines, stock), 20);
+  const done = withPedestalLine(lines, 20);
+  equal([done.length, done[2].kind, done[2].amount], [3, 'discount', '20.00']);
+  equal(withPedestalLine(done, 20).length, 3);
+  equal(pedestalOff(done.slice(1), stock), 0);
+  equal(withPedestalLine(done, 0).length, 2);
 });

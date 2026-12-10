@@ -62,10 +62,12 @@ export default async function BundlesPage({ searchParams }) {
             {list.map((b) => (
               <div key={b.id} id={`package-${b.id}`} className="card" style={{ scrollMarginTop: 90 }}>
                 <span className="off-badge">Save {money(b.retailSave)}</span>
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: 4, padding: '40px 8px 8px', background: '#fff' }}>
-                  {b.units.map((u) => (
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(b.units.length, 3)}, 1fr)`, gap: b.units.length === 2 ? 6 : 4, padding: '40px 8px 8px', background: '#fff' }}>
+                  {b.units.map((u, i) => (
                     <a key={u.id} href={productPath(u)}>
-                      <img src={u.image} alt={u.title || `${u.make} ${u.model}`} loading="lazy" style={{ width: '100%', height: 130, objectFit: 'contain', display: 'block' }} />
+                      {/* Trimmed, standing on one floor line, and a pair meets in the middle. */}
+                      <img src={`/api/package-photo?sku=${encodeURIComponent(u.id)}`} alt={u.title || `${u.make} ${u.model}`} loading="lazy"
+                        style={{ width: '100%', height: 150, objectFit: 'contain', display: 'block', objectPosition: b.units.length === 2 ? `${i === 0 ? 'right' : 'left'} bottom` : 'center bottom' }} />
                     </a>
                   ))}
                 </div>

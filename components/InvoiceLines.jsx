@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isCreditLine, isUnitLine, isHaulAwayLine, INTAKE_CATEGORIES, EXTENDED_WARRANTY_YEARS, extendedWarrantyText, extendedWarrantyYears } from '../lib/constants';
 import { searchStockUnits, OFF_STOCK_REASONS, OFF_STOCK_OTHER } from '../lib/stock-match';
 import { isFinalSale, discountFactor } from '../lib/return-rules';
-import { blankItem, serviceItem, creditItem, subtotalOf, goodsOf, toPayload, fromInvoice, stockLineProblem, priceToType } from '../lib/invoice-lines';
+import { blankItem, serviceItem, creditItem, subtotalOf, goodsOf, toPayload, fromInvoice, stockLineProblem, priceToType, pedestalOff, withPedestalLine } from '../lib/invoice-lines';
 
 // The line-item editor shared by the invoice FORM (new) and the invoice EDITOR
 // (existing). It was copy-pasted between the two, which is how they drifted —
@@ -43,6 +43,15 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
     // Keep a price the rep already typed; otherwise take the list price when there is one.
     amount: String(items[i]?.amount || '') || priceToType(u.price, taxInclusive)
   });
+  // The pedestal discount follows the lines. Only a CHANGE moves it, so opening an
+  // old invoice never edits it, and a rep who deletes the line keeps it deleted.
+  const pedOff = pedestalOff(items, stock);
+  const pedApplied = useRef(pedOff);
+  useEffect(() => {
+    if (pedApplied.current === pedOff) return;
+    pedApplied.current = pedOff;
+    setItems((xs) => withPedestalLine(xs, pedOff));
+  }, [pedOff, setItems]);
   const addRow = () => setItems((xs) => [...xs, blankItem()]);
   const removeRow = (i) => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : xs));
 
