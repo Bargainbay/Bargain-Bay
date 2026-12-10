@@ -46,6 +46,21 @@ test('an affiliate sale is void, waiting, held for the return window, then payab
 });
 
 suite('rep gross profit');
+test('the company card totals the team apart from RS Solutions and unassigned sales', async () => {
+  const { client, done } = await fresh();
+  try {
+    await setReps(['Roushi', 'John Tomais']);
+    await sale(client, { rep: 'Roushi', price: 1000, cost: 500 });
+    await sale(client, { rep: 'John Tomais', price: 2000, cost: 500 });
+    await sale(client, { rep: 'RS Solutions', price: 4000, cost: 500 });
+    await sale(client, { rep: null, price: 300, cost: 100 });
+    const p = await repProfit(null, { all: true });
+    equal(p.company.today.revenue, 7300);
+    equal(p.company.today.team.revenue, 3000);
+    equal(p.company.today.team.sales, 2);
+    equal(p.company.today.team.people[0].name, 'John Tomais');
+  } finally { done(); }
+});
 test('PROFIT IS PRICE LESS COST, CREDITED TO THE CLOSER, AND COMMISSION NEEDS $3,000', async () => {
   const { client, done } = await fresh();
   try {

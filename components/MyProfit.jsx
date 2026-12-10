@@ -43,6 +43,18 @@ export default function MyProfit({ initial }) {
                 <div className="hint" style={{ margin: 0 }}>Total sales with tax</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.revenueWithTax)}</div>
               </div>
+              {p.team && (
+                <div style={{ marginTop: 6, padding: '8px 0', borderTop: '1px solid var(--line-soft)', borderBottom: '1px solid var(--line-soft)' }}>
+                  <div className="hint" style={{ margin: 0 }}>Team sales before tax</div>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.team.revenue)}</div>
+                  <div className="hint" style={{ margin: 0 }}>{$(p.team.revenueWithTax)} with tax · {p.team.sales} sale{p.team.sales === 1 ? '' : 's'}</div>
+                  {p.team.people.map((m) => (
+                    <div key={m.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, color: 'var(--charcoal)', marginTop: 4 }}>
+                      <span>{m.name} <span style={{ color: 'var(--muted)' }}>({m.sales})</span></span><b>{$(m.revenue)}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div style={{ marginTop: 6 }}>
                 <div className="hint" style={{ margin: 0 }}>Appliance profit</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--charcoal)' }}>{$(p.gp)}</div>
