@@ -41,7 +41,7 @@ export default function AffiliateDashboard({ data, siteUrl }) {
         <button className="btn" style={{ marginTop: 6 }} onClick={() => copy(link, 'Link copied')}>Copy link</button>
         {copied && <span className="hint" style={{ marginLeft: 10 }}>{copied}</span>}
         <p className="hint" style={{ marginTop: 10 }}>
-          Anyone who opens your link and checks out gets your code applied automatically, or they can type it at checkout. You earn {affiliatePlanText({ pct: a.commissionPct, flatBig: a.flatBig, flatSmall: a.flatSmall })}.
+          Anyone who opens your link and checks out gets your code applied automatically, or they can type it at checkout. You earn {affiliatePlanText({ pct: a.commissionPct, flatBig: a.flatBig, flatMid: a.flatMid, flatSmall: a.flatSmall })}.
           Remember to say you earn a commission when you post.
         </p>
       </div>

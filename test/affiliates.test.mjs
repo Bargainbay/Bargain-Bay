@@ -31,7 +31,7 @@ async function sale(client, aff, { goods, discount = 0, status = 'confirmed', da
     [`BB-A${n}`, buyer, status, goods, discount]);
   await client.query(`INSERT INTO order_items (order_id, sku, title, price, kind) VALUES ($1,$2,'Range',$3,'unit')`, [rows[0].id, `S${n}`, goods]);
   await client.query('BEGIN');
-  await redeemCouponWithClient(client, { id: aff.couponId, code: aff.code, affiliate: aff.name, commissionPct: aff.commissionPct, flatBig: aff.flatBig, flatSmall: aff.flatSmall }, { orderId: rows[0].id, email: buyer, subtotal: goods, discount });
+  await redeemCouponWithClient(client, { id: aff.couponId, code: aff.code, affiliate: aff.name, commissionPct: aff.commissionPct, flatBig: aff.flatBig, flatMid: aff.flatMid, flatSmall: aff.flatSmall }, { orderId: rows[0].id, email: buyer, subtotal: goods, discount });
   await client.query('COMMIT');
   return rows[0].id;
 }
@@ -65,13 +65,13 @@ test('approving cuts a working coupon code at 5% commission', async () => {
   const { done } = await fresh();
   try {
     const { affiliate } = await apply();
-    const a = await approveAffiliate(affiliate.id, {}, { email: 'owner@x.ca' });
+    const a = await approveAffiliate(affiliate.id, { plan: 'percent' }, { email: 'owner@x.ca' });
     equal(a.status, 'approved'); equal(a.commissionPct, 5); equal(a.code, 'DAVE');
     const ok = await validateCoupon('dave', { subtotal: 1000 });
     assert(ok.ok, 'the code works at checkout'); equal(ok.coupon.commissionPct, 5);
     // A second Dave gets a different code, not a collision.
     const b = (await applyAsAffiliate({ email: 'dave2@x.ca', name: 'Dave Two' }, { name: 'Dave Two', payoutEmail: 'd2@x.ca', audience: 'Word of mouth in my building.', acceptTerms: true, termsVersion: AFFILIATE_TERMS_VERSION })).affiliate;
-    equal((await approveAffiliate(b.id)).code, 'DAVE2');
+    equal((await approveAffiliate(b.id, { plan: 'percent' })).code, 'DAVE2');
     // Suspending switches the code off; the history stays.
     await setAffiliateStatus(affiliate.id, 'suspend');
     assert(!(await validateCoupon('DAVE', { subtotal: 1000 })).ok, 'a suspended code stops working');
@@ -85,7 +85,7 @@ test('A $10,000 STOVE PAYS $500, AND ONLY WHEN DELIVERED AND PAST THE RETURN WIN
   const { client, done } = await fresh();
   try {
     const { affiliate } = await apply();
-    const a = await approveAffiliate(affiliate.id);
+    const a = await approveAffiliate(affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });   // payable
     await sale(client, a, { goods: 2000, status: 'delivered', daysAgoDelivered: 3 });     // in the window
     await sale(client, a, { goods: 1000, status: 'confirmed' });                          // not delivered
@@ -100,7 +100,7 @@ test('A $10,000 STOVE PAYS $500, AND ONLY WHEN DELIVERED AND PAST THE RETURN WIN
 test('commission is on the goods after the code’s discount, never on delivery or tax', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 1000, discount: 100, status: 'delivered', daysAgoDelivered: 30 });
     const [s] = await affiliateSales(a.id);
     equal(s.base, 900); equal(s.commission, 45);
@@ -109,7 +109,7 @@ test('commission is on the goods after the code’s discount, never on delivery 
 test('the rate in force when the code was used is the rate that sale earns', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 1000, status: 'delivered', daysAgoDelivered: 30 });
     await approveAffiliate(a.id, { pct: 10 });                    // raised afterwards
     await sale(client, { ...a, commissionPct: 10 }, { goods: 1000, status: 'delivered', daysAgoDelivered: 30 });
@@ -120,7 +120,7 @@ test('the rate in force when the code was used is the rate that sale earns', asy
 test('NOBODY EARNS COMMISSION ON THEIR OWN ORDER', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 5000, status: 'delivered', daysAgoDelivered: 30, buyer: 'Dave@Promo.ca' });
     await sale(client, a, { goods: 5000, status: 'delivered', daysAgoDelivered: 30, buyer: 'dave.pay@promo.ca' });
     const d = await dashboardFor(session);
@@ -132,7 +132,7 @@ suite('affiliate payouts');
 test('a payout is capped at what is payable, can’t be doubled by reference, and brings the balance down', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });  // $500
     await sale(client, a, { goods: 4000, status: 'confirmed' });                          // $200 not yet payable
     await rejects(() => recordPayout(a.id, { amount: 600 }), 'more than is payable');
@@ -148,7 +148,7 @@ test('a payout is capped at what is payable, can’t be doubled by reference, an
 test('a refund after payout leaves the balance negative and nets off the next one', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     const id = await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });
     await recordPayout(a.id, { amount: 500, ref: 'ET-9' });
     await client.query(`UPDATE orders SET status='refunded' WHERE id=$1`, [id]);
@@ -160,7 +160,7 @@ test('a refund after payout leaves the balance negative and nets off the next on
 test('an affiliate sees only their own record and can change only where they are paid', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 1000, status: 'delivered', daysAgoDelivered: 30 });
     const other = await dashboardFor({ email: 'stranger@x.ca' });
     equal(other.affiliate, null);
@@ -197,7 +197,7 @@ test('APPROVAL EMAILS THEM ONCE, WITH THEIR CODE; RE-EDITING AN APPROVED AFFILIA
       const { affiliate } = await apply();
       const toOffice = sent.filter((m) => /New affiliate application/.test(m.subject));
       equal(toOffice.length, 1, 'the office hears about the application');
-      const a = await approveAffiliate(affiliate.id, {}, { email: 'owner@x.ca' });
+      const a = await approveAffiliate(affiliate.id, { plan: 'percent' }, { email: 'owner@x.ca' });
       const welcome = sent.filter((m) => /approved/.test(m.subject));
       equal(welcome.length, 1);
       assert(JSON.stringify(welcome[0].to).includes('dave@promo.ca'), 'goes to the applicant');
@@ -211,7 +211,7 @@ test('a payout emails the affiliate at their PAYOUT address', async () => {
   const { client, done } = await fresh();
   try {
     await withMail(async (sent) => {
-      const a = await approveAffiliate((await apply()).affiliate.id);
+      const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
       await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });
       await recordPayout(a.id, { amount: 500, ref: 'ET-5' });
       const m = sent.find((x) => /commission/i.test(x.subject) && /sent/.test(x.subject));
@@ -228,7 +228,7 @@ test('a mail failure never undoes an approval or a recorded payout', async () =>
   try {
     process.env.VERCEL_ENV = 'production'; process.env.RESEND_API_KEY = 're_test';
     globalThis.fetch = async () => { throw new Error('resend down'); };
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     equal(a.status, 'approved');
     await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });
     equal((await recordPayout(a.id, { amount: 500 })).paid, 500);
@@ -243,7 +243,7 @@ suite('affiliate visits');
 test('ONE VISITOR, ONE DAY, ONE VISIT - and bots, strangers and unapproved codes count for nothing', async () => {
   const { done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
     equal(await recordClick(a.code, 'visitor-aaaa1111'), true);
     await recordClick(a.code, 'visitor-aaaa1111');                  // refresh
     await recordClick(a.code.toLowerCase(), 'visitor-bbbb2222');
@@ -261,8 +261,8 @@ suite('affiliate payout run');
 test('THE RUN LISTS ONLY WHAT IS PAYABLE AND OVER THE MINIMUM; RECORDING IT TWICE PAYS NOBODY TWICE', async () => {
   const { client, done } = await fresh();
   try {
-    const a = await approveAffiliate((await apply()).affiliate.id);
-    const b = await approveAffiliate((await applyAsAffiliate({ email: 'small@x.ca', name: 'Small Fry' }, { name: 'Small Fry', payoutEmail: 'sf@x.ca', audience: 'My street group chat.', acceptTerms: true, termsVersion: AFFILIATE_TERMS_VERSION })).affiliate.id);
+    const a = await approveAffiliate((await apply()).affiliate.id, { plan: 'percent' });
+    const b = await approveAffiliate((await applyAsAffiliate({ email: 'small@x.ca', name: 'Small Fry' }, { name: 'Small Fry', payoutEmail: 'sf@x.ca', audience: 'My street group chat.', acceptTerms: true, termsVersion: AFFILIATE_TERMS_VERSION })).affiliate.id, { plan: 'percent' });
     await sale(client, a, { goods: 10000, status: 'delivered', daysAgoDelivered: 20 });   // $500
     await sale(client, a, { goods: 5000, status: 'confirmed' });                          // not yet
     await sale(client, b, { goods: 600, status: 'delivered', daysAgoDelivered: 20 });     // $30: under the $50 minimum
@@ -279,18 +279,19 @@ test('THE RUN LISTS ONLY WHAT IS PAYABLE AND OVER THE MINIMUM; RECORDING IT TWIC
 });
 
 suite('affiliate flat pay');
-test('$100 from $1,000 up, $25 under, and switching plans never rewrites an old sale', async () => {
+test('$25 under $1,000, $50 under $2,000, $100 from $2,000, and switching plans never rewrites an old sale', async () => {
   const { client, done } = await fresh();
   try {
     const { affiliate } = await apply();
-    const a = await approveAffiliate(affiliate.id, { plan: 'flat', customerPct: 4 }, { email: 'owner@x.ca' });
-    equal(a.flatBig, 100); equal(a.flatSmall, 25); equal(a.commissionPct, 0);
-    equal((await validateCoupon(a.code, { subtotal: 1000 })).coupon.flatBig, 100, 'checkout sees the plan');
-    await sale(client, a, { goods: 4000 });
-    await sale(client, a, { goods: 1000 });
+    const a = await approveAffiliate(affiliate.id, { customerPct: 4 }, { email: 'owner@x.ca' });
+    equal(a.flatSmall, 25, 'the tiers are the default'); equal(a.flatMid, 50); equal(a.flatBig, 100); equal(a.commissionPct, 0);
+    equal((await validateCoupon(a.code, { subtotal: 1000 })).coupon.flatMid, 50, 'checkout sees the plan');
     await sale(client, a, { goods: 999.99 });
+    await sale(client, a, { goods: 1000 });
+    await sale(client, a, { goods: 1999.99 });
+    await sale(client, a, { goods: 2000 });
     await sale(client, a, { goods: 1020, discount: 30 });
-    equal((await affiliateSales(a.id)).map((s) => s.commission).sort((x, y) => x - y).join(), '25,25,100,100');
+    equal((await affiliateSales(a.id)).map((s) => s.commission).sort((x, y) => x - y).join(), '25,25,50,50,100');
     const b = await approveAffiliate(a.id, { plan: 'percent' }, { email: 'owner@x.ca' });
     equal(b.flatBig, null); equal(b.commissionPct, 5);
     equal((await validateCoupon(b.code, { subtotal: 1000 })).discount, 40, 'the customer discount is kept');
