@@ -102,7 +102,7 @@ export default function Header({ promo = null, categories = null, season = null 
         </div>
         <div className="cats-row">
           {categories}
-          <a href="/bundles">Washer &amp; Dryer Sets</a>
+          <a href="/bundles?type=washer-dryer">Washer &amp; Dryer Sets</a>
         </div>
       </div>
       {season}

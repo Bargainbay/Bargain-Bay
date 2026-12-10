@@ -5,15 +5,25 @@ import { liveBundles } from '../../lib/bundles';
 import { money, productPath, WARRANTY_SUMMARY } from '../../lib/constants';
 import AddBundleButton from '../../components/AddBundleButton';
 
-// 2-piece first, and cheapest first inside each size.
-function groupBySize(bundles) {
+// A washer and a dryer (plus pedestals, if any) and nothing else.
+function isLaundrySet(b) {
+  const cats = b.units.map((u) => u.category);
+  return cats.includes('Washer') && cats.includes('Dryer')
+    && cats.every((c) => ['Washer', 'Dryer', 'Laundry Pedestal'].includes(c));
+}
+
+// Washer & dryer sets get their own section; the rest are 2-piece first.
+// Cheapest first inside each section.
+function sections(bundles, laundryOnly) {
   const m = new Map();
   for (const b of [...bundles].sort((x, y) => x.units.length - y.units.length || x.price - y.price)) {
-    const n = b.units.length;
-    if (!m.has(n)) m.set(n, []);
-    m.get(n).push(b);
+    const laundry = isLaundrySet(b);
+    if (laundryOnly && !laundry) continue;
+    const name = laundry ? 'Washer & Dryer Sets' : `${b.units.length}-piece packages`;
+    if (!m.has(name)) m.set(name, []);
+    m.get(name).push(b);
   }
-  return [...m];
+  return [...m].sort(([a], [b]) => (b === 'Washer & Dryer Sets') - (a === 'Washer & Dryer Sets'));
 }
 
 export const dynamic = 'force-dynamic';
@@ -23,15 +33,18 @@ export const metadata = {
   alternates: { canonical: '/bundles' }
 };
 
-export default async function BundlesPage() {
+export default async function BundlesPage({ searchParams }) {
+  const laundryOnly = (await searchParams)?.type === 'washer-dryer';
   const session = await getSession();
   const units = await decorate(await getAvailable(), session).catch(() => []);
   const bundles = await liveBundles(units);
+  const shown = sections(bundles, laundryOnly);
   return (
     <div>
-      <h1 style={{ color: 'var(--charcoal)' }}>Packages — buy together, save more</h1>
+      <h1 style={{ color: 'var(--charcoal)' }}>{laundryOnly ? 'Washer & Dryer Sets' : 'Packages — buy together, save more'}</h1>
       <p style={{ color: 'var(--muted)', maxWidth: 640 }}>
-        Matched pairs and whole-room sets at one package price. Each unit is tested with a {WARRANTY_SUMMARY}.
+        {laundryOnly ? 'Matched washer and dryer pairs at one price.' : 'Matched pairs and whole-room sets at one package price.'} Each unit is tested with a {WARRANTY_SUMMARY}.
+        {laundryOnly && <> <a href="/bundles" style={{ textDecoration: 'underline' }}>See all packages</a>.</>}
       </p>
       <a href="/bundle" className="clearance-banner likenew-banner">
         <span className="clearance-banner-txt">
@@ -40,10 +53,10 @@ export default async function BundlesPage() {
         </span>
         <span className="clearance-banner-cta">Start building →</span>
       </a>
-      {!bundles.length && <p>No packages right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}
-      {groupBySize(bundles).map(([size, list]) => (
-        <section key={size}>
-          <h2 style={{ color: 'var(--charcoal)', margin: '24px 0 10px' }}>{size}-piece packages</h2>
+      {!shown.length && <p>No {laundryOnly ? 'washer and dryer sets' : 'packages'} right now — check back soon, or <a href="/bundle">ask for a custom package price</a>.</p>}
+      {shown.map(([name, list]) => (
+        <section key={name}>
+          {!laundryOnly && <h2 style={{ color: 'var(--charcoal)', margin: '24px 0 10px' }}>{name}</h2>}
           <div className="grid">
             {list.map((b) => (
               <div key={b.id} id={`package-${b.id}`} className="card" style={{ scrollMarginTop: 90 }}>
