@@ -53,7 +53,8 @@ test('the company card totals the team apart from RS Solutions and unassigned sa
     await sale(client, { rep: 'Roushi', price: 1000, cost: 500 });
     await sale(client, { rep: 'John Tomais', price: 2000, cost: 500 });
     await sale(client, { rep: 'RS Solutions', price: 4000, cost: 500 });
-    await sale(client, { rep: null, price: 300, cost: 100 });
+    await sale(client, { rep: null, price: 200, cost: 100 });
+    await sale(client, { rep: 'Website', price: 100, cost: 50 });
     const p = await repProfit(null, { all: true });
     equal(p.company.today.revenue, 7300);
     equal(p.company.today.team.revenue, 3000);
