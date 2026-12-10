@@ -720,3 +720,22 @@ test('before 2026-10-14 a deposit holds the unit but does not sell it, and the s
     assert(/starts 2026-10-14/.test(r.skipped), JSON.stringify(r));
   } finally { db.done(); }
 }));
+
+suite('sales for the day: team vs RS Solutions');
+
+test('splits by who raised the invoice and still adds up', async () => {
+  const { splitByWho } = await import('../lib/day-sales.js');
+  const row = (by, byName, sales, extra = {}) => ({ by, byName, sales, total: sales, brand: 'bargain_bay', channel: 'manual', ...extra });
+  const created = [
+    row('john@x.ca', 'John Tomais', 4000), row('john@x.ca', 'John Tomais', 2000), row('r@x.ca', 'Roushi', 1000),
+    row('owner@x.ca', 'Sai', 700), row('', '', 300, { channel: 'web' }), row('owner@x.ca', 'Sai', 50, { brand: 'rs_solutions' })
+  ];
+  const s = splitByWho({ created: { rows: created }, paid: { rows: [created[2]] } }, (e) => e === 'owner@x.ca');
+  equal(s.team.length, 2);
+  equal(s.team[0].created, 6000);
+  equal(s.teamTotal.created, 7000);
+  equal(s.teamTotal.paid, 1000);
+  equal(s.usTotal.created, 700);
+  equal(s.other.length, 2);
+  equal(s.total.created, 8050);
+});

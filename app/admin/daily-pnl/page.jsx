@@ -2,7 +2,11 @@ import { redirect } from 'next/navigation';
 import { getSession, isAdmin } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import { dailyPnl } from '../../../lib/daily-pnl';
-import { daySales } from '../../../lib/day-sales';
+import { daySales, splitByWho } from '../../../lib/day-sales';
+import { flatCommission } from '../../../lib/flat-commission';
+import { flatReps } from '../../../lib/flat-plan';
+import { repKey } from '../../../lib/rep-match';
+import SalesByWho from '../../../components/SalesByWho';
 import { zeroCostLines, blankCostCount } from '../../../lib/cost-audit';
 import { money, torontoToday } from '../../../lib/constants';
 import AdminNav from '../../../components/AdminNav';
@@ -29,6 +33,19 @@ export default async function DailyPnlPage({ searchParams }) {
   const from = /^\d{4}-\d{2}-\d{2}$/.test(sp?.from || '') ? sp.from : shift(to, -13);
   const [r, ds, zc] = await Promise.all([dailyPnl({ from, to }), daySales(to), zeroCostLines().catch(() => null)]);
   const blank = await blankCostCount().catch(() => 0);
+  const split = splitByWho(ds, (email) => isAdmin({ email }));
+  // Each rep's daily commission for that day, from the same calculation that pays it.
+  const [plan, enrolled] = await Promise.all([
+    flatCommission(session, { all: true, month: ds.day.slice(0, 7) }).catch(() => null),
+    flatReps().catch(() => ({}))
+  ]);
+  const commission = (plan?.team || []).map((m) => {
+    const d = m.days.find((x) => x.day === ds.day);
+    return { key: m.key, name: m.name, email: enrolled[m.key]?.email || '', total: d?.total || 0, pct: d?.pct || 0, commission: d?.commission || 0 };
+  });
+  // Match a person's invoices to their plan by login email, else by name.
+  for (const p of split.team) p.plan = commission.find((c) => (c.email && c.email === p.email) || c.key === repKey(p.name)) || null;
+  const idle = commission.filter((c) => !split.team.some((p) => p.plan === c));
   const latest = r.rows[r.rows.length - 1];
 
   return (
@@ -74,6 +91,7 @@ export default async function DailyPnlPage({ searchParams }) {
                 <td style={{ textAlign: 'right', color: ds.paid.profit >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{signed(ds.paid.profit)}</td></tr>
             </tbody>
           </table></div>
+          <SalesByWho split={split} idle={idle} showCommission={!!plan} />
           <p className="hint" style={{ marginBottom: 0 }}>
             Cash actually received today (deposits and balances): <b>{money(ds.cashReceived)}</b> across {ds.cashPayments} payment{ds.cashPayments === 1 ? '' : 's'}.
             {' '}Product profit is before staff, delivery and overhead costs, which are in the daily P&amp;L below, and uses the same rule as it.
@@ -83,9 +101,9 @@ export default async function DailyPnlPage({ searchParams }) {
             <details key={title} style={{ marginTop: 10 }}>
               <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{title}: {rows.length}</summary>
               <div className="table-wrap"><table className="admin">
-                <thead><tr><th>Invoice</th><th>Customer</th><th style={{ textAlign: 'right' }}>Sales</th><th style={{ textAlign: 'right' }}>Cost</th><th style={{ textAlign: 'right' }}>Product profit</th><th>Status</th></tr></thead>
+                <thead><tr><th>Invoice</th><th>Raised by</th><th>Customer</th><th style={{ textAlign: 'right' }}>Sales</th><th style={{ textAlign: 'right' }}>Cost</th><th style={{ textAlign: 'right' }}>Product profit</th><th>Status</th></tr></thead>
                 <tbody>{rows.map((x) => (
-                  <tr key={x.id}><td>{x.number}</td><td>{x.customer}</td><td style={{ textAlign: 'right' }}>{money(x.sales)}</td>
+                  <tr key={x.id}><td>{x.number}</td><td>{x.byName || '—'}</td><td>{x.customer}</td><td style={{ textAlign: 'right' }}>{money(x.sales)}</td>
                     <td style={{ textAlign: 'right' }}>{money(x.cost)}{x.missing ? ' ⚠' : ''}</td>
                     <td style={{ textAlign: 'right' }}>{x.missing ? <span className="hint">cost unknown</span> : signed(x.profit)}</td><td>{x.status}</td></tr>
                 ))}</tbody>
