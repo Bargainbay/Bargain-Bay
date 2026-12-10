@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { earnsCommission } from '../../../lib/commission-rules';
 import { getMany } from '../../../lib/inventory';
 import { hasDb, query, withTransaction } from '../../../lib/db';
 import { preorderDate, preorderTitle, preorderHoldMinutes } from '../../../lib/coming-soon-rules';
@@ -225,7 +226,7 @@ export async function POST(req) {
   try {
     const auto = await bestAutoCoupon(items.filter((u) => !u.marketplace), priced, { email });
     if (auto && auto.discount > discount) {
-      if (coupon && coupon.commissionPct > 0) attributeTo = coupon;
+      if (earnsCommission(coupon)) attributeTo = coupon;
       coupon = auto.coupon; discount = auto.discount; couponError = null;
     }
   } catch (e) {
@@ -237,7 +238,7 @@ export async function POST(req) {
   try {
     const pkg = await bestBundleDiscount(items.filter((u) => !u.marketplace), priced);
     if (pkg && pkg.discount > discount) {
-      if (coupon && coupon.commissionPct > 0) attributeTo = coupon;
+      if (earnsCommission(coupon)) attributeTo = coupon;
       coupon = null; discount = pkg.discount; couponError = null;
       bundleCodeUsed = pkg.code;
     }
@@ -249,7 +250,7 @@ export async function POST(req) {
   try {
     const built = await bestBuildDiscount(items.filter((u) => !u.marketplace), priced);
     if (built && built.discount > discount) {
-      if (coupon && coupon.commissionPct > 0) attributeTo = coupon;
+      if (earnsCommission(coupon)) attributeTo = coupon;
       coupon = null; discount = built.discount; couponError = null;
       bundleCodeUsed = built.code; buildLabel = built.label;
     }

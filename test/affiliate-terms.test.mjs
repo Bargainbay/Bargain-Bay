@@ -7,7 +7,8 @@ import { AFFILIATE_DEFAULT_PCT, AFFILIATE_HOLD_DAYS, AFFILIATE_MIN_PAYOUT } from
 // version -> sha256 of affiliateTermsText(). CHANGING THE WORDING MEANS A NEW VERSION (so everybody
 // accepts the new text) AND A NEW LINE HERE. The old lines stay: they record what each version said.
 const PINNED = {
-  '2026-10-27': '1199130cac8f7f32c8fa24dcf4a6794b34534cafd8a7703ce72f5c3899ae572a'
+  '2026-10-27': '1199130cac8f7f32c8fa24dcf4a6794b34534cafd8a7703ce72f5c3899ae572a',
+  '2026-12-10': '11e3f7f896290d83a16358a3b99ac85af4a5032473fc1a5519d0b56a14208748'
 };
 
 suite('affiliate agreement');

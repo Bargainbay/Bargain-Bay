@@ -2,6 +2,9 @@
 // Admin: applications to approve, and for each approved affiliate what they are
 // owed and a place to record the e-transfer once it has been sent.
 import { useState } from 'react';
+import { AFFILIATE_FLAT_BIG, AFFILIATE_FLAT_SMALL } from '../lib/commission-rules';
+
+const FLAT_LABEL = `$${AFFILIATE_FLAT_BIG} / $${AFFILIATE_FLAT_SMALL} flat`;
 
 const $ = (v) => `$${Number(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const STATE = { waiting: 'not delivered yet', hold: 'in return window', payable: 'payable', void: 'void' };
@@ -104,12 +107,17 @@ export default function AffiliatesManager({ initial }) {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
               <label className="hint">Code (blank = from their name)<br />
                 <input value={f(a.id, 'code')} onChange={(e) => setF(a.id, 'code', e.target.value)} placeholder="e.g. DAVE" style={{ width: 150 }} /></label>
-              <label className="hint">Their commission %<br />
-                <input value={f(a.id, 'pct')} onChange={(e) => setF(a.id, 'pct', e.target.value)} placeholder="5" style={{ width: 70 }} inputMode="decimal" /></label>
+              <label className="hint">How they’re paid<br />
+                <select value={f(a.id, 'plan') || 'percent'} onChange={(e) => setF(a.id, 'plan', e.target.value)}>
+                  <option value="percent">Percentage</option>
+                  <option value="flat">{FLAT_LABEL} ($1,000+ / under)</option>
+                </select></label>
+              {f(a.id, 'plan') !== 'flat' && <label className="hint">Their commission %<br />
+                <input value={f(a.id, 'pct')} onChange={(e) => setF(a.id, 'pct', e.target.value)} placeholder="5" style={{ width: 70 }} inputMode="decimal" /></label>}
               <label className="hint">Customer gets % off<br />
                 <input value={f(a.id, 'customerPct')} onChange={(e) => setF(a.id, 'customerPct', e.target.value)} placeholder="3" style={{ width: 70 }} inputMode="decimal" /></label>
               <button className="btn btn-primary" disabled={busy === a.id}
-                onClick={() => act(a.id, { action: 'approve', code: f(a.id, 'code'), pct: f(a.id, 'pct'), customerPct: f(a.id, 'customerPct') }, `${a.name} approved.`)}>Approve</button>
+                onClick={() => act(a.id, { action: 'approve', plan: f(a.id, 'plan') || 'percent', code: f(a.id, 'code'), pct: f(a.id, 'pct'), customerPct: f(a.id, 'customerPct') }, `${a.name} approved.`)}>Approve</button>
               <button className="btn" disabled={busy === a.id} onClick={() => act(a.id, { action: 'reject' }, `${a.name} declined.`)}>Decline</button>
             </div>
           </div>
@@ -128,7 +136,7 @@ export default function AffiliatesManager({ initial }) {
                 {rest.map((a) => (
                   <tr key={a.id}>
                     <td>{a.name}<div className="hint" style={{ margin: 0 }}>{a.email}</div></td>
-                    <td><code>{a.code || '—'}</code> · {a.commissionPct}%</td>
+                    <td><code>{a.code || '—'}</code> · {a.flatBig != null ? `$${a.flatBig} / $${a.flatSmall}` : `${a.commissionPct}%`}</td>
                     <td><span className={'pill ' + (a.status === 'approved' ? 'ok' : 'sold')}>{a.status}</span></td>
                     <td style={{ textAlign: 'right' }}>{a.clicks ? a.clicks.visitors : '—'}</td>
                     <td style={{ textAlign: 'right' }}>{a.summary?.sales ?? '—'}</td>
@@ -158,6 +166,11 @@ export default function AffiliatesManager({ initial }) {
               {detail.affiliate.status === 'approved'
                 ? <button className="btn" disabled={busy === open} onClick={() => act(open, { action: 'suspend' }, 'Suspended — the code stops working.')}>Suspend</button>
                 : <button className="btn" disabled={busy === open} onClick={() => act(open, { action: 'reinstate' }, 'Reinstated.')}>Reinstate</button>}
+              {detail.affiliate.status === 'approved' && (
+                <button className="btn" disabled={busy === open}
+                  onClick={() => act(open, { action: 'approve', plan: detail.affiliate.flatBig != null ? 'percent' : 'flat' }, 'Pay plan changed — applies to new sales.')}>
+                  {detail.affiliate.flatBig != null ? 'Switch to percentage' : `Switch to ${FLAT_LABEL}`}</button>
+              )}
             </div>
             <p className="hint">Recording does not send money — send the e-transfer from the bank first, then record it here so the balance drops. Owed now: <b>{$(detail.summary.balance)}</b>{detail.summary.balance > 0 && detail.summary.balance < detail.summary.minPayout ? ` (under the ${$(detail.summary.minPayout)} minimum — let it build)` : ''}.</p>
             <div className="table-wrap">

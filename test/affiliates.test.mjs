@@ -31,7 +31,7 @@ async function sale(client, aff, { goods, discount = 0, status = 'confirmed', da
     [`BB-A${n}`, buyer, status, goods, discount]);
   await client.query(`INSERT INTO order_items (order_id, sku, title, price, kind) VALUES ($1,$2,'Range',$3,'unit')`, [rows[0].id, `S${n}`, goods]);
   await client.query('BEGIN');
-  await redeemCouponWithClient(client, { id: aff.couponId, code: aff.code, affiliate: aff.name, commissionPct: aff.commissionPct }, { orderId: rows[0].id, email: buyer, subtotal: goods, discount });
+  await redeemCouponWithClient(client, { id: aff.couponId, code: aff.code, affiliate: aff.name, commissionPct: aff.commissionPct, flatBig: aff.flatBig, flatSmall: aff.flatSmall }, { orderId: rows[0].id, email: buyer, subtotal: goods, discount });
   await client.query('COMMIT');
   return rows[0].id;
 }
@@ -275,5 +275,26 @@ test('THE RUN LISTS ONLY WHAT IS PAYABLE AND OVER THE MINIMUM; RECORDING IT TWIC
     const r2 = await recordPayoutRun({ email: 'owner@x.ca' });
     equal(r2.recorded.length, 0, 'nothing left to pay, so the second press pays nobody');
     equal((await dashboardFor(session)).summary.balance, 0);
+  } finally { done(); }
+});
+
+suite('affiliate flat pay');
+test('$100 from $1,000 up, $25 under, and switching plans never rewrites an old sale', async () => {
+  const { client, done } = await fresh();
+  try {
+    const { affiliate } = await apply();
+    const a = await approveAffiliate(affiliate.id, { plan: 'flat', customerPct: 4 }, { email: 'owner@x.ca' });
+    equal(a.flatBig, 100); equal(a.flatSmall, 25); equal(a.commissionPct, 0);
+    equal((await validateCoupon(a.code, { subtotal: 1000 })).coupon.flatBig, 100, 'checkout sees the plan');
+    await sale(client, a, { goods: 4000 });
+    await sale(client, a, { goods: 1000 });
+    await sale(client, a, { goods: 999.99 });
+    await sale(client, a, { goods: 1020, discount: 30 });
+    equal((await affiliateSales(a.id)).map((s) => s.commission).sort((x, y) => x - y).join(), '25,25,100,100');
+    const b = await approveAffiliate(a.id, { plan: 'percent' }, { email: 'owner@x.ca' });
+    equal(b.flatBig, null); equal(b.commissionPct, 5);
+    equal((await validateCoupon(b.code, { subtotal: 1000 })).discount, 40, 'the customer discount is kept');
+    await sale(client, b, { goods: 2000 });
+    equal((await affiliateSales(a.id)).reduce((t, s) => t + s.commission, 0), 350);
   } finally { done(); }
 });

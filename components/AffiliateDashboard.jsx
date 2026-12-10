@@ -2,6 +2,7 @@
 // An affiliate's own numbers: their code and link, what is waiting / payable / paid,
 // every sale made with the code (no customer details), and where they get paid.
 import { useState } from 'react';
+import { affiliatePlanText } from '../lib/commission-rules';
 
 const $ = (v) => `$${Number(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const STATE = {
@@ -40,7 +41,7 @@ export default function AffiliateDashboard({ data, siteUrl }) {
         <button className="btn" style={{ marginTop: 6 }} onClick={() => copy(link, 'Link copied')}>Copy link</button>
         {copied && <span className="hint" style={{ marginLeft: 10 }}>{copied}</span>}
         <p className="hint" style={{ marginTop: 10 }}>
-          Anyone who opens your link and checks out gets your code applied automatically, or they can type it at checkout. You earn {a.commissionPct}% of the goods on every sale.
+          Anyone who opens your link and checks out gets your code applied automatically, or they can type it at checkout. You earn {affiliatePlanText({ pct: a.commissionPct, flatBig: a.flatBig, flatSmall: a.flatSmall })}.
           Remember to say you earn a commission when you post.
         </p>
       </div>

@@ -5006,6 +5006,12 @@ code** (a $10,000 stove pays $500). Landing/ads page to link: `/affiliate`.
   for existing customers. Commission is a % of the PRICE, not of profit, so on a thin-margin unit it can
   exceed what the sale made — watch it.
 
+### Flat affiliate pay (added 2026-12-10)
+A per-affiliate alternative to the percentage: **$100 on a purchase of $1,000 or more, $25 under it** (goods, same base as the %).
+Chosen on `/admin/affiliates` at approval ("How they're paid") or switched later; `flat_big`/`flat_small` (migration 0138) on
+`affiliates`, `coupons` and, snapshotted per sale, `coupon_redemptions`. NULL = percentage. `affiliatePay` / `earnsCommission` in
+`lib/commission-rules.js` are the one definition. The public `/affiliate` page still advertises the percentage only.
+
 ## Daily P&L, the cost list, and everyone's clock (added 2026-10-08)
 `lib/daily-pnl.js`, `lib/daily-cost-math.js` (no imports), `lib/team-clock.js`,
 migration 0018 (`employees`, `staff_shifts`, `recurring_costs`), pages
