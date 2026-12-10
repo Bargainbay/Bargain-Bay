@@ -7,6 +7,7 @@ import { brandFor } from '../../../../lib/brands';
 import { jobsForInvoice, takeJobFor } from '../../../../lib/client-portal';
 import { linkToken } from '../../../../lib/links';
 import { warrantyLabel, PICKUP_ADDRESS, returnTermsFor, ETRANSFER_EMAIL, isQuickSaleEmail } from '../../../../lib/constants';
+import { groupInvoiceLines } from '../../../../lib/group-lines';
 import { withModels } from '../../../../lib/line-models';
 import { DELIVERY_SCOPE } from '../../../../lib/delivery-scope';
 import { modelNote } from '../../../../lib/stock-match';
@@ -172,14 +173,15 @@ function render(invoice, B) {
     y += 13;
     doc.moveTo(L, y).lineTo(R, y).lineWidth(0.5).strokeColor('#bbbbbb').stroke();
     doc.y = y + 6;
-    for (const it of invoice.items) {
+    for (const it of groupInvoiceLines(invoice.items)) {
       ensure(40);
       const refunded = !!it.refunded_at && (partialRefund || status === 'refunded');
       const rowY = doc.y;
-      let desc = it.description || '';
+      let desc = (it.qty > 1 ? `${it.qty} x ` : '') + (it.description || '');
       if (it.sku) desc += ` (${it.sku})`;
       doc.font('Helvetica').fontSize(10).fillColor(refunded ? grey : ink)
         .text(desc + (refunded ? '  [REFUNDED]' : ''), L, rowY, { width: amtX - L - 10, strike: refunded });
+      if (it.qty > 1 && it.each != null) doc.fontSize(9).fillColor(grey).text(`${cad(it.each)} each`, L, doc.y, { width: amtX - L - 10 });
       const model = modelNote(it.description, it.model);
       if (model) doc.fontSize(9).fillColor(grey).text(`Model: ${model}`, L, doc.y, { width: amtX - L - 10 });
       const w = warrantyLabel(it.warranty_months);

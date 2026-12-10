@@ -1,6 +1,7 @@
 // Bulk quotes: a line can be for many of one appliance (builders).
 import { suite, test, equal, assert } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
+import { groupInvoiceLines } from '../lib/group-lines.js';
 import { createAndSendQuote, getQuoteByNumber, convertQuoteToInvoice, quotePreTaxLines } from '../lib/quotes.js';
 
 suite('quotes - quantity');
@@ -51,4 +52,25 @@ test('a Vesta model (ordered in) can be quoted and invoiced in quantity', async 
     const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
     equal(inv.lines, 4);
   } finally { await done(); }
+});
+
+test('the invoice shows a bulk order as one line, adding to the same total', () => {
+  const fridge = { description: 'Fridge', kind: 'unit', sku: null };
+  const rows = groupInvoiceLines([
+    ...Array.from({ length: 20 }, () => ({ ...fridge, amount: 720 })),
+    { description: 'Range', kind: 'unit', amount: 650 },
+    { description: 'Delivery', kind: 'service', amount: 80 },
+    { description: 'Delivery', kind: 'service', amount: 80 }
+  ]);
+  equal(rows.map((r) => r.qty).join(), '20,1,1,1');
+  equal(rows[0].amount, 14400);
+  equal(rows[0].each, 720);
+});
+
+test('lines a penny apart group without claiming a unit price; different prices stay apart', () => {
+  const line = (amount) => ({ description: 'Fridge', amount });
+  const rows = groupInvoiceLines([line(743.99), line(744), line(743.99), line(500)]);
+  equal(rows.map((r) => r.qty).join(), '3,1');
+  equal(rows[0].amount, 2231.98);
+  equal(rows[0].each, null);
 });
