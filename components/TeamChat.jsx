@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CHANNELS } from '../lib/team-board-rules';
+import { CHANNELS, PHOTO_ONLY } from '../lib/team-board-rules';
+import { compress } from './photo-pick';
 
 // The team board: pick a channel, then Chat (the running conversation) or Posts
 // (important notices people tick "Got it" on). Polls while the page is on screen;
@@ -19,6 +20,12 @@ async function api(url, opts) {
 const post = (body) => api('/api/team', {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
 });
+function postPhoto(fields, blob) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  form.append('photo', blob, 'photo.jpg');
+  return api('/api/team', { method: 'POST', body: form });
+}
 
 export default function TeamChat({ initialChannel = 'general' }) {
   const [info, setInfo] = useState(null);
@@ -75,6 +82,8 @@ function Chat({ channel, me, rights, onChange, setError }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [older, setOlder] = useState(true);
+  const [photo, setPhoto] = useState(null); // { blob, url } waiting to be sent
+  const [viewing, setViewing] = useState(null); // photo opened full screen
   const endRef = useRef(null);
   const lastId = useRef(0);
   const stick = useRef(true);
@@ -116,16 +125,31 @@ function Chat({ channel, me, rights, onChange, setError }) {
       setMsgs((m) => [...d.messages, ...m]); setOlder(d.messages.length >= 50);
     } catch (e) { setError(e.message); }
   }
+  // The preview URL is released when the photo is sent, swapped or dropped.
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+
+  async function pick(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // so the same picture can be picked again
+    if (!file) return;
+    setError('');
+    try {
+      const blob = await compress(file, { max: 1600 });
+      setPhoto({ blob, url: URL.createObjectURL(blob) });
+    } catch { setError("That photo couldn't be read. Try another one."); }
+  }
   async function send(e) {
     e.preventDefault();
-    if (!text.trim() || busy) return;
+    if ((!text.trim() && !photo) || busy) return;
     setBusy(true); setError('');
     try {
-      const d = await post({ action: 'send', channel, kind: 'chat', body: text });
+      const fields = { action: 'send', channel, kind: 'chat', body: text };
+      // A failed send keeps the photo and the words on screen to try again.
+      const d = photo ? await postPhoto(fields, photo.blob) : await post(fields);
       stick.current = true;
       lastId.current = Math.max(lastId.current, d.message.id);
       setMsgs((m) => (m.some((x) => x.id === d.message.id) ? m : [...m, d.message]));
-      setText('');
+      setText(''); setPhoto(null);
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function remove(id) {
@@ -150,7 +174,15 @@ function Chat({ channel, me, rights, onChange, setError }) {
                 background: mineMsg ? 'var(--charcoal)' : 'var(--card)', color: mineMsg ? '#fff' : 'var(--charcoal)',
                 border: mineMsg ? 'none' : '1px solid var(--line-soft)'
               }}>
-                {m.body}
+                {m.photo && (
+                  <button type="button" onClick={() => setViewing(m.id)} aria-label="Open photo"
+                    style={{ display: 'block', padding: 0, border: 0, background: 'none', cursor: 'zoom-in', maxWidth: '100%' }}>
+                    <img src={`/api/team?photo=${m.id}`} alt={`Photo from ${m.authorName}`} width={m.photo.width} height={m.photo.height}
+                      onLoad={() => { if (stick.current) endRef.current?.scrollIntoView({ block: 'end' }); }}
+                      style={{ display: 'block', width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: 260, borderRadius: 8 }} />
+                  </button>
+                )}
+                {!(m.photo && m.body === PHOTO_ONLY) && m.body}
               </div>
               {(mineMsg || rights?.moderate) && <button className="btn-link" style={{ fontSize: 11 }} onClick={() => remove(m.id)}>remove</button>}
             </div>
@@ -158,12 +190,33 @@ function Chat({ channel, me, rights, onChange, setError }) {
         })}
         <div ref={endRef} />
       </div>
-      <form onSubmit={send} style={{ display: 'flex', gap: 8, padding: 10, borderTop: '1px solid var(--line-soft)' }}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={4000} placeholder="Message the channel"
+      {photo && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px 0', borderTop: '1px solid var(--line-soft)' }}>
+          <img src={photo.url} alt="Photo to send" style={{ height: 72, maxWidth: 140, objectFit: 'cover', borderRadius: 8 }} />
+          <button type="button" className="btn-link" onClick={() => setPhoto(null)} disabled={busy}>Remove photo</button>
+        </div>
+      )}
+      <form onSubmit={send} style={{ display: 'flex', gap: 8, padding: 10, borderTop: photo ? 'none' : '1px solid var(--line-soft)', alignItems: 'center' }}>
+        {/* Two inputs: `capture` makes a phone input camera-only, so the library needs its own. */}
+        <label title="Take a photo" aria-label="Take a photo" style={{ cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: '6px 2px' }}>
+          📷<input type="file" accept="image/*" capture="environment" onChange={pick} disabled={busy} style={{ display: 'none' }} />
+        </label>
+        <label title="Choose a picture" aria-label="Choose a picture" style={{ cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: '6px 2px' }}>
+          🖼️<input type="file" accept="image/*" onChange={pick} disabled={busy} style={{ display: 'none' }} />
+        </label>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={4000}
+          placeholder={photo ? 'Add a caption' : 'Message'}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) send(e); }}
-          style={{ flex: 1, resize: 'none', padding: 8, fontSize: 16 }} />
-        <button className="btn" disabled={busy || !text.trim()}>Send</button>
+          style={{ flex: 1, minWidth: 0, resize: 'none', padding: 8, fontSize: 16 }} />
+        <button className="btn" disabled={busy || (!text.trim() && !photo)}>{busy ? 'Sending…' : 'Send'}</button>
       </form>
+      {viewing && (
+        <div role="dialog" aria-label="Photo" onClick={() => setViewing(null)}
+          style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12, cursor: 'zoom-out' }}>
+          <img src={`/api/team?photo=${viewing}`} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+          <button type="button" className="btn" style={{ position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 12 }}>Close</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@
 // Floor roles get General and Warehouse; RS Ops sales/admin logins get all four, like
 // office staff here. RS Ops sends the person's role from their PIN session.
 import { NextResponse } from 'next/server';
-import { memberFromRsops, handleTeamRequest } from '../../../../lib/team-board';
+import { memberFromRsops, handleTeamRequest, photoResponse, readTeamBody } from '../../../../lib/team-board';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -18,12 +18,10 @@ async function run(req, method, body) {
   const name = body?.name || params.name;
   const member = await memberFromRsops(name, body?.role || params.role);
   if (!member) return NextResponse.json({ error: 'Send the name of the person.' }, { status: 400 });
+  if (method === 'GET' && params.photo) return photoResponse(member, params.photo);
   const r = await handleTeamRequest(member, { method, params, body });
   return NextResponse.json(r.json, { status: r.status });
 }
 
 export const GET = (req) => run(req, 'GET');
-export async function POST(req) {
-  let body; try { body = await req.json(); } catch { body = {}; }
-  return run(req, 'POST', body);
-}
+export const POST = async (req) => run(req, 'POST', await readTeamBody(req));

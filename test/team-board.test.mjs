@@ -133,3 +133,44 @@ test('RS OPS ROLES MAP TO CHANNELS, AND A PERSON WITH BOTH LOGINS IS ONE PERSON'
     assert(sent.ok);
   } finally { done(); }
 });
+
+suite('team board — photos (real SQL, in-memory store)');
+test('A PHOTO IS RE-ENCODED, ONLY THE CHANNEL CAN SEE IT, AND REMOVAL HIDES IT', async () => {
+  const { done } = await withTestDb();
+  const { __useTestPhotoStore } = await import('../lib/team-photos.js');
+  const files = new Map();
+  __useTestPhotoStore({ put: async (p, b) => { files.set(p, b); return p; }, get: async (p) => files.get(p) || null });
+  try {
+    const sharp = (await import('sharp')).default;
+    const { messagePhoto, readTeamBody } = await import('../lib/team-board.js');
+    const png = await sharp({ create: { width: 2400, height: 1200, channels: 3, background: '#336699' } }).png().toBuffer();
+    const file = new Blob([png], { type: 'image/png' });
+    const driver = mk('user:1', 'Rob', ['driver']);
+    const tech = mk('user:3', 'Tia', ['employee']);
+
+    // refused before anything is stored
+    equal((await sendMessage(driver, { channel: 'sales', photo: file })).status, 403);
+    equal((await sendMessage(driver, { channel: 'delivery', kind: 'post', title: 't', body: 'b', photo: file })).status, 400);
+    equal((await sendMessage(driver, { channel: 'delivery', photo: 'not a file' })).status, 400);
+    equal((await sendMessage(driver, { channel: 'delivery', photo: new Blob(['hello']) })).status, 400);
+    equal(files.size, 0);
+
+    // through the same multipart door the browser uses
+    const form = new FormData();
+    form.append('action', 'send'); form.append('channel', 'delivery'); form.append('kind', 'chat'); form.append('body', '');
+    form.append('photo', file, 'photo.png');
+    const body = await readTeamBody(new Request('http://x/api/team', { method: 'POST', body: form }));
+    const sent = await handleTeamRequest(driver, { method: 'POST', body });
+    equal(sent.status, 200);
+    const msg = sent.json.message;
+    equal(msg.body, '📷 Photo');
+    equal(msg.photo.width, 1600); equal(msg.photo.height, 800);
+    equal((await sharp([...files.values()][0]).metadata()).format, 'jpeg');
+    equal((await listMessages(driver, { channel: 'delivery' })).messages[0].photo.width, 1600);
+
+    assert((await messagePhoto(driver, msg.id)).ok);
+    equal((await messagePhoto(tech, msg.id)).status, 404);
+    await removeMessage(driver, msg.id);
+    equal((await messagePhoto(driver, msg.id)).status, 404);
+  } finally { __useTestPhotoStore(null); done(); }
+});

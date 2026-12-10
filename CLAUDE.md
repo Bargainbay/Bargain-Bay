@@ -6168,8 +6168,11 @@ Four fixed channels, each with **Chat** (running conversation) and **Posts** (ti
 - **General's Posts are the office's** (admin, staff, dispatcher post there); every other channel lets its own members post. Moderators (office, plus dispatch in Delivery)
   can pin, remove anyone's, and see who has ticked "Got it". Anyone removes their own.
 - **Messages are never edited or truly deleted** (`deleted_at`, `deleted_by`); the author is stamped from the session. 20 messages a minute per person.
+- **Chat messages can carry one photo** (`lib/team-photos.js`, migration 0140, also self-applied on first upload). Re-encoded (no GPS), private Blob `team/…`, served only by
+  `/api/team?photo=<id>` to someone who can see that channel; a removed message's photo stops being served. No caption = body `📷 Photo`. `/api/ops/team` takes the same
+  multipart send and `?photo=`; the RS Ops screen does not draw photos yet. Posts have no photos.
 - **Updates by polling (5s) while the page is open. No push, SMS or email** — a phone cannot be reached in the background by a web page (same OS limit as live tracking).
-  Not built: photos/attachments, @mentions, direct messages, notifications.
+  Not built: other attachments, @mentions, direct messages, notifications.
 - `/team` is in `proxy.js`'s allow-list so drivers (signed in on the dispatch host) can open it.
 - **Drivers get the board INSIDE the driver app** at `/driver/team` (`app/driver/team/page.jsx`, same `TeamChat`), because the installed app's manifest scope and
   service worker only cover `/driver`; `/team` would open in a browser overlay. The stop list's "💬 Team" button (`components/DriverTeamLink.jsx`) carries the unread count,
