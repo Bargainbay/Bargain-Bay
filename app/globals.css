@@ -417,6 +417,7 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
 .inv-line { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
 .inv-line > .inv-desc { flex: 1 1 auto; min-width: 0; }
 .inv-line > .inv-warr { flex: 0 0 auto; width: 120px; font-size: 12.5px; padding: 4px 6px; }
+.inv-line > .inv-qty  { flex: 0 0 auto; width: 70px; }
 .inv-line > .inv-cost { flex: 0 0 auto; width: 95px; }
 .inv-line > .inv-amt  { flex: 0 0 auto; width: 110px; }
 .inv-line > .inv-tag  { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
@@ -432,6 +433,7 @@ label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; ma
   .inv-line { flex-wrap: wrap; row-gap: 6px; margin-bottom: 16px; }
   .inv-line > .inv-desc { flex: 1 0 100%; }
   .inv-line > .inv-warr { flex: 1 0 100%; width: auto; padding: 9px 10px; }
+  .inv-line > .inv-qty  { flex: 0 0 70px; }
   .inv-line > .inv-cost,
   .inv-line > .inv-amt  { flex: 1 1 100px; width: auto; min-width: 0; }
   .inv-line > .inv-del  { flex: 0 0 auto; margin-left: auto; }

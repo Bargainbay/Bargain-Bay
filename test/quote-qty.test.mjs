@@ -1,0 +1,54 @@
+// Bulk quotes: a line can be for many of one appliance (builders).
+import { suite, test, equal, assert } from './_harness.mjs';
+import { withTestDb } from './db.mjs';
+import { createAndSendQuote, getQuoteByNumber, convertQuoteToInvoice, quotePreTaxLines } from '../lib/quotes.js';
+
+suite('quotes - quantity');
+
+test('totals multiply by quantity, and conversion raises one line per appliance to the cent', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    const q = await createAndSendQuote({
+      name: 'Builder', email: 'builder@example.ca', bundlePct: 7,
+      items: [
+        { description: 'Fridge', amount: 799.99, retail: 1299, qty: 30 },
+        { description: 'Range', amount: 650, qty: 3 },
+        { description: 'Hood', amount: 100 }
+      ]
+    });
+    const stored = await getQuoteByNumber(q.number);
+    equal(stored.items.map((i) => i.qty).join(), '30,3,1');
+    equal(Number(stored.subtotal), 26049.7);
+    equal(Number(stored.retail_subtotal), 38970);
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    equal(inv.lines, 34);
+    const { rows } = await client.query('SELECT COUNT(*)::int AS n, SUM(amount) AS s FROM invoice_items WHERE invoice_id = $1', [inv.invoiceId]);
+    equal(rows[0].n, 34);
+    equal(Number(rows[0].s), Number(stored.bundle_price));
+  } finally { await done(); }
+});
+
+test('one unit in stock cannot be quoted twice', async () => {
+  const { done } = await withTestDb();
+  try {
+    let msg = '';
+    await createAndSendQuote({ email: 'b@example.ca', items: [{ description: 'Fridge', amount: 500, sku: 'SS-1-001', qty: 2 }] })
+      .catch((e) => { msg = e.message; });
+    assert(/quantity has to be 1/.test(msg), msg);
+  } finally { await done(); }
+});
+
+test('price checks see the price of ONE appliance', () => {
+  const [line] = quotePreTaxLines([{ description: 'Fridge', amount: 500, qty: 20 }]);
+  equal(line.amount, 500);
+});
+
+test('a Vesta model (ordered in) can be quoted and invoiced in quantity', async () => {
+  const { done } = await withTestDb();
+  try {
+    const q = await createAndSendQuote({ email: 'c@example.ca', items: [{ description: 'Vesta hood', amount: 300, sku: 'VS-123', qty: 4 }] });
+    const stored = await getQuoteByNumber(q.number);
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    equal(inv.lines, 4);
+  } finally { await done(); }
+});

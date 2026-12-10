@@ -70,7 +70,7 @@ export default async function EditQuotePage({ params }) {
     name: quote.name || '',
     email: quote.email || '',
     items: quote.items.map((it) => ({
-      description: it.description || '', sku: it.sku || '',
+      description: it.description || '', sku: it.sku || '', qty: String(it.qty || 1),
       retail: it.retail != null ? String(Number(it.retail)) : '',
       amount: it.amount != null ? String(Number(it.amount)) : ''
     }))

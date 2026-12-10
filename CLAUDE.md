@@ -6518,3 +6518,7 @@ the `bb_offers` cookie (set whenever their emailed offer link is opened, 14 days
 changing). The product page must not call a unit "sold" to the person it is held for. The cart and checkout summary
 show the agreed price only for the first two; a typed email alone is applied when the order is placed. Staff invoices
 still do not pick up an agreed price.
+
+## Quantity on quotes (builders)
+`quote_items.qty` (migration 0139; also added at runtime by `lib/quotes.js`). `amount` and `retail` are PER UNIT. A line tied to a stock SKU must be qty 1 (a unit is one machine; Vesta `VS-` SKUs excepted) - the builder unties it when qty goes above 1.
+Converting to an invoice raises ONE LINE PER APPLIANCE, so stock, cost, warranty and refunds keep reading a line as one unit. `test/quote-qty.test.mjs`.

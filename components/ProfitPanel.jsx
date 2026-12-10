@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { quoteProfit, profitLabel } from '../lib/quote-profit';
+import { quoteQty } from '../lib/constants';
 
 // Live profit on a quote, for the owner and the business-development rep only (the
 // page decides whether to render it; the cost route refuses anyone else again).
@@ -44,7 +45,8 @@ export default function ProfitPanel({ items, bundlePct, cashDeal, addHst, freeDe
   const hasDelivery = chosen.some((s) => /^delivery/i.test(s.name));
   const implicit = freeDelivery && !hasDelivery ? services.find((s) => /^delivery/i.test(s.name)) : null;
 
-  const lines = items.map((it) => ({
+  // A quantity of 20 is 20 appliances: 20 prices, 20 costs, 20 to deliver.
+  const lines = items.flatMap((it) => Array(quoteQty(it.qty)).fill(it)).map((it) => ({
     amount: Number(it.amount) || 0,
     cost: it.serviceId ? null : (it.sku ? (costs[String(it.sku).toUpperCase()] ?? null) : null),
     isUnit: !it.serviceId && !!(it.sku || it.description?.trim() || Number(it.amount) > 0)

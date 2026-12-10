@@ -2,10 +2,13 @@
 import { useState } from 'react';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
+import { quoteQty, QUOTE_MAX_QTY } from '../lib/constants';
 import ProfitPanel from './ProfitPanel';
 import AskOwner from './AskOwner';
 
-const blankItem = () => ({ description: '', retail: '', amount: '', sku: '' });
+const blankItem = () => ({ description: '', retail: '', amount: '', sku: '', qty: '1' });
+// A Vesta SKU is a model we order in; any other SKU is one machine on the floor.
+const oneOnly = (sku) => !!sku && !/^VS-\d+$/i.test(sku);
 
 // Tie one quote line to the unit it sells. Same search as the invoice form
 // (lib/stock-match.js): stove finds ranges, 24" is a size, a word nothing in
@@ -55,7 +58,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   const [email, setEmail] = useState(initial?.email || '');
   const [items, setItems] = useState(
     initial?.items?.length
-      ? initial.items.map((it) => ({ description: it.description || '', retail: it.retail || '', amount: it.amount || '', sku: it.sku || '' }))
+      ? initial.items.map((it) => ({ description: it.description || '', retail: it.retail || '', amount: it.amount || '', sku: it.sku || '', qty: String(it.qty || 1) }))
       : [blankItem()]
   );
   const sourceQuoteId = editQuote ? null : (initial?.sourceQuoteId || null);
@@ -84,9 +87,16 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
     const rest = xs.filter((it) => it.serviceId !== serviceId);
     if (!line) return rest.length ? rest : [blankItem()];
     const empty = rest.findIndex((it) => !it.description && !it.amount && !it.sku);
-    const row = { description: line.description, retail: '', amount: line.amount, sku: '', serviceId };
+    const row = { description: line.description, retail: '', amount: line.amount, sku: '', qty: '1', serviceId };
     return empty >= 0 ? rest.map((it, j) => (j === empty ? row : it)) : [...rest, row];
   });
+  // Asking for more than one of a unit in stock unties it: it becomes a bulk line
+  // for that model, and the machines are picked once it's invoiced.
+  const setQty = (i, v) => setItems((xs) => xs.map((it, j) => {
+    if (j !== i) return it;
+    if (quoteQty(v) < 2 || !oneOnly(it.sku)) return { ...it, qty: v };
+    return { ...it, qty: v, sku: '', description: it.description.replace(` (${it.sku})`, '') };
+  }));
   const removeRow = (i) => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : xs));
 
   // Tokenize: every word in the query must appear somewhere in the unit's
@@ -106,7 +116,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
     setCustOpen(false);
   }
   function pickInventory(u) {
-    const filled = { description: u.description, retail: u.retail ? String(u.retail) : '', amount: String(u.price), sku: u.id };
+    const filled = { description: u.description, retail: u.retail ? String(u.retail) : '', amount: String(u.price), sku: u.id, qty: '1' };
     setItems((xs) => {
       const empty = xs.findIndex((it) => !it.description && !it.amount);
       return empty >= 0 ? xs.map((it, j) => (j === empty ? filled : it)) : [...xs, filled];
@@ -115,8 +125,8 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   }
 
   // Live preview — mirrors the authoritative math on the server (lib/quotes).
-  const retailSubtotal = items.reduce((a, it) => a + (Number(it.retail) || 0), 0);
-  const subtotal = items.reduce((a, it) => a + (Number(it.amount) || 0), 0);
+  const retailSubtotal = items.reduce((a, it) => a + (Number(it.retail) || 0) * quoteQty(it.qty), 0);
+  const subtotal = items.reduce((a, it) => a + (Number(it.amount) || 0) * quoteQty(it.qty), 0);
   const pct = Math.min(Math.max(Number(bundlePct) || 0, 0), 90);
   const bundlePrice = subtotal * (1 - pct / 100);
   const hst = addHst ? bundlePrice * 0.13 : 0;
@@ -140,7 +150,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
     // A line with no unit is allowed — a quote is often for something that
     // hasn't arrived — but it is never the DEFAULT. Say which lines they are,
     // because at conversion they become invoice lines that mark nothing sold.
-    const untied = items.filter((it) => !it.sku && !it.serviceId && it.description.trim() && Number(it.amount) > 0);
+    const untied = items.filter((it) => !it.sku && !it.serviceId && quoteQty(it.qty) < 2 && it.description.trim() && Number(it.amount) > 0);
     if (untied.length && !window.confirm(
       `${untied.length} line${untied.length === 1 ? " isn't" : "s aren't"} tied to a unit in stock:\n\n`
       + untied.map((it) => `  • ${it.description.trim()}`).join('\n')
@@ -184,7 +194,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   return (
     <form onSubmit={submit}>
       {err && <div className="error-box">{err}</div>}
-      <AskOwner error={err} what={`Quote for ${name || email}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')} (bundle ${bundlePct || 0}%${cashDeal ? `, cash deal $${cashDeal}` : ''})`} />
+      <AskOwner error={err} what={`Quote for ${name || email}: ${items.map((i) => `${quoteQty(i.qty)} x ${i.description} $${i.amount} each`).join('; ')} (bundle ${bundlePct || 0}%${cashDeal ? `, cash deal $${cashDeal}` : ''})`} />
       {sourceQuoteId && (
         <div className="notice-box" style={{ marginBottom: 12 }}>
           Pricing a customer request — set your bundle discount and send. The original request is filed away once you send this quote.
@@ -235,14 +245,17 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
       <label style={{ fontSize: 13, fontWeight: 500, display: 'block', margin: '4px 0 6px' }}>Line items</label>
       <div style={{ display: 'flex', gap: 8, fontSize: 11.5, color: 'var(--muted)', padding: '0 2px 4px' }}>
         <span style={{ flex: 1 }}>Item</span>
-        <span style={{ width: 110 }}>Retail</span>
-        <span style={{ width: 110 }}>Our price</span>
+        <span style={{ width: 70 }}>Qty</span>
+        <span style={{ width: 95 }}>Retail (each)</span>
+        <span style={{ width: 110 }}>Our price (each)</span>
         <span style={{ width: 34 }} />
       </div>
       {items.map((it, i) => (
         <div key={i}>
           <div className="inv-line">
             <input className="inv-desc" value={it.description} onChange={(e) => setItem(i, 'description', e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="e.g. 24&quot; Whirlpool WRT112CZJZ fridge" />
+            <input className="inv-qty" type="number" inputMode="numeric" min="1" max={QUOTE_MAX_QTY} step="1" value={it.qty} onChange={(e) => setQty(i, e.target.value)}
+              onBlur={() => setItem(i, 'qty', String(quoteQty(it.qty)))} aria-label="Quantity" placeholder="qty" />
             <input className="inv-cost" type="number" inputMode="decimal" min="0" step="0.01" value={it.retail} onChange={(e) => setItem(i, 'retail', e.target.value)} placeholder="retail" />
             <input className="inv-amt" type="number" inputMode="decimal" min="0" step="0.01" value={it.amount} onChange={(e) => setItem(i, 'amount', e.target.value)} placeholder="price" />
             <button type="button" className="btn inv-del" onClick={() => removeRow(i)} aria-label="Remove line">×</button>
@@ -250,7 +263,12 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
           {/* The SKU is what carries through to the invoice at conversion and
               marks the unit sold. A typed quote line becomes a typed invoice
               line, which is the gap this closes. */}
-          {it.sku ? (
+          {quoteQty(it.qty) > 1 ? (
+            <div className="hint" style={{ margin: '-4px 0 8px' }}>
+              {quoteQty(it.qty)} × {fmt(it.amount)} = <b>{fmt(quoteQty(it.qty) * (Number(it.amount) || 0))}</b>
+              {!it.sku && !it.serviceId ? ' · bulk line: the units get picked after it’s invoiced' : ''}
+            </div>
+          ) : it.sku ? (
             <div className="hint" style={{ margin: '-4px 0 8px' }}>
               From stock: <b style={{ fontFamily: 'monospace' }}>{it.sku}</b> ·{' '}
               <button type="button" onClick={() => setItem(i, 'sku', '')}

@@ -92,15 +92,21 @@ export default async function QuotePage({ params, searchParams }) {
 
       <div className="panel">
         <h2>Your package</h2>
-        {quote.items.map((it) => (
-          <div className="summary-row" key={it.id}>
-            <span>{it.description}{it.sku ? <span style={{ color: 'var(--muted)', fontSize: 12 }}> ({it.sku})</span> : null}</span>
-            <span style={{ whiteSpace: 'nowrap' }}>
-              {num(it.retail) > num(it.amount) ? <span style={{ color: 'var(--muted)', textDecoration: 'line-through', fontSize: 13, marginRight: 8 }}>{money(it.retail)}</span> : null}
-              {money(it.amount)}
-            </span>
-          </div>
-        ))}
+        {quote.items.map((it) => {
+          const qty = num(it.qty) || 1;
+          return (
+            <div className="summary-row" key={it.id}>
+              <span>
+                {qty > 1 ? <b>{qty} × </b> : null}{it.description}{it.sku ? <span style={{ color: 'var(--muted)', fontSize: 12 }}> ({it.sku})</span> : null}
+                {qty > 1 ? <span style={{ display: 'block', color: 'var(--muted)', fontSize: 12.5 }}>{money(it.amount)} each</span> : null}
+              </span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                {num(it.retail) > num(it.amount) ? <span style={{ color: 'var(--muted)', textDecoration: 'line-through', fontSize: 13, marginRight: 8 }}>{money(num(it.retail) * qty)}</span> : null}
+                {money(num(it.amount) * qty)}
+              </span>
+            </div>
+          );
+        })}
 
         <div className="summary-row" style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 10 }}>
           <span>Retail value</span><span style={{ textDecoration: 'line-through', color: 'var(--muted)' }}>{money(quote.retail_subtotal)}</span>
