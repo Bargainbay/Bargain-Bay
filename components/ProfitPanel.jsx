@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { quoteProfit, profitLabel } from '../lib/quote-profit';
-import { quoteQty } from '../lib/constants';
+import { quoteQty, costOrNull } from '../lib/constants';
 
 // Live profit on a quote, for the owner and the business-development rep only (the
 // page decides whether to render it; the cost route refuses anyone else again).
@@ -48,7 +48,8 @@ export default function ProfitPanel({ items, bundlePct, cashDeal, addHst, freeDe
   // A quantity of 20 is 20 appliances: 20 prices, 20 costs, 20 to deliver.
   const lines = items.flatMap((it) => Array(quoteQty(it.qty)).fill(it)).map((it) => ({
     amount: Number(it.amount) || 0,
-    cost: it.serviceId ? null : (it.sku ? (costs[String(it.sku).toUpperCase()] ?? null) : null),
+    // A cost typed on the line wins; otherwise the unit's cost on file.
+    cost: it.serviceId ? null : (costOrNull(it.cost) ?? (it.sku ? (costs[String(it.sku).toUpperCase()] ?? null) : null)),
     isUnit: !it.serviceId && !!(it.sku || it.description?.trim() || Number(it.amount) > 0)
   })).filter((l) => l.amount > 0 || l.isUnit);
 
@@ -77,7 +78,7 @@ export default function ProfitPanel({ items, bundlePct, cashDeal, addHst, freeDe
         Revenue {fmt(p.revenue)} − units {fmt(p.unitCost)} − services {fmt(p.serviceCost)}
         {p.marginPct != null && <> · margin {p.marginPct}%</>}
       </div>
-      {!empty && p.missing.units > 0 && <div className="hint" style={{ color: '#b7791f' }}>{p.missing.units} line{p.missing.units === 1 ? '' : 's'} with no cost on file (a unit typed by hand has none — tie it to a unit in stock) — counted as $0, so the real profit is lower.</div>}
+      {!empty && p.missing.units > 0 && <div className="hint" style={{ color: '#b7791f' }}>{p.missing.units} line{p.missing.units === 1 ? '' : 's'} with no cost (type it in “Our cost”, or tie the line to a unit in stock) — counted as $0, so the real profit is lower.</div>}
       {p.missing.services > 0 && <div className="hint" style={{ color: '#b7791f' }}>{p.missing.services} service{p.missing.services === 1 ? '' : 's'} with no internal cost set — counted as $0.</div>}
 
       <details style={{ marginTop: 8 }} open={chosen.length > 0}>

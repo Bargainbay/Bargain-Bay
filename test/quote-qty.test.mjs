@@ -2,7 +2,7 @@
 import { suite, test, equal, assert } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { groupInvoiceLines } from '../lib/group-lines.js';
-import { createAndSendQuote, getQuoteByNumber, convertQuoteToInvoice, quotePreTaxLines } from '../lib/quotes.js';
+import { createAndSendQuote, getQuoteByNumber, convertQuoteToInvoice, quotePreTaxLines, updateQuote, quoteLineCosts } from '../lib/quotes.js';
 
 suite('quotes - quantity');
 
@@ -73,4 +73,20 @@ test('lines a penny apart group without claiming a unit price; different prices 
   equal(rows.map((r) => r.qty).join(), '3,1');
   equal(rows[0].amount, 2231.98);
   equal(rows[0].each, null);
+});
+
+test('our cost is kept per line, carried to the invoice, and never in the customer read', async () => {
+  const { client, done } = await withTestDb();
+  try {
+    const q = await createAndSendQuote({ email: 'd@example.ca', items: [{ description: 'Fridge', amount: 800, cost: '500', qty: 3 }] });
+    const stored = await getQuoteByNumber(q.number);
+    equal(stored.items[0].cost, undefined);
+    equal((await quoteLineCosts(stored.id)).join(), '500');
+    // An edit by somebody who can't see cost leaves it alone.
+    await updateQuote(stored.id, { email: 'd@example.ca', items: [{ description: 'Fridge', amount: 790, qty: 3 }], canSetCost: false, sendEmail: false });
+    equal((await quoteLineCosts(stored.id)).join(), '500');
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    const { rows } = await client.query('SELECT SUM(cost) AS c FROM invoice_items WHERE invoice_id = $1', [inv.invoiceId]);
+    equal(Number(rows[0].c), 1500);
+  } finally { await done(); }
 });

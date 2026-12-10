@@ -4,7 +4,7 @@ import { listServices } from '../../../../../lib/sales-services';
 import { getSetting } from '../../../../../lib/settings';
 import { LOW_PROFIT_DEFAULT } from '../../../../../lib/quote-profit';
 import { hasDb } from '../../../../../lib/db';
-import { getQuoteByNumber } from '../../../../../lib/quotes';
+import { getQuoteByNumber, quoteLineCosts } from '../../../../../lib/quotes';
 import { listLeadSenders } from '../../../../../lib/invoices';
 import { contactsForAutofill } from '../../../../../lib/customers';
 import { sellingCatalog } from '../../../../../lib/selling-catalog';
@@ -94,6 +94,11 @@ export default async function EditQuotePage({ params }) {
   if (canSeeCost(session)) {
     const th = Number(await getSetting('low_profit_threshold', LOW_PROFIT_DEFAULT));
     profit = { services: await listServices().catch(() => []), threshold: Number.isFinite(th) ? th : LOW_PROFIT_DEFAULT };
+  }
+
+  if (profit) {
+    const costs = await quoteLineCosts(quote.id).catch(() => []);
+    initial.items = initial.items.map((it, i) => ({ ...it, cost: costs[i] || '' }));
   }
 
   return (

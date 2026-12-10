@@ -6525,3 +6525,4 @@ still do not pick up an agreed price.
 ## Quantity on quotes (builders)
 `quote_items.qty` (migration 0139; also added at runtime by `lib/quotes.js`). `amount` and `retail` are PER UNIT. A line tied to a stock SKU must be qty 1 (a unit is one machine; Vesta `VS-` SKUs excepted) - the builder unties it when qty goes above 1.
 Converting to an invoice raises ONE LINE PER APPLIANCE, so stock, cost, warranty and refunds keep reading a line as one unit. The invoice page, PDF and emails SHOW identical lines as one "20 × …" (`lib/group-lines.js`, display only). `test/quote-qty.test.mjs`.
+`quote_items.cost` (migration 0140) is OUR cost per unit, typed in the builder by a `canSeeCost` login; it feeds the profit panel and the invoice line. Keep it out of `getQuoteByNumber` (the customer's page reads that).

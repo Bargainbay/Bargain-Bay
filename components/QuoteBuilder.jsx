@@ -6,7 +6,7 @@ import { quoteQty, QUOTE_MAX_QTY } from '../lib/constants';
 import ProfitPanel from './ProfitPanel';
 import AskOwner from './AskOwner';
 
-const blankItem = () => ({ description: '', retail: '', amount: '', sku: '', qty: '1' });
+const blankItem = () => ({ description: '', retail: '', amount: '', sku: '', qty: '1', cost: '' });
 // A Vesta SKU is a model we order in; any other SKU is one machine on the floor.
 const oneOnly = (sku) => !!sku && !/^VS-\d+$/i.test(sku);
 
@@ -58,7 +58,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
   const [email, setEmail] = useState(initial?.email || '');
   const [items, setItems] = useState(
     initial?.items?.length
-      ? initial.items.map((it) => ({ description: it.description || '', retail: it.retail || '', amount: it.amount || '', sku: it.sku || '', qty: String(it.qty || 1) }))
+      ? initial.items.map((it) => ({ description: it.description || '', retail: it.retail || '', amount: it.amount || '', sku: it.sku || '', qty: String(it.qty || 1), cost: it.cost || '' }))
       : [blankItem()]
   );
   const sourceQuoteId = editQuote ? null : (initial?.sourceQuoteId || null);
@@ -87,7 +87,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
     const rest = xs.filter((it) => it.serviceId !== serviceId);
     if (!line) return rest.length ? rest : [blankItem()];
     const empty = rest.findIndex((it) => !it.description && !it.amount && !it.sku);
-    const row = { description: line.description, retail: '', amount: line.amount, sku: '', qty: '1', serviceId };
+    const row = { description: line.description, retail: '', amount: line.amount, sku: '', qty: '1', cost: '', serviceId };
     return empty >= 0 ? rest.map((it, j) => (j === empty ? row : it)) : [...rest, row];
   });
   // Asking for more than one of a unit in stock unties it: it becomes a bulk line
@@ -116,7 +116,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
     setCustOpen(false);
   }
   function pickInventory(u) {
-    const filled = { description: u.description, retail: u.retail ? String(u.retail) : '', amount: String(u.price), sku: u.id, qty: '1' };
+    const filled = { description: u.description, retail: u.retail ? String(u.retail) : '', amount: String(u.price), sku: u.id, qty: '1', cost: '' };
     setItems((xs) => {
       const empty = xs.findIndex((it) => !it.description && !it.amount);
       return empty >= 0 ? xs.map((it, j) => (j === empty ? filled : it)) : [...xs, filled];
@@ -246,6 +246,7 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
       <div style={{ display: 'flex', gap: 8, fontSize: 11.5, color: 'var(--muted)', padding: '0 2px 4px' }}>
         <span style={{ flex: 1 }}>Item</span>
         <span style={{ width: 70 }}>Qty</span>
+        {profit && <span style={{ width: 95 }}>Our cost (each)</span>}
         <span style={{ width: 95 }}>Retail (each)</span>
         <span style={{ width: 110 }}>Our price (each)</span>
         <span style={{ width: 34 }} />
@@ -256,6 +257,11 @@ export default function QuoteBuilder({ inventory = [], customers = [], initial =
             <input className="inv-desc" value={it.description} onChange={(e) => setItem(i, 'description', e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="e.g. 24&quot; Whirlpool WRT112CZJZ fridge" />
             <input className="inv-qty" type="number" inputMode="numeric" min="1" max={QUOTE_MAX_QTY} step="1" value={it.qty} onChange={(e) => setQty(i, e.target.value)}
               onBlur={() => setItem(i, 'qty', String(quoteQty(it.qty)))} aria-label="Quantity" placeholder="qty" />
+            {profit && (
+              <input className="inv-cost" type="number" inputMode="decimal" min="0" step="0.01" value={it.cost || ''} disabled={!!it.serviceId}
+                onChange={(e) => setItem(i, 'cost', e.target.value)} aria-label="Our cost each" title="Only your team sees this"
+                placeholder={it.sku ? 'from stock' : 'our cost'} style={{ background: 'var(--tint)' }} />
+            )}
             <input className="inv-cost" type="number" inputMode="decimal" min="0" step="0.01" value={it.retail} onChange={(e) => setItem(i, 'retail', e.target.value)} placeholder="retail" />
             <input className="inv-amt" type="number" inputMode="decimal" min="0" step="0.01" value={it.amount} onChange={(e) => setItem(i, 'amount', e.target.value)} placeholder="price" />
             <button type="button" className="btn inv-del" onClick={() => removeRow(i)} aria-label="Remove line">×</button>

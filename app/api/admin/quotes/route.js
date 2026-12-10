@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin, isStaff, validEmail, normalizeEmail } from '../../../../lib/auth';
+import { getSession, isAdmin, isStaff, canSeeCost, validEmail, normalizeEmail } from '../../../../lib/auth';
 import { hasDb } from '../../../../lib/db';
 import {
   createAndSendQuote, updateQuote, listQuotes, convertQuoteToInvoice, voidQuote,
@@ -74,7 +74,8 @@ export async function POST(req) {
       // Where the lead came from. Normalised in the lib (an unrecognised source
       // becomes NULL rather than its own bucket), so nothing is refused here.
       leadSource: body.leadSource,
-      leadBy: body.leadBy
+      leadBy: body.leadBy,
+      canSetCost: canSeeCost(await getSession())
     });
     return NextResponse.json({ ok: true, quote });
   } catch (e) {
@@ -123,6 +124,7 @@ export async function PATCH(req) {
       const tooCheap = await quoteTooCheap(body, await getSession());
       if (tooCheap) return NextResponse.json({ error: tooCheap }, { status: 400 });
       const quote = await updateQuote(quoteId, {
+        canSetCost: canSeeCost(await getSession()),
         name: body.name,
         email,
         items: Array.isArray(body.items) ? body.items : [],
