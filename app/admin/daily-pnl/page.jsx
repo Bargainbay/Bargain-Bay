@@ -41,7 +41,7 @@ export default async function DailyPnlPage({ searchParams }) {
   ]);
   const commission = (plan?.team || []).map((m) => {
     const d = m.days.find((x) => x.day === ds.day);
-    return { key: m.key, name: m.name, email: enrolled[m.key]?.email || '', total: d?.total || 0, pct: d?.pct || 0, commission: d?.commission || 0 };
+    return { key: m.key, name: m.name, ownRule: m.perSaleOnly, email: enrolled[m.key]?.email || '', total: d?.total || 0, pct: d?.pct || 0, commission: d?.commission || 0 };
   });
   // Match a person's invoices to their plan by login email, else by name.
   for (const p of split.team) p.plan = commission.find((c) => (c.email && c.email === p.email) || c.key === repKey(p.name)) || null;

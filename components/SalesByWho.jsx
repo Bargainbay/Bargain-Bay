@@ -20,7 +20,9 @@ export default function SalesByWho({ split, idle = [], showCommission }) {
     </tr>
   );
   const none = { createdCount: 0, created: 0, paidCount: 0, paid: 0 };
-  const teamPay = [...split.team.map((p) => p.plan), ...idle].filter(Boolean).reduce((a, c) => a + c.commission, 0);
+  const plans = [...split.team.map((p) => p.plan), ...idle].filter(Boolean);
+  const teamPay = plans.reduce((a, c) => a + c.commission, 0);
+  const ownRule = plans.filter((c) => c.ownRule).map((c) => c.name);
 
   return (
     <div style={{ marginTop: 14 }}>
@@ -47,6 +49,7 @@ export default function SalesByWho({ split, idle = [], showCommission }) {
       {showCommission && (
         <p className="hint" style={{ marginTop: 4 }}>
           Commission is on what each person closed that was paid in full that day, so it can differ from what they invoiced.
+          {ownRule.length > 0 && <> {ownRule.join(' and ')}: under their own agreement it counts only money received from customers they brought in, plus sales raised and paid the same day while clocked in at the shop.</>}
         </p>
       )}
     </div>
