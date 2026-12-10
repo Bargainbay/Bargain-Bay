@@ -4,6 +4,7 @@ import { decorate } from '../../lib/pricing';
 import { liveBundles } from '../../lib/bundles';
 import { money, productPath, WARRANTY_SUMMARY } from '../../lib/constants';
 import AddBundleButton from '../../components/AddBundleButton';
+import { fits, PEDESTAL_PCT } from '../../lib/pedestal-rules';
 
 // A washer and a dryer (plus pedestals, if any) and nothing else.
 function isLaundrySet(b) {
@@ -81,6 +82,10 @@ export default async function BundlesPage({ searchParams }) {
                     <span style={{ color: 'var(--muted)', fontSize: 13 }}>+ HST</span>
                     <span style={{ color: 'var(--muted)', fontSize: 13 }}>Retail</span> <span className="compare">{money(b.retail)}</span>
                   </div>
+                  {(() => {
+                    const ped = isLaundrySet(b) && units.find((x) => !b.skus.includes(x.id) && b.units.some((u) => fits(x, u)));
+                    return ped ? <a href={productPath(ped)} style={{ fontSize: 13, textDecoration: 'underline' }}>Add a matching pedestal and save {PEDESTAL_PCT}% on it</a> : null;
+                  })()}
                   <div style={{ marginTop: 'auto', paddingTop: 8 }}><AddBundleButton skus={b.skus} /></div>
                 </div>
               </div>

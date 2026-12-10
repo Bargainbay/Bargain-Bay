@@ -4,6 +4,8 @@ import { resolvePrices } from '../../../lib/pricing';
 import { getSession, normalizeEmail } from '../../../lib/auth';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
+import { pedestalDiscount } from '../../../lib/pedestals';
+import { PEDESTAL_CODE, PEDESTAL_PCT } from '../../../lib/pedestal-rules';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits } from '../../../lib/coupons';
 import { round2 } from '../../../lib/constants';
 import { isMemberReferralCode } from '../../../lib/referral-partners';
@@ -46,6 +48,13 @@ export async function POST(req) {
 
   const email = normalizeEmail(body.email || session?.email || '');
 
+  // The pedestal saving sits on top of whichever single discount wins, as it does at checkout.
+  const pedLabel = `${PEDESTAL_PCT}% off pedestal`;
+  const withPedestal = async (d, bundled = []) => {
+    const ped = await pedestalDiscount(items, priced, { exclude: bundled });
+    return ped.discount ? { ...d, discount: round2(d.discount + ped.discount), label: `${d.label} + ${pedLabel}` } : d;
+  };
+
   // "Is the cart worth an automatic promotion?" — what the checkout page shows
   // with no code typed. /api/checkout works it out again from scratch.
   if (!code) {
@@ -53,17 +62,20 @@ export async function POST(req) {
     const pkg = await bestBundleDiscount(items, priced);
     const built = await bestBuildDiscount(items, priced);
     if (built && built.discount > Math.max(auto?.discount || 0, pkg?.discount || 0)) {
-      return NextResponse.json({ ok: true, auto: true, discount: built.discount, code: built.code, label: built.label });
+      return NextResponse.json(await withPedestal({ ok: true, auto: true, discount: built.discount, code: built.code, label: built.label }));
     }
     if (pkg && (!auto || pkg.discount > auto.discount)) {
-      return NextResponse.json({ ok: true, auto: true, discount: pkg.discount, capped: pkg.capped, code: pkg.code, label: 'Package price' });
+      return NextResponse.json(await withPedestal({ ok: true, auto: true, discount: pkg.discount, capped: pkg.capped, code: pkg.code, label: 'Package price' }, pkg.bundle.skus));
     }
-    if (!auto) return NextResponse.json({ ok: true, none: true });
-    return NextResponse.json({
+    if (!auto) {
+      const ped = await pedestalDiscount(items, priced);
+      return NextResponse.json(ped.discount ? { ok: true, auto: true, discount: ped.discount, code: PEDESTAL_CODE, label: pedLabel } : { ok: true, none: true });
+    }
+    return NextResponse.json(await withPedestal({
       ok: true, auto: true, discount: auto.discount, capped: auto.capped,
       code: auto.coupon.code,
       label: auto.coupon.kind === 'percent' ? `${auto.coupon.value}% off` : `$${auto.coupon.value.toFixed(2)} off`
-    });
+    }));
   }
 
   if (session && await isMemberReferralCode(code) && (await getMembership(session.userId))?.member_status === 'approved') {
@@ -74,12 +86,12 @@ export async function POST(req) {
   if (!res) return NextResponse.json({ ok: false, error: 'Promo codes are briefly unavailable — your order is unaffected.' }, { status: 200 });
   if (!res.ok) return NextResponse.json({ ok: false, error: res.error }, { status: 200 });
 
-  return NextResponse.json({
+  return NextResponse.json(await withPedestal({
     ok: true,
     code: res.coupon.code,
     discount: res.discount,
     // Enough for the summary line, and nothing about who the code belongs to.
     label: res.coupon.kind === 'percent' ? `${res.coupon.value}% off` : `$${res.coupon.value.toFixed(2)} off`,
     excludesClearance: res.coupon.excludeClearance
-  });
+  }));
 }

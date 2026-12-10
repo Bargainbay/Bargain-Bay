@@ -27,6 +27,8 @@ import { getStoreCredit, spendStoreCredit, normalizeCreditCode } from '../../../
 import { missingPartners } from '../../../lib/set-only';
 import { bestBundleDiscount } from '../../../lib/bundles';
 import { bestBuildDiscount } from '../../../lib/build-bundle';
+import { pedestalDiscount } from '../../../lib/pedestals';
+import { PEDESTAL_CODE, PEDESTAL_PCT } from '../../../lib/pedestal-rules';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, ensureCouponSchema } from '../../../lib/coupons';
 import { upsertCustomer } from '../../../lib/customers';
 import { attachPartnerForOrder, isMemberReferralCode } from '../../../lib/referral-partners';
@@ -235,12 +237,13 @@ export async function POST(req) {
   // A package price (washer + dryer, a whole kitchen) is one more thing competing for the
   // same single discount. It wins only when it is worth more than the code or promotion above.
   let bundleCodeUsed = null;
+  let bundledSkus = [];
   try {
     const pkg = await bestBundleDiscount(items.filter((u) => !u.marketplace), priced);
     if (pkg && pkg.discount > discount) {
       if (earnsCommission(coupon)) attributeTo = coupon;
       coupon = null; discount = pkg.discount; couponError = null;
-      bundleCodeUsed = pkg.code;
+      bundleCodeUsed = pkg.code; bundledSkus = pkg.bundle.skus;
     }
   } catch (e) {
     console.error('bundle check failed (continuing without)', e.message);
@@ -252,13 +255,17 @@ export async function POST(req) {
     if (built && built.discount > discount) {
       if (earnsCommission(coupon)) attributeTo = coupon;
       coupon = null; discount = built.discount; couponError = null;
-      bundleCodeUsed = built.code; buildLabel = built.label;
+      bundleCodeUsed = built.code; buildLabel = built.label; bundledSkus = [];
     }
   } catch (e) {
     console.error('build-package check failed (continuing without)', e.message);
   }
+  // 10% off a pedestal bought with a washer or dryer it fits, on top of the one discount above.
+  const mainDiscount = discount;
+  const pedestal = await pedestalDiscount(items.filter((u) => !u.marketplace), priced, { exclude: bundledSkus });
+  discount = round2(discount + pedestal.discount);
   // What the order and invoice record as the code: a real coupon's, or the package's.
-  const appliedCode = coupon ? coupon.code : bundleCodeUsed;
+  const appliedCode = coupon ? coupon.code : bundleCodeUsed || (pedestal.discount ? PEDESTAL_CODE : null);
   const promoLabel = bundleCodeUsed
     ? (buildLabel || 'Package price')
     : coupon
@@ -426,7 +433,7 @@ export async function POST(req) {
         await spendStoreCredit(client, creditCode, creditToUse, { orderId, ref: numbered[0].order_number, exact: true });
         await client.query('UPDATE orders SET store_credit = $2 WHERE id = $1', [orderId, creditToUse]);
       }
-      if (coupon) await redeemCouponWithClient(client, coupon, { orderId, email, subtotal, discount });
+      if (coupon) await redeemCouponWithClient(client, coupon, { orderId, email, subtotal, discount: mainDiscount });
       if (attributeTo) await redeemCouponWithClient(client, attributeTo, { orderId, email, subtotal, discount: 0 });
       // A seller's units: re-verify they are still on sale, then write each seller's part of the order.
       await createVendorOrdersTx(client, {
@@ -499,7 +506,8 @@ export async function POST(req) {
         ...addonLines.map((l) => ({ description: l.description, amount: l.amount, kind: 'service' })),
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.
-        ...(discount ? [{ description: promoLabel, amount: -discount, kind: 'discount' }] : [])
+        ...(mainDiscount ? [{ description: promoLabel, amount: -mainDiscount, kind: 'discount' }] : []),
+        ...(pedestal.discount ? [{ description: `${PEDESTAL_PCT}% off matching pedestal`, amount: -pedestal.discount, kind: 'discount' }] : [])
       ],
       addHst: hst > 0,
       // The order it attaches to was already stamped 'website' at insert; saying

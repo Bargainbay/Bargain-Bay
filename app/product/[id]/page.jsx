@@ -19,6 +19,7 @@ import { returnPolicySchema } from '../../../lib/return-schema';
 import { schemaName, shippingSchema } from '../../../lib/product-schema';
 import { loadZoneOverrides } from '../../../lib/delivery-fee';
 import ProductBuyPanel from '../../../components/ProductBuyPanel';
+import PedestalOffer from '../../../components/PedestalOffer';
 import PixelView from '../../../components/PixelView';
 import StockAlertForm from '../../../components/StockAlertForm';
 import { unitWidth } from '../../../lib/widths-server';
@@ -253,6 +254,8 @@ export default async function Product({ params, searchParams }) {
       <PixelView id={u.id} name={name} value={u.price} />
 
       <ProductBuyPanel units={units} initialId={u.id} plainId={plainId} partners={partners} />
+
+      {!sold && !u.vesta && !u.marketplace && <PedestalOffer unit={u} session={session} />}
 
       {alertKind && !u.vesta && !u.marketplace && (
         <StockAlertForm collection={alertKind} title={sold ? 'This one is gone. Get told when another arrives' : 'Want a different one? Get told when more arrive'} />
