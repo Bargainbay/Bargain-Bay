@@ -28,7 +28,7 @@ test('each overdue invoice becomes one task for sales at work, and closes once p
     equal((await handOffOverdue({ now: NOON, production: false })).created, 0);
     await query(`UPDATE invoices SET status = 'paid' WHERE number = 'INV-1'`);
     equal((await handOffOverdue({ now: NOON, production: false })).closed, 1);
-    equal((await openTasks({ today: '2026-12-11' })).length, 0);
+    equal((await openTasks({ today: '2026-12-11' })).length, 1); // only the one made by hand is left
   } finally { done(); }
 });
 
