@@ -47,7 +47,7 @@ const unit = (sku, make, model, category, title, price, cost, retail = price * 2
 async function stock() {
   await unit('FR-1', 'LG', 'LRFNS2503S', 'Refrigerator', 'LG 33" Stainless Refrigerator', 999.99, 500, 1300);
   await unit('FR-2', 'Samsung', 'RF28R7351SR', 'Refrigerator', 'Samsung 36" Stainless Refrigerator', 1499.99, 900, 2000);
-  await unit('RA-1', 'GE', 'JCB630STSS', 'Range', 'GE 30" Electric Range', 599.99, 300, 900);
+  await unit('RA-1', 'GE', 'JCB630STSS', 'Range', 'GE 30" Electric Range', 599.99, 300, 600);
   await unit('DW-1', 'Bosch', 'SHPM65Z55N', 'Dishwasher', 'Bosch 24" Dishwasher', 699.99, 650, 1100);
 }
 async function sale(email, titles, method = 'delivery', name = 'Past Buyer') {
