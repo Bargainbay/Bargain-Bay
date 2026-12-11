@@ -2,11 +2,15 @@
 import { Fragment, useEffect, useState } from 'react';
 import Receipts from './Receipts';
 import OpsSection from './OpsSection';
+import CategoryPicker from './CategoryPicker';
 import { openBankSignIn } from './plaid-link';
 
 const CATS = ['Wages', 'Rent / storage', 'Utilities', 'Insurance', 'Software', 'Truck (lease, plates, upkeep)', 'Fuel', 'Delivery (carriers we pay)',
   'Tools / supplies', 'Advertising - Google', 'Advertising - Facebook / Instagram', 'Advertising - Other', 'Card & bank fees', 'Interest charges', 'Loan repayment', 'Owner draw - Ravi', 'Owner draw - Sai', 'Other'];
 const NEW_CAT = '__new';
+const SPLIT = '__split';
+const ADD_CAT = [NEW_CAT, '+ Add a category…'];
+const pickStyle = { minHeight: 34, padding: '4px 10px', fontSize: 14, minWidth: 150 };
 const catLabel = (c) => (c === 'Wages' ? 'Wages / salary' : c);
 
 // The first thing on the Financial page: what we have right now, then the way to add to it.
@@ -36,7 +40,12 @@ export default function Bankroll({ initial, canLink = false }) {
   }
   const [payTo, setPayTo] = useState({});
   const [openRow, setOpenRow] = useState(null);
-  const cats = [...CATS, ...(d.customCategories || []).filter((c) => !CATS.includes(c))];
+  const cats = [...new Set([...CATS, ...(d.categories || []), ...(d.customCategories || [])])];
+  // Every spending-category choice on this page: most used as one tap, then group, or type a few letters.
+  const picker = (value, onChange, { placeholder = 'Choose…', extras = [], ariaLabel = 'Category' } = {}) => (
+    <CategoryPicker categories={cats} picks={d.picks || []} value={value} onChange={(v) => v && onChange(v)} disabled={!!busy}
+      placeholder={placeholder} extras={[...extras, ADD_CAT]} ariaLabel={ariaLabel} style={pickStyle} />
+  );
   // Picking "+ Add a category…" asks for a name, saves it for everybody, then carries on with it as the choice.
   async function withCategory(value, then) {
     if (value !== NEW_CAT) return then(value);
@@ -250,9 +259,8 @@ export default function Bankroll({ initial, canLink = false }) {
           <label>Amount<br /><input type="number" step="0.01" min="0" value={thru.amount} onChange={(e) => setThru({ ...thru, amount: e.target.value })} required style={{ width: 110 }} /></label>
           <label>{thru.direction === 'out' ? 'Paid to' : 'From'}<br /><input list="live-names" value={thru.payee} onChange={(e) => setThru({ ...thru, payee: e.target.value })} placeholder="name" style={{ width: 150 }} /></label>
           {thru.direction === 'out' && (
-            <label>Category<br />
-              <select value={thru.category} onChange={(e) => withCategory(e.target.value, (v) => setThru((t) => ({ ...t, category: v })))}>
-                {cats.map((c) => <option key={c} value={c}>{catLabel(c)}</option>)}<option value={NEW_CAT}>+ Add a category…</option></select></label>)}
+            <div>Category<br />
+              {picker(thru.category, (c) => withCategory(c, (v) => setThru((t) => ({ ...t, category: v }))))}</div>)}
           <label>Date<br /><input type="date" value={thru.date} onChange={(e) => setThru({ ...thru, date: e.target.value })} /></label>
           <label style={{ flex: '1 1 160px' }}>Note<br /><input value={thru.note} onChange={(e) => setThru({ ...thru, note: e.target.value })} style={{ width: '100%' }} /></label>
           <button className="btn accent" disabled={!!busy}>{busy === 'thru' ? 'Adding…' : 'Add'}</button>
@@ -289,11 +297,7 @@ export default function Bankroll({ initial, canLink = false }) {
                   <td onClick={(e) => e.stopPropagation()}>
                     {l.expenseId ? (
                       <>
-                        <select value={l.category || ''} disabled={!!busy} onChange={(e) => e.target.value && withCategory(e.target.value, (v) => setCategory(l, v))} style={{ minHeight: 34, padding: '4px 8px', fontSize: 14 }}>
-                          <option value="">Choose…</option>
-                          {l.category && !cats.includes(l.category) && <option value={l.category}>{l.category}</option>}
-                          {cats.map((c) => <option key={c} value={c}>{catLabel(c)}</option>)}<option value={NEW_CAT}>+ Add a category…</option>
-                        </select>
+                        {picker(l.category || '', (c) => withCategory(c, (v) => setCategory(l, v)), { ariaLabel: `Category for ${l.who || 'this line'}` })}
                         {l.category === 'Wages' && !l.inPayroll && (
                           <span style={{ display: 'inline-flex', gap: 4, marginLeft: 6 }}>
                             <input list="live-names" placeholder="paid to…" value={payTo[l.expenseId] || ''} onChange={(e) => setPayTo((p) => ({ ...p, [l.expenseId]: e.target.value }))} style={{ width: 120, minHeight: 34, padding: '4px 8px', fontSize: 14 }} />
@@ -303,11 +307,7 @@ export default function Bankroll({ initial, canLink = false }) {
                         {l.inPayroll && <span className="hint" style={{ marginLeft: 6 }}>in payroll</span>}
                       </>
                     ) : l.activityId ? (
-                      <select value="" disabled={!!busy} onChange={(e) => { const v = e.target.value; if (v === '__split') startSplit(l); else if (v) withCategory(v, (c) => promote(l, c)); }} style={{ minHeight: 34, padding: '4px 8px', fontSize: 14 }} title="The bank calls this a transfer. Pick what it was to count it as an expense.">
-                        <option value="">Sort this…</option>
-                        <option value="__split">Split into several…</option>
-                        {cats.map((c) => <option key={c} value={c}>{catLabel(c)}</option>)}<option value={NEW_CAT}>+ Add a category…</option>
-                      </select>
+                      picker('', (c) => (c === SPLIT ? startSplit(l) : withCategory(c, (v) => promote(l, v))), { placeholder: 'Sort this…', extras: [[SPLIT, 'Split into several…']], ariaLabel: `Sort ${l.who || 'this transfer'}` })
                     ) : l.incomeId ? (
                       <select value={l.incomeCategory || ''} disabled={!!busy} onChange={(e) => { const v = e.target.value; if (v === '__other') { const t = window.prompt('What was it? (write the category)'); if (t && t.trim()) sortIncomeLine(l, t.trim()); } else sortIncomeLine(l, v); }} style={{ minHeight: 34, padding: '4px 8px', fontSize: 14 }} title="What was this money for?">
                         <option value="">What was it?</option>
@@ -343,10 +343,7 @@ export default function Bankroll({ initial, canLink = false }) {
                       <b>Split {cad(split.total)} into parts</b>
                       {split.parts.map((p, i) => (
                         <div key={i} style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-                          <select value={p.category} onChange={(e) => withCategory(e.target.value, (v) => setSplit((s) => ({ ...s, parts: s.parts.map((x, j) => (j === i ? { ...x, category: v } : x)) })))} style={{ minHeight: 34, padding: '4px 8px', fontSize: 14 }}>
-                            <option value="">Category…</option>
-                            {cats.map((c) => <option key={c} value={c}>{catLabel(c)}</option>)}<option value={NEW_CAT}>+ Add a category…</option>
-                          </select>
+                          {picker(p.category, (c) => withCategory(c, (v) => setSplit((s) => ({ ...s, parts: s.parts.map((x, j) => (j === i ? { ...x, category: v } : x)) }))), { placeholder: 'Category…', ariaLabel: `Category for part ${i + 1}` })}
                           <input type="number" step="0.01" placeholder="amount" value={p.amount} onChange={(e) => setSplit((s) => ({ ...s, parts: s.parts.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)) }))} style={{ width: 120, minHeight: 34, padding: '4px 8px', fontSize: 14 }} />
                           {split.parts.length > 2 && <button type="button" className="dash-filter" onClick={() => setSplit((s) => ({ ...s, parts: s.parts.filter((_, j) => j !== i) }))}>Remove</button>}
                         </div>))}
@@ -375,7 +372,7 @@ export default function Bankroll({ initial, canLink = false }) {
             {!d.live.length && <tr><td colSpan={5} className="hint">Nothing in this range.</td></tr>}
           </tbody></table></div>
         <p className="hint" style={{ margin: '8px 0 0' }}>
-          New bank lines show here after <b>Get live balance</b>. Pick a category on any bank line; choose <b>Wages / salary</b> and name who was paid to put it on that person&apos;s payroll balance.
+          New bank lines show here after <b>Get live balance</b>. Pick a category on any bank line; choose <b>Wages</b> and name who was paid to put it on that person&apos;s payroll balance.
         </p>
       </div>
       </OpsSection>
