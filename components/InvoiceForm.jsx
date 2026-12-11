@@ -46,6 +46,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [postal, setPostal] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [billingCity, setBillingCity] = useState('');
+  const [billingPostal, setBillingPostal] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -202,7 +205,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: quickSale ? name : name, email: quickSale ? '' : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive', belowFloorOk: belowFloorOk,
-          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
+          daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
           leadSource, leadBy, quickSale, paidNow: quickSale ? paidNow : '', hideHstNumber: hideHst && taxMode === 'inclusive' })
       });
       const d = await res.json();
@@ -381,6 +384,18 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           </div>
         )}
         {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Billing address (the address on the customer&rsquo;s card)</div>
+          {deliveryMethod === 'delivery' && address.trim() && (
+            <button type="button" className="btn" style={{ fontSize: 12, marginBottom: 6 }} onClick={() => { setBillingAddress(address); setBillingCity(city); setBillingPostal(postal); }}>Same as shipping address</button>
+          )}
+          <input style={{ marginBottom: 8 }} value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} placeholder="Billing street address" />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input value={billingCity} onChange={(e) => setBillingCity(e.target.value)} placeholder="City" />
+            <input style={{ width: 150 }} value={billingPostal} onChange={(e) => setBillingPostal(e.target.value)} placeholder="Postal code" />
+          </div>
+          <div className="hint" style={{ marginTop: 4 }}>Enter it exactly as the card issuer has it, so the card payment&rsquo;s address check passes. Shipping can be somewhere else.</div>
+        </div>
         <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
       </div>
 

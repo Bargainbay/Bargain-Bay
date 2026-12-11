@@ -66,6 +66,7 @@ export default async function EditInvoicePage({ params }) {
     name: invoice.name || '', phone: invoice.phone || '',
     deliveryMethod: invoice.delivery_method === 'delivery' ? 'delivery' : 'pickup',
     address: invoice.address || '', city: invoice.city || '', postal: invoice.postal || '',
+    billingAddress: invoice.billing_address || '', billingCity: invoice.billing_city || '', billingPostal: invoice.billing_postal || '',
     // Issued date shown in the editor (Toronto), so the owner can backdate a
     // sale that was rung up late.
     invoiceDate: invoice.created_at

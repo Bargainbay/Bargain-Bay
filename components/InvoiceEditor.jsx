@@ -30,6 +30,9 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   const [address, setAddress] = useState(invoice.address || '');
   const [city, setCity] = useState(invoice.city || '');
   const [postal, setPostal] = useState(invoice.postal || '');
+  const [billingAddress, setBillingAddress] = useState(invoice.billingAddress || '');
+  const [billingCity, setBillingCity] = useState(invoice.billingCity || '');
+  const [billingPostal, setBillingPostal] = useState(invoice.billingPostal || '');
   // Reopen in the terms it was quoted in. Stored line amounts are ALWAYS pre-tax;
   // an invoice keyed tax-in is shown back as the figures the rep typed, or they
   // open a $1,000 sale and find $884.96 in the box.
@@ -132,7 +135,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         body: JSON.stringify({ invoiceId: invoice.id, action: 'edit', belowFloorOk, items: toPayload(items), addHst,
           taxInclusive: taxMode === 'inclusive', memo,
           resend: resend && !settled,
-          name, email, phone, deliveryMethod, address, city, postal,
+          name, email, phone, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal,
           leadSource, leadBy, brand,
           // Only send a date the owner actually changed — sending the original
           // back unchanged would still re-stamp created_at to noon that day.
@@ -202,6 +205,14 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
             </div>
           </div>
         )}
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Billing address (the address on the customer&rsquo;s card)</div>
+          <input style={{ marginBottom: 8 }} value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} placeholder="Billing street address" />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input value={billingCity} onChange={(e) => setBillingCity(e.target.value)} placeholder="City" />
+            <input style={{ width: 150 }} value={billingPostal} onChange={(e) => setBillingPostal(e.target.value)} placeholder="Postal code" />
+          </div>
+        </div>
         <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
         <div className="hint">These flow onto the matching BB order too, so the two never disagree.</div>
       </div>

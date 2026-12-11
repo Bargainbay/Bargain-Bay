@@ -153,6 +153,9 @@ function render(invoice, B) {
     doc.text(invoice.name || '', L, by, { width: 240 });
     doc.font('Helvetica').text(isQuickSaleEmail(invoice.email) ? '' : (invoice.email || ''), L, doc.y, { width: 240 });
     if (invoice.phone) doc.text(invoice.phone, L, doc.y, { width: 240 });
+    if (invoice.billing_address) doc.text(invoice.billing_address, L, doc.y, { width: 240 });
+    const bcp = [invoice.billing_city, invoice.billing_postal].filter(Boolean).join(' ');
+    if (bcp) doc.text(bcp, L, doc.y, { width: 240 });
     leftY = doc.y;
     if (delivery) {
       doc.font('Helvetica-Bold').text(invoice.name || '', 320, by, { width: 242 });

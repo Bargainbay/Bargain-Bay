@@ -140,6 +140,8 @@ export default async function InvoicePage({ params, searchParams }) {
           {invoice.name && <div style={{ fontWeight: 700 }}>{invoice.name}</div>}
           {!isQuickSaleEmail(invoice.email) && <div>{invoice.email}</div>}
           {invoice.phone && <div>{invoice.phone}</div>}
+          {invoice.billing_address && <div>{invoice.billing_address}</div>}
+          {(invoice.billing_city || invoice.billing_postal) && <div>{[invoice.billing_city, invoice.billing_postal].filter(Boolean).join(' ')}</div>}
         </div>
         <div style={{ flex: '1 1 220px' }}>
           <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)', marginBottom: 3 }}>{delivery ? 'Ship to (delivery)' : 'Fulfilment'}</div>

@@ -101,6 +101,9 @@ export async function POST(req) {
   const address = String(body.address || '').trim();
   const city = String(body.city || '').trim();
   const postal = String(body.postal || '').trim();
+  const billingAddress = String(body.billingAddress || '').trim();
+  const billingCity = String(body.billingCity || '').trim();
+  const billingPostal = String(body.billingPostal || '').trim();
   const phone = String(body.phone || '').trim();
   const sendEmail = quickSale ? false : body.sendEmail !== false; // default true; only false explicitly skips the email
   const invoiceDate = String(body.invoiceDate || '').trim(); // optional 'YYYY-MM-DD' backdate (validated in lib)
@@ -150,7 +153,7 @@ export async function POST(req) {
     const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod, { free: free.applied });
     if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
     const invoice = await createAndSendInvoice({
-      name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail, invoiceDate,
+      name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
       leadSource, leadBy, hideHstNumber
     });
@@ -286,6 +289,9 @@ export async function PATCH(req) {
         ...(has('address') ? { address: body.address } : {}),
         ...(has('city') ? { city: body.city } : {}),
         ...(has('postal') ? { postal: body.postal } : {}),
+        ...(has('billingAddress') ? { billingAddress: body.billingAddress } : {}),
+        ...(has('billingCity') ? { billingCity: body.billingCity } : {}),
+        ...(has('billingPostal') ? { billingPostal: body.billingPostal } : {}),
         ...(has('leadSource') ? { leadSource: body.leadSource } : {}),
         ...(has('leadBy') ? { leadBy: body.leadBy } : {}),
         ...(has('brand') ? { brand: body.brand } : {})
