@@ -24,9 +24,16 @@ export const maxDuration = 60;
 async function admin() { const s = await getSession(); return s && isAdmin(s) ? s : null; }
 const denied = () => NextResponse.json({ error: 'Not authorized' }, { status: 403 });
 
-export async function GET() {
+export async function GET(req) {
   if (!(await admin())) return denied();
   try {
+    // ?call=<id>: what was said on one call, to find out why it went wrong.
+    const id = Number(req?.nextUrl?.searchParams.get('call')) || 0;
+    if (id) {
+      await ensureManagerSchema();
+      const { rows: [call] } = await query('SELECT id, trigger, status, turns, started_at, ended_at, log, actions FROM manager_calls WHERE id = $1', [id]);
+      return NextResponse.json({ call: call || null });
+    }
     const [scan, calls, notes, snoozes, to, actions, chaser] = await Promise.all([scanIssues(), recentCalls(10), openNotes(), loadSnoozes(), managerTarget(), recentActions(30), getChaser()]);
     const last4 = (to || '').slice(-4);
     const [posts, tasks] = await Promise.all([listPosts({ limit: 30 }).catch(() => []), openTasks().catch(() => [])]);
