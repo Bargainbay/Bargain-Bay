@@ -20,7 +20,9 @@ const cad = (v) => (v == null ? '—' : new Intl.NumberFormat('en-CA', { style: 
 const signed = (v) => `${v < 0 ? '−' : '+'}${cad(Math.abs(v))}`;
 const ago = (m) => (m == null ? 'never' : m < 2 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`);
 
-const INCOME_CATS = ['Product sale', 'Service sale', 'Deposit on an order', 'Refund or credit received', 'Loan or owner money in', 'Scrap or other sale'];
+// Your own cash going into the bank. Not income: the sale was already counted when the cash was taken.
+const ATM_DEPOSIT = 'ATM cash deposit';
+const INCOME_CATS = [ATM_DEPOSIT, 'Product sale', 'Service sale', 'Deposit on an order', 'Refund or credit received', 'Loan or owner money in', 'Scrap or other sale'];
 
 export default function Bankroll({ initial, canLink = false }) {
   const [d, setD] = useState(initial);
@@ -152,7 +154,15 @@ export default function Bankroll({ initial, canLink = false }) {
   }
   async function sortIncomeLine(row, category) {
     const r = await call({ action: 'sort_income', activityId: row.incomeId, category }, 'cat');
-    if (r) setMsg('Saved.');
+    if (!r) return;
+    if (category !== ATM_DEPOSIT) { setMsg('Saved.'); return; }
+    // The till has to go down once, and only once: skip it if "Record deposit" already did.
+    const recorded = (r.live || []).some((x) => x.tag === 'Cash' && Math.abs(x.amount + row.amount) < 0.005
+      && Math.abs(Date.parse(x.date) - Date.parse(row.date)) <= 4 * 864e5);
+    if (recorded) { setMsg('Saved. That cash was already taken out of the till.'); return; }
+    if (!window.confirm(`Take ${cad(row.amount)} out of the cash on hand too?\n\nOK if you have not recorded this deposit yet. Cancel if you already did.`)) { setMsg('Saved. Cash on hand not changed.'); return; }
+    const r2 = await call({ action: 'cash_deposit', amount: row.amount, date: row.date }, 'cat');
+    if (r2) setMsg('Saved, and taken out of the cash on hand.');
   }
   async function promote(row, category) {
     const r = await call({ action: 'promote', activityId: row.activityId, category }, 'cat');
