@@ -105,6 +105,7 @@ test('a vendor drop-off under cost is refused unless he says so', () => db(async
 
 test('quote Maria a washer and dryer', () => db(async () => {
   await unit('W-1', 'LG', 'WM3400CW', 'Washer', 600);
+  await query(`UPDATE products SET compare_at = 700 WHERE sku = 'W-1'`); // at its 80% minimum or above
   await unit('D-1', 'LG', 'DLE3400W', 'Dryer', 500);
   await person('Maria Lopez', 'maria@example.com');
   const input = { who: 'Maria', items: [{ search: 'washer' }, { search: 'dryer' }] };

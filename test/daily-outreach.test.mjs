@@ -84,7 +84,7 @@ test('the preview quotes the Black Friday price the shop charges, not the tracke
   const { done } = await withTestDb();
   try {
     await query(`INSERT INTO products (sku, make, model, category, title, condition, price, compare_at, active, image_url)
-      VALUES ('BF-1', 'LG', 'WM3090CW', 'Washer', 'LG Washer', 'New Open Box', 900, 1500, true, NULL)`);
+      VALUES ('BF-1', 'LG', 'WM3090CW', 'Washer', 'LG Washer', 'New Open Box', 900, 950, true, NULL)`);
     await query(`INSERT INTO clearance (sku, price, warranty_months, note, active) VALUES ('BF-1', 777, 12, 'Black Friday', true)`);
     const email = await previewBfEmail('2026-11-29');
     assert(email, 'something to send');

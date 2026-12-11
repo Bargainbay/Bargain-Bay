@@ -63,7 +63,7 @@ test('blocks: kept here, warns when something is booked over them', () => db(asy
   equal(await count('manager_ht_blocks'), 0);
   assert((await act('block_add', { label: 'Planning', weekdays: ['Thu'], start: '09:00', end: '11:00' })).ok);
   const over = { who: 'Bank', date: '2026-12-10', start: '10:00' };
-  assert((await readBackHT('my_time_do', { action: 'booking_add', ...over })).includes('OVER your "Planning"'));
+  assert((await readBackHT('my_time_do', { action: 'booking_add', ...over }, owner())).includes('OVER your "Planning"'));
   equal(await count('manager_ht_bookings'), 0);
   assert((await act('booking_add', over)).said.includes('OVER'));
   await logAction({ kind: 'add_meeting', summary: 'm', detail: { with: 'Abi', date: '2026-12-10', time: '09:30' }, via: 'voice' });

@@ -14,6 +14,7 @@ import { SITE_URL } from '../../lib/site';
 import { partnerOf, SET_LISTINGS } from '../../lib/set-only';
 import { setFigures } from '../../lib/set-listing';
 import { resolvePrices } from '../../lib/pricing';
+import { minimumFor } from '../../lib/price-minimums';
 import { bestBundleDiscount } from '../../lib/bundles';
 import { vestaUnits } from '../../lib/vesta';
 import { setAsideSkus } from '../../lib/rep-holds';
@@ -114,9 +115,11 @@ export async function GET() {
   // Soft-fails to "nothing is consigned", like every other read of that table.
   const floors = await consignmentFloors(cleared.map((u) => u.id));
   const units = cleared.map((u) => {
+    // ...and washers, dishwashers and electric stoves to their minimum share of retail.
     const info = floors.get(u.id);
-    if (!info) return u;
-    return { ...u, price: charmPrice(Math.max(u.price, info.floor || 0), info.floor || 0) };
+    const floor = Math.max(info?.floor || 0, minimumFor(u)?.public || 0);
+    if (!info && !(floor > u.price)) return u;
+    return { ...u, price: charmPrice(Math.max(u.price, floor), floor) };
   });
   const blocked = await unavailableSkus();          // sold / reserved units
   const setAside = await setAsideSkus();            // long admin holds (giveaway prizes)

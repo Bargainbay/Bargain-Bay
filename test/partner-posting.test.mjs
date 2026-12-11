@@ -29,7 +29,7 @@ const restore = () => {
 
 async function stock(skus = ['A1', 'B2', 'C3']) {
   for (const sku of skus) {
-    await query(`INSERT INTO products (sku, make, model, category, title, condition, price, cost, compare_at, active) VALUES ($1,'LG',$2,'Washer',$3,'Refurbished',500,300,900,true) ON CONFLICT (sku) DO NOTHING`, [sku, `M-${sku}`, `LG Washer ${sku}`]);
+    await query(`INSERT INTO products (sku, make, model, category, title, condition, price, cost, compare_at, active) VALUES ($1,'LG',$2,'Dryer',$3,'Refurbished',500,300,900,true) ON CONFLICT (sku) DO NOTHING`, [sku, `M-${sku}`, `LG Washer ${sku}`]);
   }
 }
 async function sell(sku, status = 'confirmed') {

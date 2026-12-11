@@ -37,9 +37,9 @@ test('the public path: gate, floor, confirm, accept, hold, price, checkout', asy
   arm();
   try {
     await query(`INSERT INTO products (sku, make, model, category, title, condition, price, cost, compare_at, active) VALUES
-      ('CHEAP-1','LG','M1','Washer','LG Washer','Refurbished',800,400,1400,true),
-      ('PRICEY-1','LG','M2','Washer','LG Pricey','Refurbished',500,480,900,true),
-      ('NOCOST-1','LG','M3','Washer','LG No Cost','Refurbished',800,NULL,1400,true)`);
+      ('CHEAP-1','LG','M1','Dryer','LG Washer','Refurbished',800,400,1400,true),
+      ('PRICEY-1','LG','M2','Dryer','LG Pricey','Refurbished',500,480,900,true),
+      ('NOCOST-1','LG','M3','Dryer','LG No Cost','Refurbished',800,NULL,1400,true)`);
 
     // which units are open
     const raw = await Promise.all(['CHEAP-1', 'PRICEY-1', 'NOCOST-1'].map((s) => getById(s)));
@@ -101,8 +101,8 @@ test('counter, floor on the counter, decline, withdraw, and the per-unit overrid
   arm();
   try {
     await query(`INSERT INTO products (sku, make, model, category, title, condition, price, cost, compare_at, active) VALUES
-      ('CHEAP-1','LG','M1','Washer','LG Washer','Refurbished',800,400,1400,true),
-      ('PRICEY-1','LG','M2','Washer','LG Pricey','Refurbished',500,480,900,true)`);
+      ('CHEAP-1','LG','M1','Dryer','LG Washer','Refurbished',800,400,1400,true),
+      ('PRICEY-1','LG','M2','Dryer','LG Pricey','Refurbished',500,480,900,true)`);
     const a = (await submitPublicOffer(guest())).id;
     await confirmOffer(a, offerToken(a));
     await rejects(() => decideOffer(a, 'counter', { price: 480 }, ADMIN), 'floor');

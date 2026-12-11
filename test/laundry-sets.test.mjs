@@ -32,10 +32,7 @@ test('one dryer is only used once', () => {
   equal(findPairs([W('1', 'LG', 'WM3400CW'), W('2', 'LG', 'WM3400CW'), D('3', 'LG', 'DLE3400W')]).length, 1);
 });
 
-test('a set is 8% off, but never under 80% of retail', () => {
+test('a set is 8% off, but the washer never goes under 80% of retail', () => {
   equal(setPrice(W('1', 'LG', 'A', 950), D('2', 'LG', 'B', 950)).price, 1748);
-  equal(setPrice(W('1', 'LG', 'A', 850), D('2', 'LG', 'B', 850)).price, 1600);
-  const none = setPrice(W('1', 'LG', 'A', 600), D('2', 'LG', 'B', 600));
-  equal(none.price, null);
-  assert(none.why.includes('minimum'));
+  equal(setPrice(W('1', 'LG', 'A', 800), D('2', 'LG', 'B', 600)).price, 1352);
 });

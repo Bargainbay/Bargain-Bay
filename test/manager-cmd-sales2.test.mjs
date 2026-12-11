@@ -197,6 +197,7 @@ test('scrap a unit: tracker status, off the site; never one that is sold', () =>
 
 test('a washer and dryer package: no saving and under floor are refused', () => db(async () => {
   await unit('W-1', 'LG', 'WM4000', 'Washer', 600);
+  await query(`UPDATE products SET compare_at = 700 WHERE sku = 'W-1'`); // at its 80% minimum or above
   await unit('D-1', 'LG', 'DLE3400', 'Dryer', 500);
   const input = { units: ['washer', 'dryer'], price: 900 };
   assert(/no saving/.test((await precheckI('make_package', { ...input, price: 1200 })).error));
