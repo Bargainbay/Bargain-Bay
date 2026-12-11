@@ -23,7 +23,10 @@ async function run(req) {
     const r = await runSaleIntegrity();
     // Problems left over are a failed run, so the daily health email says so too.
     const bad = Boolean(r.problems?.length || saleEnd.error || delist.error);
-    return NextResponse.json({ ok: !bad, ...r, saleEnd, delist }, { status: bad ? 502 : 200 });
+    // Say what is wrong, or the heartbeat records a failure with no reason.
+    const why = [...(r.problems || []).map((p) => p.text), saleEnd.error, delist.error].filter(Boolean);
+    const error = bad ? `Ran, but ${why.length} thing${why.length === 1 ? '' : 's'} need you: ${why.join(' | ')}` : undefined;
+    return NextResponse.json({ ok: !bad, ...r, saleEnd, delist, error }, { status: bad ? 502 : 200 });
   } catch (e) {
     console.error('sale integrity failed', e?.message || e);
     return NextResponse.json({ ok: false, error: e?.message || 'failed', saleEnd }, { status: 500 });
