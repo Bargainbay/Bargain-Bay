@@ -62,3 +62,10 @@ test('finds public and member prices that are too low', () => {
   equal(r.public.map((x) => x.sku).join(), 'X-1');
   equal(r.member.map((x) => x.sku).join(), 'X-1');
 });
+
+test('a unit the owner exempted keeps its own price', () => {
+  const unit = { id: 'SS-114240-002', category: 'Dishwasher', compareAt: 2499.99, price: 624.99 };
+  equal(minimumFor(unit), null);
+  equal(minimumFor({ ...unit, id: undefined, sku: 'SS-114240-002' }), null);
+  assert(minimumFor({ ...unit, id: 'X-1' }));
+});
