@@ -131,6 +131,14 @@ export async function POST(req) {
       // A person is a CALL-BACK: task + team chat post + texts, caller told a live
       // agent will contact them as soon as possible.
       case 'request_human': {
+        // First ask: all reps are busy, the AI can help just as well. Nothing is
+        // written. Only if they ask AGAIN (insisted: true) is a call-back taken.
+        if (!(body.insisted === true || body.insisted === 'true')) {
+          return NextResponse.json({
+            ok: true, transfer: false, callback_taken: false,
+            say: "All of our reps are with other customers at the moment, but I can help you in exactly the same way, if not better. What can I help you with?"
+          });
+        }
         const r = await handleCall('other', { ...body, detail: body.reason || body.message || 'Asked for a live agent' });
         if (!r.ok) return NextResponse.json(r);
         return NextResponse.json({ ...r, transfer: false, say: `Of course. I've asked a live agent to contact you back as soon as possible${body.name ? `, ${String(body.name).split(' ')[0]}` : ''}.` });

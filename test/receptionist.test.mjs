@@ -311,12 +311,15 @@ test('a call the AI finished alone leaves a "handled" chat summary; nothing is t
 test('"I want a person" never transfers: it is a call-back with a team post, and needs a number', async () => {
   const { done } = await withTestDb();
   try {
-    await withOutbound(async () => {
+    await withOutbound(async ({ texts, emails }) => {
       const mk = (b) => new Request('http://x/api/voice/tools', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
-      const ok = await (await toolsPost(mk({ action: 'request_human', name: 'Ana Lee', phone: '4165550166', reason: 'wants to talk about a bulk order' }))).json();
+      const first = await (await toolsPost(mk({ action: 'request_human', name: 'Ana Lee', phone: '4165550166', reason: 'wants a person' }))).json();
+      equal(first.callback_taken, false); assert(/reps are with other customers/.test(first.say) && /exactly the same way/.test(first.say), 'first ask: busy, we can help');
+      equal((await teamRows()).length, 0); equal(texts.length + emails.length, 0);
+      const ok = await (await toolsPost(mk({ action: 'request_human', insisted: true, name: 'Ana Lee', phone: '4165550166', reason: 'wants to talk about a bulk order' }))).json();
       equal(ok.transfer, false); assert(/live agent to contact you back as soon as possible/.test(ok.say), 'says it');
       assert(/bulk order/.test((await teamRows())[0].body), 'posted with the reason');
-      const none = await (await toolsPost(mk({ action: 'request_human', name: 'Ana' }))).json();
+      const none = await (await toolsPost(mk({ action: 'request_human', insisted: true, name: 'Ana' }))).json();
       equal(none.ok, false); assert(/number/i.test(none.say), 'asks for a number');
     });
   } finally { done(); }
