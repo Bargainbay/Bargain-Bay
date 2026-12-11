@@ -9,12 +9,10 @@ import { NextResponse } from 'next/server';
 import { getAvailable } from '../../../../lib/inventory';
 import { decorate } from '../../../../lib/pricing';
 import { availableSlots } from '../../../../lib/pickup';
-import { upsertCustomer } from '../../../../lib/customers';
-import { createQuoteRequest } from '../../../../lib/quotes';
-import { notifyOwner } from '../../../../lib/email';
 import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from '../../../../lib/constants';
 import { hasDb } from '../../../../lib/db';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
+import { handleCall, unitMatches, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -37,7 +35,9 @@ export function isStaffedNow() {
 
 function authorized(req) {
   const secret = process.env.VOICE_AGENT_SECRET;
-  if (!secret) return true; // unset = open (dev); set it in production
+  // Unset is open for local dev only. In production these actions create tasks and
+  // text staff, so a missing secret must refuse rather than let anyone on the internet do it.
+  if (!secret) return process.env.VERCEL_ENV !== 'production';
   return req.headers.get('x-voice-secret') === secret;
 }
 
@@ -63,13 +63,7 @@ export async function POST(req) {
         const maxPrice = Number(body.max_price) || 0;
         let units = await decorate(await getAvailable(), null);
         if (category) units = units.filter((u) => String(u.category || '').toLowerCase().includes(category));
-        if (q) {
-          const words = q.split(/\s+/).filter(Boolean);
-          units = units.filter((u) => {
-            const hay = `${u.make} ${u.model} ${u.title} ${u.category}`.toLowerCase();
-            return words.every((w) => hay.includes(w));
-          });
-        }
+        if (q) units = units.filter((u) => unitMatches(u, q));
         if (maxPrice) units = units.filter((u) => Number(u.clientPrice ?? u.price) <= maxPrice);
         const top = units.sort((a, b) => (a.clientPrice ?? a.price) - (b.clientPrice ?? b.price)).slice(0, 5);
         return NextResponse.json({
@@ -114,59 +108,37 @@ export async function POST(req) {
         });
       }
 
-      // ---- capture the lead (this is the point of the call) -----------------
-      case 'capture_lead': {
-        const name = String(body.name || '').trim();
-        const phone = String(body.phone || '').trim();
-        const email = String(body.email || '').trim().toLowerCase();
-        const interest = String(body.interest || '').trim();
-        const skus = Array.isArray(body.skus) ? body.skus : [];
-        if (!name || (!phone && !email)) {
-          return NextResponse.json({ ok: false, need: 'A name plus a phone number or email.' }, { status: 200 });
-        }
-        let saved = false;
-        if (hasDb()) {
-          try {
-            await upsertCustomer({ email: email || null, name, phone: phone || null });
-            if (email) await createQuoteRequest({ name, email, phone, skus, note: `Phone lead: ${interest}` });
-            saved = true;
-          } catch (e) { console.error('voice lead save failed', e.message); }
-        }
-        // Always tell the owner, even if the DB write hiccups.
-        notifyOwner(
-          `📞 Phone lead — ${name}`,
-          `<p><b>${name}</b><br/>${phone || '(no phone)'} · ${email || '(no email)'}</p>
-           <p><b>Wants:</b> ${interest || '(not stated)'}</p>
-           ${skus.length ? `<p><b>Units:</b> ${skus.join(', ')}</p>` : ''}
-           <p style="color:#666">Captured by the phone agent.</p>`
-        ).catch((e) => console.error('lead notify failed', e.message));
-        return NextResponse.json({ ok: true, saved, confirm: `Got it, ${name.split(' ')[0]} — someone will follow up shortly.` });
+      // ---- the three call endings (see lib/receptionist.js) ----------------
+      // capture_lead is the original name; kept so the live agent keeps working.
+      case 'capture_lead':
+      case 'sales_lead':
+        return NextResponse.json(await handleCall('sales', body));
+      case 'delivery_request':
+        return NextResponse.json(await handleCall('delivery', body));
+      case 'call_summary': return NextResponse.json(await callSummary(body));
+      case 'order_status': return NextResponse.json(await orderStatus(body));
+      case 'open_case': return NextResponse.json(await openCase(body));
+      case 'send_link': return NextResponse.json(await sendProductLink(body));
+      case 'policy': return NextResponse.json(policyAnswer(body.topic));
+      case 'customer_service': {
+        const r = await handleCall('customer_service', body);
+        if (body.text_me === true) r.texted_caller = !!(await textCallerAddress(body.phone || body.caller_phone)).ok;
+        return NextResponse.json(r);
       }
 
-      // ---- caller wants a person -------------------------------------------
+      // ---- caller wants a person --------------------------------------------
+      // The owner's rule (2026-12-11): the AI answers every call and never transfers.
+      // A person is a CALL-BACK: task + team chat post + texts, caller told a live
+      // agent will contact them as soon as possible.
       case 'request_human': {
-        const staffed = isStaffedNow();
-        return NextResponse.json({
-          transfer: staffed,
-          hours: BUSINESS_HOURS,
-          say: staffed
-            ? 'Connecting you now — one moment.'
-            : `Our team is available ${BUSINESS_HOURS}, seven days. I can take your name and number and have someone call you back first thing.`
-        });
+        const r = await handleCall('other', { ...body, detail: body.reason || body.message || 'Asked for a live agent' });
+        if (!r.ok) return NextResponse.json(r);
+        return NextResponse.json({ ...r, transfer: false, say: `Of course. I've asked a live agent to contact you back as soon as possible${body.name ? `, ${String(body.name).split(' ')[0]}` : ''}.` });
       }
 
       // ---- after-hours / unresolved message --------------------------------
-      case 'take_message': {
-        const name = String(body.name || '').trim() || 'Caller';
-        const phone = String(body.phone || '').trim();
-        const message = String(body.message || '').trim();
-        notifyOwner(
-          `📞 Phone message — ${name}${phone ? ` (${phone})` : ''}`,
-          `<p><b>${name}</b> ${phone ? `· ${phone}` : ''}</p><p>${message || '(no message)'}</p>
-           <p style="color:#666">Left with the phone agent${isStaffedNow() ? '' : ' after hours'}.</p>`
-        ).catch((e) => console.error('message notify failed', e.message));
-        return NextResponse.json({ ok: true, confirm: 'I\'ve passed that along — we\'ll be in touch.' });
-      }
+      case 'take_message':
+        return NextResponse.json(await handleCall('other', { ...body, detail: body.message }));
 
       default:
         return NextResponse.json({ error: `Unknown action "${action}"` }, { status: 400 });
