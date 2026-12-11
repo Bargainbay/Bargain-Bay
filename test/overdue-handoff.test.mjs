@@ -19,6 +19,9 @@ test('each overdue invoice becomes one task for sales at work, and closes once p
              ('INV-3','n@x.ca','Not Due','open',100,13,113,'2026-12-30')`);
     const first = await handOffOverdue({ now: NOON, production: false });
     equal(first.created, 1);
+    await query(`INSERT INTO invoices (number, email, name, status, subtotal, hst, total, due_date) VALUES ('INV-13','q@x.ca','Quinn','open',100,13,113,'2026-11-01')`);
+    await query(`INSERT INTO manager_tasks (title, owner_name, due_on, created_by) VALUES ('Call Quinn about overdue INV-13','Asha','2026-12-11','Manager (AI)')`);
+    equal((await handOffOverdue({ now: NOON, production: false })).created, 0);
     const [t] = await openTasks({ today: '2026-12-11' });
     equal(t.owner_name, 'Asha');
     assert(t.title.startsWith('Chase INV-1: Pat owes'));
