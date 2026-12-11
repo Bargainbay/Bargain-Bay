@@ -4,6 +4,7 @@ import { scorecard, cashForecast, unitFlow, agingPlan, waitingLeads, unexplained
 import { rehearse, rehearsalReport, setRehearsalCap, peekTool, tryTool } from '../../../../lib/manager-rehearse';
 import { addSheet } from '../../../../lib/manager-five';
 import { saveMarketingSnapshot } from '../../../../lib/manager-marketing';
+import { overdueLook, handOffOverdue } from '../../../../lib/overdue-handoff';
 import { audit } from '../../../../lib/audit';
 import { realtimeStatus, setupRealtime, setRealtimeOn, realtimeCheck, tuneRealtime } from '../../../../lib/realtime';
 
@@ -48,7 +49,9 @@ export async function POST(req) {
     peek: () => peekTool(b.tool, b.input || {}),
     try_command: () => tryTool(String(b.tool || ''), b.input || {}),
     rehearsals: () => rehearsalReport({ id: b.id, limit: b.limit }),
-    realtime_on: () => setRealtimeOn(b.on === true)
+    realtime_on: () => setRealtimeOn(b.on === true),
+    overdue_look: () => overdueLook(),
+    overdue_handoff: () => handOffOverdue()
   };
   if (!actions[b.action]) return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   try {
