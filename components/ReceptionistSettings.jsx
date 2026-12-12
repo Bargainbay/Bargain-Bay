@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import ReceptionistNotices from './ReceptionistNotices';
 
 const MODES = [
   ['ai', 'The AI answers every call'],
@@ -49,6 +50,7 @@ export default function ReceptionistSettings() {
         <label>Send the daily and weekly report to<input value={form.reportTo} onChange={set('reportTo')} type="email" /></label>
         <div><button className="btn" type="submit">Save</button> <span role="status">{note}</span></div>
       </form>
+      {data && <ReceptionistNotices notices={data.notices} visit={data.visit} />}
       {w && (
         <>
           <h2>Last 7 days</h2>

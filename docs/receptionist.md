@@ -21,7 +21,7 @@ Texts go to (647) 943-7714 (RingCentral line; reps text and call from that same 
 ## Authority (owner decision, 2026-12-11): everything except money-out
 The AI sells, texts product links, looks up orders (after verification), opens service cases, explains policy and takes delivery
 requests by itself. It NEVER: promises or processes a refund, discount below the floor or cancellation of a paid order (these become
-NEEDS APPROVAL cases), takes card numbers (it sends a checkout link), or reads out money, addresses or emails of an order.
+NEEDS APPROVAL cases), takes card numbers (it sends a checkout link), or reads out money, addresses or emails of an order without both the order number and the phone number on it (then it may explain invoice lines and the balance).
 Not built yet (phase 3): placing a unit on hold during the call, booking/rescheduling delivery slots itself, resending invoices,
 outbound call-backs by the AI. Today those go to a person via the delivery request / case.
 
@@ -74,3 +74,8 @@ Rollback is one click: RingCentral forwarding off.
 
 ## Going live (after the owner says yes)
 RingCentral (647) 943-7714 -> forward all (or after 6 unanswered rings) to the Twilio number. Note: the forwarded call's caller ID may be RingCentral's, so the agent must always ASK for the number.
+
+## Skills 101-200 (2026-12-12)
+`lib/rx-registry.js` gathers `lib/rx-{sales,service,guard,ops}.js`; each exports `ACTIONS` (voice tool actions),
+`PROMPT` (script lines for the agent), and optionally `cronTick` / `reportSections` (run by `/api/cron/receptionist`).
+Add a skill there, not in the route. `caller_phone` must be filled by the voice platform from caller ID, never by the model.

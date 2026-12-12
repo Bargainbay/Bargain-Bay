@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { inboundSignatureOk, registerCall, ringBackup, answerPlan, HANGUP, FALLBACK_TWIML } from '../../../../lib/voice-inbound';
 import { getReceptionistConfig, logEvent } from '../../../../lib/receptionist-log';
 import { postToTeam } from '../../../../lib/receptionist';
+import { noticeLine } from '../../../../lib/rx-ops';
 import { callerContext } from '../../../../lib/receptionist-extra';
 import { captureError } from '../../../../lib/observe';
 
@@ -36,6 +37,8 @@ export async function POST(req) {
   }
   try {
     const variables = await callerContext(own ? '' : from);
+    const today = await noticeLine().catch(() => '');
+    if (today) variables.caller_context = `${variables.caller_context} Today at the shop: ${today}`;
     return twiml(await registerCall({ from, to: params.To, variables }));
   } catch (e) {
     console.error('receptionist hand-off failed', e.message);

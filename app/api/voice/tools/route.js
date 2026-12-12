@@ -14,6 +14,8 @@ import { hasDb } from '../../../../lib/db';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
 import { handleCall, consultStock, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 import * as extra from '../../../../lib/receptionist-extra';
+import { runRx } from '../../../../lib/rx-registry';
+import { noteOutcome, noteUnfilled } from '../../../../lib/rx-ops';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -54,7 +56,13 @@ export async function POST(req) {
   let body;
   try { body = await req.json(); } catch { body = {}; }
   const action = String(body.action || '').trim();
+  const res = await dispatch(action, body);
+  // Remembers that this call led to something, so calls that led to nothing can be chased.
+  if (res.status === 200 && action) await noteOutcome(body.caller_phone, action).catch(() => {});
+  return res;
+}
 
+async function dispatch(action, body) {
   try {
     switch (action) {
       // ---- what's in stock -------------------------------------------------
@@ -63,6 +71,7 @@ export async function POST(req) {
           query: body.query, category: body.category, maxPrice: Number(body.max_price) || 0
         });
         if (r.ask_first) return NextResponse.json({ units: [], ask_first: r.ask_first });
+        if (!r.units.length || r.overBudget || r.missing?.length) await noteUnfilled(body.query, { phone: body.caller_phone, maxPrice: body.max_price }).catch(() => {});
         return NextResponse.json({
           units: r.units.map(speakUnit),
           over_budget: r.overBudget ? 'Nothing fits their budget. These are the closest above it: say so plainly.' : '',
@@ -163,8 +172,11 @@ export async function POST(req) {
       case 'take_message':
         return NextResponse.json(await handleCall('other', { ...body, detail: body.message }));
 
-      default:
+      default: {
+        const r = await runRx(action, body);
+        if (r) return NextResponse.json(r);
         return NextResponse.json({ error: `Unknown action "${action}"` }, { status: 400 });
+      }
     }
   } catch (e) {
     console.error('voice tool failed', action, e.message);
