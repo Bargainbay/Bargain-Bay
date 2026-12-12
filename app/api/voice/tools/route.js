@@ -13,6 +13,7 @@ import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from
 import { hasDb } from '../../../../lib/db';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
 import { handleCall, consultStock, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
+import * as extra from '../../../../lib/receptionist-extra';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -64,6 +65,7 @@ export async function POST(req) {
         if (r.ask_first) return NextResponse.json({ units: [], ask_first: r.ask_first });
         return NextResponse.json({
           units: r.units.map(speakUnit),
+          over_budget: r.overBudget ? 'Nothing fits their budget. These are the closest above it: say so plainly.' : '',
           not_confirmed: r.missing?.length ? `The listing does not confirm: ${r.missing.join(', ')}. Say so honestly.` : '',
           how_to_present: r.units.length
             ? 'Recommend at most two, one friendly sentence each about why it suits them, then ask which sounds closer. Never say how many we have.'
@@ -104,6 +106,22 @@ export async function POST(req) {
           note: 'Offer one of these; the customer confirms by email after the order.'
         });
       }
+
+      // ---- lib/receptionist-extra.js ----------------------------------------
+      case 'delivery_quote': return NextResponse.json(await extra.deliveryQuote(body));
+      case 'services': return NextResponse.json(await extra.servicePrices(body));
+      case 'matching_items': return NextResponse.json(await extra.matchingItems(body));
+      case 'condition_help': return NextResponse.json(extra.conditionHelp(body));
+      case 'arrival_alert': return NextResponse.json(await extra.arrivalAlert(body));
+      case 'visit_request': return NextResponse.json(await extra.visitRequest(body));
+      case 'hold_request': return NextResponse.json(await extra.holdRequest(body));
+      case 'delivery_status': return NextResponse.json(await extra.deliveryStatus(body));
+      case 'reschedule': return NextResponse.json(await extra.rescheduleRequest(body));
+      case 'resend_invoice': return NextResponse.json(await extra.resendReceipt(body));
+      case 'warranty_status': return NextResponse.json(await extra.warrantyStatus(body));
+      case 'ask_photos': return NextResponse.json(await extra.askPhotos(body));
+      case 'text_summary': return NextResponse.json(await extra.textSummary(body));
+      case 'note_gap': return NextResponse.json(await extra.noteGap(body));
 
       // ---- the three call endings (see lib/receptionist.js) ----------------
       // capture_lead is the original name; kept so the live agent keeps working.

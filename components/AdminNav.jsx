@@ -62,6 +62,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Package deals: a washer + dryer pair or a whole kitchen sold together at one price.
     { key: 'bundles', label: 'Packages', href: '/admin/bundles' },
     { key: 'sales-services', label: 'Service prices', href: '/admin/sales-services' },
+    { key: 'receptionist', label: 'Receptionist', href: '/admin/receptionist' },
     { key: 'sales-commission', label: 'Rep commission', href: '/admin/sales-commission' },
     // What resellers pay: the four member rates, previewed against live stock, plus one-off prices.
     { key: 'pricing', label: 'Pricing', href: '/admin/pricing' },
