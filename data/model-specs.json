@@ -3102,5 +3102,33 @@
   "depth_in": 24.25,
   "finish": "Stainless Steel",
   "source_url": "https://www.pcrichard.com/whirlpool-24-in-front-control-dishwasher-with-57-dba-sound-level-and-pocket-white/WDF341PAPM.html"
+ },
+ "HFU101N1AVE": {
+  "configuration": "Convertible Upright Freezer",
+  "summary": "A slim upright freezer that switches to a refrigerator at the touch of a button. It is rated for garage use and the door can be hung to open from either side.",
+  "features": [
+   "Converts between freezer and fridge",
+   "Garage ready from -17C to 43C",
+   "Frost-free",
+   "Reversible door",
+   "Electronic touch control",
+   "Super Freeze",
+   "Door-open alarm",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 21.7,
+  "height_in": 67.7,
+  "depth_in": 24.9,
+  "capacity": "10.2 cu ft",
+  "finish": "Silver",
+  "source_url": "https://www.hisense-canada.com/en/home-appliances/freezers/all-freezer/HFU101N1AVE_hisense-10-2-cu-ft-silver-garage-ready-convertible-upright-freezer-with-reversible-door"
+ },
+ "KD76500NEU": {
+  "configuration": "Bottom Freezer Refrigerator",
+  "summary": "A Beko bottom freezer refrigerator in the 30 inch class, with fresh food at eye level and the freezer below. It includes Beko's HarvestFresh crisper.",
+  "features": [
+   "Bottom-mounted freezer",
+   "HarvestFresh crisper"
+  ]
  }
 }
