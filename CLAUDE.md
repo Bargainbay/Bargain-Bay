@@ -6531,3 +6531,10 @@ still do not pick up an agreed price.
 `quote_items.qty` (migration 0139; also added at runtime by `lib/quotes.js`). `amount` and `retail` are PER UNIT. A line tied to a stock SKU must be qty 1 (a unit is one machine; Vesta `VS-` SKUs excepted) - the builder unties it when qty goes above 1.
 Converting to an invoice raises ONE LINE PER APPLIANCE, so stock, cost, warranty and refunds keep reading a line as one unit. The invoice page, PDF and emails SHOW identical lines as one "20 × …" (`lib/group-lines.js`, display only). `test/quote-qty.test.mjs`.
 `quote_items.cost` (migration 0140) is OUR cost per unit, typed in the builder by a `canSeeCost` login; it feeds the profit panel and the invoice line. Keep it out of `getQuoteByNumber` (the customer's page reads that).
+
+## The Manager's 100 ideas (added 2026-12-12)
+`lib/manager-hundred.js` merges five packs (`lib/manager-h-{flow,stock,road,people,boss}.js`; tools `flow_*`, `stockroom_*`, `road_*`, `people_*`,
+`boss_*`, owner line only; every `_do` waits for his yes; every new job starts OFF). Each pack's `IDEAS` says how each number is done
+('report', 'action', 'job' or 'existing'); `test/manager-hundred.test.mjs` requires 1-100. Shared memory is the table `manager_hundred` (0144).
+Clock-in staff (`employees`) now get the team assistant's warehouse tools. Idea 71 stays dormant until `MARKETING_REPORT_FOLDER_ID` is set
+(owner decides: anyone who can edit that Drive folder could put text in front of the Manager).
