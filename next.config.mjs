@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Turbopack's saved build cache (on by default since 16.3) grew past 3 GB and
+  // ran Vercel's build machine out of memory on 2026-12-12. A cold build of this
+  // app is quick; the cache is not worth a deploy that silently never ships.
+  // package.json's build also deletes the old copy Vercel keeps restoring.
+  experimental: { turbopackFileSystemCacheForBuild: false },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'drive.google.com' },
