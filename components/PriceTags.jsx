@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import PriceTag, { PRICE_TAG_CSS } from './PriceTag';
+import { stickersToZpl, sendToZebra } from '../lib/zpl-sticker';
 
 // Pick units, print their 4 x 6 price stickers. One page per sticker.
 const CSS = `
@@ -51,12 +52,31 @@ function modeCss(mode) {
 export default function PriceTags({ tags, preselected = [] }) {
   const [q, setQ] = useState('');
   const [mode, setMode] = useState('zebra');
+  const [zebra, setZebra] = useState({ busy: false, msg: '', bad: false });
   useEffect(() => {
     try { const s = window.localStorage.getItem(MODE_KEY); if (MODES[s]) setMode(s); } catch { /* storage blocked: keep the default */ }
   }, []);
   const pickMode = (m) => {
     setMode(m);
     try { window.localStorage.setItem(MODE_KEY, m); } catch { /* not saved, still applies now */ }
+  };
+  // Straight to the Zebra in ZPL through Zebra Browser Print: no print window, so no page size, scale or rotation to get wrong.
+  const printToZebra = async () => {
+    setZebra({ busy: true, msg: 'Making the labels…', bad: false });
+    try {
+      const els = Array.from(document.querySelectorAll('.ptag-sheet .ptag'));
+      const labels = await stickersToZpl(els, PRICE_TAG_CSS);
+      setZebra({ busy: true, msg: 'Sending to the Zebra…', bad: false });
+      const printer = await sendToZebra(labels);
+      setZebra({ busy: false, msg: `Sent ${labels.length} sticker${labels.length === 1 ? '' : 's'} to ${printer}.`, bad: false });
+    } catch (e) {
+      const msg = e.code === 'NO_BROWSER_PRINT'
+        ? 'Zebra Browser Print is not running on this computer. Install it (free, from Zebra), start it, then try again. Until then use the normal Print button.'
+        : e.code === 'NO_PRINTER'
+          ? 'Browser Print is running but has no default printer. Open it, choose the ZD421 as the default, then try again.'
+          : `Could not print: ${e.message}`;
+      setZebra({ busy: false, msg, bad: true });
+    }
   };
   const [picked, setPicked] = useState(() => {
     const want = new Set(preselected.map((s) => s.toUpperCase()));
@@ -80,8 +100,9 @@ export default function PriceTags({ tags, preselected = [] }) {
       <style>{RULER_CSS}</style>
       <h1 style={{ color: 'var(--charcoal)' }}>Price stickers</h1>
       <p style={{ fontSize: 14 }}>
-        Tick the units, then Print. In the print window pick the Zebra, margins none, scale 100%, headers and footers off.
-        The page is 100 × 150 mm, the same as the Zebra's paper. If a sticker comes out upside down, choose the other option below.
+        Tick the units, then <b>Print to Zebra</b>. It sends the sticker straight to the printer, so there is nothing to set
+        in a print window. It needs the free Zebra Browser Print app running on this computer. The Chrome print below is the
+        fallback, and it comes out sideways on this Zebra.
       </p>
       <label style={{ fontSize: 14, display: 'inline-block', marginBottom: 8 }}>
         Page for the printer{' '}
@@ -93,10 +114,14 @@ export default function PriceTags({ tags, preselected = [] }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brand, model, SKU" style={{ minWidth: 240 }} />
         <button type="button" className="btn small" onClick={() => setPicked(new Set([...picked, ...shown.map((t) => t.sku)]))}>Tick all {shown.length} shown</button>
         <button type="button" className="btn small" onClick={() => setPicked(new Set())} disabled={!picked.size}>Clear</button>
-        <button type="button" className="btn accent" onClick={() => window.print()} disabled={mode !== 'ruler' && !chosen.length}>
-          {mode === 'ruler' ? 'Open ruler preview' : `Print ${chosen.length} sticker${chosen.length === 1 ? '' : 's'}`}
+        <button type="button" className="btn accent" onClick={printToZebra} disabled={zebra.busy || !chosen.length}>
+          Print {chosen.length} to Zebra
+        </button>
+        <button type="button" className="btn small" onClick={() => window.print()} disabled={mode !== 'ruler' && !chosen.length}>
+          {mode === 'ruler' ? 'Open ruler preview' : 'Print with Chrome instead'}
         </button>
       </div>
+      {zebra.msg && <p role="status" style={{ fontSize: 14, margin: '0 0 8px', color: zebra.bad ? '#b00020' : 'inherit' }}>{zebra.msg}</p>}
       <div className="panel" style={{ maxHeight: 320, overflowY: 'auto', marginBottom: 14 }}>
         {shown.map((t) => (
           <label key={t.sku} style={{ display: 'flex', gap: 8, padding: '5px 0', fontSize: 14, alignItems: 'baseline' }}>
