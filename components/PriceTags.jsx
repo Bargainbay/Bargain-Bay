@@ -16,28 +16,29 @@ const CSS = `
   }
 `;
 
-// How the page reaches the label. The Zebra here takes the 4 x 6 label as a SIDEWAYS 6 x 4 page, so the default
-// turns the sticker a quarter turn to fill it. 'upright' is the plain 4 x 6 page for a printer that takes it as is.
-// 'sideways' and 'sideways-flip' are the two quarter turns; pick the one that comes out the right way up.
+// The page that reaches the Zebra. The ZD421 driver here has ONE paper size: Custom, 100 x 150 mm, labels with gaps.
+// A 4 x 6 in page (101.6 x 152.4 mm) is a little bigger than that, so the printer shrank it and spilled the end onto
+// the next label. The page is therefore exactly 100 x 150 mm, and the sticker is squeezed to match.
+// The driver's Rotation is set to 180 deg on this machine, so if a sticker comes out upside down, use the second
+// choice (it turns the sticker half a turn before it is sent) or set the driver's Rotation to 0 deg.
 const MODES = {
-  sideways: { label: 'Zebra: sideways 6 × 4 page', page: '6in 4in', turn: 'left:0; top:0; transform: translateY(4in) rotate(-90deg);' },
-  'sideways-flip': { label: 'Zebra: sideways, turned the other way', page: '6in 4in', turn: 'left:0; top:0; transform: translateX(6in) rotate(90deg);' },
-  upright: { label: 'Upright 4 × 6 page', page: '4in 6in', turn: '' }
+  zebra: { label: 'Zebra 100 × 150 mm', turn: '' },
+  'zebra-180': { label: 'Zebra 100 × 150 mm, turned upside down', turn: 'transform: rotate(180deg);' }
 };
 const MODE_KEY = 'bb-price-sticker-mode';
 
 function modeCss(mode) {
-  const m = MODES[mode] || MODES.sideways;
-  const turned = m.turn
-    ? `.ptag-page { position: relative; width: 6in; height: 4in; overflow: hidden; contain: layout paint size; }
-       .ptag-page .ptag { position: absolute; transform-origin: 0 0; ${m.turn} }`
-    : '.ptag-page { width: 4in; height: 6in; overflow: hidden; }';
-  return `@page { size: ${m.page}; margin: 0; } @media print { ${turned} }`;
+  const m = MODES[mode] || MODES.zebra;
+  return `@page { size: 100mm 150mm; margin: 0; }
+    @media print {
+      .ptag-page { position: relative; width: 100mm; height: 150mm; overflow: hidden; contain: layout paint size; }
+      .ptag-page .ptag { width: 100mm; height: 150mm; ${m.turn} }
+    }`;
 }
 
 export default function PriceTags({ tags, preselected = [] }) {
   const [q, setQ] = useState('');
-  const [mode, setMode] = useState('sideways');
+  const [mode, setMode] = useState('zebra');
   useEffect(() => {
     try { const s = window.localStorage.getItem(MODE_KEY); if (MODES[s]) setMode(s); } catch { /* storage blocked: keep the default */ }
   }, []);
@@ -67,7 +68,7 @@ export default function PriceTags({ tags, preselected = [] }) {
       <h1 style={{ color: 'var(--charcoal)' }}>Price stickers</h1>
       <p style={{ fontSize: 14 }}>
         Tick the units, then Print. In the print window pick the Zebra, margins none, scale 100%, headers and footers off.
-        The page is sent sideways (6 × 4) to match the Zebra. If a sticker comes out upside down, choose the other turn below.
+        The page is 100 × 150 mm, the same as the Zebra's paper. If a sticker comes out upside down, choose the other option below.
       </p>
       <label style={{ fontSize: 14, display: 'inline-block', marginBottom: 8 }}>
         Page for the printer{' '}
