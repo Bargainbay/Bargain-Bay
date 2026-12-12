@@ -334,3 +334,13 @@ test('caller words in the team post are bounded and the AI cannot post to a chan
     });
   } finally { done(); }
 });
+
+test('a lead with no units asked about leaves no stray 0 in the team post', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async () => {
+      await handleCall('sales', { name: 'Ana Lee', phone: '4165550166', interest: 'Washer' });
+      assert(!(await teamRows())[0].body.split('\n').includes('0'), 'no stray 0');
+    });
+  } finally { done(); }
+});
