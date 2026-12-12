@@ -23,12 +23,24 @@ const CSS = `
 // choice (it turns the sticker half a turn before it is sent) or set the driver's Rotation to 0 deg.
 const MODES = {
   zebra: { label: 'Zebra 100 × 150 mm', turn: '' },
+  ruler: { label: 'Ruler test: shows the paper size in the preview (do not print)', turn: '' },
   'zebra-180': { label: 'Zebra 100 × 150 mm, turned upside down', turn: 'transform: rotate(180deg);' }
 };
 const MODE_KEY = 'bb-price-sticker-mode';
 
+// The ruler: a 10 mm grid, 100 mm wide and 320 mm tall, numbered along the top and down the left. Set the print scale
+// to 100%, and in the preview read the last numbers you can still see on page 1: that is the paper Chrome is really using.
+const RULER_CSS = `
+  .ruler { position: relative; width: 100mm; height: 320mm; background: #fff; color: #000; font: 700 8pt Arial, sans-serif; }
+  .ruler .vl { position: absolute; top: 0; bottom: 0; width: .25mm; background: #000; }
+  .ruler .hl { position: absolute; left: 0; right: 0; height: .25mm; background: #000; }
+  .ruler b { position: absolute; background: #fff; padding: 0 .6mm; }
+  .ruler .t { position: absolute; left: 14mm; top: 14mm; width: 70mm; background: #fff; font-size: 9pt; line-height: 1.3; padding: 1mm; border: .4mm solid #000; }
+`;
+
 function modeCss(mode) {
   const m = MODES[mode] || MODES.zebra;
+  if (mode === 'ruler') return '@page { size: 100mm 150mm; margin: 0; }'; // no clipping: the ruler must run past the paper edge
   return `@page { size: 100mm 150mm; margin: 0; }
     @media print {
       .ptag-page { position: relative; width: 100mm; height: 150mm; overflow: hidden; contain: layout paint size; }
@@ -65,6 +77,7 @@ export default function PriceTags({ tags, preselected = [] }) {
     <div>
       <style>{CSS}</style>
       <style>{modeCss(mode)}</style>
+      <style>{RULER_CSS}</style>
       <h1 style={{ color: 'var(--charcoal)' }}>Price stickers</h1>
       <p style={{ fontSize: 14 }}>
         Tick the units, then Print. In the print window pick the Zebra, margins none, scale 100%, headers and footers off.
@@ -80,8 +93,8 @@ export default function PriceTags({ tags, preselected = [] }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brand, model, SKU" style={{ minWidth: 240 }} />
         <button type="button" className="btn small" onClick={() => setPicked(new Set([...picked, ...shown.map((t) => t.sku)]))}>Tick all {shown.length} shown</button>
         <button type="button" className="btn small" onClick={() => setPicked(new Set())} disabled={!picked.size}>Clear</button>
-        <button type="button" className="btn accent" onClick={() => window.print()} disabled={!chosen.length}>
-          Print {chosen.length} sticker{chosen.length === 1 ? '' : 's'}
+        <button type="button" className="btn accent" onClick={() => window.print()} disabled={mode !== 'ruler' && !chosen.length}>
+          {mode === 'ruler' ? 'Open ruler preview' : `Print ${chosen.length} sticker${chosen.length === 1 ? '' : 's'}`}
         </button>
       </div>
       <div className="panel" style={{ maxHeight: 320, overflowY: 'auto', marginBottom: 14 }}>
@@ -94,7 +107,19 @@ export default function PriceTags({ tags, preselected = [] }) {
         {!shown.length && <div style={{ fontSize: 14 }}>No unit on sale matches.</div>}
       </div>
       <div className="ptag-sheet">
-        {chosen.map((t) => <div key={t.sku} className="ptag-page"><PriceTag tag={t} /></div>)}
+        {mode === 'ruler'
+          ? (
+            <div className="ptag-page">
+              <div className="ruler">
+                {Array.from({ length: 11 }, (_, i) => <div key={`v${i}`} className="vl" style={{ left: `${i * 10}mm` }} />)}
+                {Array.from({ length: 33 }, (_, i) => <div key={`h${i}`} className="hl" style={{ top: `${i * 10}mm` }} />)}
+                {Array.from({ length: 10 }, (_, i) => i * 10).map((n) => <b key={`x${n}`} style={{ left: `${n}mm`, top: 0 }}>{n}</b>)}
+                {Array.from({ length: 32 }, (_, i) => (i + 1) * 10).map((n) => <b key={`y${n}`} style={{ left: 0, top: `${n}mm` }}>{n}</b>)}
+                <div className="t">Numbers are millimetres. Scale must be 100%.<br />Last number you can see on page 1, across and down, is the paper size. Tell Claude both numbers.</div>
+              </div>
+            </div>
+          )
+          : chosen.map((t) => <div key={t.sku} className="ptag-page"><PriceTag tag={t} /></div>)}
       </div>
     </div>
   );
