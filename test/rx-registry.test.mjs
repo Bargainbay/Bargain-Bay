@@ -1,5 +1,6 @@
 import { suite, test, assert, equal } from './_harness.mjs';
-import { MODULES, RX_ACTIONS, runRx } from '../lib/rx-registry.js';
+import { withTestDb } from './db.mjs';
+import { MODULES, RX_ACTIONS, runRx, rxCronTick, rxReportSections } from '../lib/rx-registry.js';
 
 suite('receptionist: the skill registry');
 test('no two modules claim the same action, and none shadows a built-in one', async () => {
@@ -9,4 +10,19 @@ test('no two modules claim the same action, and none shadows a built-in one', as
   equal(names.filter((n) => builtIn.includes(n)), []);
   assert(names.every((n) => typeof RX_ACTIONS[n].handler === 'function' && RX_ACTIONS[n].use));
   equal(await runRx('toString', {}), null);
+});
+
+test('every scheduled job and report section runs on a fresh database without one error', async () => {
+  const db = await withTestDb();
+  try {
+    const seen = [], real = console.error;
+    console.error = (...a) => seen.push(a.join(' '));
+    try {
+      for (const now of [new Date('2026-12-13T07:15:00Z'), new Date('2026-12-13T15:00:00Z'), new Date('2027-01-01T02:00:00Z')]) {
+        await rxCronTick({ now });
+        await rxReportSections({ now, days: 7 });
+      }
+    } finally { console.error = real; }
+    equal(seen, []);
+  } finally { db.done(); }
 });
