@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { modelPhotoRows, warmModelPhotos } from '../../../../lib/model-photos';
 import { handlePhotoGaps } from '../../../../lib/catalog-sync';
+import { fillSpecs } from '../../../../lib/spec-finder';
 import { fillGalleries } from '../../../../lib/gallery-finder';
 import { isProduction } from '../../../../lib/environment';
 import { cronAuthorized } from '../../../../lib/cron-auth';
@@ -8,7 +9,7 @@ import { withHeartbeat } from '../../../../lib/heartbeat';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // Hourly: the Manager keeps an eye out for stock that has landed on the site
 // without a stock photo and fixes it (lib/stock-photo-finder.js), so a new lot
@@ -30,9 +31,13 @@ async function run(req) {
     const extra = isProduction()
       ? await fillGalleries(rows.map((x) => x.model)).catch((e) => ({ filled: [], error: e?.message || 'failed' }))
       : { filled: [] };
+    // Then descriptions and sizes for models that have none.
+    const specs = isProduction()
+      ? await fillSpecs(rows).catch((e) => ({ set: [], error: e?.message || 'failed' }))
+      : { set: [] };
     // A failed pass must not count as a success: the health check is what says
     // the finder has stopped (the Manager no longer lists what it has not tried).
-    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error, galleries: extra.filled.length, galleryError: extra.error || undefined }, { status: r.error ? 500 : 200 });
+    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error, galleries: extra.filled.length, galleryError: extra.error || undefined, described: specs.set.length, specError: specs.error || undefined }, { status: r.error ? 500 : 200 });
   } catch (e) {
     console.error('stock photo pass failed', e?.message || e);
     return NextResponse.json({ ok: false, error: e?.message || 'failed' }, { status: 500 });

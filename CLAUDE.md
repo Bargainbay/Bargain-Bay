@@ -184,6 +184,11 @@ time. **Run it after adding photos to `data/images.json`**; it is idempotent. Ho
 that 403 scripts (Whirlpool, Maytag, Beko) are reported, not fixed — measured by
 hand in a browser on 2026-10-09 they all sit at 93–100%, so they are fine.
 
+### Descriptions and sizes fill themselves (added 2026-12-12)
+`lib/spec-finder.js`, run by the hourly `/api/cron/stock-photos` pass, 4 models at a time. A size is kept only if
+the number is printed on a page about that exact model; saved in setting `model_specs_auto`.
+`data/model-specs.json` (hand-checked) always wins. A model with nothing found is retried weekly.
+
 ### Adding to `data/images.json`
 The lookup is `modelImages[model]` — an **exact string match**, no trimming, no
 case folding. Three things follow, all learned filling the gap on 2026-09-10:
