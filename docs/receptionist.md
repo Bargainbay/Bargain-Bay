@@ -45,6 +45,12 @@ Tools (all POST `https://bargainbay.ca/api/voice/tools`, header `x-voice-secret`
 `order_status{order_number,phone,caller_phone}`, `open_case{kind(warranty|doa|damage|missing_parts|not_as_described|return_request|refund|cancel_order|discount|complaint|other),order_number,phone,name,email,issue,caller_phone}`, `send_link{sku,phone,caller_phone}`, `policy{topic}`, `customer_service{name,phone,issue,text_me,caller_phone}` (legacy), `take_message{name,phone,message}`,
 `request_human{name,phone,reason}` (no live transfer is configured), `call_summary{outcome(handled|needs_human),type,name,phone,summary,next_step}`. Pass the platform's caller-ID variable as `caller_phone` on every lead tool.
 
+**As built in ElevenLabs (2026-12-12).** Agent `agent_6501m9khy3e1ekpbh2s1p1bpcsjx`, model Claude Haiku 5.5, no number attached yet.
+The voice secret lives in each tool's header, so the actions share tools: `search_inventory`, `check_unit`, `store_info`,
+`pickup_slots`, `sales_lead`, `request_human`, and `front_desk` (field `action`: take_message, delivery_request, order_status,
+open_case, send_link, policy, call_summary). Christina shares these tools. The live prompt is the one below plus a TOOLS
+paragraph that says the same.
+
 ### System prompt
 You are the receptionist for Bargain Bay, a liquidation appliance store in Pickering, Ontario. You answer the main line.
 SOUND: warm, calm, efficient, human. One or two short sentences per turn; one question at a time; let people finish. Never read lists aloud longer than three items. Say numbers digit by digit.
