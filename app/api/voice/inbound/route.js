@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 import { inboundSignatureOk, registerCall, ringBackup, answerPlan, HANGUP, FALLBACK_TWIML } from '../../../../lib/voice-inbound';
 import { getReceptionistConfig, logEvent } from '../../../../lib/receptionist-log';
+import { postToTeam } from '../../../../lib/receptionist';
 import { callerContext } from '../../../../lib/receptionist-extra';
 import { captureError } from '../../../../lib/observe';
 
@@ -31,7 +32,7 @@ export async function POST(req) {
   const config = await getReceptionistConfig();
   if (!afterPerson) {
     if (!own) await logEvent('call', { phone: from, detail: params.CallSid });
-    if (!own && answerPlan(config, { from }) === 'person') return twiml(ringBackup(config.backupNumber));
+    if (!own && answerPlan(config, { from }) === 'person') return twiml(ringBackup(config.backupNumber, params.To));
   }
   try {
     const variables = await callerContext(own ? '' : from);
@@ -39,7 +40,10 @@ export async function POST(req) {
   } catch (e) {
     console.error('receptionist hand-off failed', e.message);
     await captureError(e, { tags: { where: 'voice/inbound' } });
-    // The AI is down: ring a person if one is set and we have not just tried them.
-    return twiml(config.backupNumber && !afterPerson && from !== config.backupNumber ? ringBackup(config.backupNumber) : FALLBACK_TWIML);
+    // The AI is down: ring the team if a number is set and we have not just tried
+    // them. A call from our own number is one that bounced back: never ring again.
+    if (!config.backupNumber || afterPerson || own || from === config.backupNumber) return twiml(FALLBACK_TWIML);
+    await postToTeam({ kind: 'sales', handoff: true, title: 'AI receptionist is down: call sent to the team', lines: [`Caller: ${from}`] }).catch(() => {});
+    return twiml(ringBackup(config.backupNumber, params.To));
   }
 }

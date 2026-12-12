@@ -28,7 +28,7 @@ export default function ReceptionistSettings() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setNote(d.error || 'Not saved.');
     apply(d.config);
-    setNote(d.config.mode !== form.mode ? 'Saved, but without a valid backup number the AI keeps answering.' : 'Saved.');
+    setNote(d.config.mode !== form.mode ? 'Saved, but the AI keeps answering: ringing a person first needs a mobile, not the RingCentral main line.' : 'Saved.');
   }
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });

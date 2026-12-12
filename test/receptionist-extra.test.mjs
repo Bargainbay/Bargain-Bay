@@ -34,7 +34,10 @@ test('nothing inside budget: the closest above it is offered and flagged', () =>
 });
 
 test('the backup number can never loop back to the receptionist, and no number means the AI answers', () => {
-  equal(normalizeConfig({ mode: 'off', backupNumber: '647-943-7714' }).mode, 'ai');
+  const main = normalizeConfig({ mode: 'off', backupNumber: '647-943-7714' });
+  equal(main.mode, 'ai', 'the main line is only for when the AI is down');
+  equal(main.backupNumber, '+16479437714');
+  assert(ringBackup(main.backupNumber, '+12892128458').includes('callerId="+12892128458"'), 'RingCentral can tell it is us');
   equal(normalizeConfig({ mode: 'off', backupNumber: '(289) 212-8458' }).backupNumber, '');
   const c = normalizeConfig({ mode: 'after_hours', backupNumber: '4165550123', reps: 'a@b.ca, nope' });
   equal(c.reps, ['a@b.ca']);
