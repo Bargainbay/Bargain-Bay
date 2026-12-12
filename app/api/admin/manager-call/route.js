@@ -15,6 +15,7 @@ import { clearFlagged } from '../../../../lib/manager-payments';
 import { getChaser, saveChaser, runLeadChase } from '../../../../lib/lead-chaser';
 import { sendDayReport } from '../../../../lib/manager-report';
 import { listPosts, addPosts, decidePost } from '../../../../lib/manager-marketing';
+import { autoState, runAutoJob, setAutoJob } from '../../../../lib/manager-auto';
 import { openTasks, closeTask } from '../../../../lib/manager-chase';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +51,18 @@ export async function POST(req) {
   try { body = await req.json(); } catch { /* empty */ }
   try {
     switch (body.action) {
+      // The Manager's automatic jobs, without having to ring it: see, preview, switch.
+      case 'auto_list':
+        return NextResponse.json({ jobs: Object.values(await autoState()).map((j) => ({ key: j.key, label: j.label, on: j.on, audience: j.audience })) });
+      case 'auto_preview':
+        return NextResponse.json(await runAutoJob(String(body.job || ''), { dry: true }));
+      case 'auto_set': {
+        if (typeof body.on !== 'boolean') return NextResponse.json({ error: 'On or off?' }, { status: 400 });
+        const r = await setAutoJob(String(body.job || ''), body.on);
+        if (r.error) return NextResponse.json(r, { status: 400 });
+        await audit(s, { action: 'manager.auto_job', entity: 'setting', entityId: r.key, summary: `Automatic job ${r.key} switched ${r.on ? 'on' : 'off'}` });
+        return NextResponse.json(r);
+      }
       case 'call': {
         const r = await startManagerCall({ trigger: 'manual' });
         await audit(s, { action: 'manager.call', entity: 'manager_call', entityId: String(r.callId || ''), summary: r.ok ? 'Rang the owner now' : `Call not placed: ${r.reason}` });
