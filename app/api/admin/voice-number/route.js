@@ -1,6 +1,6 @@
 // Admin only: see, or set, where calls to the receptionist TEST number go.
-// The number is fixed by configuration, never taken from the request, and the
-// numbers our texts come from are refused.
+// The number is fixed by configuration, never taken from the request. Only its
+// voice webhook changes, and not if something else already answers it.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { testNumberStatus, pointTestNumber } from '../../../../lib/voice-inbound';

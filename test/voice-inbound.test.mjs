@@ -52,9 +52,9 @@ test('if ElevenLabs refuses, the caller hears where to text, never silence', asy
   });
 });
 
-test('the number our texts come from can never be taken over', async () => {
-  await withEnv({ TWILIO_FROM: '+12892128458' }, globalThis.fetch, async () => {
-    assert(refusal('+1 (289) 212-8458'), 'refused');
-    equal(refusal('+14165550199'), null);
-  });
+test('a number something else already answers is never taken over', async () => {
+  assert(refusal({ voiceUrl: 'https://elsewhere.example/voice' }), 'someone else');
+  assert(refusal({ voiceUrl: null, overriddenBy: 'a SIP trunk' }), 'trunk');
+  equal(refusal({ voiceUrl: null, overriddenBy: null }), null);
+  equal(refusal({ voiceUrl: inboundUrl() }), null);
 });
