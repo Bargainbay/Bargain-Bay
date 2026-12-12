@@ -3,6 +3,7 @@ import { cronAuthorized } from '../../../../lib/cron-auth';
 import { withHeartbeat } from '../../../../lib/heartbeat';
 import { chaseUncalled, sendReports } from '../../../../lib/receptionist-ops';
 import { rxCronTick, rxReportSections } from '../../../../lib/rx-registry';
+import { flowReportSections } from '../../../../lib/flow-registry';
 import { isProduction } from '../../../../lib/environment';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ async function run(req) {
   if (!isProduction()) return NextResponse.json({ ok: true, skipped: 'not production' });
   const one = (fn) => fn().catch((e) => ({ error: e?.message || 'failed' }));
   const chase = await one(chaseUncalled);
-  const report = await one(() => sendReports({ sections: rxReportSections }));
+  const report = await one(() => sendReports({ sections: async (o) => [...await rxReportSections(o), ...await flowReportSections(o)] }));
   const skills = await one(rxCronTick);
   const failed = !!(chase.error || report.error || skills.error);
   return NextResponse.json({ ok: !failed, chase, report, skills }, { status: failed ? 500 : 200 });

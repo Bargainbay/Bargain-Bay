@@ -15,6 +15,7 @@ import { returnsPolicyBrief } from '../../../../lib/return-rules';
 import { handleCall, consultStock, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 import * as extra from '../../../../lib/receptionist-extra';
 import { runRx } from '../../../../lib/rx-registry';
+import { ACTIONS_VOICE as FLOW_VOICE, bookingBlock } from '../../../../lib/flow-sales-voice';
 import { noteOutcome, noteUnfilled } from '../../../../lib/rx-ops';
 
 export const dynamic = 'force-dynamic';
@@ -122,7 +123,10 @@ async function dispatch(action, body) {
       case 'matching_items': return NextResponse.json(await extra.matchingItems(body));
       case 'condition_help': return NextResponse.json(extra.conditionHelp(body));
       case 'arrival_alert': return NextResponse.json(await extra.arrivalAlert(body));
-      case 'visit_request': return NextResponse.json(await extra.visitRequest(body));
+      case 'visit_request': {
+        const blocked = await bookingBlock(body).catch(() => null);
+        return NextResponse.json(blocked ? { ok: false, say: blocked } : await extra.visitRequest(body));
+      }
       case 'hold_request': return NextResponse.json(await extra.holdRequest(body));
       case 'delivery_status': return NextResponse.json(await extra.deliveryStatus(body));
       case 'reschedule': return NextResponse.json(await extra.rescheduleRequest(body));
@@ -173,7 +177,9 @@ async function dispatch(action, body) {
         return NextResponse.json(await handleCall('other', { ...body, detail: body.message }));
 
       default: {
-        const r = await runRx(action, body);
+        const r = Object.prototype.hasOwnProperty.call(FLOW_VOICE, action)
+          ? await FLOW_VOICE[action].handler(body, {})
+          : await runRx(action, body);
         if (r) return NextResponse.json(r);
         return NextResponse.json({ error: `Unknown action "${action}"` }, { status: 400 });
       }

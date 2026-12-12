@@ -11,6 +11,7 @@ import DriverPhotos from './DriverPhotos';
 import DriverShift from './DriverShift';
 import DriverRouteMap from './DriverRouteMap';
 import ReviewQr from './ReviewQr';
+import FlowDeliveryCrew from './FlowDeliveryCrew';
 import OrderNotes from './OrderNotes';
 import DriverInvoice from './DriverInvoice';
 import { LoadItem, LoadSheet, PhotoViewer, loadCount } from './DriverLoad';
@@ -693,14 +694,21 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
       ) : (
         <>
           <div className="drv-row">
-            <a className="drv-btn" href={mapsUrl(addr)} target="_blank" rel="noopener noreferrer"
+            {(stop.status === 'on_the_way' || stop.status === 'arrived') && (
+              <a className="drv-btn" href={mapsUrl(addr)} target="_blank" rel="noopener noreferrer"
             onClick={() => markNow('navigate')}>🧭 Navigate</a>
+            )}
             {stop.phone && <CallLink stop={stop} phone={stop.phone} label={stop.pickupPhone ? '📞 Call drop-off' : '📞 Call'} />}
             {stop.pickupPhone && <CallLink stop={stop} phone={stop.pickupPhone} end="pickup" label="📞 Call pickup" />}
           </div>
           <div className="drv-row">
             {stop.status === 'scheduled' || stop.status === 'unscheduled' ? (
-              <button type="button" className="drv-btn go" onClick={onStart}>🚚 On the way</button>
+              <button type="button" className="drv-btn go" onClick={() => {
+                // Directions open from this tap only, so the client is always told.
+                window.open(mapsUrl(addr), '_blank', 'noopener');
+                markNow('navigate');
+                onStart();
+              }}>🚚 On the way</button>
             ) : stop.status === 'on_the_way' ? (
               <button type="button" className="drv-btn go" onClick={onArrive}>📍 Arrived</button>
             ) : (
@@ -716,6 +724,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
             )}
             <button type="button" className="drv-btn bad" onClick={onFail}>✕ Couldn&apos;t</button>
           </div>
+          <FlowDeliveryCrew jobId={stop.id} />
         </>
       )}
     </div>

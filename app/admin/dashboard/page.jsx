@@ -10,6 +10,7 @@ import DashboardShell from '../../../components/DashboardShell';
 import AdminNav from '../../../components/AdminNav';
 import DashboardFilters from '../../../components/DashboardFilters';
 import MyDay from '../../../components/MyDay';
+import FlowOfficeStandards from '../../../components/FlowOfficeStandards';
 import AbandonedCarts from '../../../components/AbandonedCarts';
 import ApprovalRequests from '../../../components/ApprovalRequests';
 import GoalEditor from '../../../components/GoalEditor';
@@ -111,6 +112,7 @@ export default async function SalesDashboardPage({ searchParams }) {
       {/* Owed to somebody today comes first. */}
       <ApprovalRequests />
       <MyDay />
+      <FlowOfficeStandards role="rep" />
       <AbandonedCarts />
 
       {salesOnly && flat?.me && <FlatCommission initial={flat} />}

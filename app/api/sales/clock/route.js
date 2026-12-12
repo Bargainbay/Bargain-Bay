@@ -1,5 +1,6 @@
 // The rep's shop clock: clock in when you start the day at the shop, clock out when you leave.
 // A day with a shop clock-in is an In-house Day. Identity is the session, never the body.
+import { clockOutStop } from '../../../../lib/flow-clockout';
 import { NextResponse } from 'next/server';
 import { requireHub } from '../../../../lib/sales-access';
 import { openShift, clockIn, clockOut, recentShifts, CommissionError } from '../../../../lib/sales-commission';
@@ -53,6 +54,8 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, shift, pay: await payClock(v.email, 'in') });
     }
     if (body.action === 'out') {
+      const stop = await clockOutStop(v.email);
+      if (stop) return NextResponse.json({ error: stop }, { status: 409 });
       let shift = null;
       try { shift = await clockOut(v.email); } catch (e) { if (!(e instanceof CommissionError && e.code === 'closed')) throw e; }
       return NextResponse.json({ ok: true, shift, pay: await payClock(v.email, 'out') });

@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { isOn } from '../../../../lib/flow-switches';
+import { SW } from '../../../../lib/flow-office-common';
+import { stopMissing } from '../../../../lib/flow-office-dispatch';
 import { routeDay, addBaseStop } from '../../../../lib/route-plan';
 import { dayRoutes } from '../../../../lib/route-map';
 import { isAdmin, validEmail, normalizeEmail } from '../../../../lib/auth';
@@ -652,6 +655,10 @@ export async function PATCH(req) {
     }
     if (!jobId) return NextResponse.json({ error: 'jobId is required.' }, { status: 400 });
     if (body.action === 'assign') {
+      if (body.driverId && await isOn(SW.blockUnready)) {
+        const missing = await stopMissing(jobId).catch(() => []);
+        if (missing.length) return NextResponse.json({ error: `Not ready: ${missing.join(', ')}` }, { status: 400 });
+      }
       return NextResponse.json({ ok: true, job: await assignJob(jobId, body, who(s)) });
     }
     // "On the way" pressed on the wrong stop: back to Scheduled, start time cleared.

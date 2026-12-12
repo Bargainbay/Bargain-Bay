@@ -79,3 +79,9 @@ RingCentral (647) 943-7714 -> forward all (or after 6 unanswered rings) to the T
 `lib/rx-registry.js` gathers `lib/rx-{sales,service,guard,ops}.js`; each exports `ACTIONS` (voice tool actions),
 `PROMPT` (script lines for the agent), and optionally `cronTick` / `reportSections` (run by `/api/cron/receptionist`).
 Add a skill there, not in the route. `caller_phone` must be filled by the voice platform from caller ID, never by the model.
+
+## Speed-to-client skills, ideas 201-400 (2026-12-12)
+lib/flow-*.js, screens /admin/flow-leads (Call now), flow-delivery, flow-sales, flow-office (cases and EVERY
+on/off switch), API /api/admin/flow and /api/driver/flow, cron /api/cron/flow (every 5 min), migrations
+0144-0147. Customer messages are off until switched on. Switches that block staff (clock-out, assigning an
+incomplete stop) are off. The callback clock runs only once reps are set.

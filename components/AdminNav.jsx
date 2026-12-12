@@ -63,6 +63,10 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     { key: 'bundles', label: 'Packages', href: '/admin/bundles' },
     { key: 'sales-services', label: 'Service prices', href: '/admin/sales-services' },
     { key: 'receptionist', label: 'Receptionist', href: '/admin/receptionist' },
+    { key: 'flow-leads', label: 'Call now', href: '/admin/flow-leads', sales: true },
+    { key: 'flow-delivery', label: 'Delivery updates', href: '/admin/flow-delivery', sales: true },
+    { key: 'flow-sales', label: 'Follow-ups', href: '/admin/flow-sales', sales: true },
+    { key: 'flow-office', label: 'Cases & switches', href: '/admin/flow-office', sales: true },
     { key: 'sales-commission', label: 'Rep commission', href: '/admin/sales-commission' },
     // What resellers pay: the four member rates, previewed against live stock, plus one-off prices.
     { key: 'pricing', label: 'Pricing', href: '/admin/pricing' },
@@ -103,6 +107,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
   // but if they ever were, the narrower one should win.
   const items = dispatchOnly
     ? [{ key: 'dispatch', label: 'Dispatch', href: '/admin/dispatch' },
+       { key: 'flow-delivery', label: 'Delivery updates', href: '/admin/flow-delivery' },
+       { key: 'flow-office', label: 'Cases & switches', href: '/admin/flow-office' },
        { key: 'bookings', label: 'Bookings', href: '/admin/bookings' }]
     : booksOnly
     ? [{ key: 'books', label: 'The books', href: '/admin/reports/books' },

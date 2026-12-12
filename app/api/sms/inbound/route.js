@@ -23,6 +23,8 @@ import { claimText, answerText, answerPhoto } from '../../../../lib/manager-text
 import { mediaFrom } from '../../../../lib/manager-grow-gaps';
 import { staffDoneReply } from '../../../../lib/manager-chase';
 import { pulseReply } from '../../../../lib/elite';
+import { flowDeliveryReply } from '../../../../lib/flow-delivery';
+import { ownerCommand } from '../../../../lib/flow-sales-voice';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -98,6 +100,10 @@ export async function POST(req) {
   // The owner (or Ravi) texting the operations number is talking to the Manager;
   // "cancel that stop" is an instruction, not an opt-out. A bare STOP still is.
   const media = mediaFrom(params);
+  if (which === 'operations' && callerFor(from)) {
+    const rule = await ownerCommand(body).catch(() => null);
+    if (rule) return twiml(rule.say);
+  }
   if (which === 'operations' && callerFor(from) && (body || media.length) && !BARE_STOP.test(body)) {
     try {
       if (await claimText(params.MessageSid)) after(() => (media.length ? answerPhoto({ from, body, media }) : answerText({ from, body })));
@@ -112,6 +118,9 @@ export async function POST(req) {
     if (which === 'operations') {
       const closed = await staffDoneReply(from, body).catch(() => null);
       if (closed) return twiml(closed);
+      // A client answering a delivery text: confirm, change, or where is it.
+      const flowed = await flowDeliveryReply(from, body, { media }).catch(() => null);
+      if (flowed !== null) return twiml(flowed);
       // A number from 1 to 5 from somebody we asked about their delivery.
       const rated = await pulseReply(from, body).catch(() => null);
       if (rated) return twiml(rated);

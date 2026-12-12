@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import { openQuestion, answerQuestion } from '../../../lib/work-presence';
+import { clockOutStop } from '../../../lib/flow-clockout';
 import { employeeByEmail, openStaffShift, recentStaffShifts, clockIn, clockOut } from '../../../lib/team-clock';
 
 export const dynamic = 'force-dynamic';
@@ -45,6 +46,10 @@ export async function POST(req) {
       }
       const shift = body.answer === 'no' ? null : open;
       return NextResponse.json({ ok: true, shift, question: null, recent: await recentStaffShifts(w.employee.id) });
+    }
+    if (body.action === 'out') {
+      const stop = await clockOutStop(w.employee.email);
+      if (stop) return NextResponse.json({ error: stop }, { status: 409 });
     }
     const r = body.action === 'out' ? await clockOut(w.employee, body) : body.action === 'in' ? await clockIn(w.employee, body) : null;
     if (!r) return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
