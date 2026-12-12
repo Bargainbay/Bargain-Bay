@@ -41,7 +41,7 @@ export default function ReceptionistSettings() {
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 6 }}>
           <legend style={{ fontWeight: 700, padding: 0 }}>Who answers</legend>
           {MODES.map(([k, label]) => (
-            <label key={k} style={{ display: 'flex', gap: 8 }}><input type="radio" name="mode" value={k} checked={form.mode === k} onChange={set('mode')} /> {label}</label>
+            <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="radio" name="mode" value={k} checked={form.mode === k} onChange={set('mode')} style={{ width: 'auto', flex: 'none', margin: 0 }} /> <span>{label}</span></label>
           ))}
         </fieldset>
         <label>Backup phone (a person&apos;s mobile; also rings if the AI is down)<input value={form.backupNumber} onChange={set('backupNumber')} inputMode="tel" /></label>
