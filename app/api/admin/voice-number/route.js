@@ -3,7 +3,7 @@
 // voice webhook changes, and not if something else already answers it.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
-import { testNumberStatus, pointTestNumber } from '../../../../lib/voice-inbound';
+import { testNumberStatus, pointTestNumber, placeTestCall } from '../../../../lib/voice-inbound';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -23,10 +23,13 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(req) {
   const s = await admin();
   if (!s) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   try {
+    if (new URL(req.url).searchParams.get('action') === 'testcall') {
+      return NextResponse.json(await placeTestCall());
+    }
     const r = await pointTestNumber();
     if (r.ok) {
       await audit(s, { action: 'voice.number', entity: 'phone_number', entityId: r.after.number, summary: `Calls to ${r.after.number} now go to the AI Receptionist`, detail: { before: r.before, after: r.after } });
