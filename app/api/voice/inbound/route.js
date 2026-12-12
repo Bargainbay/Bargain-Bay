@@ -19,7 +19,10 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   }
   try {
-    return twiml(await registerCall({ from: params.From, to: params.To }));
+    // Only our own smoke test calls the number from itself, which ElevenLabs
+    // refuses, so it gets a dummy 555 caller.
+    const from = params.From === params.To ? '+14165550100' : params.From;
+    return twiml(await registerCall({ from, to: params.To }));
   } catch (e) {
     console.error('receptionist hand-off failed', e.message);
     await captureError(e, { tags: { where: 'voice/inbound' } });
