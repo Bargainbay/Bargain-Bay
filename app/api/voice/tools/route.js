@@ -12,7 +12,7 @@ import { availableSlots } from '../../../../lib/pickup';
 import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from '../../../../lib/constants';
 import { hasDb } from '../../../../lib/db';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
-import { handleCall, unitMatches, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
+import { handleCall, consultStock, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -58,19 +58,16 @@ export async function POST(req) {
     switch (action) {
       // ---- what's in stock -------------------------------------------------
       case 'search_inventory': {
-        const q = String(body.query || '').toLowerCase().trim();
-        const category = String(body.category || '').toLowerCase().trim();
-        const maxPrice = Number(body.max_price) || 0;
-        let units = await decorate(await getAvailable(), null);
-        if (category) units = units.filter((u) => String(u.category || '').toLowerCase().includes(category));
-        if (q) units = units.filter((u) => unitMatches(u, q));
-        if (maxPrice) units = units.filter((u) => Number(u.clientPrice ?? u.price) <= maxPrice);
-        const top = units.sort((a, b) => (a.clientPrice ?? a.price) - (b.clientPrice ?? b.price)).slice(0, 5);
+        const r = consultStock(await decorate(await getAvailable(), null), {
+          query: body.query, category: body.category, maxPrice: Number(body.max_price) || 0
+        });
+        if (r.ask_first) return NextResponse.json({ units: [], ask_first: r.ask_first });
         return NextResponse.json({
-          count: units.length,
-          showing: top.length,
-          units: top.map(speakUnit),
-          note: units.length > top.length ? `${units.length - top.length} more available — narrow by budget, size or brand.` : ''
+          units: r.units.map(speakUnit),
+          not_confirmed: r.missing?.length ? `The listing does not confirm: ${r.missing.join(', ')}. Say so honestly.` : '',
+          how_to_present: r.units.length
+            ? 'Recommend at most two, one friendly sentence each about why it suits them, then ask which sounds closer. Never say how many we have.'
+            : 'Nothing matches. Say so kindly, ask if they can flex on size or budget, or offer a call-back.'
         });
       }
 

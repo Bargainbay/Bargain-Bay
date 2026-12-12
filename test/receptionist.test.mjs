@@ -3,7 +3,7 @@
 // everything a caller or a confused model could do to the business through it.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers } from '../lib/receptionist.js';
+import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers } from '../lib/receptionist.js';
 import { POST as toolsPost } from '../app/api/voice/tools/route.js';
 import { myDay } from '../lib/crm.js';
 import { query } from '../lib/db.js';
@@ -343,4 +343,20 @@ test('a lead with no units asked about leaves no stray 0 in the team post', asyn
       assert(!(await teamRows())[0].body.split('\n').includes('0'), 'no stray 0');
     });
   } finally { done(); }
+});
+
+test('a bare "do you have fridges" gets questions back, never a stock dump or a count', () => {
+  const units = [
+    { id: '1', category: 'Refrigerator', title: 'Frigidaire 36 Inch French Door Refrigerator', make: 'Frigidaire', price: 1889 },
+    { id: '2', category: 'Refrigerator', title: 'LG 28 Inch Top freezer Refrigerator', make: 'LG', price: 848 },
+    { id: '3', category: 'Range', title: 'Whirlpool Range', make: 'Whirlpool', price: 500 }
+  ];
+  const bare = consultStock(units, { query: 'fridge' });
+  equal(bare.units.length, 0); assert(/one question at a time/i.test(bare.ask_first), 'asks first');
+  const fd = consultStock(units, { query: 'french door fridge 36 inch' });
+  equal(fd.units.map((u) => u.id), ['1']);
+  const cheap = consultStock(units, { query: 'fridge', maxPrice: 900 });
+  equal(cheap.units.map((u) => u.id), ['2']);
+  const odd = consultStock(units, { query: 'stainless french door fridge' });
+  equal(odd.units.map((u) => u.id), ['1']); equal(odd.missing, ['stainless']);
 });
