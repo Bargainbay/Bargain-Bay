@@ -6538,3 +6538,10 @@ Converting to an invoice raises ONE LINE PER APPLIANCE, so stock, cost, warranty
 ('report', 'action', 'job' or 'existing'); `test/manager-hundred.test.mjs` requires 1-100. Shared memory is the table `manager_hundred` (0144).
 Clock-in staff (`employees`) now get the team assistant's warehouse tools. Idea 71 stays dormant until `MARKETING_REPORT_FOLDER_ID` is set
 (owner decides: anyone who can edit that Drive folder could put text in front of the Manager).
+
+## Staff text replies and "ring your customers" (added 2026-12-12)
+`lib/staff-replies.js` (table `staff_replies`, migration 0148, also made at runtime): any text from a number on the employee
+or driver records to the operations number is kept, forwarded to the owner by text (40 an hour at most) and readable with the
+Manager's `staff_replies`. DONE, STOP and the other carrier words keep their own handling. Before this every reply but DONE
+was dropped. `lib/call-list.js`: Manager `text_call_list` (one driver or all) and job `driver_call_list` (7-11am, OFF) text
+drivers who to ring about delivery times. The Manager still cannot phone staff.

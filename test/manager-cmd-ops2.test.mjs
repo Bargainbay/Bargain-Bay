@@ -1,4 +1,4 @@
-// Ten spoken commands (lib/manager-tools-j.js). Each is checked for the question
+// Twelve spoken commands (lib/manager-tools-j.js). Each is checked for the question
 // it asks back, that a practice call changes nothing, and the write.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
@@ -50,8 +50,8 @@ const order = async (number, name, email, phone, status = 'pending_payment') => 
   `INSERT INTO orders (order_number, name, email, phone, delivery_method, status, subtotal, hst, total)
    VALUES ($1,$2,$3,$4,'pickup',$5,100,13,113) RETURNING id`, [number, name, email, phone, status]))[0].id;
 
-test('ten tools; everything about money, clients and blocking needs a yes', () => {
-  equal(TOOLS_J.length, 10);
+test('twelve tools; everything about money, clients and blocking needs a yes', () => {
+  equal(TOOLS_J.length, 12);
   for (const n of ['create_discount_code', 'add_client_stop', 'bill_client', 'send_proof_of_delivery', 'set_sales_target', 'add_recurring_cost', 'block_customer']) equal(TIERS_J[n], 'gated', n);
 });
 

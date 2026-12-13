@@ -25,6 +25,7 @@ import { staffDoneReply } from '../../../../lib/manager-chase';
 import { pulseReply } from '../../../../lib/elite';
 import { flowDeliveryReply } from '../../../../lib/flow-delivery';
 import { ownerCommand } from '../../../../lib/flow-sales-voice';
+import { staffReply } from '../../../../lib/staff-replies';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -118,6 +119,12 @@ export async function POST(req) {
     if (which === 'operations') {
       const closed = await staffDoneReply(from, body).catch(() => null);
       if (closed) return twiml(closed);
+      // Anything else from our own people is kept and passed to the owner.
+      const heard = await staffReply(from, body, { media, sid: params.MessageSid }).catch((e) => {
+        captureError(e, { tags: { where: 'sms-staff-reply' }, fingerprint: 'sms-staff-reply:failed' });
+        return null;
+      });
+      if (heard !== null) return twiml(heard);
       // A client answering a delivery text: confirm, change, or where is it.
       const flowed = await flowDeliveryReply(from, body, { media }).catch(() => null);
       if (flowed !== null) return twiml(flowed);
