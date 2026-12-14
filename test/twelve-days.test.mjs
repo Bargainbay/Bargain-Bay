@@ -50,5 +50,5 @@ test('a buyer entered by name has one entry from the day they bought', async () 
   const b = { handle: 'Jane Doe', note: 'bought:2026-12-12' };
   equal(qualified(b, '2026-12-11'), false);
   equal(ticketsOn(b, '2026-12-13'), 1);
-  assert.deepEqual(missing(b), []);
+  equal(missing(b).length, 0);
 });
