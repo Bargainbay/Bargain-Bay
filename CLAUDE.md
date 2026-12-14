@@ -6545,3 +6545,13 @@ or driver records to the operations number is kept, forwarded to the owner by te
 Manager's `staff_replies`. DONE, STOP and the other carrier words keep their own handling. Before this every reply but DONE
 was dropped. `lib/call-list.js`: Manager `text_call_list` (one driver or all) and job `driver_call_list` (7-11am, OFF) text
 drivers who to ring about delivery times. The Manager still cannot phone staff.
+
+## What the Manager can see about the system itself (added 2026-12-14)
+It texted the owner "Lead not called" and then knew nothing about it: nothing recorded what was sent.
+- `lib/system-messages.js` + migration `0149_system_messages` (**run Run schema migration after deploy**): every `sendSms` / `sendEmail`
+  is recorded (60 days), sign-in codes and private links removed first. Never bypass those two functions to send.
+- `lib/manager-tools-o.js`: `system_messages`, `leads_and_visits`, `whats_new` (GM line, read only). Texts to the owner from the last two days are also in the call's memory.
+- **`lib/whats-new.js`: add a line with any change that messages somebody, adds a public form, or changes what staff must do.** The Manager reads it and the daily health email lists it.
+- `lib/pitch-screen.js`: the visit form's message is read before it becomes a lead; a sales pitch is filed as done (`web:pitch`), not queued, and only the office is emailed. Any doubt means customer.
+- Service-call tech briefs (`techBriefs`, lib/rx-service.js) are TEXTED to the assigned driver/tech only, never posted to the team board.
+- The missed-email alert skips a short thank-you that follows our reply (`isThanksOnly`).
