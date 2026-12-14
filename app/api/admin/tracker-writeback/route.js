@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
 import { loadGrades } from '../../../../lib/grade-pricing';
 import { writeSoldRows, writeUnsoldRows, setTrackerCost, setTrackerInvoice, correctTrackerUnit, applyVendorUpliftToTracker, applyVendorListRuleToTracker, applyGradePricingToTracker, applyLikeNewRuleToTracker, applyReturnedStatusToTracker, typedPriceReport, appendTrackerUnits, highestSkuNumber, setTrackerConditions, sheetsConfigured } from '../../../../lib/sheets';
-import { correctConsignmentCost } from '../../../../lib/consignment';
+import { correctConsignmentCost, correctConsignmentVendor } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -100,6 +100,14 @@ export async function POST(req) {
       costRes.push({ ...r, consignment: await correctConsignmentCost(String(c.sku), Number(c.amount)) });
     }
     const invoiceRes = invoices.length ? await setTrackerInvoice(invoices, { force: !!b.force }) : null;
+    // A vendor put right on the tracker is put right on what we owe, too. Rows
+    // the sheet refused or could not find are left alone.
+    const consignmentVendors = [];
+    for (const u of invoiceRes?.updated || []) {
+      const e = invoices.find((x) => x?.sku === u.sku);
+      const r = e?.vendor ? await correctConsignmentVendor(u.sku, e.vendor) : null;
+      if (r) consignmentVendors.push(r);
+    }
     const correctionRes = corrections.length ? await correctTrackerUnit(corrections) : null;
     const conditionRes = conditions.length ? await setTrackerConditions(conditions) : null;
     const typedRes = typedPrices ? await typedPriceReport() : null;
@@ -121,7 +129,7 @@ export async function POST(req) {
     }
     return NextResponse.json({
       ok: true, conditions: conditionRes, returnedStatus: returnedRes, likeNewRule: likeRes, gradePricing: gradeRes, added: addRes, vendorListRule: listRes, soldWritten: soldRes.written, unsoldWritten: unsoldRes.written,
-      unsoldMissing: unsoldRes.missing, costsUpdated: costRes, invoices: invoiceRes, corrections: correctionRes, vendorUplift: upliftRes, typedPrices: typedRes
+      unsoldMissing: unsoldRes.missing, costsUpdated: costRes, invoices: invoiceRes, consignmentVendors, corrections: correctionRes, vendorUplift: upliftRes, typedPrices: typedRes
     });
   } catch (e) {
     return NextResponse.json({ error: e?.message || 'Write-back failed.' }, { status: 500 });
