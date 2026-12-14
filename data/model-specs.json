@@ -3130,5 +3130,84 @@
    "Bottom-mounted freezer",
    "HarvestFresh crisper"
   ]
+ },
+ "GFD14JSINWW": {
+  "configuration": "Compact Front Load Electric Dryer",
+  "summary": "A 24-inch class vented electric dryer with a stainless steel drum and an outlet for the washer. It suits condos, apartments and tight laundry closets.",
+  "features": [
+   "Sensor Dry",
+   "Stainless steel drum",
+   "Outlet for the washer",
+   "Stackable",
+   "Reversible door",
+   "Glass door",
+   "Interior light"
+  ],
+  "width_in": 23.41,
+  "height_in": 33.3,
+  "depth_in": 25.2,
+  "capacity": "4.1 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://coopathome.ca/products/ge-dryers-electric-gfd14jsinww"
+ },
+ "GTW500BMZWS": {
+  "configuration": "Top Load Washer",
+  "summary": "A top load washer with an impeller wash plate, a stainless steel tub and a soft-close glass lid. It suits households that want a large tub with simple knob controls.",
+  "features": [
+   "Impeller wash plate, no centre agitator",
+   "Stainless steel tub",
+   "SaniFresh cycle",
+   "Deep Rinse option",
+   "Up to 800 rpm spin",
+   "Soft-close glass lid",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 26.7,
+  "height_in": 44,
+  "depth_in": 26.8,
+  "capacity": "5.0 cu ft",
+  "finish": "White",
+  "source_url": "https://econopluselectromenagers.ca/en/products/ge-27-5-0-pi-cu-laveuse-gtw500bmzws-blanc-boite-ouverte"
+ },
+ "KFTR4.8REARAFC-SS": {
+  "configuration": "Freestanding Electric Range",
+  "summary": "A 30-inch freestanding smooth top electric range with true convection and in-oven air fry. It suits home cooks replacing a standard 30-inch stove who want a storage drawer underneath.",
+  "features": [
+   "True convection",
+   "In-oven air fry",
+   "Smooth black ceramic glass top",
+   "Four elements",
+   "Steam clean",
+   "Keep warm, delay start and timer",
+   "Bottom storage drawer",
+   "Fingerprint resistant stainless steel"
+  ],
+  "width_in": 29.9,
+  "height_in": 47.9,
+  "depth_in": 26.9,
+  "capacity": "5.0 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://www.colemansbrandsource.ca/product/kenmore-30-black-and-fingerprint-resistant-stainless-steel-freestanding-electric-range-with-air-fry-kkftr48rearafc-ss-1884634"
+ },
+ "WM3600HVA": {
+  "configuration": "Front Load Washer",
+  "summary": "A 27-inch front load washer with steam and ThinQ Wi-Fi controls. It suits households that want a large drum and a graphite steel finish.",
+  "features": [
+   "Steam",
+   "ThinQ Wi-Fi remote start and monitoring",
+   "ColdWash option",
+   "Delay wash",
+   "Extra rinse",
+   "Tub clean",
+   "Control lock"
+  ],
+  "width_in": 27,
+  "height_in": 39,
+  "depth_in": 30.25,
+  "capacity": "5.2 cu ft",
+  "finish": "Graphite Steel",
+  "source_url": "https://www.lg.com/ca_en/laundry/washers/wm3600hwa"
  }
 }
