@@ -44,3 +44,11 @@ test('a draw waits for the day to end, picks only completed people, and nobody w
     equal((await overview()).entrants.find((e) => e.handle === 'half').tagged_on, '2026-12-13');
   } finally { restore(); await done(); }
 });
+
+test('a buyer entered by name has one entry from the day they bought', async () => {
+  const { qualified, ticketsOn, missing } = await import('../lib/twelve-days-rules.js');
+  const b = { handle: 'Jane Doe', note: 'bought:2026-12-12' };
+  equal(qualified(b, '2026-12-11'), false);
+  equal(ticketsOn(b, '2026-12-13'), 1);
+  assert.deepEqual(missing(b), []);
+});

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { REQUIRED, BONUS, OTHER_CHECKS, DRAW_DATES, ENTRY_OPENS, LAST_DRAW, qualified, ticketsOn, missing } from '../lib/twelve-days-rules';
+import { REQUIRED, BONUS, OTHER_CHECKS, DRAW_DATES, ENTRY_OPENS, boughtOn, LAST_DRAW, qualified, ticketsOn, missing } from '../lib/twelve-days-rules';
 
 const clamp = (d) => (d < ENTRY_OPENS ? ENTRY_OPENS : d > LAST_DRAW ? LAST_DRAW : d);
 const short = (d) => `Dec ${Number(d.slice(8))}`;
@@ -30,7 +30,7 @@ export default function TwelveDaysAdmin({ initial }) {
   const count = (k) => all.filter((e) => e[k]).length;
   const entries = complete.reduce((n, e) => n + ticketsOn(e, LAST_DRAW), 0);
   const shown = all.filter((e) => (view === 'all' || (view === 'in' ? !missing(e).length : missing(e).length > 0))
-    && (!q.trim() || e.handle.includes(q.trim().replace(/^@/, '').toLowerCase())));
+    && (!q.trim() || e.handle.toLowerCase().includes(q.trim().replace(/^@/, '').toLowerCase())));
 
   return (
     <div className="panel" style={{ maxWidth: 1100 }}>
@@ -71,7 +71,7 @@ export default function TwelveDaysAdmin({ initial }) {
           <tbody>
             {shown.map((e) => (
               <tr key={e.id}>
-                <td><a href={`https://instagram.com/${e.handle}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>@{e.handle}</a></td>
+                <td>{boughtOn(e) ? <span>{e.handle} <span className="hint">buyer</span></span> : <a href={`https://instagram.com/${e.handle}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>@{e.handle}</a>}</td>
                 {[...REQUIRED, ...BONUS].map(([k, label]) => (
                   <td key={k} style={{ whiteSpace: 'nowrap' }}>
                     <label><input type="checkbox" aria-label={`${e.handle}: ${label}`} checked={!!e[k]} disabled={busy} style={{ width: 18, height: 18 }}
@@ -102,7 +102,7 @@ export default function TwelveDaysAdmin({ initial }) {
                 <tr key={day}>
                   <td>{short(day)}</td>
                   <td>{live ? `${live.pot} entries` : `${pool.length} people, ${pool.reduce((n, e) => n + ticketsOn(e, day), 0)} entries`}</td>
-                  <td>{rows.map((d) => <div key={d.id}>@{d.handle} · {d.status === 'selected' ? 'waiting for answer' : d.status}</div>)}</td>
+                  <td>{rows.map((d) => <div key={d.id}>{d.handle} · {d.status === 'selected' ? 'waiting for answer' : d.status}</div>)}</td>
                   <td>{live && live.status === 'selected' ? `${live.question} (answer ${live.answer})` : ''}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     {!live && day < o.today && <button className="btn primary" disabled={busy || !pool.length} onClick={() => { if (window.confirm(`Draw the ${short(day)} winner now? Make sure every candidate is ticked off first.`)) call({ action: 'draw', day }); }}>Draw</button>}

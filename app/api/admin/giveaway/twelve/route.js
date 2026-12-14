@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../../lib/auth';
 import { hasDb } from '../../../../../lib/db';
-import { overview, addEntrant, setRule, removeEntrant, draw, resolveDraw } from '../../../../../lib/twelve-days';
+import { overview, addEntrant, addBuyer, setRule, removeEntrant, draw, resolveDraw } from '../../../../../lib/twelve-days';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,6 +26,7 @@ export async function POST(req) {
   try {
     let result = {};
     if (b.action === 'add') result = await addEntrant(b.handle, s.email);
+    else if (b.action === 'add_buyer') result = await addBuyer(b.name, b.date, s.email);
     else if (b.action === 'set') await setRule(b.id, b.field, b.date, s.email);
     else if (b.action === 'remove') await removeEntrant(b.id);
     else if (b.action === 'draw') result = await draw(String(b.day || ''), s.email);
