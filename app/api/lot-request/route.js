@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { normalizeEmail, validEmail } from '../../../lib/auth';
+import { normalizeEmail, validEmail, getSession } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
-import { lotStock } from '../../../lib/lots';
+import { lotStock, canBuyLots } from '../../../lib/lots';
 import { priceLot, tierFor, LOT_MIN, LOT_MAX, LOT_TERMS } from '../../../lib/lot-rules';
 import { createLotQuote } from '../../../lib/quotes';
 import { notifyOwner, esc } from '../../../lib/email';
@@ -14,8 +14,10 @@ export const runtime = 'nodejs';
 const clip = (s, n) => String(s || '').trim().slice(0, n);
 const bad = (error, status = 400, extra) => NextResponse.json({ error, ...extra }, { status });
 
-// Public: a buyer chose units for a lot. Every price is worked out here; nothing is reserved or charged.
+// Approved resellers only: a buyer chose units for a lot. Every price is worked out here; nothing is reserved or charged.
 export async function POST(req) {
+  const session = await getSession();
+  if (!(await canBuyLots(session))) return bad('Truckloads and lots are for approved resellers. Sign in with your reseller account.', 403);
   let body;
   try { body = await req.json(); } catch { body = {}; }
   if (clip(body.website, 10)) return NextResponse.json({ ok: true, number: '' }); // honeypot
@@ -32,7 +34,7 @@ export async function POST(req) {
   if (!hasDb()) return bad('Requests are unavailable right now. Please call us.', 503);
 
   try {
-    const byId = new Map((await lotStock()).map((u) => [u.id, u]));
+    const byId = new Map((await lotStock(session)).map((u) => [u.id, u]));
     const gone = skus.filter((s) => !byId.has(s));
     if (gone.length) return bad(`${gone.length} of those units just sold. We removed them; check your lot and send again.`, 409, { gone });
 

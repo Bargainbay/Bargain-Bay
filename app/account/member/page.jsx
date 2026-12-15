@@ -59,7 +59,7 @@ export default async function MemberDashboard() {
     <div style={{ maxWidth: 1000, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <h1 style={{ color: 'var(--charcoal)', margin: '10px 0' }}>{m.business_name || 'Reseller dashboard'}</h1>
-        <span>{partner && <a href="/partner" style={{ textDecoration: 'underline', fontSize: 14, fontWeight: 700, marginRight: 14 }}>My clients →</a>}<a href="/account" style={{ textDecoration: 'underline', fontSize: 14 }}>Profile &amp; settings</a></span>
+        <span>{partner && <a href="/partner" style={{ textDecoration: 'underline', fontSize: 14, fontWeight: 700, marginRight: 14 }}>My clients →</a>}<a href="/lots" style={{ textDecoration: 'underline', fontSize: 14, fontWeight: 700, marginRight: 14 }}>Truckloads &amp; lots →</a><a href="/account" style={{ textDecoration: 'underline', fontSize: 14 }}>Profile &amp; settings</a></span>
       </div>
       <p className="hint" style={{ marginTop: 0 }}>Signed in as {session.email}. Your wholesale price applies in the shop and at checkout automatically.</p>
 

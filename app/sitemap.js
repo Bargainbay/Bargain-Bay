@@ -9,7 +9,7 @@ import { vestaUnits } from '../lib/vesta';
 
 export default async function sitemap() {
   const now = new Date();
-  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/lots', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/vesta', '/giveaway', '/affiliate', '/resellers', '/contact', '/track', '/policies/returns', '/policies/returns/fr', '/policies/privacy/fr', '/policies/shipping', '/policies/privacy', '/policies/terms', '/visit', '/brands'].map((p) => ({
+  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/vesta', '/giveaway', '/affiliate', '/resellers', '/contact', '/track', '/policies/returns', '/policies/returns/fr', '/policies/privacy/fr', '/policies/shipping', '/policies/privacy', '/policies/terms', '/visit', '/brands'].map((p) => ({
     url: `${SITE_URL}${p}`,
     lastModified: now,
     changeFrequency: p === '' || p === '/shop' ? 'daily' : 'monthly',
