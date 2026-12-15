@@ -8,6 +8,8 @@ export const PRICE_TAG_CSS = `
   .ptag .head img { width: 1.3in; height: auto; }
   .ptag .biz { font-size: 8.5pt; line-height: 1.35; }
   .ptag .biz b { display: block; font-size: 15pt; white-space: nowrap; }
+  .ptag .banner { background: #000; color: #fff; text-align: center; font-weight: 800; font-size: 13pt; letter-spacing: .06em; padding: .07in .05in; border-radius: .08in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ptag .was { font-size: 8pt; font-weight: 700; text-decoration: line-through; margin-top: -.02in; }
   .ptag .prices { display: flex; gap: .12in; }
   .ptag .box { border: 1.5pt solid #000; border-radius: .12in; }
   .ptag .price { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
@@ -39,9 +41,10 @@ export default function PriceTag({ tag }) {
           {PICKUP_ADDRESS.split(',')[0]},<br />{PICKUP_ADDRESS.split(',').slice(1).join(',').trim()}
         </div>
       </div>
+      {tag.stage && <div className="banner">{tag.stage.banner}</div>}
       <div className="prices">
         <div className="box price"><h4>MARKET PRICE</h4><p className={tag.market.length > 8 ? 'is-big' : ''}>{tag.market ? `$${tag.market}` : ''}</p></div>
-        <div className="box price"><h4>BARGAIN BAY<br />PRICE</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
+        <div className="box price"><h4>{tag.stage ? tag.stage.priceLabel.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>) : <>BARGAIN BAY<br />PRICE</>}</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
       </div>
       <div className="box what">
         <div className={'name' + (tag.name.length > 48 ? ' is-long' : '')}>{tag.name}</div>
