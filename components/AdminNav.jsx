@@ -62,6 +62,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // Package deals: a washer + dryer pair or a whole kitchen sold together at one price.
     { key: 'bundles', label: 'Packages', href: '/admin/bundles' },
     { key: 'sales-services', label: 'Service prices', href: '/admin/sales-services' },
+    { key: 'instagram', label: 'Instagram', href: '/admin/instagram', sales: true },
     { key: 'receptionist', label: 'Receptionist', href: '/admin/receptionist' },
     { key: 'flow-leads', label: 'Call now', href: '/admin/flow-leads', sales: true },
     { key: 'flow-delivery', label: 'Delivery updates', href: '/admin/flow-delivery', sales: true },

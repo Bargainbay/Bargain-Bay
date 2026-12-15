@@ -3866,6 +3866,15 @@ The 📞 button on the widget: the mic stays open, it answers sentence by senten
   `/api/ops/assistant/live` (the route exists; the RS Ops app is another repo). A web page still cannot hear the mic once the phone locks.
 
 
+## Instagram DM replies (added 2026-12-14)
+`lib/instagram.js`, `lib/instagram-rules.js`, `/api/instagram/webhook`, `/admin/instagram` (staff), migration 0150.
+Written after Meta's canned auto reply greeted the giveaway winner as a stranger. Default mode is **draft** (a person
+presses Send); **auto** is admin-only to switch on and still hands winners, complaints, offers, orders, attachments and
+any thread a person wrote in during the last 24h to a person. Draft replies may only quote prices and links found in
+the fact sheet. Env: `IG_APP_SECRET`, `IG_ACCESS_TOKEN` (Instagram Login, `instagram_business_manage_messages`),
+`IG_VERIFY_TOKEN`; the token is renewed weekly if `BANK_ENCRYPTION_KEY` is set. Do not turn Meta's catch-all
+"Auto reply" back on.
+
 ## Marketing consent — CASL (added 2026-09-24)
 `lib/consent.js`, table `consent_events`, `/unsubscribe`, `/api/sms/inbound`.
 
