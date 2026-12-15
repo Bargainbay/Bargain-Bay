@@ -6568,7 +6568,7 @@ It texted the owner "Lead not called" and then knew nothing about it: nothing re
 
 ## Truckloads and wholesale lots (added 2026-12-14)
 `/lots` (APPROVED RESELLERS and staff only, page and API, owner 2026-12-14; linked from the reseller dashboard only, noindex), `lib/lot-rules.js` (rates and terms, no imports), `lib/lots.js`, `POST /api/lot-request`,
-`components/LotBuilder.jsx`, `test/lots.test.mjs`. Owner's rules: 10-49 units 55% of retail, 50+ 42%, both from the floor; tested working,
+`components/LotBuilder.jsx`, `test/lots.test.mjs`. Owner's rules: 10-49 units 50% of retail (was 55% until 2026-12-15, which gave resellers nothing over their single-unit price), 50+ 42%, both from the floor; tested working,
 7-day swap or credit, pickup or delivery, paid in full. Per unit: the rate, never above what that buyer pays for it on its own (their member price), never under cost. Own stock only
 (no consignment, sellers, Vesta or coming-soon units). A request saves an UNSENT quote in /admin/quotes and emails the office; nothing is
 reserved or charged. An invoice raised from it still prints the usual warranty field: set it to match the 7-day lot terms.
