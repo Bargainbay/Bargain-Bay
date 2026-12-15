@@ -35,7 +35,7 @@ export default async function PriceStickersPage({ searchParams }) {
   let tags;
   if (stage) {
     const before = new Map((await decorate(available, undefined, { at: noon(day0(stage.from)) })).map((u) => [u.id, u.price]));
-    changes = units.filter((u) => before.has(u.id) && u.price < before.get(u.id))
+    changes = units.filter((u) => before.has(u.id) && Math.abs(u.price - before.get(u.id)) > 0.005)
       .map((u) => ({ sku: u.id, tag: priceTag(u, stage, before.get(u.id)), was: before.get(u.id), now: u.price }));
     const changed = new Map(changes.map((c) => [c.sku, c]));
     tags = units.map((u) => (changed.has(u.id) ? changed.get(u.id).tag : priceTag(u)));
@@ -55,12 +55,12 @@ export default async function PriceStickersPage({ searchParams }) {
         {stage && (
           <div style={{ marginTop: 10, fontSize: 14 }}>
             <b>{stage.name}, from {stage.from}: {changes.length} units change price.</b> They are ticked below. Stickers show the
-            {' '}{stage.name} banner and the old price struck through.
+            {' '}{stage.name} banner, with the old price struck through where it drops.
             {changes.length > 0 && (
               <table className="admin" style={{ marginTop: 8 }}>
-                <thead><tr><th>SKU</th><th>Unit</th><th>Model</th><th>Now</th><th>From {stage.from.slice(5)}</th></tr></thead>
+                <thead><tr><th>SKU</th><th>Unit</th><th>Model</th><th>Before</th><th>From {stage.from.slice(5)}</th><th></th></tr></thead>
                 <tbody>{changes.map((c) => (
-                  <tr key={c.sku}><td>{c.sku}</td><td>{c.tag.name}</td><td>{c.tag.model}</td><td>{money(c.was)}</td><td><b>{money(c.now)}</b></td></tr>
+                  <tr key={c.sku}><td>{c.sku}</td><td>{c.tag.name}</td><td>{c.tag.model}</td><td>{money(c.was)}</td><td><b>{money(c.now)}</b></td><td>{c.now > c.was ? 'goes back up' : ''}</td></tr>
                 ))}</tbody>
               </table>
             )}
