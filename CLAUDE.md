@@ -6565,3 +6565,10 @@ It texted the owner "Lead not called" and then knew nothing about it: nothing re
 - `lib/pitch-screen.js`: the visit form's message is read before it becomes a lead; a sales pitch is filed as done (`web:pitch`), not queued, and only the office is emailed. Any doubt means customer.
 - Service-call tech briefs (`techBriefs`, lib/rx-service.js) are TEXTED to the assigned driver/tech only, never posted to the team board.
 - The missed-email alert skips a short thank-you that follows our reply (`isThanksOnly`).
+
+## Truckloads and wholesale lots (added 2026-12-14)
+`/lots` (public; More menu, footer, sitemap), `lib/lot-rules.js` (rates and terms, no imports), `lib/lots.js`, `POST /api/lot-request`,
+`components/LotBuilder.jsx`, `test/lots.test.mjs`. Owner's rules: 10-49 units 55% of retail, 50+ 42%, both from the floor; tested working,
+7-day swap or credit, pickup or delivery, paid in full. Per unit: the rate, never above its own price today, never under cost. Own stock only
+(no consignment, sellers, Vesta or coming-soon units). A request saves an UNSENT quote in /admin/quotes and emails the office; nothing is
+reserved or charged. An invoice raised from it still prints the usual warranty field: set it to match the 7-day lot terms.

@@ -34,6 +34,7 @@ export default function Footer() {
             <a href="/appliances">Areas we serve</a>
             <a href="/marketplace">Marketplace</a>
             <a href="/marketplace/sell">Sell on Bargain Bay</a>
+            <a href="/lots">Truckloads &amp; lots</a>
             <a href="/resellers">Wholesale for businesses</a>
             <a href="/affiliate">Earn as an affiliate</a>
             <a href="/marketplace/guides">Seller guides</a>

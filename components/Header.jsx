@@ -62,6 +62,7 @@ export default function Header({ promo = null, categories = null, season = null 
                 <a href="/vesta">Vesta</a>
                 <a href="/bundle">Bundle &amp; Save</a>
                 <a href="/visit">Book a visit</a>
+                <a href="/lots">Truckloads &amp; Lots</a>
                 <a href="/resellers">Resellers</a>
                 <a href="/track">Track Order</a>
               </div>
