@@ -11,8 +11,9 @@ export const maxDuration = 60;
 
 export async function GET(req) {
   const q = new URL(req.url).searchParams;
-  const want = process.env.IG_VERIFY_TOKEN;
-  if (want && q.get('hub.mode') === 'subscribe' && q.get('hub.verify_token') === want) {
+  // The handshake only echoes a challenge; what protects POST is the signature.
+  const want = process.env.IG_VERIFY_TOKEN || 'bargainbay-instagram';
+  if (q.get('hub.mode') === 'subscribe' && q.get('hub.verify_token') === want) {
     return new NextResponse(q.get('hub.challenge') || '', { status: 200 });
   }
   return new NextResponse('forbidden', { status: 403 });

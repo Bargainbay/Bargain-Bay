@@ -57,7 +57,7 @@ export default function InstagramInbox() {
       {error && <p style={{ color: '#b00020' }}>{error}</p>}
       {!data ? <p>Loading…</p> : (
         <>
-          {!data.connected && <p className="panel">Instagram is not connected yet, so no messages arrive here.</p>}
+          {!data.connected && <p className="panel">Instagram is not connected yet, so no messages arrive here.{data.error ? ` Meta says: ${data.error}` : ''}</p>}
           <p style={{ fontSize: 14 }}>
             {data.admin ? (
               <select value={data.mode} disabled={busy} onChange={(e) => act({ action: 'mode', mode: e.target.value })}>

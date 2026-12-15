@@ -3871,8 +3871,9 @@ The 📞 button on the widget: the mic stays open, it answers sentence by senten
 Written after Meta's canned auto reply greeted the giveaway winner as a stranger. Default mode is **draft** (a person
 presses Send); **auto** is admin-only to switch on and still hands winners, complaints, offers, orders, attachments and
 any thread a person wrote in during the last 24h to a person. Draft replies may only quote prices and links found in
-the fact sheet. Env: `IG_APP_SECRET`, `IG_ACCESS_TOKEN` (Instagram Login, `instagram_business_manage_messages`),
-`IG_VERIFY_TOKEN`; the token is renewed weekly if `BANK_ENCRYPTION_KEY` is set. Do not turn Meta's catch-all
+the fact sheet. Env: `IG_APP_SECRET`, `IG_ACCESS_TOKEN` (system-user token: `instagram_basic`, `instagram_manage_messages`,
+`pages_manage_metadata`, `pages_show_list`, `business_management`). Meta only offers the Facebook-Page route to this
+app, and delivers PUBLIC messages only after App Review; until then only people with a role on the app get through. Do not turn Meta's catch-all
 "Auto reply" back on.
 
 ## Marketing consent — CASL (added 2026-09-24)

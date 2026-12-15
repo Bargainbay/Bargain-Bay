@@ -2,7 +2,7 @@
 // whether the assistant may send on its own.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
-import { inbox, getMode, setMode, sendByPerson, dismiss, instagramConfigured } from '../../../../lib/instagram';
+import { inbox, getMode, setMode, sendByPerson, dismiss, checkConnection } from '../../../../lib/instagram';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ const no = () => NextResponse.json({ error: 'Not authorized' }, { status: 403 })
 export async function GET() {
   const s = await getSession();
   if (!s || !isStaff(s)) return no();
-  return NextResponse.json({ connected: instagramConfigured(), mode: await getMode(), admin: isAdmin(s), threads: await inbox() });
+  return NextResponse.json({ ...(await checkConnection()), mode: await getMode(), admin: isAdmin(s), threads: await inbox() });
 }
 
 export async function POST(req) {
