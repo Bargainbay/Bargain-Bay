@@ -8,7 +8,19 @@ export const PRICE_TAG_CSS = `
   .ptag .head img { width: 1.3in; height: auto; }
   .ptag .biz { font-size: 8.5pt; line-height: 1.35; }
   .ptag .biz b { display: block; font-size: 15pt; white-space: nowrap; }
-  .ptag .banner { background: #000; color: #fff; text-align: center; font-weight: 800; font-size: 13pt; letter-spacing: .06em; padding: .07in .05in; border-radius: .08in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ptag .banner { background: #000; color: #fff; text-align: center; font-weight: 800; font-size: 11pt; letter-spacing: .03em; white-space: nowrap; padding: .035in .03in; border-radius: .08in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* A stage sticker spends .3in on the banner, so the rest is tightened to keep the model box whole. */
+  .ptag.staged { gap: .06in; padding-top: .1in; padding-bottom: .1in; }
+  .ptag.staged .head { padding-bottom: .05in; }
+  .ptag.staged .head img { width: .9in; }
+  .ptag.staged .biz b { font-size: 13pt; }
+  .ptag.staged .biz { font-size: 7.5pt; line-height: 1.25; }
+  .ptag.staged .price h4 { height: .34in; }
+  .ptag.staged .price p { height: .5in; }
+  .ptag.staged .fill { height: .8in; }
+  .ptag.staged .line { height: .24in; }
+  .ptag.staged .last { height: .78in; padding: .06in .12in; }
+  .ptag.staged .row { height: .3in; }
   .ptag .was { font-size: 8pt; font-weight: 700; text-decoration: line-through; margin-top: -.02in; }
   .ptag .prices { display: flex; gap: .12in; }
   .ptag .box { border: 1.5pt solid #000; border-radius: .12in; }
@@ -31,7 +43,7 @@ export const PRICE_TAG_CSS = `
 
 export default function PriceTag({ tag }) {
   return (
-    <div className="ptag">
+    <div className={'ptag' + (tag.stage ? ' staged' : '')}>
       <div className="head">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/bargain-bay-logo-print.png" alt="Bargain Bay" />
@@ -44,7 +56,7 @@ export default function PriceTag({ tag }) {
       {tag.stage && <div className="banner">{tag.stage.banner}</div>}
       <div className="prices">
         <div className="box price"><h4>MARKET PRICE</h4><p className={tag.market.length > 8 ? 'is-big' : ''}>{tag.market ? `$${tag.market}` : ''}</p></div>
-        <div className="box price"><h4>{tag.stage ? tag.stage.priceLabel.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>) : <>BARGAIN BAY<br />PRICE</>}</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
+        <div className="box price"><h4>{tag.stage ? <span>{tag.stage.priceLabel.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>)}</span> : <>BARGAIN BAY<br />PRICE</>}</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
       </div>
       <div className="box what">
         <div className={'name' + (tag.name.length > 48 ? ' is-long' : '')}>{tag.name}</div>
