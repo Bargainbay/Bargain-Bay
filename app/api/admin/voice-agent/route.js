@@ -26,6 +26,8 @@ export async function POST(req) {
   if (!s) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   try {
     const body = await req.json().catch(() => ({}));
+    // Check RingCentral now instead of at the next five-minute pass.
+    if (body.teamCalls) return NextResponse.json(await (await import('../../../../lib/team-calls')).sweepTeamCalls({ force: true }));
     if (body.tool) {
       const t = await addToolFields(body.tool);
       await audit(s, { action: 'voice.agent', entity: 'tool', entityId: t.id, summary: 'Changed a receptionist tool', detail: body.tool });
