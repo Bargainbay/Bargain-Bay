@@ -1,7 +1,7 @@
 // Admin only: how the phone receptionist is set up to sound, and its latest calls.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
-import { readAgent, tuneAgent } from '../../../../lib/voice-agent';
+import { readAgent, tuneAgent, readTools, addToolFields } from '../../../../lib/voice-agent';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -13,16 +13,25 @@ async function admin() {
   return s && isAdmin(s) ? s : null;
 }
 
-export async function GET() {
+export async function GET(req) {
   if (!(await admin())) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
-  try { return NextResponse.json(await readAgent()); } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
+  try {
+    if (new URL(req.url).searchParams.get('view') === 'tools') return NextResponse.json(await readTools());
+    return NextResponse.json(await readAgent());
+  } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
 }
 
 export async function POST(req) {
   const s = await admin();
   if (!s) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   try {
-    const r = await tuneAgent(await req.json().catch(() => ({})));
+    const body = await req.json().catch(() => ({}));
+    if (body.tool) {
+      const t = await addToolFields(body.tool);
+      await audit(s, { action: 'voice.agent', entity: 'tool', entityId: t.id, summary: 'Changed a receptionist tool', detail: body.tool });
+      return NextResponse.json(t);
+    }
+    const r = await tuneAgent(body);
     await audit(s, { action: 'voice.agent', entity: 'agent', entityId: 'receptionist', summary: `Changed how the receptionist sounds: ${Object.keys(r.changed).join(', ')}`, detail: { changed: r.changed, before: r.before } });
     return NextResponse.json(r);
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }

@@ -12,7 +12,7 @@ import { availableSlots } from '../../../../lib/pickup';
 import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from '../../../../lib/constants';
 import { hasDb } from '../../../../lib/db';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
-import { handleCall, consultStock, textCallerAddress, orderStatus, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
+import { handleCall, consultStock, textCallerAddress, orderStatus, findOrder, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 import * as extra from '../../../../lib/receptionist-extra';
 import { runRx } from '../../../../lib/rx-registry';
 import { ACTIONS_VOICE as FLOW_VOICE, bookingBlock } from '../../../../lib/flow-sales-voice';
@@ -145,6 +145,7 @@ async function dispatch(action, body) {
         return NextResponse.json(await handleCall('delivery', body));
       case 'call_summary': return NextResponse.json(await callSummary(body));
       case 'order_status': return NextResponse.json(await orderStatus(body));
+      case 'find_order': return NextResponse.json(await findOrder(body));
       case 'open_case': return NextResponse.json(await openCase(body));
       case 'send_link': return NextResponse.json(await sendProductLink(body));
       case 'policy': return NextResponse.json(policyAnswer(body.topic));
