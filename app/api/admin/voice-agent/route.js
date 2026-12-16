@@ -28,6 +28,8 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     // Check RingCentral now instead of at the next five-minute pass.
     if (body.teamCalls) return NextResponse.json(await (await import('../../../../lib/team-calls')).sweepTeamCalls({ force: true }));
+    // What the manager would be told about one person.
+    if (body.whatHappened) return NextResponse.json(await (await import('../../../../lib/happened')).whatHappened(body.whatHappened));
     if (body.tool) {
       const t = await addToolFields(body.tool);
       await audit(s, { action: 'voice.agent', entity: 'tool', entityId: t.id, summary: 'Changed a receptionist tool', detail: body.tool });
