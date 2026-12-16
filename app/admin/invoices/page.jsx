@@ -10,6 +10,7 @@ import { stockForInvoicing } from '../../../lib/stock-reconcile';
 import AdminNav from '../../../components/AdminNav';
 import InvoiceForm from '../../../components/InvoiceForm';
 import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
+import { signedInvoiceIds, canSign } from '../../../lib/signoff';
 import MarkPaidControl from '../../../components/MarkPaidControl';
 import ConfirmCollection from '../../../components/ConfirmCollection';
 import InvoiceActions from '../../../components/InvoiceActions';
@@ -103,6 +104,8 @@ export default async function InvoicesPage({ searchParams }) {
     if (key) myLead = (await flatReps())[key].name;
   } catch { myLead = ''; }
 
+  const signed = await signedInvoiceIds(invoices.map((i) => i.id));
+
   return (
     <div>
       <AdminNav active="invoices" salesOnly={!isAdmin(session)} />
@@ -132,6 +135,7 @@ export default async function InvoicesPage({ searchParams }) {
         </div>
 
         {/* Plain GET form — searches EVERY invoice, not just the recent page. */}
+        <p><a className="btn" href="/admin/sign">✍️ Customer signature (tablet screen)</a></p>
         <form className="inv-search" action="/admin/invoices">
           <input name="q" type="search" defaultValue={q} placeholder="INV- or BB- number, customer, phone, or an appliance / SKU on the invoice…" />
           <select name="status" defaultValue={status}>
@@ -235,7 +239,16 @@ export default async function InvoicesPage({ searchParams }) {
                     ? <MarkPaidControl invoiceId={inv.id} balance={inv.balance ?? inv.total} payments={inv.payments || []} />
                     : (inv.method || (inv.status === 'paid' ? 'Paid' : inv.status === 'refunded' ? 'Refunded' : '—'))}
                 </td>
-                <td><InvoiceActions invoice={inv} /></td>
+                <td>
+                  <InvoiceActions invoice={inv} />
+                  {canSign(inv) && (
+                    <div style={{ fontSize: 12, marginTop: 4, whiteSpace: 'nowrap' }}>
+                      {signed.has(inv.id)
+                        ? <span className="pill ok" title={`Signed by ${signed.get(inv.id)}`}>✓ Signed</span>
+                        : <a href={`/admin/sign/${encodeURIComponent(inv.number)}`} style={{ textDecoration: 'underline' }}>Get signature</a>}
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

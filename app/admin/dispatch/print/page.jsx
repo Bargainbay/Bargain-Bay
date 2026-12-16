@@ -1,3 +1,4 @@
+import DoorScope from '../../../../components/DoorScope';
 import { redirect } from 'next/navigation';
 import { dispatchAccess } from '../../../../lib/dispatch-access';
 import { hasDb } from '../../../../lib/db';
@@ -212,6 +213,7 @@ export default async function RunSheetPage({ searchParams }) {
                       ? [j.appliance, j.issue].filter(Boolean).join(' — ') || 'Service call'
                       : (j.items?.length ? j.items.map((it) => it.description).join(', ') : '—')}
                     {j.shipmentType && <><br /><strong>{SHIPMENT_LABEL[j.shipmentType]}</strong></>}
+                    <DoorScope scope={j.scope} />
                     {/* Printed in the WHAT column, not the notes: the crew reads
                         this column to load the van, and the trade-in is the one
                         thing on the stop that has to come back on it. */}

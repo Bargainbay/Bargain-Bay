@@ -10,6 +10,7 @@ import { query } from '../../../lib/db';
 import { clientPortalPath, jobsForInvoice, takeJobFor } from '../../../lib/client-portal';
 import { linkToken } from '../../../lib/links';
 import RsInvoiceDocument from '../../../components/RsInvoiceDocument';
+import { signoffFor } from '../../../lib/signoff';
 import DeliveryScope from '../../../components/DeliveryScope';
 import { brandFor } from '../../../lib/brands';
 import { money, SALES_EMAIL, ETRANSFER_EMAIL, warrantyLabel,
@@ -109,6 +110,7 @@ export default async function InvoicePage({ params, searchParams }) {
     );
   }
   const items = groupInvoiceLines(await withModels(invoice.items));
+  const signoff = await signoffFor(invoice);
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto' }}>
@@ -246,6 +248,19 @@ export default async function InvoicePage({ params, searchParams }) {
           {B.legal}{invoice.hide_hst_number ? '' : ` — GST/HST # ${B.hst}`}.
         </p>
       </div>
+
+      {signoff && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0 }}>Signed by {signoff.signed_name}</h2>
+          <p className="hint" style={{ marginTop: 0 }}>
+            {new Date(signoff.signed_at).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' })}
+            {signoff.staff_name ? ` · with ${signoff.staff_name}` : ''}
+          </p>
+          {signoff.stale && <div className="error-box">This invoice was changed after it was signed.</div>}
+          <ul style={{ paddingLeft: 18, fontSize: 13 }}>{signoff.statements.map((s) => <li key={s.key}>☑ {s.text}</li>)}</ul>
+          <img src={signoff.signature} alt={`Signature of ${signoff.signed_name}`} style={{ maxWidth: 320, width: '100%', border: '1px solid var(--line)' }} />
+        </div>
+      )}
 
       <div className="panel">
         <h2 style={{ marginTop: 0 }}>Returns &amp; warranty</h2>

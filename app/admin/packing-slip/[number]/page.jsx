@@ -1,3 +1,5 @@
+import DoorScope from '../../../../components/DoorScope';
+import { scopeForSlip } from '../../../../lib/door-scope';
 import { notFound, redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import { hasDb, query } from '../../../../lib/db';
@@ -58,6 +60,7 @@ export default async function PackingSlipPage({ params }) {
     ...(slip.items || []).filter((it) => isHaulAwayLine(it.kind, it.description)).map((it) => ['Haul away old appliance', it.description]),
     ...(slip.items || []).filter((it) => isDoorRemovalLine(it.kind, it.description)).map((it) => ['Door removal', it.description])
   ];
+  const scope = delivery ? await scopeForSlip(slip.number) : null;
   // Where to pick each one from. A slip that can't reach the warehouse records
   // still prints — the serials are what the pick is checked against.
   const where = await currentLocations(units.map((it) => it.sku)).catch(() => new Map());
@@ -138,6 +141,8 @@ export default async function PackingSlipPage({ params }) {
             )}
           </tbody>
         </table>
+
+        <div style={{ marginTop: 12 }}><DoorScope scope={scope} /></div>
 
         {extras.length > 0 && (
           <div style={{ marginTop: 16, border: '2px solid #2e2d2b', borderRadius: 6, padding: '10px 12px', background: '#fff8e1' }}>

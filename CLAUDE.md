@@ -6572,3 +6572,13 @@ It texted the owner "Lead not called" and then knew nothing about it: nothing re
 7-day swap or credit, pickup or delivery, paid in full. Per unit: the rate, never above what that buyer pays for it on its own (their member price), never under cost. Own stock only
 (no consignment, sellers, Vesta or coming-soon units). A request saves an UNSENT quote in /admin/quotes and emails the office; nothing is
 reserved or charged. An invoice raised from it still prints the usual warranty field: set it to match the 7-day lot terms.
+
+## In-store signature — what the customer agreed to (added 2026-12-15)
+`/admin/sign` (the tablet's home, staff), `/admin/sign/<INV>` (the customer's full-screen view: items, one tick per statement,
+name, finger signature), `lib/signoff-rules.js` (the statements, built from the invoice), `lib/signoff.js`, table
+`invoice_signoffs` (migration 0151, **run Run schema migration**), `/api/admin/signoff`.
+- The server rebuilds the statements and refuses a signature if the invoice changed while it was on screen. A later edit
+  flags the signature as stale. Signing never blocks payment; an unsigned invoice just says so.
+- Shown on the invoice page and PDF. **The crew sees it** (`lib/door-scope.js`, `components/DoorScope.jsx`) on the driver app,
+  board, run sheet and packing slip: PAID, DO IT / NOT PAID, DON'T DO IT, read live from the invoice, signed or not.
+- A new extra service needs a row in `EXTRAS` (signoff-rules) and `SHORT` (door-scope).

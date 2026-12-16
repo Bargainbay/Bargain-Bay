@@ -11,6 +11,7 @@ import { groupInvoiceLines } from '../../../../lib/group-lines';
 import { withModels } from '../../../../lib/line-models';
 import { DELIVERY_SCOPE } from '../../../../lib/delivery-scope';
 import { modelNote } from '../../../../lib/stock-match';
+import { signoffFor } from '../../../../lib/signoff';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -107,7 +108,7 @@ function renderRs(invoice, B, rows) {
   });
 }
 
-function render(invoice, B) {
+function render(invoice, B, signoff = null) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'LETTER', margin: 50, info: { Title: `Invoice ${invoice.number}`, Author: B.name } });
     const chunks = [];
@@ -240,6 +241,19 @@ function render(invoice, B) {
     }
     doc.moveDown(0.6).fontSize(8.5).fillColor(grey).text(`${B.legal} - GST/HST # ${B.hst}.`, L, doc.y, { width: W });
 
+    if (signoff) {
+      ensure(230);
+      const when = new Date(signoff.signed_at).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' });
+      doc.moveDown(1).font('Helvetica-Bold').fontSize(10).fillColor(ink).text(`Signed by ${signoff.signed_name} on ${when}`, L, doc.y, { width: W });
+      if (signoff.stale) doc.fontSize(9).fillColor('#b3261e').text('This invoice was changed after it was signed.', L, doc.y, { width: W });
+      doc.font('Helvetica').fontSize(8.5).fillColor(ink);
+      for (const s of signoff.statements) { ensure(30); doc.text('[x] ' + s.text, L, doc.y + 2, { width: W }); }
+      ensure(80);
+      const top = doc.y + 6;
+      doc.image(Buffer.from(signoff.signature.split(',')[1], 'base64'), L, top, { fit: [220, 70] });
+      doc.y = top + 74;
+    }
+
     // Returns & warranty
     ensure(150);
     doc.moveDown(1).font('Helvetica-Bold').fontSize(10).fillColor(ink).text('Returns & warranty', L, doc.y);
@@ -286,7 +300,7 @@ export async function GET(req, { params }) {
     });
     pdf = await renderRs(invoice, B, rows);
   } else {
-    pdf = await render({ ...invoice, items: await withModels(invoice.items) }, B);
+    pdf = await render({ ...invoice, items: await withModels(invoice.items) }, B, await signoffFor(invoice));
   }
   return new Response(pdf, {
     headers: {

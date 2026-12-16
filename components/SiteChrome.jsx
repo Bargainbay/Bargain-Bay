@@ -25,6 +25,8 @@ export default function SiteChrome({ children, promo = null, categories = null, 
   // A client's delivery page is RS Solutions' own, for people outside the company:
   // no storefront header, no crew assistant, no chat.
   if (path.startsWith('/client/')) return <main className="wrap">{children}</main>;
+  // The customer is holding this screen: no crew assistant on it.
+  if (path.startsWith('/admin/sign/')) return <main className="wrap">{children}</main>;
   const crew = path.startsWith('/driver') ? <TeamAssistant placement="driver" />
     : PAPER.test(path) ? null : <TeamAssistant />;
   const isDash = DASHBOARD_ROUTES.some((r) => path === r || path.startsWith(r + '/'));

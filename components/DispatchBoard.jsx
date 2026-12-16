@@ -1,4 +1,5 @@
 'use client';
+import DoorScope from './DoorScope';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import JobForm from './JobForm';
 import ServiceVisitForm from './ServiceVisitForm';
@@ -577,6 +578,7 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
           )}
         </div>
       )}
+      <DoorScope scope={job.scope} />
       {(job.tradeIns?.length > 0 || job.services?.includes('trade_in')) && (
         // An appliance we have BOUGHT and have to come back with. It gets the
         // same weight as the money to collect, because a van that leaves without

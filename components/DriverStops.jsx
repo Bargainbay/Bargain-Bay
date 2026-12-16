@@ -1,4 +1,5 @@
 'use client';
+import DoorScope from './DoorScope';
 import DriverCall from './DriverCall';
 import DriverTeamLink from './DriverTeamLink';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -604,6 +605,8 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
           </div>
         </>
       )}
+
+      <DoorScope scope={stop.scope} />
 
       {(stop.tradeIns?.length > 0 || stop.services?.includes('trade_in')) && (
         // The other thing on this screen that costs money to miss: an appliance

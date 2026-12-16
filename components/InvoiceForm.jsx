@@ -270,6 +270,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           </div>
         )}
         <div style={{ marginTop: 10 }}>
+          <a className="btn accent" href={`/admin/sign/${encodeURIComponent(done.number)}`}>Get customer signature</a>{' '}
           <button className="btn" onClick={() => setDone(null)}>Create another</button>
         </div>
       </div>
