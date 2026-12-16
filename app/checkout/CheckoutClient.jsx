@@ -29,7 +29,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     phone: prefill?.phone || '',
     deliveryMethod: 'pickup',
     address: prefill?.address || '', city: prefill?.city || '', postal: prefill?.postal || '',
-    paymentMethod: cardOn ? 'card' : 'etransfer',
+    paymentMethod: 'etransfer',
     password: '',
     // Honeypot — stays '' for every real customer and rides along in the POST
     // body via the {...form} spread in submit().
@@ -381,11 +381,20 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                   {cardOn && !cardAllowed
                     ? `Card payment online is for orders up to $${CARD_MAX_ONLINE.toLocaleString('en-CA')}. Pay this one by Interac e-transfer.`
                     : cardOn
-                    ? 'Pay by card now, or place your order and pay by Interac e-transfer.'
+                    ? 'Pay by Interac e-transfer with no extra fees, or pay by card.'
                     : <>We&apos;re not taking card payments online right now. Place your order and pay by Interac e-transfer
                       {method === 'pickup' ? ' (or in person at pickup)' : ''} — we hold your unit for 24 hours
                       while we confirm payment.</>}
                 </p>
+                <label className={'radio-card' + (payBy === 'etransfer' ? ' active' : '')}>
+                  <input type="radio" name="paymentMethod" value="etransfer" checked={payBy === 'etransfer'} onChange={set('paymentMethod')} />
+                  <span>
+                    <b>Interac e-Transfer (recommended, no extra fees)</b>
+                    <span className="sub" style={{ display: 'block' }}>
+                      Send to <b>{ETRANSFER_EMAIL}</b> (auto-deposit — no security question). Put your order number in the message.
+                    </span>
+                  </span>
+                </label>
                 {cardAllowed && (
                   <label className={'radio-card' + (payBy === 'card' ? ' active' : '')}>
                     <input type="radio" name="paymentMethod" value="card" checked={payBy === 'card'} onChange={set('paymentMethod')} />
@@ -397,15 +406,6 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
                     </span>
                   </label>
                 )}
-                <label className={'radio-card' + (payBy === 'etransfer' ? ' active' : '')}>
-                  <input type="radio" name="paymentMethod" value="etransfer" checked={payBy === 'etransfer'} onChange={set('paymentMethod')} />
-                  <span>
-                    <b>Interac e-Transfer</b>
-                    <span className="sub" style={{ display: 'block' }}>
-                      Send to <b>{ETRANSFER_EMAIL}</b> (auto-deposit — no security question). Put your order number in the message.
-                    </span>
-                  </span>
-                </label>
                 {method === 'pickup' && (
                   <label className={'radio-card' + (payBy === 'in_person' ? ' active' : '')}>
                     <input type="radio" name="paymentMethod" value="in_person" checked={payBy === 'in_person'} onChange={set('paymentMethod')} />

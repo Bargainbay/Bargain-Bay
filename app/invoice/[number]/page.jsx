@@ -170,6 +170,16 @@ export default async function InvoicePage({ params, searchParams }) {
       {refunded && <div className="notice-box">This invoice was refunded{invoice.refunded_at ? ` on ${fmtDate(invoice.refunded_at)}` : ''}. Questions? Email {B.contactEmail}.</div>}
       {voided && <div className="error-box">This invoice was voided. Questions? Email {B.contactEmail}.</div>}
 
+      {(open || partial) && (
+        <div className="notice-box" style={{ lineHeight: 1.6 }}>
+          <b>Pay by Interac e-Transfer (no extra fees).</b><br />
+          {partial && <>We&apos;ve received <b>{money(amountPaid)}</b> so far — thank you! </>}
+          Send <b>{money(partial ? balance : invoice.total)}</b> to <b>{B.etransferEmail}</b> (auto-deposit — no security question).
+          Put invoice number <b>{invoice.number}</b> in the message so we can match it. Prefer to pay in person?
+          Reply to your invoice email and we&apos;ll arrange it.
+        </div>
+      )}
+
       {(open || partial) && cardPaymentsOn() && Number(partial ? balance : invoice.total) <= CARD_MAX_ONLINE && (
         <form method="POST" action="/api/invoice-pay" className="panel">
           <input type="hidden" name="number" value={invoice.number} />
@@ -177,18 +187,8 @@ export default async function InvoicePage({ params, searchParams }) {
           {sParams?.card === 'done' && <div className="notice-box">Thank you. Your payment is being confirmed; refresh in a minute. Please don&apos;t pay twice.</div>}
           {sParams?.card === 'failed' && <div className="error-box">The card payment didn&apos;t go through. You can try again.</div>}
           {sParams?.card !== 'done' && <button className="btn accent block">Pay {money(partial ? balance : invoice.total)} by card</button>}
-          <p className="hint" style={{ marginBottom: 0 }}>Secure payment page: Bargain Bay, powered by RS Solutions.</p>
+          <p className="hint" style={{ marginBottom: 0 }}>Or pay by card. Secure payment page: Bargain Bay, powered by RS Solutions.</p>
         </form>
-      )}
-
-      {(open || partial) && (
-        <div className="notice-box" style={{ lineHeight: 1.6 }}>
-          <b>{cardPaymentsOn() && Number(partial ? balance : invoice.total) <= CARD_MAX_ONLINE ? 'Or pay' : 'Pay'} by Interac e-Transfer.</b><br />
-          {partial && <>We&apos;ve received <b>{money(amountPaid)}</b> so far — thank you! </>}
-          Send <b>{money(partial ? balance : invoice.total)}</b> to <b>{B.etransferEmail}</b> (auto-deposit — no security question).
-          Put invoice number <b>{invoice.number}</b> in the message so we can match it. Prefer to pay in person?
-          Reply to your invoice email and we&apos;ll arrange it.
-        </div>
       )}
 
       {delivery && !voided && !refunded && <div style={{ marginBottom: 14 }}><DeliveryScope /></div>}
