@@ -18,6 +18,11 @@ Every call leaves a note, so a rep who wants to reach out has everything. Posted
 - A call the AI finished ALONE = a one-line **chat** summary in Sales, via the `call_summary` tool the agent must call at the end of EVERY call.
 Texts go to (647) 943-7714 (RingCentral line; reps text and call from that same number). Needs migration 0077 (team board) applied in production.
 
+## A report after every call
+`/api/cron/call-reports` (every minute, `lib/call-reports.js`): each finished call becomes a text to the owner
+(`MANAGER_CALL_TO` / `manager_call_to`, else the approval numbers), an email to the report address and a line in the
+Sales team chat, read from ElevenLabs' record so it does not depend on the model filing one.
+
 ## Authority (owner decision, 2026-12-11): everything except money-out
 The AI sells, texts product links, looks up orders (after verification), opens service cases, explains policy and takes delivery
 requests by itself. It NEVER: promises or processes a refund, discount below the floor or cancellation of a paid order (these become

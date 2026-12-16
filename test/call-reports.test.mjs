@@ -1,0 +1,30 @@
+import { suite, test, assert, equal } from './_harness.mjs';
+import { withTestDb } from './db.mjs';
+import { reportCalls, reportOf } from '../lib/call-reports.js';
+
+const detail = { status: 'done', metadata: { call_duration_secs: 75, phone_call: { external_number: '+14165550123' } },
+  transcript: [{ role: 'user', message: 'Do you have a fridge?' }], analysis: { transcript_summary: 'Asked about a fridge.' } };
+const list = async (path) => path.startsWith('?')
+  ? { conversations: [{ conversation_id: 'c1', status: 'done' }, { conversation_id: 'c2', status: 'in-progress' }] }
+  : detail;
+
+suite('receptionist — a report after every call');
+
+test('the report names the caller, the length and what was said', () => {
+  const r = reportOf(detail);
+  assert(r.caller.includes('555'), r.caller);
+  equal(r.length, '1m 15s');
+  equal(r.summary, 'Asked about a fridge.');
+});
+
+test('each finished call is reported once; a call still going waits', async () => {
+  const db = await withTestDb();
+  try {
+    const posts = [], mails = [];
+    const io = { list, sms: async () => ({ ok: true }), email: async (m) => { mails.push(m); return { ok: true }; }, post: async (p) => { posts.push(p); return { ok: true }; } };
+    equal((await reportCalls(io)).sent, 1);
+    equal((await reportCalls(io)).sent, 0);
+    equal(mails.length, 1);
+    equal(posts.length, 1);
+  } finally { db.done(); }
+});
