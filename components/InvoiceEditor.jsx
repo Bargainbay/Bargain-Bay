@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import InvoiceLines, { fromInvoice, toPayload, stockLineProblem } from './InvoiceLines';
+import { isCardFeeLine } from '../lib/constants';
 import TaxMode, { previewTotals, modeOf, NO_TAX, servicesBeforeTax } from './TaxMode';
 import useFreeDelivery from './useFreeDelivery';
 import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
@@ -92,6 +93,12 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   const signed = free.lines.map((it) => Number(it.amount) || 0);
   const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate || invoice.invoiceDate);
   const { subtotal, hst, total } = preview;
+  // What a credit card fee is charged on: the sale without the fee, before tax.
+  const feeless = free.lines.filter((it) => !isCardFeeLine(it.kind, it.description));
+  const goodsTotals = previewTotals(feeless.map((it) => Number(it.amount) || 0), taxMode, feeless.map((it) => it.kind), invoiceDate || invoice.invoiceDate);
+  // With money already in, the fee is only on what is still owed.
+  const owingShare = paidSoFar > 0 && paidSoFar < goodsTotals.total ? (goodsTotals.total - paidSoFar) / goodsTotals.total : 1;
+  const cardFeeBase = goodsTotals.subtotal * owingShare;
 
   // Same as the new-invoice form: switching only re-reads what's in the boxes,
   // it never rewrites them. Choosing "prices include HST" on 750 + 100 - 50
@@ -235,7 +242,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         </div>
       )}
 
-      <InvoiceLines items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
+      <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
       {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>

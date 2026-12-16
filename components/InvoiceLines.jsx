@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { isCreditLine, isUnitLine, isHaulAwayLine, INTAKE_CATEGORIES, EXTENDED_WARRANTY_YEARS, extendedWarrantyText, extendedWarrantyYears } from '../lib/constants';
+import { isCreditLine, isUnitLine, isHaulAwayLine, isCardFeeLine, CARD_FEE_PCT, CARD_FEE_LINE, INTAKE_CATEGORIES, EXTENDED_WARRANTY_YEARS, extendedWarrantyText, extendedWarrantyYears } from '../lib/constants';
 import { searchStockUnits, OFF_STOCK_REASONS, OFF_STOCK_OTHER } from '../lib/stock-match';
 import { isFinalSale, discountFactor } from '../lib/return-rules';
 import { blankItem, serviceItem, creditItem, subtotalOf, goodsOf, toPayload, fromInvoice, stockLineProblem, priceToType, pedestalOff, withPedestalLine } from '../lib/invoice-lines';
@@ -26,7 +26,7 @@ function searchStock(stock, q, exclude) {
 // Vesta's SKUs (lib/vesta.js, spelled out so the browser never pulls in ./db).
 const isVesta = (sku) => /^VS-\d+$/.test(String(sku || ''));
 
-export default function InvoiceLines({ items, setItems, showCost = false, services = [], stock = [], taxInclusive = false }) {
+export default function InvoiceLines({ items, setItems, showCost = false, services = [], stock = [], taxInclusive = false, cardFeeBase = 0 }) {
   const setItem = (i, k, v) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
   const patchItem = (i, patch) => setItems((xs) => xs.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   // A unit already on another line can't be picked twice. A Vesta item is not
@@ -52,6 +52,19 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
     pedApplied.current = pedOff;
     setItems((xs) => withPedestalLine(xs, pedOff));
   }, [pedOff, setItems]);
+  // The card fee follows the sale: only a CHANGE in what it is charged on moves
+  // it, so reopening an invoice never edits it and a figure typed over it (part
+  // paid by card) stays until the sale itself changes.
+  const cardFee = cardFeeBase > 0 ? (Math.round(cardFeeBase * CARD_FEE_PCT) / 100).toFixed(2) : '';
+  const hasCardFee = items.some((it) => isCardFeeLine(it.kind, it.description));
+  const feeApplied = useRef(cardFee);
+  useEffect(() => {
+    if (feeApplied.current === cardFee) return;
+    feeApplied.current = cardFee;
+    setItems((xs) => (xs.some((it) => isCardFeeLine(it.kind, it.description))
+      ? xs.map((it) => (isCardFeeLine(it.kind, it.description) ? { ...it, amount: cardFee } : it))
+      : xs));
+  }, [cardFee, setItems]);
   const addRow = () => setItems((xs) => [...xs, blankItem()]);
   const removeRow = (i) => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : xs));
 
@@ -229,7 +242,17 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
         <button type="button" className="btn" style={{ fontSize: 12.5 }}
           title="We're taking their old appliance in part-exchange — the delivery team is told to collect it"
           onClick={() => push(creditItem('trade_in', ''))}>+ Trade-in</button>
+        {!hasCardFee && (
+          <button type="button" className="btn" style={{ fontSize: 12.5 }}
+            title="Credit cards only. Check the card first: never on debit or prepaid."
+            onClick={() => push({ ...serviceItem(CARD_FEE_LINE), amount: cardFee })}>+ Credit card fee ({CARD_FEE_PCT}%)</button>
+        )}
       </div>
+      {hasCardFee && (
+        <p className="hint" style={{ margin: '6px 0 0' }}>
+          Credit cards only, never debit or prepaid. If only part of the sale is paid by card, change the fee to {CARD_FEE_PCT}% of that part.
+        </p>
+      )}
     </>
   );
 }

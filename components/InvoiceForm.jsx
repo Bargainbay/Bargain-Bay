@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react';
 import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceLines';
+import { isCardFeeLine } from '../lib/constants';
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import useFreeDelivery from './useFreeDelivery';
@@ -130,6 +131,10 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   const signed = free.lines.map((it) => Number(it.amount) || 0);
   const preview = previewTotals(signed, taxMode, free.lines.map((it) => it.kind), invoiceDate);
   const { subtotal, hst, total } = preview;
+  // What a credit card fee is charged on: the sale without the fee, before tax.
+  const feeless = free.lines.filter((it) => !isCardFeeLine(it.kind, it.description));
+  const goodsTotals = previewTotals(feeless.map((it) => Number(it.amount) || 0), taxMode, feeless.map((it) => it.kind), invoiceDate);
+  const cardFeeBase = goodsTotals.subtotal;
 
   // Switching only changes how the boxes are READ. The typed figures are left
   // exactly as they are: pick tax-in on 750 + 100 - 50 and the sale is $800 out
@@ -343,7 +348,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         </div>
       )}
 
-      <InvoiceLines items={items} setItems={setItems} services={INVOICE_SERVICES} showCost={!hideCost || repCost} stock={inventory}
+      <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} showCost={!hideCost || repCost} stock={inventory}
         taxInclusive={taxMode === 'inclusive'} />
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>
