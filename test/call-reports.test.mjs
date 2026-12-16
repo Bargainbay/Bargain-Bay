@@ -20,11 +20,11 @@ test('the report names the caller, the length and what was said', () => {
 test('each finished call is reported once; a call still going waits', async () => {
   const db = await withTestDb();
   try {
-    const posts = [], mails = [];
-    const io = { list, sms: async () => ({ ok: true }), email: async (m) => { mails.push(m); return { ok: true }; }, post: async (p) => { posts.push(p); return { ok: true }; } };
+    const mails = [];
+    const io = { list, sms: async () => ({ ok: true }), email: async (m) => { mails.push(m); return { ok: true }; }, recording: async () => ({ filename: 'call-c1.mp3', content: 'aGk=' }) };
     equal((await reportCalls(io)).sent, 1);
     equal((await reportCalls(io)).sent, 0);
     equal(mails.length, 1);
-    equal(posts.length, 1);
+    equal(mails[0].attachments[0].filename, 'call-c1.mp3');
   } finally { db.done(); }
 });

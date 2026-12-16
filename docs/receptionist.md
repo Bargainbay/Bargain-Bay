@@ -20,8 +20,7 @@ Texts go to (647) 943-7714 (RingCentral line; reps text and call from that same 
 
 ## A report after every call
 `/api/cron/call-reports` (every minute, `lib/call-reports.js`): each finished call becomes a text to the owner
-(`MANAGER_CALL_TO` / `manager_call_to`, else the approval numbers), an email to the report address and a line in the
-Sales team chat, read from ElevenLabs' record so it does not depend on the model filing one.
+(`MANAGER_CALL_TO` / `manager_call_to`, else the approval numbers), and an email to the report address with the recording attached, read from ElevenLabs' record so it does not depend on the model filing one.
 
 ## Authority (owner decision, 2026-12-11): everything except money-out
 The AI sells, texts product links, looks up orders (after verification), opens service cases, explains policy and takes delivery
