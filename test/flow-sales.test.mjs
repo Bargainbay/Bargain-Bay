@@ -163,6 +163,23 @@ suite('flow-sales: jobs and screen');
     equal((await ACTIONS.sales_lost_lead.handler({ id: 1, reason: 'nope' }, admin)).ok, false);
   }));
 
+  test('truck reminders go to leads in talks only, and junk ones are cleared', () => fresh(async () => {
+    const { ensureLeadLogSchema } = await import('../lib/lead-log.js');
+    await ensureLeadLogSchema();
+    await query(`INSERT INTO jobs (type, status, job_date, address, city, customer_name)
+                 VALUES ('delivery','scheduled','2026-12-16','1 King St','Richmond Hill','Ana')`);
+    for (const [name, phone, stage] of [['Talking', '+14165550101', 'conversation'], ['Cold', '+14165550102', 'new']]) {
+      await query(`INSERT INTO leads (side, contact_name, phone, phone_key, source, stage, address)
+                   VALUES ('bb',$1,$2,$2,'imported',$3,'5 Yonge St, Richmond Hill')`, [name, phone, stage]);
+    }
+    const [c] = (await query("INSERT INTO customers (phone, phone_key, name) VALUES ('+14165550102','+14165550102','Cold') RETURNING id")).rows;
+    await query(`INSERT INTO customer_tasks (customer_id, title, due_on, created_by)
+                 VALUES ($1,'Truck in Richmond Hill on 2026-12-16: Cold','2026-12-14','phone receptionist')`, [c.id]);
+    await cronTick({ now: MORNING });
+    const open = (await query("SELECT title FROM customer_tasks WHERE done_at IS NULL AND title LIKE 'Truck in%'")).rows;
+    equal(open.map((r) => r.title).join('|'), 'Truck in Richmond Hill on 2026-12-16: Talking');
+  }));
+
   test('a new arrival is matched to a waiting lead the next morning', () => fresh(async () => {
     const { ensureLeadLogSchema } = await import('../lib/lead-log.js');
     await ensureLeadLogSchema();
