@@ -23,7 +23,7 @@ export async function POST(req) {
   if (!s) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   try {
     const r = await tuneAgent(await req.json().catch(() => ({})));
-    await audit(s, { action: 'voice.agent', entity: 'agent', entityId: 'receptionist', summary: `Changed how the receptionist sounds: ${Object.keys(r.changed).join(', ')}`, detail: r.changed });
+    await audit(s, { action: 'voice.agent', entity: 'agent', entityId: 'receptionist', summary: `Changed how the receptionist sounds: ${Object.keys(r.changed).join(', ')}`, detail: { changed: r.changed, before: r.before } });
     return NextResponse.json(r);
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
 }
