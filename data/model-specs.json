@@ -3209,5 +3209,555 @@
   "capacity": "5.2 cu ft",
   "finish": "Graphite Steel",
   "source_url": "https://www.lg.com/ca_en/laundry/washers/wm3600hwa"
+ },
+ "ERMC2295AS": {
+  "configuration": "36-Inch Counter-Depth 4-Door French Door Refrigerator",
+  "summary": "An Electrolux counter-depth refrigerator with two French doors, a convertible drawer and a bottom freezer drawer. It suits a 36-inch space where a shallower fridge with a water and ice dispenser is wanted.",
+  "features": [
+   "13 cu ft fresh food, 5.8 cu ft freezer and 2.56 cu ft convertible drawer",
+   "Convertible drawer adjusts from -6°F to 45°F",
+   "External water and cubed or crushed ice dispenser",
+   "Two ice makers",
+   "Two crispers and glass shelves",
+   "Sabbath mode; door ajar and power failure alarms",
+   "Depth 29.125 in. with door, 31.875 in. with handle",
+   "44.875 in. depth with doors open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 31.875,
+  "capacity": "21.4 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://static.pcrichard.com/docs/ERMC2295AS_Specifications-Sheet_01.pdf"
+ },
+ "FFCL1562AW": {
+  "configuration": "Convertible Chest Freezer",
+  "summary": "A larger white chest freezer that can be switched to refrigerator use and is rated for garage placement. It suits households that buy in bulk and have about 50 inches of floor width to spare.",
+  "features": [
+   "Convertible chest design",
+   "Garage ready",
+   "Digital controls with control lock",
+   "High temperature alarm",
+   "LED interior light and 2 baskets",
+   "Manual defrost",
+   "Lid lock and casters"
+  ],
+  "width_in": 49.4375,
+  "height_in": 33.25,
+  "depth_in": 28.9375,
+  "capacity": "14.8 cu ft",
+  "finish": "White",
+  "source_url": "https://frigidaire.bynder.com/asset/81dc6672-be64-46e2-9c30-923e4a437374/FFCL1562A_CA-pdf.pdf"
+ },
+ "FFET1022UV": {
+  "configuration": "24-Inch Top Freezer Refrigerator",
+  "summary": "An apartment-size refrigerator with the freezer on top. It suits condos, suites and other kitchens limited to about 24 inches of width.",
+  "features": [
+   "7.4 cu ft fresh food and 2.7 cu ft freezer",
+   "Glass shelves and two crisper drawers",
+   "Reversible door",
+   "Automatic defrost",
+   "No ice maker",
+   "48 in. depth with door open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 23.75,
+  "height_in": 59.875,
+  "depth_in": 26.25,
+  "capacity": "10.1 cu ft",
+  "finish": "Brushed Steel",
+  "source_url": "https://cdn.shopify.com/s/files/1/2660/5106/files/FFET1022U_EN.pdf"
+ },
+ "FFET1222UW": {
+  "configuration": "24-Inch Top Freezer Refrigerator",
+  "summary": "An apartment-size top freezer refrigerator in white, deeper than the 10 cu ft version for extra room. It suits narrow kitchens that can take a cabinet close to 29 inches deep.",
+  "features": [
+   "8.4 cu ft fresh food and 3.2 cu ft freezer",
+   "Glass shelves and two crisper drawers",
+   "Reversible door",
+   "Frost-free",
+   "No ice maker",
+   "50.75 in. depth with door open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 23.75,
+  "height_in": 59.875,
+  "depth_in": 28.75,
+  "capacity": "11.6 cu ft",
+  "finish": "White",
+  "source_url": "https://s3.amazonaws.com/hdsupplyca/hdsupplyca/content/2054_FFET1222UW_SellSheet_EN.pdf"
+ },
+ "FFUE1326AW": {
+  "configuration": "Convertible Upright Freezer",
+  "summary": "A white upright freezer that can be switched to run as a refrigerator and is rated for garage use. It suits households that want extra cold storage with shelves in a shallower cabinet.",
+  "features": [
+   "Switches between freezer and refrigerator use",
+   "Frost-free",
+   "Garage ready",
+   "Door ajar and high temperature alarms",
+   "Reversible door",
+   "4 adjustable glass shelves, 5 fixed door bins and 1 basket",
+   "LED interior lighting",
+   "Sabbath mode",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27.75,
+  "height_in": 67.75,
+  "depth_in": 26,
+  "capacity": "13 cu ft",
+  "finish": "White",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Freezers/Upright-Freezers/FFUE1326AW/"
+ },
+ "FFUE1626AV": {
+  "configuration": "Convertible Upright Freezer",
+  "summary": "A stainless-look upright freezer that can be switched to run as a refrigerator and is rated for garage use. It works as a second cold storage unit for a family that wants shelves instead of a chest.",
+  "features": [
+   "Switches between freezer and refrigerator use",
+   "Frost-free",
+   "Garage ready",
+   "Door ajar and high temperature alarms",
+   "Reversible door",
+   "4 adjustable glass shelves, 5 fixed door bins and 1 basket",
+   "LED interior lighting",
+   "Sabbath mode",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27.75,
+  "height_in": 67.75,
+  "depth_in": 29.13,
+  "capacity": "16 cu ft",
+  "finish": "Fingerprint-Resistant Stainless Steel Look",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Freezers/Upright-Freezers/FFUE1626AV/"
+ },
+ "FFUE1826AW": {
+  "configuration": "Convertible Upright Freezer",
+  "summary": "A white upright freezer that can be switched to run as a refrigerator and is rated for garage use. It suits larger households that need plenty of shelved frozen storage.",
+  "features": [
+   "Switches between freezer and refrigerator use",
+   "Frost-free",
+   "Garage ready",
+   "Door ajar and high temperature alarms",
+   "Reversible door",
+   "57.25 in. depth with door open 90 degrees",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27.75,
+  "height_in": 70.875,
+  "depth_in": 31.5,
+  "capacity": "18 cu ft",
+  "finish": "White",
+  "source_url": "https://www.frigidaire.ca/Kitchen/Freezers/Upright-Freezers/FFUE1826AW/"
+ },
+ "FHDD5033Y1": {
+  "configuration": "50-Pint Portable Dehumidifier",
+  "summary": "A portable 50-pint dehumidifier for damp basements and larger rooms. It can drain into its bucket or continuously through a hose.",
+  "features": [
+   "Wi-Fi with the Frigidaire app; works with Alexa and Google Home",
+   "Adjustable humidity setting with digital readout",
+   "1.9 gallon bucket with automatic shut-off when full",
+   "Continuous drain option",
+   "Two fan speeds and 24-hour timer",
+   "Washable filter",
+   "ENERGY STAR certified",
+   "Operates down to 41°F",
+   "Casters and carry handle"
+  ],
+  "width_in": 18.9,
+  "height_in": 19.1,
+  "depth_in": 9.9,
+  "capacity": "50 pints per day",
+  "finish": "White",
+  "source_url": "https://www.frigidaire.ca/Home-Comfort/Dehumidifiers/FHDD5033Y1/"
+ },
+ "FHDP5033Y1": {
+  "configuration": "50-Pint Dehumidifier with Built-In Pump",
+  "summary": "A 50-pint dehumidifier with a built-in pump that can push water up to a sink or window. It suits basements without a floor drain near the unit.",
+  "features": [
+   "Built-in drain pump",
+   "Wi-Fi with the Frigidaire app; works with Alexa and Google Home",
+   "Adjustable humidity setting with digital readout",
+   "1.9 gallon bucket with automatic shut-off when full",
+   "Continuous drain option",
+   "Two fan speeds and 24-hour timer",
+   "Washable filter",
+   "ENERGY STAR certified",
+   "Low temperature operation"
+  ],
+  "width_in": 18.9,
+  "height_in": 19.1,
+  "depth_in": 9.9,
+  "capacity": "50 pints per day",
+  "finish": "White",
+  "source_url": "https://static.pcrichard.com/docs/FHDP5033Y1_Specifications-Sheet_01.pdf"
+ },
+ "FHPC102AC1": {
+  "configuration": "Portable Air Conditioner",
+  "summary": "A 3-in-1 portable unit that cools, dehumidifies or runs as a fan. It suits a bedroom or similar room of up to about 250 square feet where a window unit is not practical.",
+  "features": [
+   "10,000 BTU ASHRAE (6,500 BTU DOE)",
+   "Cools up to about 250 sq ft",
+   "Cool, dry and fan-only modes",
+   "Remote control, timer and sleep mode",
+   "Window installation kit",
+   "Casters and handles",
+   "Washable filter",
+   "115 V standard plug"
+  ],
+  "width_in": 16.57,
+  "height_in": 27.9,
+  "depth_in": 13.82,
+  "capacity": "10,000 BTU (ASHRAE) / 6,500 BTU (DOE)",
+  "finish": "White",
+  "source_url": "https://www.abt.com/Frigidaire-10-000-BTU-Portable-Air-Conditioner-Dehumidifier-Fan-in-White-FHPC102AC1/p/167966.html"
+ },
+ "FHWC064WB1": {
+  "configuration": "Window Air Conditioner",
+  "summary": "A compact 6,000 BTU window air conditioner for a small bedroom or office, up to about 250 square feet.",
+  "features": [
+   "6,000 BTU cooling",
+   "Cools up to about 250 sq ft",
+   "Three fan speeds",
+   "Remote control, 24-hour timer and sleep mode",
+   "Energy saver and fan-only modes",
+   "Washable filter",
+   "115 V standard plug",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 18.5,
+  "height_in": 13.22,
+  "depth_in": 16.31,
+  "capacity": "6,000 BTU",
+  "finish": "White",
+  "source_url": "https://www.abt.com/Frigidaire-6-000-BTU-115-V-Window-Room-Air-Conditioner-FHWC064WB1/p/188328.html"
+ },
+ "FHWC123TC1": {
+  "configuration": "Window Air Conditioner",
+  "summary": "A 12,000 BTU window air conditioner for a larger room or open living area, up to about 550 square feet.",
+  "features": [
+   "12,000 BTU cooling",
+   "Cools up to about 550 sq ft",
+   "Three cooling fan speeds",
+   "Cool, dry, fan-only and energy saver modes",
+   "Remote control, timer and sleep mode",
+   "Filter check indicator",
+   "Window kit included",
+   "115 V standard plug"
+  ],
+  "width_in": 19,
+  "height_in": 14.5,
+  "depth_in": 21.5,
+  "capacity": "12,000 BTU",
+  "finish": "White",
+  "source_url": "https://www.abt.com/Frigidaire-Window-Air-Conditioner-12-000-BTU-115-V-in-White-FHWC123TC1/p/202879.html"
+ },
+ "FRAE2136AW": {
+  "configuration": "All Refrigerator",
+  "summary": "A single-door upright refrigerator with no freezer section, rated for garage use. It suits households that want a lot of fresh food space, on its own or beside a separate freezer.",
+  "features": [
+   "Freezerless design",
+   "Garage ready",
+   "Reversible door",
+   "3 adjustable glass shelves and 4 door bins",
+   "Digital controls with Cold Boost",
+   "Door ajar and high temperature alarms",
+   "LED interior lighting",
+   "Sabbath mode",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 29.6875,
+  "height_in": 66.625,
+  "depth_in": 32.8125,
+  "capacity": "21 cu ft",
+  "finish": "White",
+  "source_url": "https://frigidaire.bynder.com/m/1815ff535df820eb/original/FRAE2136A_EN-pdf.pdf"
+ },
+ "FRBE1925AF": {
+  "configuration": "30-Inch Bottom Freezer Refrigerator",
+  "summary": "A standard-depth refrigerator in stainless steel with the freezer drawer on the bottom. It suits a 30-inch space where fresh food should sit at eye level.",
+  "features": [
+   "13.1 cu ft fresh food and 5.6 cu ft freezer",
+   "Glass shelves and two crisper drawers",
+   "Ice maker ready (kit sold separately)",
+   "Garage ready",
+   "Reversible door",
+   "Sabbath mode; door ajar and power failure alarms",
+   "Depth 30.9 in. with door, 33.8 in. with handle",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 29.5,
+  "height_in": 66.6,
+  "depth_in": 33.8,
+  "capacity": "18.7 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://frigidaire.bynder.com/m/177f9bc0ac735007/original/FRBE1925A_EN-pdf.pdf"
+ },
+ "FRBE1925AW": {
+  "configuration": "30-Inch Bottom Freezer Refrigerator",
+  "summary": "A standard-depth refrigerator in white with the freezer drawer on the bottom. It suits a 30-inch space where fresh food should sit at eye level.",
+  "features": [
+   "13.1 cu ft fresh food and 5.6 cu ft freezer",
+   "Glass shelves and two crisper drawers",
+   "Ice maker ready (kit sold separately)",
+   "Garage ready",
+   "Reversible door",
+   "Sabbath mode; door ajar and power failure alarms",
+   "Depth 30.9 in. with door, 33.8 in. with handle",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 29.5,
+  "height_in": 66.6,
+  "depth_in": 33.8,
+  "capacity": "18.7 cu ft",
+  "finish": "White",
+  "source_url": "https://frigidaire.bynder.com/m/177f9bc0ac735007/original/FRBE1925A_EN-pdf.pdf"
+ },
+ "FLVE700CAW": {
+  "configuration": "Vented Electric Dryer",
+  "summary": "A 27-inch vented electric dryer with a moisture sensor and a reversible door. It suits households that want a straightforward dryer with the familiar everyday cycles.",
+  "features": [
+   "Moisture sensor",
+   "8 dry cycles, including Heavy Duty, Bulky, Delicates and Fast Dry",
+   "Low, medium, high and no-heat temperatures",
+   "Reversible door",
+   "Drum light",
+   "Child lock and wrinkle care options",
+   "Aluminized alloy steel drum",
+   "50 in. depth with door open 90 degrees",
+   "240V; power cord included"
+  ],
+  "width_in": 27,
+  "height_in": 43.1,
+  "depth_in": 30.1,
+  "capacity": "7.0 cu ft",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/4fc8e0b4b1f00fe0/original/FLVE700CA_CA-pdf.pdf"
+ },
+ "FMOS1846BS": {
+  "configuration": "Over-the-Range Microwave",
+  "summary": "A 30-inch over-the-range microwave that also works as the range vent. It suits kitchens that want to free up counter space above the stove.",
+  "features": [
+   "1000W cooking power with 10 power levels",
+   "Two-speed vent fan, up to 300 CFM",
+   "Can be ducted or ductless; charcoal filter included",
+   "Two dishwasher-safe grease filters",
+   "12.4 in. glass turntable",
+   "LED cooktop and interior lighting",
+   "Side-swing door with zero-clearance opening",
+   "Child lock"
+  ],
+  "width_in": 29.875,
+  "height_in": 16.375,
+  "depth_in": 15.75,
+  "capacity": "1.8 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/FMOS1846B_EN.pdf"
+ },
+ "FRPO210BC": {
+  "configuration": "Countertop Pizza Oven",
+  "summary": "A countertop electric pizza oven with a stone and air fry capability. It suits home cooks who want high-heat pizza indoors without heating a full-size oven.",
+  "features": [
+   "Temperatures up to 700 F (370 C)",
+   "Cordierite pizza stone, about 12.6 x 12.6 in.",
+   "Air fry basket (3.7 qt)",
+   "Presets including Neapolitan, New York, pan and thin crust pizza",
+   "Toast, reheat and broil functions",
+   "90-minute maximum run time with automatic shut-off",
+   "120V, 1750W"
+  ],
+  "width_in": 16.6,
+  "height_in": 9.5,
+  "depth_in": 20.5,
+  "capacity": "13.7 qt",
+  "finish": "Black",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/6e27232f4f047ef5/original/MFRPO210BC_FR-pdf.pdf"
+ },
+ "FRSG2115AV": {
+  "configuration": "36-Inch Counter-Depth Side-by-Side Refrigerator",
+  "summary": "A counter-depth side-by-side without a through-the-door dispenser. It suits kitchens that want a 36-inch fridge that sits closer to the cabinet line, or a garage.",
+  "features": [
+   "13.5 cu ft fresh food and 7.9 cu ft freezer",
+   "Adjustable glass shelves in both sections",
+   "Two crisper drawers",
+   "LED lighting",
+   "Vacation mode",
+   "Garage ready",
+   "41.69 in. depth with door open 90 degrees"
+  ],
+  "width_in": 35.8125,
+  "height_in": 69.7,
+  "depth_in": 28.6875,
+  "capacity": "21.4 cu ft",
+  "finish": "Brushed Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire//FRSG2115AV_spec-sheet.pdf"
+ },
+ "FRSN2610AF": {
+  "configuration": "36-Inch Standard-Depth Side-by-Side Refrigerator",
+  "summary": "A standard-depth side-by-side with a large interior and no ice maker or dispenser. It suits households that want plenty of room and a simple fridge.",
+  "features": [
+   "17.04 cu ft fresh food and 9.36 cu ft freezer",
+   "No ice maker or water dispenser",
+   "Adjustable glass shelves and two crisper drawers",
+   "LED lighting",
+   "Air filter",
+   "Door ajar and power failure alarms",
+   "Garage ready; ENERGY STAR certified",
+   "50 in. depth with door open 90 degrees"
+  ],
+  "width_in": 36.125,
+  "height_in": 69.875,
+  "depth_in": 35.875,
+  "capacity": "26.4 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://defiance.homesourcesystems.com/2/7830809_1762355306_/Document_App_2_4799c659-ba59-11f0-be77-0ea9f21f2f33_FRSN2610A_CA.pdf"
+ },
+ "FRTE1622AW": {
+  "configuration": "28-Inch Top-Freezer Refrigerator",
+  "summary": "A compact-width top-freezer fridge. It suits apartments, smaller households or a second fridge location.",
+  "features": [
+   "12.36 cu ft fresh food and 3.67 cu ft freezer",
+   "Glass shelves",
+   "One crisper drawer and dairy bin",
+   "Two gallon door bins",
+   "Reversible door",
+   "Ice maker ready (kit sold separately)",
+   "LED fresh food lighting",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 27.5625,
+  "height_in": 64.9,
+  "depth_in": 28.5625,
+  "capacity": "16.0 cu ft",
+  "finish": "White",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/FRTE1622A_EN.pdf"
+ },
+ "GCREC070BF": {
+  "configuration": "30-Inch Freestanding Electric Range",
+  "summary": "A Frigidaire Gallery rear-control electric range with a smooth cooktop, convection and a dedicated stone-baked pizza mode. It suits cooks who like to make pizza and use a variety of oven modes.",
+  "features": [
+   "Stone-baked pizza mode with pizza stone, shield and peel",
+   "Total convection with air fry and no-preheat options",
+   "Steam bake, steam roast, air sous vide and slow cook",
+   "Five-element cooktop with a 3200W element and keep-warm zone",
+   "Self-clean and steam clean",
+   "Storage drawer",
+   "Sabbath mode",
+   "Height adjusts from 46.75 to 47.75 in.",
+   "240V, 40A; power cord included"
+  ],
+  "width_in": 30,
+  "height_in": 46.75,
+  "depth_in": 28.5,
+  "capacity": "5.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/asset/ea287186-715e-434d-b9c7-77e7542c6301/GCREC070B_EN-pdf.pdf"
+ },
+ "GDPH4525AF": {
+  "configuration": "24-Inch Built-In Dishwasher",
+  "summary": "A Frigidaire Gallery top-control dishwasher with a quiet 42 dBA rating. It suits open kitchens where noise matters.",
+  "features": [
+   "42 dBA sound level",
+   "14 place settings",
+   "8 wash cycles",
+   "MaxDry and sanitize options",
+   "Soil sensor",
+   "Delay start up to 24 hours",
+   "Plastic tall tub",
+   "ENERGY STAR certified",
+   "Height adjusts from 33.5 to 35.75 in."
+  ],
+  "width_in": 24,
+  "height_in": 33.5,
+  "depth_in": 25,
+  "capacity": "14 place settings",
+  "finish": "Stainless Steel",
+  "source_url": "https://frigidaire.bynder.com/m/2e0c64bf310d27c3/original/GDPH4525A_CA-pdf.pdf"
+ },
+ "GDSH4735AF": {
+  "configuration": "24-Inch Built-In Dishwasher",
+  "summary": "A Frigidaire Gallery top-control dishwasher with a stainless tub and a third rack. It suits households that want extra loading room and stronger drying.",
+  "features": [
+   "45 dBA sound level",
+   "14 place settings",
+   "Third rack",
+   "Stainless steel tub",
+   "7 wash cycles",
+   "MaxBoost drying",
+   "Adjustable upper rack",
+   "Leak detection",
+   "ENERGY STAR certified",
+   "Height adjusts from 33.75 to 35.75 in."
+  ],
+  "width_in": 24,
+  "height_in": 33.75,
+  "depth_in": 24.25,
+  "capacity": "14 place settings",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire/built-in-dishwasher/GDSH4735AF-feuille-de-spebackcifications-du-produit-fr-canada.pdf"
+ },
+ "GHDD5035W1": {
+  "configuration": "50-Pint Dehumidifier with Wi-Fi",
+  "summary": "A portable 2-in-1 dehumidifier with an allergy filter and Wi-Fi. It suits basements and other damp living spaces.",
+  "features": [
+   "Removes up to 50 pints per day",
+   "2.7-gallon bucket",
+   "Continuous drain option",
+   "Built-in allergy filter and dust filter",
+   "Three fan speeds",
+   "24-hour on/off timer and auto restart",
+   "Digital humidity readout",
+   "Child lock",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 16,
+  "height_in": 24.7,
+  "depth_in": 12.2,
+  "capacity": "50 pints per day",
+  "finish": "White",
+  "fuel": "Electric",
+  "source_url": "https://frigidaire.bynder.com/m/78c62c3b1cc0e8f6/original/GHDD5035W_CA-pdf.pdf"
+ },
+ "PCCI3680AF": {
+  "configuration": "36-Inch Induction Cooktop",
+  "summary": "A Frigidaire Professional five-zone induction cooktop with front knobs. It suits cooks with a 36-inch space who want fast, responsive heat.",
+  "features": [
+   "Five induction elements, each with boost",
+   "11 in. element up to 5200W with boost",
+   "Backlit control knobs",
+   "Hot-surface and element-on indicators",
+   "Can be installed over a wall oven",
+   "Cutout: 33.875 to 36.125 in. wide, 19.125 to 20.5 in. deep",
+   "240V"
+  ],
+  "width_in": 36.75,
+  "height_in": 2.875,
+  "depth_in": 21.375,
+  "finish": "Stainless Steel",
+  "fuel": "Induction",
+  "source_url": "https://cdn.shopify.com/s/files/1/2660/5106/files/PCCI3680A_EN.pdf"
+ },
+ "PRFC2383AF": {
+  "configuration": "36-Inch Counter-Depth French Door Refrigerator",
+  "summary": "A Frigidaire Professional counter-depth French door fridge with an exterior ice and water dispenser. It suits kitchens that want a built-in look with a bottom freezer drawer.",
+  "features": [
+   "15.5 cu ft fresh food and 7.1 cu ft freezer",
+   "External ice and water dispenser",
+   "Two ice makers",
+   "Water and air filters",
+   "Two crisper drawers and temperature-adjustable drawer",
+   "Sabbath mode",
+   "Door ajar and power failure alarms",
+   "ENERGY STAR certified",
+   "43.5 in. depth with door open 90 degrees"
+  ],
+  "width_in": 36,
+  "height_in": 70,
+  "depth_in": 30.8,
+  "capacity": "22.6 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://static.pcrichard.com/docs/PRFC2383AF_Specifications-Sheet_01.pdf"
  }
 }
