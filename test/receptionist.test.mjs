@@ -174,7 +174,7 @@ test('the tools door refuses callers without the secret in production, and accep
 });
 
 // ================= phase 2: the AI does the work, up to the money line =================
-import { orderStatus, openCase, sendProductLink, policyAnswer, normalizeOrderNumber, verifiedOrder } from '../lib/receptionist.js';
+import { orderStatus, openCase, sendProductLink, policyAnswer, normalizeOrderNumber, verifiedOrder, warrantyEnd, postToTeam } from '../lib/receptionist.js';
 
 async function mkOrder(phone = '4165550142', status = 'confirmed') {
   const { rows } = await query(`INSERT INTO orders (email, name, phone, delivery_method, status, subtotal, total) VALUES ('buyer@example.com','Priya Shah',$1,'delivery',$2,500,565) RETURNING id`, [phone, status]);
@@ -196,12 +196,13 @@ test('the order owner (right order AND right phone) hears status; nobody else do
     const n = await mkOrder('4165550142');
     const ok = await orderStatus({ order_number: n, phone: '(416) 555-0142' });
     assert(ok.verified && /confirmed/.test(ok.say) && /gas range/.test(ok.say), 'owner hears status');
-    assert(!/\$|565|500|address|buyer@example/i.test(JSON.stringify(ok)), 'no money, address or email in what a caller hears');
+    assert(ok.record && ok.record.total === 565, 'a verified owner\'s record carries what a live agent would see');
     const wrongPhone = await orderStatus({ order_number: n, phone: '4165559999' });
     const noOrder = await orderStatus({ order_number: 'BB-9999', phone: '4165550142' });
     assert(!wrongPhone.verified && !noOrder.verified, 'both refused');
     equal(wrongPhone.say, noOrder.say, 'same words either way, so it cannot be used to probe which orders exist');
     assert(!(await verifiedOrder(n, '')).ok, 'no phone = no verification');
+    assert(!/565|buyer@example|record/i.test(JSON.stringify(wrongPhone)), 'a refused caller gets nothing from the record');
   } finally { done(); }
 });
 
@@ -329,5 +330,33 @@ test('caller words in the team post are bounded and the AI cannot post to a chan
       await handleCall('sales', { name: 'Eve', phone: '4165550100', interest: 'x'.repeat(5000), channel: 'general' }, { now: NOON });
       const [m] = await teamRows(); equal(m.channel, 'sales'); assert(m.body.length < 1500, 'bounded');
     });
+  } finally { done(); }
+});
+
+test('warranty end is purchase date + the unit\'s own months, clamped, and a purchase on Nov 19 does not end on Nov 19', () => {
+  equal(warrantyEnd('2026-11-19T15:00:00Z', 12), '2027-11-19');
+  equal(warrantyEnd('2026-08-31', 6), '2027-02-28');
+  equal(warrantyEnd('2026-11-19', 0), null); equal(warrantyEnd(null, 12), null);
+});
+
+test('the record names each unit\'s warranty from its invoice line, with the real end date', async () => {
+  const { done } = await withTestDb();
+  try {
+    const n = await mkOrder('4165550142', 'delivered');
+    const o = (await query('SELECT id FROM orders WHERE order_number=$1', [n])).rows[0];
+    await query(`UPDATE orders SET created_at = '2026-11-19T15:00:00Z' WHERE id=$1`, [o.id]);
+    const r = await orderStatus({ order_number: n, phone: '4165550142' });
+    const u = r.record.units[0];
+    equal(u.warranty_ends, '2027-11-19'); equal(u.warranty_months, 12);
+    assert(/ends 2027-11-19/.test(r.record.warranty_say), 'spoken line carries the date');
+  } finally { done(); }
+});
+
+test('a skipped line in a team post never prints as the word "false" or "0"', async () => {
+  const { done } = await withTestDb();
+  try {
+    await postToTeam({ kind: 'sales', handoff: true, title: 'x', lines: ['a', false, 0, null, 'b'] });
+    const { rows } = await query(`SELECT body FROM team_messages ORDER BY id DESC LIMIT 1`);
+    equal(rows[0].body, 'a\nb');
   } finally { done(); }
 });
