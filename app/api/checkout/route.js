@@ -572,7 +572,7 @@ export async function POST(req) {
         subtotal: orderSubtotal, unitCount: items.length, hst, total, paymentMethod, discount, couponCode: appliedCode, storeCredit: creditToUse },
       [...items.map((u) => ({
         title: lineTitle(u), price: priceOf(u),
-        finalSale: isFinalSale(priceOf(u) * (subtotal > 0 ? (subtotal - discount) / subtotal : 1), u.compareAt)
+        finalSale: isFinalSale(priceOf(u) * (subtotal > 0 ? (subtotal - discount) / subtotal : 1), u.compareAt, u.id)
       })),
        ...addonLines.map((l) => ({ title: l.description, price: l.amount }))]
     ).catch((e) => console.error('order emails failed', e.message));

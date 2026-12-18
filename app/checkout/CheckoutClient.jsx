@@ -188,7 +188,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   const discount = shown ? Math.min(shown.discount, subtotal) : 0;
   // "Sold for" is after the discount, spread over the units, exactly as the invoice judges it.
   const paidShare = subtotal > 0 ? (subtotal - discount) / subtotal : 1;
-  const isFinal = (u) => isFinalSale(Number(u.price) * paidShare, u.compareAt);
+  const isFinal = (u) => isFinalSale(Number(u.price) * paidShare, u.compareAt, u.id);
   const freeShip = method === 'delivery' && freeDeliveryApplies(round2(Math.max(0, subtotal - discount)), zone || { zone: 'A' });
   const delivery = method === 'delivery' ? deliveryTotal(items, zoneFee, DELIVERY_FEE, { free: freeShip }).total : 0;
   // Installation / haul-away add-ons: only on a delivery order; the server prices them again.

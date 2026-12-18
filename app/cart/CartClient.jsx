@@ -86,7 +86,7 @@ export default function CartClient({ catalog, member }) {
                 </div>
                 <ConditionPill condition={u.condition} />
                 {u.comingSoon && <span className="pill" style={{ marginLeft: 6, background: '#1d4ed8', color: '#fff' }}>Pre-order · {u.comingSoon.label}</span>}
-                {isFinalSale(u.price, u.compareAt) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}
+                {isFinalSale(u.price, u.compareAt, u.id) && <span className="final-sale-tag">Final sale — no refunds or exchanges</span>}
                 {gone.includes(u.id) && <span className="pill sold" style={{ marginLeft: 6 }}>No longer available</span>}
               </div>
               <div style={{ textAlign: 'right' }}>
