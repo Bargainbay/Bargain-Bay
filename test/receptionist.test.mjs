@@ -3,7 +3,7 @@
 // everything a caller or a confused model could do to the business through it.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers } from '../lib/receptionist.js';
+import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers, callSummary } from '../lib/receptionist.js';
 import { POST as toolsPost } from '../app/api/voice/tools/route.js';
 import { myDay } from '../lib/crm.js';
 import { query } from '../lib/db.js';
@@ -263,7 +263,6 @@ test('policy answers come from the written policy, and an unknown topic is "I wo
 });
 
 // ================= the team chat: every call leaves a note =================
-import { callSummary } from '../lib/receptionist.js';
 const teamRows = async () => (await query('SELECT channel, kind, title, body, author_name FROM team_messages ORDER BY id')).rows;
 
 suite('receptionist — notes for the team');
@@ -386,5 +385,55 @@ test('a skipped line in a team post never prints as the word "false" or "0"', as
     await postToTeam({ kind: 'sales', handoff: true, title: 'x', lines: ['a', false, 0, null, 'b'] });
     const { rows } = await query(`SELECT body FROM team_messages ORDER BY id DESC LIMIT 1`);
     equal(rows[0].body, 'a\nb');
+  } finally { done(); }
+});
+
+test('a number too short to dial (digits of an order number) is not a phone number', () => {
+  equal(cleanPhone('1611'), ''); equal(cleanPhone('BB-1611'), ''); equal(cleanPhone('(905) 903-0099'), '+19059030099'); equal(cleanPhone('+1 905 903 0099'), '+19059030099');
+});
+
+suite('receptionist — one caller, one story');
+
+const posts = async () => (await query(`SELECT channel, kind, body FROM team_messages ORDER BY id`)).rows;
+const customers = async () => (await query(`SELECT id, name, email FROM customers ORDER BY id`)).rows;
+
+test('a second call a minute later goes on the record, not on the board again', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async () => {
+      await handleCall('delivery', { name: 'Arthur', phone: '9059030099', issue: 'delivery window today' }, { now: NOON });
+      const before = (await posts()).length;
+      await callSummary({ outcome: 'needs_human', type: 'delivery', name: 'Arthur', phone: '9059030099', summary: 'Wants a live person.' });
+      await handleCall('delivery', { name: 'Arthur', phone: '9059030099', issue: 'insists on a live person' }, { now: NOON });
+      equal((await posts()).length, before);
+      const log = (await query(`SELECT body FROM customer_activity`)).rows.map((r) => r.body).join('\n');
+      assert(/Wants a live person/.test(log), 'the second call is still on record');
+    });
+  } finally { done(); }
+});
+
+test('a handled call that turns into needing a person still posts', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async () => {
+      await query(`INSERT INTO customers (name, phone, phone_key) VALUES ('Dee','4165550177','+14165550177')`);
+      await callSummary({ outcome: 'handled', type: 'sales', name: 'Dee', phone: '4165550177', summary: 'Asked our hours.' });
+      await callSummary({ outcome: 'needs_human', type: 'sales', name: 'Dee', phone: '4165550177', summary: 'Now wants a call.' });
+      equal((await posts()).length, 2);
+    });
+  } finally { done(); }
+});
+
+test('a caller already on file with an email is not filed a second time; a housemate is', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async () => {
+      await query(`INSERT INTO customers (email, name, phone, phone_key) VALUES ('al@example.com','Arthur Li','9059030099','+19059030099')`);
+      await handleCall('sales', { name: 'Arthur', phone: '905-903-0099', interest: 'a fridge' }, { now: NOON });
+      let rows = await customers();
+      equal(rows.length, 1); equal(rows[0].name, 'Arthur Li');
+      await handleCall('sales', { name: 'Mei', phone: '905-903-0099', interest: 'a range' }, { now: NOON });
+      equal((await customers()).length, 2);
+    });
   } finally { done(); }
 });
