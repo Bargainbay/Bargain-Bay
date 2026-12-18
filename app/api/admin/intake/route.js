@@ -18,6 +18,8 @@ import {
   markIntakeTested, rejectIntake, intakeLiveStatus
 } from '../../../../lib/intake';
 import { addUnitPhotos, MAX_PHOTOS } from '../../../../lib/unit-photos';
+import { setOverride } from '../../../../lib/member-rates';
+import { audit } from '../../../../lib/audit';
 import { heldUnitsLike } from '../../../../lib/stock-reconcile';
 import { normModel } from '../../../../lib/stock-match';
 import { torontoDate } from '../../../../lib/constants';
@@ -134,7 +136,21 @@ export async function POST(req) {
         const have = held.sameModel.length + held.rsops.length;
         if (have) return NextResponse.json({ duplicate: true, have, error: `We already have ${have} of this model. Tick "these are more" if you are adding new ones.` }, { status: 409 });
       }
-      return NextResponse.json({ ok: true, ...(await addNewStock(b)) });
+      // An optional member price: checked before anything is added, saved per SKU after.
+      const member = String(b.memberPrice ?? '').trim() === '' ? null : Number(b.memberPrice);
+      if (member !== null && !(member > 0 && member >= Number(b.cost) && member <= Number(b.price))) {
+        return NextResponse.json({ error: 'The member price has to be between our cost and the selling price.' }, { status: 400 });
+      }
+      const added = await addNewStock(b);
+      let memberFailed = false;
+      if (member !== null) {
+        for (const sku of added.created) {
+          const saved = await setOverride(sku, member).catch(() => null);
+          if (!saved?.ok) memberFailed = true;
+        }
+        await audit(s, { action: 'member.price', entity: 'product', entityId: added.created[0], summary: `Member price $${member} on ${added.created.length} new unit(s)`, detail: { skus: added.created, price: member } });
+      }
+      return NextResponse.json({ ok: true, ...added, memberFailed });
     } catch (e) {
       return NextResponse.json({ error: e?.message || 'Could not add.' }, { status: 400 });
     }

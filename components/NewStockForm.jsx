@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { INTAKE_CATEGORIES } from '../lib/constants';
 
-const blank = { make: '', model: '', category: 'Washer', qty: '1', cost: '', price: '', vendor: '', invoice: '' };
+const blank = { make: '', model: '', category: 'Washer', qty: '1', cost: '', price: '', memberPrice: '', vendor: '', invoice: '' };
 const inp = { padding: '8px 10px', border: '1px solid #ddd', borderRadius: 8, fontSize: 14 };
 
 // Brand-new items at our own selling price. No retail needed (lib/intake.addNewStock).
@@ -30,9 +30,10 @@ export default function NewStockForm() {
       setForm(blank); setDup(false); setMore(false);
       setMsg(`Added ${d.created.length}. Putting them on the site…`);
       const sync = await fetch('/api/admin/sync-inventory', { method: 'POST' });
-      setMsg(sync.ok
+      const warn = d.memberFailed ? ' The member price did NOT save: set it on Member pricing.' : '';
+      setMsg((sync.ok
         ? `Added ${d.created.length} and synced. SKUs: ${d.created.join(', ')}`
-        : `Added ${d.created.length} to the tracker, but the sync failed. Press Sync below; do not add them again.`);
+        : `Added ${d.created.length} to the tracker, but the sync failed. Press Sync below; do not add them again.`) + warn);
     } catch {
       setMsg('No answer from the server. Check the tracker before adding again.');
     } finally { setBusy(false); }
@@ -54,6 +55,7 @@ export default function NewStockForm() {
         {field('qty', 'How many', 100, { type: 'number', min: 1, max: 50, required: true })}
         {field('cost', 'Our cost each $', 140, { type: 'number', min: 0, step: '0.01', required: true })}
         {field('price', 'Selling price $', 140, { type: 'number', min: 1, step: '0.01', required: true })}
+        {field('memberPrice', 'Member price $ (optional)', 190, { type: 'number', min: 1, step: '0.01' })}
         {field('vendor', 'Supplier (optional)', 170)}
         {field('invoice', 'Invoice no. (optional)', 170)}
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add to website'}</button>
