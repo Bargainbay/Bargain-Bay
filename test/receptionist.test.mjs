@@ -388,3 +388,7 @@ test('a skipped line in a team post never prints as the word "false" or "0"', as
     equal(rows[0].body, 'a\nb');
   } finally { done(); }
 });
+
+test('a number too short to dial (digits of an order number) is not a phone number', () => {
+  equal(cleanPhone('1611'), ''); equal(cleanPhone('BB-1611'), ''); equal(cleanPhone('(905) 903-0099'), '+19059030099'); equal(cleanPhone('+1 905 903 0099'), '+19059030099');
+});
