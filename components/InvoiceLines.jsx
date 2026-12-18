@@ -149,7 +149,7 @@ export default function InvoiceLines({ items, setItems, showCost = false, servic
             </div>
           );
         })()}
-        {isUnitLine(it.kind) && it.sku && it.retail > 0 && isFinalSale((taxInclusive ? (Number(it.amount) || 0) / 1.13 : Number(it.amount) || 0) * paidShare, it.retail) && (
+        {isUnitLine(it.kind) && it.sku && it.retail > 0 && isFinalSale((taxInclusive ? (Number(it.amount) || 0) / 1.13 : Number(it.amount) || 0) * paidShare, it.retail, it.sku) && (
           <div className="final-sale-tag" style={{ margin: '-4px 0 6px' }}>
             Final sale (more than 30% off ${Number(it.retail).toFixed(2)} retail) — tell the customer: no refunds or exchanges.
           </div>
