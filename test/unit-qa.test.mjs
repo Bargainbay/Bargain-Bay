@@ -14,3 +14,8 @@ test('a garbled or half answer never passes a unit', () => {
   equal(readVerdict('{"verdict":"pass","final_grade":"Salvage"}').verdict, 'ask');
   assert(readVerdict('{"verdict":"reshoot","reason":"Blurry."}').reason === 'Blurry.');
 });
+
+test('a sealed carton is never sent back to be opened', () => {
+  equal(readVerdict('{"verdict":"reshoot","sealed_box":true,"reason":"Only the box."}').verdict, 'ask');
+  equal(readVerdict('{"verdict":"pass","sealed_box":true,"final_grade":"New in Box"}').grade, 'New in Box');
+});
