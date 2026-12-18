@@ -150,6 +150,10 @@
       "schedule": "*/30 * * * *"
     },
     {
+      "path": "/api/cron/instagram-pull",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/tech-manager",
       "schedule": "10,40 * * * *"
     },

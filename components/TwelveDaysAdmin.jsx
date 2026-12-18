@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { REQUIRED, BONUS, OTHER_CHECKS, DRAW_DATES, ENTRY_OPENS, boughtOn, LAST_DRAW, qualified, ticketsOn, missing } from '../lib/twelve-days-rules';
 
 const clamp = (d) => (d < ENTRY_OPENS ? ENTRY_OPENS : d > LAST_DRAW ? LAST_DRAW : d);
@@ -24,6 +24,19 @@ export default function TwelveDaysAdmin({ initial }) {
       setO(d); return true;
     } catch { setErr('Network error.'); return false; } finally { setBusy(false); }
   }
+
+  // Live: re-read every 30s while the page is open, but only touch the answers so nothing being typed is lost.
+  useEffect(() => {
+    const t = setInterval(async () => {
+      try {
+        const r = await fetch('/api/admin/giveaway/twelve', { cache: 'no-store' });
+        if (!r.ok) return;
+        const d = await r.json();
+        setO((cur) => ({ ...cur, answers: d.answers, feed: d.feed, draws: d.draws }));
+      } catch { /* keep what is on screen */ }
+    }, 30000);
+    return () => clearInterval(t);
+  }, []);
 
   const all = o.entrants;
   const complete = all.filter((e) => !missing(e).length);
@@ -87,6 +100,28 @@ export default function TwelveDaysAdmin({ initial }) {
           </tbody>
         </table>
       </div>
+
+      <h3 style={{ fontSize: 14, margin: '22px 0 6px' }}>Winners waiting to answer <span className="hint" style={{ fontWeight: 400 }}>live, refreshes every 30 seconds</span></h3>
+      <p className="hint" style={{ margin: '0 0 6px' }}>
+        {!o.feed ? 'Instagram has not been read yet.' : o.feed.ok ? `Instagram last read ${new Date(o.feed.at).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' })}, ${o.feed.threads} conversations.` : `Instagram is NOT being read right now (${o.feed.error}). Replies will not show here until it is fixed; check the thread by hand.`}
+        {' '}This reads the reply and shows whether the right number is in it. You still press the button.
+      </p>
+      {!(o.answers || []).length ? <p className="hint">Nobody is waiting.</p> : (
+        <div className="table-wrap"><table className="admin">
+          <thead><tr><th>Winner</th><th>Question</th><th>What they wrote</th><th>Check</th><th>Time left</th><th></th></tr></thead>
+          <tbody>{o.answers.map((a) => (
+            <tr key={a.id}>
+              <td>@{a.handle}<div className="hint">{short(a.day)}</div></td>
+              <td>{a.question} = {a.answer}</td>
+              <td>{a.replies.length ? a.replies.map((r, i) => <div key={i}>{r.text}</div>) : <span className="hint">nothing yet</span>}</td>
+              <td>{a.replied ? <>{a.answered ? 'Right answer' : 'Answer not found'}<div className="hint">{a.ontario ? 'Ontario said' : 'Ontario not said'} · {a.adult ? '18+ said' : '18+ not said'}</div></> : 'No reply yet'}</td>
+              <td style={{ color: a.hours_left < 0 ? '#b00020' : undefined }}>{a.hours_left < 0 ? `${Math.abs(a.hours_left)}h over` : `${a.hours_left}h`}</td>
+              <td style={{ whiteSpace: 'nowrap' }}><span className="btn-row">
+                <button className="btn primary" disabled={busy} onClick={() => call({ action: 'resolve', id: a.id, outcome: 'winner' })}>Answered: winner</button>
+              </span></td>
+            </tr>))}</tbody>
+        </table></div>
+      )}
 
       <h3 style={{ fontSize: 14, margin: '22px 0 6px' }}>Daily draws</h3>
       <div className="table-wrap">
