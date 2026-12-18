@@ -6582,3 +6582,9 @@ name, finger signature), `lib/signoff-rules.js` (the statements, built from the 
 - Shown on the invoice page and PDF. **The crew sees it** (`lib/door-scope.js`, `components/DoorScope.jsx`) on the driver app,
   board, run sheet and packing slip: PAID, DO IT / NOT PAID, DON'T DO IT, read live from the invoice, signed or not.
 - A new extra service needs a row in `EXTRAS` (signoff-rules) and `SHORT` (door-scope).
+
+## New items at our own price (added 2026-12-18)
+`/admin/intake` > "New items at our price" (staff): `components/NewStockForm.jsx`, `addNewStock` in `lib/intake.js`,
+`mode: 'new_stock'` on `/api/admin/intake`. For brand-new stock with no retail: the selling price (pre-tax) is typed
+into Suggested Sale Price and the sync uses it because Retail is blank. Condition New in Box, Status Tested Working,
+one SKU per piece (`NS-…-001`).

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../lib/auth';
 import AdminNav from '../../../components/AdminNav';
+import NewStockForm from '../../../components/NewStockForm';
 import VendorIntake from '../../../components/VendorIntake';
 import AdminIntake from '../AdminIntake';
 
@@ -32,6 +33,7 @@ export default async function IntakePage() {
   return (
     <div>
       <AdminNav active="intake" salesOnly={!admin} />
+      <NewStockForm />
       <VendorIntake />
       {admin && <AdminIntake />}
     </div>

@@ -14,7 +14,7 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import {
-  listIntakePending, addIntakeUnits, addConsignmentUnit,
+  listIntakePending, addIntakeUnits, addConsignmentUnit, addNewStock,
   markIntakeTested, rejectIntake, intakeLiveStatus
 } from '../../../../lib/intake';
 import { addUnitPhotos, MAX_PHOTOS } from '../../../../lib/unit-photos';
@@ -124,9 +124,24 @@ export async function POST(req) {
     return NextResponse.json({ ok: true, sku, booked, photosSaved: photos.length, photosFailed: failed, photoError });
   }
 
+  let b; try { b = await req.json(); } catch { b = {}; }
+
+  // Brand-new items at a set selling price: staff, like the drop-off.
+  if (b.mode === 'new_stock') {
+    try {
+      if (b.confirmMore !== true && normModel(b.model)) {
+        const held = await heldUnitsLike({ model: b.model, serial: '' });
+        const have = held.sameModel.length + held.rsops.length;
+        if (have) return NextResponse.json({ duplicate: true, have, error: `We already have ${have} of this model. Tick "these are more" if you are adding new ones.` }, { status: 409 });
+      }
+      return NextResponse.json({ ok: true, ...(await addNewStock(b)) });
+    } catch (e) {
+      return NextResponse.json({ error: e?.message || 'Could not add.' }, { status: 400 });
+    }
+  }
+
   // Everything else is the RS Ops path: admin only.
   if (!isAdmin(s)) return denied();
-  let b; try { b = await req.json(); } catch { b = {}; }
   if (!b.make && !b.model) return NextResponse.json({ error: 'Enter at least a make or model.' }, { status: 400 });
   try {
     const r = await addIntakeUnits(b);
