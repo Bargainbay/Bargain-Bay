@@ -52,3 +52,32 @@ test('a buyer entered by name has one entry from the day they bought', async () 
   equal(ticketsOn(b, '2026-12-13'), 1);
   equal(missing(b).length, 0);
 });
+
+test('a winner reply is read: right number, Ontario, 18+, and the 48 hours run from when we asked', async () => {
+  const { readReply } = await import('../lib/twelve-days-rules.js');
+  const a = readReply('The answer is 31. I live in Ontario and I am 18+', 31);
+  assert(a.answered && a.ontario && a.adult);
+  const b = readReply('maybe 29?', 31);
+  assert(!b.answered && !b.ontario && !b.adult);
+  equal(readReply('310', 31).answered, false, '310 is not 31');
+
+  const { pendingAnswers } = await import('../lib/twelve-days.js');
+  const { done } = await withTestDb();
+  try {
+    at('2026-12-17T17:00:00Z');
+    await addEntrant('2kinds', 'a@x.ca');
+    const id = (await overview()).entrants[0].id;
+    for (const f of ['followed_on', 'shared_on', 'tagged_on']) await setRule(id, f, '2026-12-12', 'a@x.ca');
+    await draw('2026-12-16', 'a@x.ca');
+    const q = (await query('SELECT question FROM twelve_days_draws')).rows[0].question;
+    const ans = (await query('SELECT answer FROM twelve_days_draws')).rows[0].answer;
+    await query(`INSERT INTO ig_threads (igsid, username) VALUES ('1', '2kinds')`);
+    await query(`INSERT INTO ig_messages (mid, igsid, source, body, at) VALUES ('m1','1','person',$1, now())`, [`Congratulations! skill-testing question: ${q} = ?`]);
+    let r = (await pendingAnswers({ now: new Date() })).pending[0];
+    equal(r.replied, false); equal(r.verdict, 'no reply yet');
+    await query(`INSERT INTO ig_messages (mid, igsid, source, body, at) VALUES ('m2','1','customer',$1, now() + interval '1 minute')`, [`${ans}, Ontario`]);
+    r = (await pendingAnswers({ now: new Date() })).pending[0];
+    assert(r.replied && r.answered && r.ontario && !r.adult);
+    assert(r.hours_left <= 48 && r.hours_left > 47, 'clock runs from the question, 48h');
+  } finally { restore(); await done(); }
+});
