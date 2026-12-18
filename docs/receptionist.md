@@ -16,6 +16,7 @@ test on a separate test number first (below), and goes live only on the owner's 
 Every call leaves a note, so a rep who wants to reach out has everything. Posted by "AI Receptionist":
 - A call that NEEDS A REP (lead, delivery call-back, case, "I want a person") = a titled **post** in Sales (Delivery for delivery calls), with the caller, number, what they want, order, best time and what the caller was told.
 - A call the AI finished ALONE = a one-line **chat** summary in Sales, via the `call_summary` tool the agent must call at the end of EVERY call.
+A caller who rings again within 30 minutes is not posted twice: the second call goes on their customer record (a handled call that now needs a person still posts). A number already on file is reused when the name fits, not filed as a new customer. A "Reschedule delivery" follow-up closes once RingCentral shows somebody spoke with them.
 Texts go to (647) 943-7714 (RingCentral line; reps text and call from that same number). Needs migration 0077 (team board) applied in production.
 
 ## A report after every call
