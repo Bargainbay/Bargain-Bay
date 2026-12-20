@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import { money } from '../../../lib/constants';
-import { revenueDashboard, leadReport, repScorecard, repProfit, DASH_PERIODS } from '../../../lib/analytics';
+import { revenueDashboard, leadReport, repScorecard, repProfit, profitStepsFor, DASH_PERIODS } from '../../../lib/analytics';
 import { getSetting } from '../../../lib/settings';
 import { salesTarget } from '../../../lib/monthly-pnl-math';
 import { torontoToday } from '../../../lib/constants';
@@ -24,6 +24,7 @@ import { listReps } from '../../../lib/reps';
 import MonthSales from '../../../components/MonthSales';
 import DayMoney from '../../../components/DayMoney';
 import { withNet } from '../../../lib/day-money';
+import ProfitSteps from '../../../components/ProfitSteps';
 import LeadSources from '../../../components/LeadSources';
 import { Kpi, Donut, Funnel, TrendChart } from '../../../components/charts';
 
@@ -62,20 +63,21 @@ export default async function SalesDashboardPage({ searchParams }) {
   const view = ['today', 'performance'].includes(sParams?.view) ? sParams.view
     : sParams?.period ? 'performance' : salesOnly ? 'today' : 'performance';
 
-  let data = null, goal = 0, leads = null, team = null, profit = null, flat = null, repNames = [], error = '';
+  let data = null, goal = 0, leads = null, team = null, profit = null, flat = null, repNames = [], steps = null, error = '';
   const who = { name: session.name, email: session.email };
   const now = view === 'today';
   try {
     // Each tab only pays for what it shows. Where the sales came from is not owner-only: it is the selling side's
     // own work.
-    [data, goal, leads, team, profit, flat, repNames] = await Promise.all([
+    [data, goal, leads, team, profit, flat, repNames, steps] = await Promise.all([
       revenueDashboard(period), getSetting('revenue_goal_monthly', 0),
       now ? null : leadReport(period).catch(() => null),
       repScorecard(period, who).catch((e) => { console.error('repScorecard failed', e.message); return null; }),
       // The rep's own gross profit and commission. The whole-team table rides along for an admin only.
       now ? repProfit(who, { all: !salesOnly }).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; }) : null,
       now ? flatCommission(who, { all: !salesOnly }).catch((e) => { console.error('flatCommission failed', e.message); return null; }) : null,
-      now && !salesOnly ? listReps().catch(() => []) : []
+      now && !salesOnly ? listReps().catch(() => []) : [],
+      !now && !salesOnly ? profitStepsFor(period).catch((e) => { console.error('profitStepsFor failed', e.message); return null; }) : null
     ]);
   } catch (e) {
     console.error('sales dashboard load failed', e.message);
@@ -183,10 +185,20 @@ export default async function SalesDashboardPage({ searchParams }) {
               ? `${k.marginPct.toFixed(1)}% margin before wages and bills · ${Math.round(k.costCoverage)}% of sales have a cost`
               : 'no cost data yet'} />
         )}
-        <Kpi label="Orders" value={k.orders} delta={k.ordersDelta} />
-        <Kpi label="Units sold" value={k.units} />
-        <Kpi label="Avg order" value={money(k.avgOrder)} delta={k.avgDelta} />
+        {salesOnly && (<>
+          <Kpi label="Orders" value={k.orders} delta={k.ordersDelta} />
+          <Kpi label="Units sold" value={k.units} />
+          <Kpi label="Avg order" value={money(k.avgOrder)} delta={k.avgDelta} />
+        </>)}
+        {!salesOnly && steps && (<>
+          <Kpi label="Profit 2 · after delivery and wages" value={money(steps.profit2)}
+            sub={`${money(steps.delivery)} delivery · ${money(steps.labour)} wages and contractors`} />
+          <Kpi label="Profit 3 · after all expenses" value={money(steps.profit3)}
+            sub={`${money(steps.other)} rent, ads and other bills`} />
+        </>)}
       </div>
+
+      {!salesOnly && <ProfitSteps steps={steps} period={periodLabel(period)} />}
 
       <div className="panel" style={{ marginTop: 18 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>

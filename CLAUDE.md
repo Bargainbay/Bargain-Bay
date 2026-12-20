@@ -6588,3 +6588,9 @@ name, finger signature), `lib/signoff-rules.js` (the statements, built from the 
 `mode: 'new_stock'` on `/api/admin/intake`. For brand-new stock with no retail: the selling price (pre-tax) is typed
 into Suggested Sale Price and the sync uses it because Retail is blank. Condition New in Box, Status Tested Working,
 one SKU per piece (`NS-…-001`).
+
+## Profit 2 and 3 on the Sales dashboard (added 2026-12-20)
+Performance tab, admin only: tiles and the "Where the money goes" table (`components/ProfitSteps.jsx`,
+`profitStepsFor` in `lib/analytics.js`, `profitSteps` in `lib/monthly-pnl-math.js`). Same books and the same
+three steps as `/admin/monthly-pnl` (`lib/profit.js`), so Profit 3 is the Financial page's net profit. The
+Orders / Units sold / Avg order tiles show to sales logins only.

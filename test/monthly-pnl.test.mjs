@@ -78,3 +78,10 @@ test('it reads bills paid, skips money that is not a cost, and a moved bill leav
     assert(refused, 'not half a year into the future');
   } finally { done(); }
 });
+
+test('profit steps add up and match the month total', async () => {
+  const { profitSteps } = await import('../lib/monthly-pnl-math.js');
+  const s = profitSteps([{ sales: 1000, cogs: 400, otherIncome: 20, missingSales: 0 }],
+    [{ category: 'Fuel', amount: 50 }, { category: 'Wages earned', amount: 100 }, { category: 'Rent', amount: 200 }]);
+  equal([s.profit1, s.profit2, s.profit3].join(), "550,450,270");
+});
