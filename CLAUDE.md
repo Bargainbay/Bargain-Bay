@@ -6601,3 +6601,8 @@ three steps as `/admin/monthly-pnl` (`lib/profit.js`), so Profit 3 is the Financ
 Orders / Units sold / Avg order tiles show to sales logins only. A dividend tile (`dividendCheck`, the Monthly
 P&L's own figures, pro-rated to the days elapsed) and a "Gaps that could move these figures" list
 (`profitNotes`) sit with them.
+
+## Who booked a job (added 2026-12-20)
+`service@` and `dispatch@` are shared logins (`lib/shared-login.js`). On Dispatch, Orders and Operations they are asked
+"Who is booking?" (cookie `bb_who`, 2h); dispatch and scheduling writes save that name (`lib/actor.js`), and each stop card
+shows "Booked by". It is what the person typed, not proof. Jobs booked before this cannot be attributed.

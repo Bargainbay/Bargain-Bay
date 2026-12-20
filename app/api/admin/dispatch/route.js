@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { actorName } from '../../../../lib/actor';
 import { isOn } from '../../../../lib/flow-switches';
 import { SW } from '../../../../lib/flow-office-common';
 import { stopMissing } from '../../../../lib/flow-office-dispatch';
@@ -62,7 +63,7 @@ async function staff() {
   const { session, allowed, full } = await dispatchAccess();
   if (!allowed) return null;
   // isAdmin() only ever reads .email, so the spread keeps it working.
-  return { ...session, full };
+  return { ...session, name: await actorName(session), full };
 }
 
 const who = (s) => ({ email: s?.email, name: s?.name });

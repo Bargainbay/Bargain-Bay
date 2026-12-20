@@ -4,6 +4,8 @@ import { hasDb } from '../../../lib/db';
 import { dispatchBoard, torontoToday, openTicketCount } from '../../../lib/jobs';
 import AdminNav from '../../../components/AdminNav';
 import DispatchBoard from '../../../components/DispatchBoard';
+import WhoIsBooking from '../../../components/WhoIsBooking';
+import { isSharedLogin } from '../../../lib/shared-login';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dispatch — Bargain Bay' };
@@ -41,6 +43,8 @@ export default async function DispatchPage({ searchParams }) {
         Every delivery and service call for the day, whichever client it came from. Add one in seconds while
         you&apos;re still on the phone — only the address is required.
       </p>
+
+      {isSharedLogin(session.email) && <WhoIsBooking />}
 
       {!hasDb() && (
         <div className="error-box">Database isn&apos;t configured (set <code>POSTGRES_URL</code>). Dispatch needs it.</div>

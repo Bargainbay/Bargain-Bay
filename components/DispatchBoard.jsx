@@ -636,6 +636,11 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
               )}
             </div>
           )}
+      {job.createdByName && (
+        <div className="hint" style={{ margin: 0 }}>
+          Booked by {['RS Solutions', 'Operations'].includes(job.createdByName) ? 'shared login (name not recorded)' : job.createdByName}
+        </div>
+      )}
       {job.partsNeeded && <div className="disp-fail">Waiting on: {job.partsNeeded}</div>}
       {/* The clock stays on the card for everyone — a stop that has been running
           ninety minutes is a dispatch problem, not a financial one. What it
