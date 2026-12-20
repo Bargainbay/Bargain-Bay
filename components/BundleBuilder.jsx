@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import SmsOptIn from './SmsOptIn';
-import { gaEnquiry } from '../lib/gtag';
+import { gaEnquiry, gaUserData } from '../lib/gtag';
 
 const fmt = (n) => '$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -47,6 +47,7 @@ export default function BundleBuilder({ units = [], user = null }) {
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not submit your request.'); return; }
       setDone(d);
+      gaUserData({ email, phone });
       gaEnquiry('quote_request');
     } catch {
       setErr('Network error — please try again.');

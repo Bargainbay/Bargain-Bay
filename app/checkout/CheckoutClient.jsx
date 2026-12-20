@@ -12,7 +12,7 @@ import HoneypotField from '../../components/HoneypotField';
 import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
 import SmsOptIn from '../../components/SmsOptIn';
 import { initiateCheckout, newEventId } from '../../lib/fpixel';
-import { gaOrderPlaced } from '../../lib/gtag';
+import { gaOrderPlaced, gaUserData } from '../../lib/gtag';
 import { isFinalSale, DOA_REPORT_HOURS } from '../../lib/return-rules';
 import { PREORDER_TERMS } from '../../lib/coming-soon-rules';
 
@@ -280,6 +280,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
       if (data.url) {
         try { sessionStorage.setItem('bb_card_retry', JSON.stringify(data.cardRetry)); } catch {}
       } else clearCart();
+      gaUserData({ email: form.email, phone: form.phone });
       gaOrderPlaced({ orderNumber: data.orderNumber, value: data.total });
       window.location.href = data.url || data.orderUrl;
     } catch {
