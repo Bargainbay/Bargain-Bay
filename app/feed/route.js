@@ -10,6 +10,8 @@ import { consignmentFloors } from '../../lib/consignment';
 import { unavailableSkus } from '../../lib/reservations';
 import { hasRealImage, imageFor } from '../../lib/images';
 import { seoDescription, warrantyPhrase, listedWarrantyMonths } from '../../lib/specs';
+import { specFor } from '../../lib/model-specs';
+import { feedTitle } from '../../lib/feed-title';
 import { SITE_URL } from '../../lib/site';
 import { partnerOf, SET_LISTINGS } from '../../lib/set-only';
 import { setFigures } from '../../lib/set-listing';
@@ -137,7 +139,7 @@ export async function GET() {
       const imageAbs = img && img.startsWith('http') ? img : `${SITE_URL}${img}`;
       return {
         id: u.id,
-        title: (u.title || `${u.make} ${u.model}`).slice(0, 150),
+        title: feedTitle(u, specFor(u)),
         description: (seoDescription(u) ||
           `${u.make} ${u.model} ${u.category} — ${u.condition}. Tested & working, ${warrantyPhrase(listedWarrantyMonths(u))}.`).slice(0, 5000),
         availability: blocked.has(u.id) ? 'out of stock' : 'in stock',
