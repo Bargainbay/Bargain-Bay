@@ -61,7 +61,14 @@ const resolve = cache(async (param, wanted) => {
     if (here(u)) return { unit: u };
   }
   const [first] = await onSaleAt(param, await getSession());
-  const id = first?.id || (await getCatalogueHistory()).find(here)?.id;
+  let id = first?.id;
+  if (!id) {
+    const history = await getCatalogueHistory();
+    id = history.find(here)?.id;
+    // The address of a spelling that now shares another model's page.
+    const variant = !id && history.find((x) => x.pageModel && urlModel({ ...x, pageModel: '' }).toLowerCase() === k);
+    if (variant) return { unit: await getById(variant.id, { marketplace: true }), moved: true };
+  }
   return { unit: id ? await getById(id, { marketplace: true }) : null };
 });
 
@@ -115,6 +122,7 @@ function forPanel(x, sold) {
     id: x.id,
     make: x.make,
     model: x.model,
+    pageModel: x.pageModel,
     category: x.category,
     title: x.vesta ? (x.title || `${x.make} ${x.model}`) : productName(x),
     condition: x.condition,

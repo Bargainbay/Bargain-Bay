@@ -103,6 +103,11 @@ the units you would get with the other filters left as they are. Empty collectio
 link (`components/CategoryLinks.jsx`, `emptyCollections` in `lib/inventory.js`, 5-minute cache); they return with stock.
 
 
+**A model typed two ways is ONE product** (`lib/model-family.js`): a revision ending (1-2 digits, or a single
+letter when only one exists) files the unit under the plain model (`pageModel`) for cards, address and the
+"N available" list; the typed model is never rewritten. Two different letters stay apart (colours). RS Manager
+raises "model typed more than one way" so the tracker row gets fixed.
+
 ### `/refurbished` (added 2026-10-09)
 `app/refurbished/page.jsx` — same shape as `/clearance`, same source and filter as
 the Condition dropdown on `/shop` (`condition === 'Refurbished'`, marketplace units
