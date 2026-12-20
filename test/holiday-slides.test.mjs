@@ -13,7 +13,8 @@ test('nothing outside the season', () => {
 });
 test('the running stage leads, 12 Days is second while it runs, ended stages drop off', () => {
   equal(ids('2026-12-20'), 'pre,twelve,boxingday,boxingweek');
-  equal(ids('2026-12-25'), 'pre,boxingday,boxingweek');
+  equal(ids('2026-12-21'), 'boxingweek,twelve,boxingday');
+  equal(ids('2026-12-25'), 'boxingweek,boxingday');
   equal(ids('2026-12-26'), 'boxingday,boxingweek');
   equal(ids('2027-01-03'), 'boxingweek');
 });

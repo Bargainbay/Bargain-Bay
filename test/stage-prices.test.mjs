@@ -17,6 +17,14 @@ test('each stage starts and ends on its own Toronto days', () => {
   equal(pricesFor(saved, '2026-12-14').size, 0);
 });
 
+test('Boxing Week opens Dec 21 and never puts a price up before Boxing Day', () => {
+  equal(stageIndex('2026-12-21'), 2);
+  equal(stageIndex('2026-12-27'), 1);
+  equal(pricesFor({ 'a-1': [569, 479, 539] }, '2026-12-21').get('A-1'), 539);
+  equal(pricesFor({ 'a-1': [529, 479, 539] }, '2026-12-21').get('A-1'), 529);
+  equal(pricesFor({ 'a-1': [529, 479, 539] }, '2026-12-28').get('A-1'), 539);
+});
+
 test('a stage price lowers a unit and never raises it', () => {
   assert(unitPrices(unit, { stage: 479 }).price < unitPrices(unit).price);
   equal(unitPrices(unit, { stage: 900 }).price, unitPrices(unit).price);
