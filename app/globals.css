@@ -2698,3 +2698,23 @@ a.pq-btn { text-decoration: none; }
   .hol .hero .reel { height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .hol-track { transition: none; } }
+
+/* Column freezer offer: the homepage's lead banner. */
+.colf { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; padding: 28px 32px; color: #fff; background: radial-gradient(120% 140% at 85% 0%, #2a6f97 0%, #0d2b45 55%, #071625 100%); }
+.colf-kicker { display: inline-block; background: #e02424; border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.colf h1, .colf h2 { margin: 12px 0 8px; font-size: clamp(22px, 3vw, 36px); line-height: 1.15; color: #fff; }
+.colf h1 em, .colf h2 em { display: block; font-style: normal; font-size: clamp(48px, 7vw, 92px); line-height: 1.05; color: #ffd84d; }
+.colf-copy p { margin: 0; font-size: 16px; opacity: .92; }
+.colf-offers { display: flex; gap: 14px; justify-content: center; }
+.colf-card { position: relative; flex: 1; max-width: 230px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; color: #17202a; border-radius: 14px; padding: 12px; text-decoration: none; }
+.colf-card img { width: 100%; height: 190px; object-fit: contain; }
+.colf-badge { position: absolute; top: 10px; left: 10px; background: #e02424; color: #fff; border-radius: 8px; padding: 3px 8px; font-weight: 800; font-size: 13px; }
+.colf-prices s { color: #6b7280; font-size: 15px; }
+.colf-prices strong { font-size: 22px; color: #c81e1e; }
+.colf-save { font-weight: 800; color: #0f7a3d; }
+.colf-cta { font-weight: 700; font-size: 13px; }
+@media (max-width: 700px) {
+  .colf { grid-template-columns: 1fr; gap: 14px; padding: 20px 14px; text-align: center; }
+  .colf-card img { height: 140px; }
+  .colf-prices { display: flex; flex-direction: column; align-items: center; }
+}

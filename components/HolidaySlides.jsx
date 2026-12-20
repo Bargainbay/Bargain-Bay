@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import TwelveArt from './TwelveArt';
 import GiveawayReel from './GiveawayReel';
+import ColumnFreezerHero from './ColumnFreezerHero';
 
 const MS = 6000;
 const REEL_MS = 17000; // the giveaway slide stays for one full run of its reel
@@ -44,7 +45,9 @@ export default function HolidaySlides({ slides, endsLabel }) {
         <div className="hol-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (
             <div key={s.id} className="hol-slide" inert={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
-              {s.id === 'twelve' ? (
+              {s.id === 'columns' ? (
+                <ColumnFreezerHero slide={s} />
+              ) : s.id === 'twelve' ? (
                 <div className="hero hero-promo hero-scene-xmas">
                   <div className="hero-inner">
                     <span className="hero-kicker">{s.title}</span>

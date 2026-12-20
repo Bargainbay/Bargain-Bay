@@ -15,6 +15,8 @@ import BlackFridayHero from '../components/BlackFridayHero';
 import ArrivalsHero from '../components/ArrivalsHero';
 import HolidaySlides from '../components/HolidaySlides';
 import { holidaySlides } from '../lib/holiday-slides';
+import { columnFreezerSlide } from '../lib/column-freezers';
+import ColumnFreezerHero from '../components/ColumnFreezerHero';
 import { arrivalSlides, giveawaySlide } from '../lib/arrivals';
 import { dealsSnapshot } from '../lib/deals';
 import { heroFor, dayLabel, DEALS, isRunning } from '../lib/deals-config';
@@ -63,6 +65,9 @@ export default async function Home() {
   }
   // Dec 17 to Jan 3: the Boxing banners take turns, with the 12 Days giveaway as one of them.
   const holiday = holidaySlides();
+  // The column freezer offer leads whatever else is on: first slide in season, the hero itself otherwise.
+  const freezers = columnFreezerSlide(units);
+  if (freezers && holiday) holiday.unshift(freezers);
   // One card per model — four of the same fridge are one listing, not four tiles.
   const newest = newestModels(units, 12);
   const clearance = units.filter((u) => u.onClearance);
@@ -78,6 +83,8 @@ export default async function Home() {
         <BlackFridayHero promo={promo} units={units} />
       ) : holiday ? (
         <HolidaySlides slides={holiday} endsLabel={holiday.some((x) => x.ends) ? dayLabel(holiday.find((x) => x.ends).ends) : ''} />
+      ) : freezers ? (
+        <section className="hol"><div className="hol-view"><ColumnFreezerHero slide={freezers} level="h1" /></div></section>
       ) : arrivals ? (
         <ArrivalsHero slides={arrivals} cta={promo.cta} />
       ) : promo ? (
