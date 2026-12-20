@@ -2665,3 +2665,19 @@ a.pq-btn { text-decoration: none; }
 .signoff-hint { text-align: center; color: #666; }
 .signoff-done { text-align: center; padding: 80px 0; }
 .signoff-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--line); font-size: 17px; }
+
+/* Holiday season slideshow: designed banners (public/banners) and the 12 Days hero as one slide. */
+.hol { margin: 18px 0; }
+.hol-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.hol-view { overflow: hidden; border-radius: 18px; box-shadow: 0 22px 44px -22px rgba(0,0,0,.45); }
+.hol-track { display: flex; transition: transform .7s cubic-bezier(.22,.7,.2,1); }
+.hol-slide { flex: 0 0 100%; min-width: 0; display: grid; }
+.hol-banner { display: block; aspect-ratio: 5 / 2; }
+.hol-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hol-slide > .hero { margin: 0; border-radius: 0; min-height: 0; }
+.hol-nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
+.hol-nav button { background: none; border: 0; color: var(--charcoal); cursor: pointer; font-size: 24px; line-height: 1; padding: 4px 8px; }
+.hol-nav .hol-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 2px solid currentColor; }
+.hol-nav .hol-dot.on { width: 26px; border-radius: 6px; background: currentColor; }
+@media (max-width: 700px) { .hol { margin: 10px 0; } .hol-banner { aspect-ratio: 4 / 5; } }
+@media (prefers-reduced-motion: reduce) { .hol-track { transition: none; } }
