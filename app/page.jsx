@@ -14,7 +14,6 @@ import GiveawayReel from '../components/GiveawayReel';
 import BlackFridayHero from '../components/BlackFridayHero';
 import ArrivalsHero from '../components/ArrivalsHero';
 import { arrivalSlides, giveawaySlide } from '../lib/arrivals';
-import { holidaySlides } from '../lib/holiday-slides';
 import { dealsSnapshot } from '../lib/deals';
 import { heroFor, dayLabel, DEALS, isRunning } from '../lib/deals-config';
 
@@ -60,8 +59,6 @@ export default async function Home() {
   if (arrivals && isRunning(DEALS.find((d) => d.id === 'twelve-days'))) {
     arrivals.unshift(giveawaySlide());
   }
-  // Dec 17 to Jan 3: the Boxing banners take turns, with the 12 Days giveaway as one of them.
-  const holiday = holidaySlides(units);
   // One card per model — four of the same fridge are one listing, not four tiles.
   const newest = newestModels(units, 12);
   const clearance = units.filter((u) => u.onClearance);
@@ -75,8 +72,6 @@ export default async function Home() {
     <div>
       {promo && promo.scene === 'blackfriday' ? (
         <BlackFridayHero promo={promo} units={units} />
-      ) : holiday ? (
-        <ArrivalsHero slides={holiday} cta={{ href: '/shop', label: 'Shop now' }} title="Holiday season sale: Pre-Boxing Week, Boxing Day and Boxing Week" />
       ) : arrivals ? (
         <ArrivalsHero slides={arrivals} cta={promo.cta} />
       ) : promo ? (
