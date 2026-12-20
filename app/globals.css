@@ -2348,6 +2348,16 @@ a.pq-btn { text-decoration: none; }
 .arr-host .arr-kicker, .arr-host .arr-perk { color: #f0c46b; }
 .arr-host .arr-btn { background: #f0c46b; color: #3a0b15; }
 
+/* Holiday season slides, in the colours of the posters. */
+.arr-slide.arr-preboxing { background: #0f3b2b; color: #fff; }
+.arr-slide.arr-blowout { background: #6d1320; color: #fff; }
+.arr-slide.arr-bweek { background: #0e1e45; color: #fff; }
+.arr-preboxing .arr-kicker, .arr-preboxing .arr-title em, .arr-preboxing .arr-perk,
+.arr-blowout .arr-kicker, .arr-blowout .arr-title em, .arr-blowout .arr-perk,
+.arr-bweek .arr-kicker, .arr-bweek .arr-title em, .arr-bweek .arr-perk { color: #ffd34d; }
+.arr-preboxing .arr-btn, .arr-blowout .arr-btn, .arr-bweek .arr-btn { background: #ffd34d; color: #111; }
+.arr-nav-preboxing, .arr-nav-blowout, .arr-nav-bweek { color: #fff !important; }
+
 .arr-nav { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; color: #111; }
 .arr-nav-optional, .arr-nav-host { color: #fff; }
 .arr-nav button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 26px; line-height: 1; padding: 4px 10px; }

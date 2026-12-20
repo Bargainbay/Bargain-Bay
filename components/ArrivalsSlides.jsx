@@ -38,7 +38,7 @@ export default function ArrivalsSlides({ slides, href, label }) {
   };
 
   return (
-    <div className="arr" role="region" aria-roledescription="carousel" aria-label="New arrivals"
+    <div className="arr" role="region" aria-roledescription="carousel" aria-label="Homepage banners"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
