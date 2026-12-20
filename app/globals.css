@@ -2714,7 +2714,15 @@ a.pq-btn { text-decoration: none; }
 .colf-save { font-weight: 800; color: #0f7a3d; }
 .colf-cta { font-weight: 700; font-size: 13px; }
 @media (max-width: 700px) {
-  .colf { grid-template-columns: 1fr; gap: 14px; padding: 20px 14px; text-align: center; }
-  .colf-card img { height: 140px; }
-  .colf-prices { display: flex; flex-direction: column; align-items: center; }
+  /* Fits the slideshow's 4:5 phone slot: name, price, then the two cards with their savings. */
+  .colf { grid-template-columns: 1fr; gap: 10px; align-content: center; padding: 12px; text-align: center; }
+  .colf h1, .colf h2 { font-size: 16px; margin: 6px 0 0; }
+  .colf h1 em, .colf h2 em { font-size: 44px; }
+  .colf-kicker { font-size: 11px; padding: 4px 10px; }
+  .colf-copy p, .colf-cta { display: none; }
+  .colf-card { padding: 8px 6px; gap: 2px; }
+  .colf-card img { height: 96px; }
+  .colf-prices { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .colf-prices strong { font-size: 19px; }
+  .colf-save { font-size: 13px; }
 }
