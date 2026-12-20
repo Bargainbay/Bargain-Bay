@@ -64,8 +64,8 @@ export default function HolidaySlides({ slides, endsLabel }) {
               ) : (
                 <a href={s.href} className="hol-banner">
                   <picture>
-                    <source media="(max-width: 700px)" srcSet={`/banners/${s.id}-phone.jpg`} />
-                    <img src={`/banners/${s.id}-wide.jpg`} alt={s.alt} loading={k === 0 ? 'eager' : 'lazy'} />
+                    <source media="(max-width: 700px)" srcSet={`/banners/${s.id}-phone.jpg?v=2`} />
+                    <img src={`/banners/${s.id}-wide.jpg?v=2`} alt={s.alt} loading={k === 0 ? 'eager' : 'lazy'} />
                   </picture>
                 </a>
               )}
