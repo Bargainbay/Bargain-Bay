@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from './_harness.mjs';
 import assert from 'node:assert/strict';
 import { doTheseFirst, snapshotFromEmail } from '../lib/manager-marketing.js';
 
