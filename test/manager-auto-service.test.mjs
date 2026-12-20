@@ -114,13 +114,23 @@ test('unanswered email: customers only, a reply from any mailbox counts, once ea
   try {
     for (const email of ['a@x.ca', 'b@x.ca', 'c@x.ca']) await order(client, { email });
     const gmail = gmailWith(
-      [mail('1', 'Ariel <a@x.ca>', 6), mail('2', 'b@x.ca', 6), mail('3', 'c@x.ca', 2), mail('4', 'news@shop.com', 9)],
+      [mail('1', 'Ariel <a@x.ca>', 6), mail('2', 'b@x.ca', 6), mail('3', 'c@x.ca', 0.5), mail('4', 'news@shop.com', 9)],
       { 'service@rssolutions.ca': [{ to: 'b@x.ca', internalDate: ago(5).getTime() }] });
     const items = await plan('service_email_waiting', { gmail });
     equal(items[0].body.split('\n').length, 1);
     assert(items[0].body.startsWith('a@x.ca') && items[0].body.includes('6 hours'), items[0].body);
     await markSent(client, 'service_email_waiting', items);
     equal(await plan('service_email_waiting', { gmail }), []);
+  } finally { done(); }
+});
+
+test('unanswered email: listed after an hour, saying the order was already delivered', async () => {
+  const { client, done } = await db();
+  try {
+    const o = await order(client, { email: 'd@x.ca' });
+    await insert(client, 'jobs', { job_number: 'RS-9001', type: 'delivery', order_id: o.id, status: 'done', completed_at: iso(1), customer_name: 'Dee', address: '1 Main St' });
+    const items = await plan('service_email_waiting', { gmail: gmailWith([mail('9', 'd@x.ca', 1.5)]) });
+    assert(items[0].body.includes(`${o.order_number} delivered`), items[0].body);
   } finally { done(); }
 });
 
