@@ -6593,4 +6593,6 @@ one SKU per piece (`NS-…-001`).
 Performance tab, admin only: tiles and the "Where the money goes" table (`components/ProfitSteps.jsx`,
 `profitStepsFor` in `lib/analytics.js`, `profitSteps` in `lib/monthly-pnl-math.js`). Same books and the same
 three steps as `/admin/monthly-pnl` (`lib/profit.js`), so Profit 3 is the Financial page's net profit. The
-Orders / Units sold / Avg order tiles show to sales logins only.
+Orders / Units sold / Avg order tiles show to sales logins only. A dividend tile (`dividendCheck`, the Monthly
+P&L's own figures, pro-rated to the days elapsed) and a "Gaps that could move these figures" list
+(`profitNotes`) sit with them.

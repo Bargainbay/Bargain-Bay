@@ -36,7 +36,12 @@ export default function ProfitSteps({ steps, period }) {
           ))}
         </tbody>
       </table></div>
-      {s.missingSales > 0 && <p className="hint">{money(s.missingSales)} of appliance sales have no cost on file, so all three profits are high by what those units cost.</p>}
+      <h3 style={{ margin: '16px 0 6px', color: 'var(--charcoal)', fontSize: 15 }}>Gaps that could move these figures</h3>
+      {s.gaps.length === 0 ? <p className="hint" style={{ margin: 0 }}>Nothing known missing.</p> : (
+        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 13.5 }}>
+          {s.gaps.map((g) => <li key={g.key}>{g.text} {g.href && <a href={g.href} style={{ textDecoration: 'underline' }}>{g.link}</a>}</li>)}
+        </ul>
+      )}
       {s.short && <p className="hint">Carrier bills count in the month, not a day or week, so they are not in these figures.</p>}
     </div>
   );

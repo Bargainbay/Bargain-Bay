@@ -85,3 +85,9 @@ test('profit steps add up and match the month total', async () => {
     [{ category: 'Fuel', amount: 50 }, { category: 'Wages earned', amount: 100 }, { category: 'Rent', amount: 200 }]);
   equal([s.profit1, s.profit2, s.profit3].join(), "550,450,270");
 });
+
+test('a week of exactly the needed Profit 3 covers the dividend', async () => {
+  const { dividendCheck, PROFIT3_PER_WEEK } = await import('../lib/monthly-pnl-math.js');
+  const d = dividendCheck(PROFIT3_PER_WEEK, 7);
+  equal([d.gap, d.draw, Math.round(d.supports)].join(), '0,5000,5000');
+});

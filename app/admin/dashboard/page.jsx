@@ -195,6 +195,8 @@ export default async function SalesDashboardPage({ searchParams }) {
             sub={`${money(steps.delivery)} delivery · ${money(steps.labour)} wages and contractors`} />
           <Kpi label="Profit 3 · after all expenses" value={money(steps.profit3)}
             sub={`${money(steps.other)} rent, ads and other bills`} />
+          <Kpi label={steps.dividend.gap >= 0 ? 'Dividends · covered, spare' : 'Dividends · short by'} value={money(Math.abs(steps.dividend.gap))}
+            sub={`Profit 3 needed ${money(steps.dividend.needed)} to draw ${money(steps.dividend.draw)} over ${steps.dividend.days} day${steps.dividend.days === 1 ? '' : 's'} · supports ${money(steps.dividend.supports)}`} />
         </>)}
       </div>
 
