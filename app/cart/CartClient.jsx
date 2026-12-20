@@ -14,7 +14,14 @@ export default function CartClient({ catalog, member }) {
   const [skus, setSkus] = useState(null); // null = not hydrated yet
   const [gone, setGone] = useState([]); // SKUs that sold / got reserved since being added
 
+  const [dropped, setDropped] = useState(0); // no longer listed at all, so taken out
+
   useEffect(() => {
+    // A unit that sold and left the site can't be drawn, but the header still counted it.
+    // An empty catalogue means the read failed, so nothing is removed then.
+    const stale = catalog.length ? getCart().filter((sku) => !catalog.some((u) => u.id === sku)) : [];
+    stale.forEach(removeFromCart);
+    if (stale.length) setDropped(stale.length);
     const current = getCart();
     setSkus(current);
     if (current.length) {
@@ -24,7 +31,7 @@ export default function CartClient({ catalog, member }) {
         .catch(() => {});
     }
     return onCartChange(setSkus);
-  }, []);
+  }, [catalog]);
 
   // The discount the cart earns on its own (a package or automatic promotion); checkout decides again.
   const [auto, setAuto] = useState(null);
@@ -48,9 +55,16 @@ export default function CartClient({ catalog, member }) {
   const hst = round2((subtotal - discount) * HST_RATE);
   const total = round2(subtotal - discount + hst);
 
+  const droppedNote = dropped > 0 && (
+    <div className="error-box">
+      {dropped === 1 ? 'An item in your cart is' : `${dropped} items in your cart are`} no longer available, so we removed {dropped === 1 ? 'it' : 'them'}.
+    </div>
+  );
+
   if (items.length === 0) {
     return (
       <div style={{ textAlign: 'center', padding: '60px 0' }}>
+        {droppedNote}
         <h1 style={{ color: 'var(--charcoal)' }}>Your cart is empty</h1>
         <p style={{ color: 'var(--muted)' }}>See what is in stock today.</p>
         <a href="/shop" className="btn accent">Browse inventory</a>
@@ -61,6 +75,7 @@ export default function CartClient({ catalog, member }) {
   return (
     <div>
       <h1 style={{ color: 'var(--charcoal)' }}>Your cart</h1>
+      {droppedNote}
       {gone.some((g) => skus.includes(g)) && (
         <div className="error-box">
           Heads up — {gone.filter((g) => skus.includes(g)).length === 1 ? 'an item in your cart is' : 'some items in your cart are'} no
