@@ -124,13 +124,16 @@ test('unanswered email: customers only, a reply from any mailbox counts, once ea
   } finally { done(); }
 });
 
-test('unanswered email: listed after an hour, saying the order was already delivered', async () => {
+test('unanswered email: dropped once delivered, kept when written after the delivery', async () => {
   const { client, done } = await db();
   try {
     const o = await order(client, { email: 'd@x.ca' });
-    await insert(client, 'jobs', { job_number: 'RS-9001', type: 'delivery', order_id: o.id, status: 'done', completed_at: iso(1), customer_name: 'Dee', address: '1 Main St' });
-    const items = await plan('service_email_waiting', { gmail: gmailWith([mail('9', 'd@x.ca', 1.5)]) });
+    await insert(client, 'jobs', { job_number: 'RS-9001', type: 'delivery', order_id: o.id, status: 'done', completed_at: iso(3), customer_name: 'Dee', address: '1 Main St' });
+    equal(await plan('service_email_waiting', { gmail: gmailWith([mail('9', 'd@x.ca', 5)]) }), []);
+    const items = await plan('service_email_waiting', { gmail: gmailWith([mail('10', 'd@x.ca', 1.5)]) });
     assert(items[0].body.includes(`${o.order_number} delivered`), items[0].body);
+    await order(client, { email: 'd@x.ca' });
+    equal((await plan('service_email_waiting', { gmail: gmailWith([mail('11', 'd@x.ca', 5)]) })).length, 1);
   } finally { done(); }
 });
 
