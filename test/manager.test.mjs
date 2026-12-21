@@ -45,11 +45,12 @@ test('it stops once he has answered, spaces retries, and gives up after a few', 
   const many = Array.from({ length: MAX_ATTEMPTS_PER_DAY }, (_, i) => ({ status: 'voicemail', started_at: at(1000 - i) }));
   equal(shouldCallNow({ issues: [high], today: many, now: DAY }).call, false);
 });
-test('the opening line raises one thing, like a person, with no counts', () => {
-  const t = openingLine([low, med, high], { now: DAY });
-  assert(t.includes('a thing') && /manager/.test(t), t);
-  assert(!/\d+ (things|urgent|small)|snoozed/.test(t), t);
-  assert(openingLine([], { now: DAY }).includes('on your mind'));
+test('the opening line is only a hello: no problem, no briefing', () => {
+  for (const n of [0, 0.4, 0.9]) {
+    const t = openingLine({ now: DAY, pick: () => n });
+    assert(t.length < 60 && /manager|it's me/.test(t) && t.endsWith('?'), t);
+    assert(!/today|look|thing|first/i.test(t), t);
+  }
 });
 test('something he says is done stays gone until there is more of it', () => {
   const i = { key: 'x', severity: 'high', count: 3 };
