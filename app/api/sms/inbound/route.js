@@ -25,6 +25,7 @@ import { staffDoneReply } from '../../../../lib/manager-chase';
 import { pulseReply } from '../../../../lib/elite';
 import { flowDeliveryReply } from '../../../../lib/flow-delivery';
 import { ownerCommand } from '../../../../lib/flow-sales-voice';
+import { relayClientReply } from '../../../../lib/driver-texts';
 import { staffReply } from '../../../../lib/staff-replies';
 
 export const dynamic = 'force-dynamic';
@@ -125,6 +126,10 @@ export async function POST(req) {
         return null;
       });
       if (heard !== null) return twiml(heard);
+      // A client answering a driver's own text: the driver hears it too.
+      if (!BARE_STOP.test(body)) {
+        await relayClientReply(from, body, { media }).catch((e) => captureError(e, { tags: { where: 'sms-driver-relay' }, fingerprint: 'sms-driver-relay:failed' }));
+      }
       // A client answering a delivery text: confirm, change, or where is it.
       const flowed = await flowDeliveryReply(from, body, { media }).catch(() => null);
       if (flowed !== null) return twiml(flowed);

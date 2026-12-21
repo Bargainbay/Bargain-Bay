@@ -6606,3 +6606,10 @@ P&L's own figures, pro-rated to the days elapsed) and a "Gaps that could move th
 `service@` and `dispatch@` are shared logins (`lib/shared-login.js`). On Dispatch, Orders and Operations they are asked
 "Who is booking?" (cookie `bb_who`, 2h); dispatch and scheduling writes save that name (`lib/actor.js`), and each stop card
 shows "Booked by". It is what the person typed, not proof. Jobs booked before this cannot be attributed.
+
+## Drivers text the client from the stop (added 2026-12-21)
+`lib/driver-texts.js`, `components/DriverText.jsx`, `POST /api/driver/text`, migration `0152_driver_texts` (**run Run schema migration after deploy**;
+the table is also created at runtime). "Text client" on the driver's stop, with On my way / 15 min / outside presets, editable.
+Sent from the delivery line through RingCentral (needs the app's SMS permission), so replies reach the driver via `lib/client-texts.js`.
+If RingCentral refuses, it goes from the Twilio operations number and `relayClientReply` (in `/api/sms/inbound`) passes replies to the driver.
+The number comes off the job; opted-out numbers are refused; each text is a `client_text` job event.
