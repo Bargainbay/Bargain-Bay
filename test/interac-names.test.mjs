@@ -64,18 +64,23 @@ test('THE EMAIL MUST COME ON OR JUST AFTER THE DEBIT, NOT WEEKS AWAY', () => {
 
 suite('naming the ledger');
 
+// The naming only looks at recent lines, so fixed dates age out of its window (they did on
+// 2026-12-21). These keep the same gaps between them and always end a few days ago.
+const SHIFT = Date.now() - Date.parse('2026-11-14T12:00:00Z');
+const near = (iso) => new Date(Date.parse(`${iso}T12:00:00Z`) + SHIFT).toISOString().slice(0, 10);
+
 test('LINES ARE NAMED FROM THE EMAILS, A TYPED NAME IS NEVER OVERWRITTEN, AND RE-RUNNING CHANGES NOTHING', async () => {
   const { done } = await withTestDb();
   try {
-    await bank('t1', 1356, '2026-10-06');
-    await bank('t2', 500, '2026-10-26');
-    await bank('t3', 77, '2026-10-20');
-    await bank('h', 40, '2026-10-20', 'HOME DEPOT #7045');
+    await bank('t1', 1356, near('2026-10-06'));
+    await bank('t2', 500, near('2026-10-26'));
+    await bank('t3', 77, near('2026-10-20'));
+    await bank('h', 40, near('2026-10-20'), 'HOME DEPOT #7045');
     await annotateExpenses({ ids: [await idOf('t3')], payee: 'Typed By Hand' });
     const emailsFn = async () => [
-      mail('m1', '1,356.00', 'OURR HOME & APPLIANCES', '2026-10-07'),
-      mail('m2', '500.00', 'REZA QUMRUZZAMAN UDDIN', '2026-10-27'),
-      mail('m3', '77.00', 'SOMEONE ELSE', '2026-10-21')
+      mail('m1', '1,356.00', 'OURR HOME & APPLIANCES', near('2026-10-07')),
+      mail('m2', '500.00', 'REZA QUMRUZZAMAN UDDIN', near('2026-10-27')),
+      mail('m3', '77.00', 'SOMEONE ELSE', near('2026-10-21'))
     ];
     const r = await nameTransfersFromEmail({ emailsFn });
     equal(r.ok, true); equal(r.named.length, 2);
@@ -93,8 +98,8 @@ test('LINES ARE NAMED FROM THE EMAILS, A TYPED NAME IS NEVER OVERWRITTEN, AND RE
 test('A DRY RUN SAYS WHAT IT WOULD DO AND WRITES NOTHING', async () => {
   const { done } = await withTestDb();
   try {
-    await bank('t1', 1356, '2026-10-06');
-    const r = await nameTransfersFromEmail({ dryRun: true, emailsFn: async () => [mail('m1', '1,356.00', 'OURR HOME', '2026-10-07')] });
+    await bank('t1', 1356, near('2026-10-06'));
+    const r = await nameTransfersFromEmail({ dryRun: true, emailsFn: async () => [mail('m1', '1,356.00', 'OURR HOME', near('2026-10-07'))] });
     equal(r.named.length, 1); equal(r.named[0].dryRun, true);
     equal((await row('t1')).payee_override, null);
   } finally { done(); }
@@ -110,8 +115,8 @@ test('A SENT TRANSFER NOBODY HAS SORTED YET (STILL A BANK-ACTIVITY LINE) IS NAME
   const { done } = await withTestDb();
   try {
     const { recordActivity, mapActivity } = await import('../lib/bank-activity.js');
-    await recordActivity(mapActivity({ transaction_id: 'u1', date: '2026-11-09', amount: 388.66, name: 'SEND E-TFR ***cfu', original_description: 'SEND E-TFR ***cfu' }));
-    const r = await nameTransfersFromEmail({ emailsFn: async () => [mail('m1', '388.66', 'RAVINDER SINGH SAMRA', '2026-11-08')] });
+    await recordActivity(mapActivity({ transaction_id: 'u1', date: near('2026-11-09'), amount: 388.66, name: 'SEND E-TFR ***cfu', original_description: 'SEND E-TFR ***cfu' }));
+    const r = await nameTransfersFromEmail({ emailsFn: async () => [mail('m1', '388.66', 'RAVINDER SINGH SAMRA', near('2026-11-08'))] });
     equal(r.named.length, 1);
     const a = (await query(`SELECT who_override FROM bank_activity`)).rows[0];
     equal(a.who_override, 'RAVINDER SINGH SAMRA');
