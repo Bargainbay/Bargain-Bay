@@ -3844,6 +3844,8 @@ actions, confirmed", and a **native app with a wake word** as the hands-free doo
 
 - **Close the loop (2026-12-08)**: lib/manager-five.js (close_loop / close_loop_do), migration 0136. He bills some clients from Google Sheets, so saved sheet lines (manager_fv_sheet_lines) keep those stops off any Manager-raised invoice, bill_client included; the app's own Billing tab does NOT know about them. needs_me now gives three things at most. Both jobs off.
 
+- **A photo texted with an order is an order (2026-12-21, owner).** "Remove this model from the website" with a screenshot used to be sent to the sticker reader because the caption has the word model in it. Now `photoKind` only claims a caption that asks for nothing but a reading; anything else goes to `look`, and an order runs as a normal turn on HIS typed words with only codes from the picture beside them (model, SKU, serial, document, phone). Never pass sentences read off a picture into that turn.
+
 - **Never hang up on him (2026-12-08).** The phone call dropped with ElevenLabs' "LLM response took too long": a cold server, nothing said for 8s. Fillers now start at 2s and repeat while quiet, the agent waits 15s (apply with `realtime_tune`), calls run to 20 minutes, and a model error asks him to repeat instead of saying goodbye. Keep the llm route fed with words.
 
 ### The live call (added 2026-12-05)
