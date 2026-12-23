@@ -137,7 +137,7 @@ export default async function InvoicesPage({ searchParams }) {
         {/* Plain GET form — searches EVERY invoice, not just the recent page. */}
         <p><a className="btn" href="/admin/sign">✍️ Customer signature (tablet screen)</a></p>
         <form className="inv-search" action="/admin/invoices">
-          <input name="q" type="search" defaultValue={q} placeholder="INV- or BB- number, customer, phone, or an appliance / SKU on the invoice…" />
+          <input name="q" type="search" defaultValue={q} placeholder="INV- or BB- number, customer, phone, address, city, or an appliance / SKU on the invoice…" />
           <select name="status" defaultValue={status}>
             {Object.entries(INVOICE_FILTERS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
@@ -194,6 +194,8 @@ export default async function InvoicesPage({ searchParams }) {
                   )}
                   {inv.name || inv.email || '—'}{inv.name && inv.email && (
                   <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{inv.email}</div>
+                )}{inv.city && (
+                  <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{inv.city}</div>
                 )}</td>
                 <td>
                   {inv.createdByName
