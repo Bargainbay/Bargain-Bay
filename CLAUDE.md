@@ -6191,6 +6191,8 @@ Four fixed channels, each with **Chat** (running conversation) and **Posts** (ti
 - **Chat messages can carry one photo** (`lib/team-photos.js`, migration 0140, also self-applied on first upload). Re-encoded (no GPS), private Blob `team/…`, served only by
   `/api/team?photo=<id>` to someone who can see that channel; a removed message's photo stops being served. No caption = body `📷 Photo`. `/api/ops/team` takes the same
   multipart send and `?photo=`; the RS Ops screen does not draw photos yet. Posts have no photos.
+- **Search (added 2026-12-22):** one box over every channel the person can see, chat and posts, title / text / author, every word must match, newest 50, removed messages excluded
+  (`searchMessages`, `GET ?search=` on both routes; the RS Ops screen does not call it yet). Tapping a chat result opens the page ending at that message.
 - **Updates by polling (5s) while the page is open. No push, SMS or email** — a phone cannot be reached in the background by a web page (same OS limit as live tracking).
   Not built: other attachments, @mentions, direct messages, notifications.
 - `/team` is in `proxy.js`'s allow-list so drivers (signed in on the dispatch host) can open it.
