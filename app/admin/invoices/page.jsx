@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff, canSeeCost } from '../../../lib/auth';
 import { money, leadSourceLabel } from '../../../lib/constants';
+import { pageList } from '../../../lib/paging';
 import { hasDb } from '../../../lib/db';
 import { listInvoices, listInvoiceAuthors, listLeadSenders, INVOICE_FILTERS } from '../../../lib/invoices';
 import { pendingCollectionsForInvoices } from '../../../lib/door-money';
@@ -75,6 +76,9 @@ export default async function InvoicesPage({ searchParams }) {
     const qs = u.toString();
     return '/admin/invoices' + (qs ? `?${qs}` : '');
   };
+
+  // If the count query failed (total 0), still offer the next page.
+  const pages = Math.max(Math.ceil(matchCount / PAGE_SIZE), hasMore ? page + 1 : page);
 
   let customers = [];
   try {
@@ -255,12 +259,17 @@ export default async function InvoicesPage({ searchParams }) {
             ))}
           </tbody>
         </table></div>
-        {(page > 1 || hasMore) && (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
-            {page > 1 ? <a className="btn" href={pageUrl(page - 1)}>← Newer</a> : <span />}
-            <span className="hint" style={{ margin: 0 }}>Page {page}</span>
-            {hasMore && <a className="btn" href={pageUrl(page + 1)}>Older →</a>}
-          </div>
+        {pages > 1 && (
+          <>
+            <nav className="pager" aria-label="Invoice pages">
+              {page > 1 && <a className="btn" href={pageUrl(page - 1)}>← Newer</a>}
+              {pageList(page, pages).map((n, i) => (n === null
+                ? <span key={`gap-${i}`} className="pager-gap">…</span>
+                : <a key={n} className={'btn' + (n === page ? ' primary' : '')} aria-current={n === page ? 'page' : undefined} href={pageUrl(n)}>{n}</a>))}
+              {hasMore && <a className="btn" href={pageUrl(page + 1)}>Older →</a>}
+            </nav>
+            <div className="hint" style={{ marginTop: 6, textAlign: 'center' }}>Page {page} of {pages}</div>
+          </>
         )}
       </div>
     </div>
