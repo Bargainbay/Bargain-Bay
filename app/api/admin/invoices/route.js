@@ -12,6 +12,7 @@ import { refundGuard } from '../../../../lib/refund-guard';
 import { discountProblem } from '../../../../lib/flat-discount';
 import { withFreeDelivery } from '../../../../lib/free-delivery-server';
 import { deliveryLineProblem } from '../../../../lib/delivery-line';
+import { applyInvoiceEdit, consignmentFloorCheck } from '../../../../lib/invoice-edit';
 
 
 export const dynamic = 'force-dynamic';
@@ -24,20 +25,6 @@ async function admin() {
 
 // Selling surfaces (create/send/edit/mark-paid/void/refund invoices + quotes)
 // are open to sales associates as well as admins.
-// The floor is a rule about PRE-TAX money, and the figures arriving from a
-// tax-inclusive invoice are not pre-tax yet — so convert them exactly the way
-// the invoice itself will be stored (normalizeLines), rather than dividing by
-// 1.13 here and drifting from it.
-async function consignmentFloorCheck(items, { addHst, taxInclusive, onDate = null }) {
-  try {
-    const { lineItems } = priceInvoice(items, { addHst, taxInclusive: !!taxInclusive && !!addHst, onDate });
-    return await consignmentFloorProblem(lineItems);
-  } catch (e) {
-    console.error('consignment floor check failed', e?.message || e);
-    return ''; // degrade open: losing a sale to a failed check is the worse outcome
-  }
-}
-
 async function staff() {
   const s = await getSession();
   return !!(s && isStaff(s));
@@ -220,91 +207,8 @@ export async function PATCH(req) {
 
   try {
     if (body.action === 'edit') {
-      // Customer / fulfilment fields are optional on an edit: only keys actually
-      // present are forwarded, so an editor that submits just the line items
-      // can't blank someone's address.
-      const has = (k) => Object.prototype.hasOwnProperty.call(body, k);
-      if (has('email')) {
-        const e = normalizeEmail(body.email);
-        if (!validEmail(e)) return NextResponse.json({ error: 'Enter a valid customer email.' }, { status: 400 });
-      }
-      if (has('deliveryMethod') && body.deliveryMethod === 'delivery') {
-        const need = ['address', 'city', 'postal'].filter((k) => !String(body[k] || '').trim());
-        if (need.length) {
-          return NextResponse.json({ error: 'Delivery requires a street address, city, and postal code.' }, { status: 400 });
-        }
-      }
-      // Same stock rule as creating, except lines already on the invoice pass —
-      // an old sale typed before the rule existed must stay correctable.
-      if (Array.isArray(body.items)) {
-        const { rows: previous } = await query(
-          'SELECT description, sku, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]
-        ).catch(() => ({ rows: [] }));
-        const stockWrong = await stockRuleProblem(body.items, { previous }).catch(() => null);
-        if (stockWrong) return NextResponse.json({ error: stockWrong }, { status: 400 });
-        const floorWrong = await consignmentFloorCheck(body.items, { addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || null });
-        if (floorWrong && !(body.belowFloorOk && isAdmin(await getSession()))) {
-          return NextResponse.json({ error: floorWrong, belowFloor: true }, { status: 400 });
-        }
-        const discountWrong = await discountProblem(body.items, await getSession(), { addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || null, previous });
-        if (discountWrong) return NextResponse.json({ error: `${discountWrong} Ask the owner to save this change.` }, { status: 400 });
-      }
-      // Free delivery on an edit: only for a sale dated since the rule, and never over a delivery already charged.
-      let editItems = body.items;
-      let freeApplied = false;
-      if (Array.isArray(body.items) && has('deliveryMethod')) {
-        const { rows: [was] } = await query(
-          `SELECT to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
-        ).catch(() => ({ rows: [] }));
-        const { rows: previous } = await query('SELECT description, amount, kind FROM invoice_items WHERE invoice_id = $1', [invoiceId]).catch(() => ({ rows: null }));
-        // If the stored sale cannot be read, nothing is changed.
-        if (was && previous) {
-          const r = await withFreeDelivery(body.items, {
-            deliveryMethod: body.deliveryMethod, address: body.address, city: body.city, postal: body.postal,
-            addHst: !!body.addHst, taxInclusive: !!body.taxInclusive, onDate: String(body.invoiceDate || '').trim() || was.day, previous
-          });
-          editItems = r.items;
-          freeApplied = r.applied;
-        }
-      }
-      if (Array.isArray(body.items)) {
-        // A field the editor did not send is judged as stored. An unreadable sale is not blocked.
-        const { rows: [now] } = await query(
-          `SELECT delivery_method, to_char(created_at AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD') AS day FROM invoices WHERE id = $1`, [invoiceId]
-        ).catch(() => ({ rows: [] }));
-        const noDeliveryLine = deliveryLineProblem(editItems, has('deliveryMethod') ? body.deliveryMethod : now?.delivery_method,
-          { date: String(body.invoiceDate || '').trim() || now?.day, free: freeApplied });
-        if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
-      }
-      const updated = await updateInvoice(invoiceId, {
-        items: Array.isArray(editItems) ? editItems : [],
-        addHst: !!body.addHst,
-        taxInclusive: !!body.taxInclusive,
-        memo: body.memo,
-        invoiceDate: String(body.invoiceDate || '').trim(),
-        ...(has('name') ? { name: body.name } : {}),
-        ...(has('email') ? { email: normalizeEmail(body.email) } : {}),
-        ...(has('phone') ? { phone: body.phone } : {}),
-        ...(has('deliveryMethod') ? { deliveryMethod: body.deliveryMethod } : {}),
-        ...(has('address') ? { address: body.address } : {}),
-        ...(has('city') ? { city: body.city } : {}),
-        ...(has('postal') ? { postal: body.postal } : {}),
-        ...(has('billingAddress') ? { billingAddress: body.billingAddress } : {}),
-        ...(has('billingCity') ? { billingCity: body.billingCity } : {}),
-        ...(has('billingPostal') ? { billingPostal: body.billingPostal } : {}),
-        ...(has('leadSource') ? { leadSource: body.leadSource } : {}),
-        ...(has('leadBy') ? { leadBy: body.leadBy } : {}),
-        ...(has('brand') ? { brand: body.brand } : {})
-      });
-      // Optionally re-email the customer the updated invoice. The save already
-      // succeeded, so a mail failure is reported as a warning, not an error.
-      let emailed = false, emailError = null;
-      if (body.resend) {
-        try { await resendInvoice(invoiceId); emailed = true; }
-        catch (e) { emailError = e?.message || 'The invoice saved, but the email failed to send.'; }
-      }
-      await audit(await getSession(), { action: 'invoice.edit', entity: 'invoice', entityId: updated?.number || invoiceId, summary: `Invoice edited${updated?.total != null ? `, total now ${updated.total}` : ''}`, detail: { total: updated?.total ?? null, lines: Array.isArray(body.items) ? body.items.length : null } });
-      return NextResponse.json({ ok: true, invoice: updated, emailed, emailError });
+      const r = await applyInvoiceEdit(invoiceId, body, await getSession());
+      return NextResponse.json(r.data, { status: r.status });
     }
     // Re-send the invoice email as-is (customer lost it / wrong inbox found).
     if (body.action === 'resend') {

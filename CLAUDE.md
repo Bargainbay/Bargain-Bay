@@ -6619,3 +6619,6 @@ the table is also created at runtime). "Text client" on the driver's stop, with 
 Sent from the delivery line through RingCentral (needs the app's SMS permission), so replies reach the driver via `lib/client-texts.js`.
 If RingCentral refuses, it goes from the Twilio operations number and `relayClientReply` (in `/api/sms/inbound`) passes replies to the driver.
 The number comes off the job; opted-out numbers are refused; each text is a `client_text` job event.
+
+## Price asks are approvals (added 2026-12-24)
+"Ask the owner" (`/api/admin/price-ask`) files a row in `invoice_approval_requests` as well as emailing. An invoice edit is stored whole and approving it saves it through `lib/invoice-edit.js` (the same rules as the edit screen) and emails the customer; refused if the invoice changed since. Quote/order asks are notes the owner marks done. The owner nav shows "Approvals N". The Manager never answers these on its own.

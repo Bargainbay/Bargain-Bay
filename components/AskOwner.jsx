@@ -3,7 +3,7 @@
 // Renders nothing for any other error.
 import { useEffect, useRef, useState } from 'react';
 
-export default function AskOwner({ error, what }) {
+export default function AskOwner({ error, what, edit }) {
   const [note, setNote] = useState('');
   const [state, setState] = useState('');
   const [problem, setProblem] = useState('');
@@ -23,7 +23,7 @@ export default function AskOwner({ error, what }) {
     try {
       const res = await fetch('/api/admin/price-ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: error, what, note })
+        body: JSON.stringify({ reason: error, what, note, edit: edit ? edit() : undefined })
       });
       const d = await res.json();
       if (!res.ok) { setProblem(d.error || 'Could not send it.'); setState(''); return; }
