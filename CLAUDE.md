@@ -194,6 +194,10 @@ hand in a browser on 2026-10-09 they all sit at 93–100%, so they are fine.
 the number is printed on a page about that exact model; saved in setting `model_specs_auto`.
 `data/model-specs.json` (hand-checked) always wins. A model with nothing found is retried weekly.
 
+Remote photos that CANNOT be normalised into the repo (Vesta's store, links saved on
+`/admin/photos`) are trimmed on request by `/photo-fit` (`lib/photo-fit.js` names the allowed hosts;
+added 2026-12-24), and Vesta's sale-poster images are filtered out in `toUnit`.
+
 ### Adding to `data/images.json`
 The lookup is `modelImages[model]` — an **exact string match**, no trimming, no
 case folding. Three things follow, all learned filling the gap on 2026-09-10:
