@@ -5,6 +5,7 @@ import { query } from '../lib/db.js';
 import { saveCoupon } from '../lib/coupons.js';
 import { applyInvoiceCoupon } from '../lib/invoice-coupon.js';
 import { createAndSendInvoice } from '../lib/invoices.js';
+import { applyInvoiceEdit } from '../lib/invoice-edit.js';
 
 const items = () => [
   { description: 'LG fridge', sku: 'A-1', amount: 1000, kind: 'unit' },
@@ -54,5 +55,38 @@ test('raising the invoice counts the use for the affiliate', async () => {
     equal(inv.total, 1130);
     const { rows } = await query('SELECT r.code, r.affiliate, r.discount::float8 AS d, o.coupon_code, o.discount::float8 AS od, o.subtotal::float8 AS s FROM coupon_redemptions r JOIN orders o ON o.id = r.order_id');
     equal(rows.length, 1); equal(rows[0].coupon_code, 'TEN'); equal(rows[0].d, 100); equal(rows[0].od, 0); equal(rows[0].s, 1000);
+  } finally { done(); }
+});
+
+test('editing a sale adds, keeps and removes a code, booking it once', async () => {
+  const { done } = await withTestDb();
+  try {
+    await code();
+    await saveCoupon({ code: 'ONCE', kind: 'amount', value: 50, maxUses: 1 });
+    const inv = await createAndSendInvoice({ name: 'Ann', email: 'ann@x.test', items: items(), addHst: true, sendEmail: false });
+    const { rows: [row] } = await query('SELECT id FROM invoices WHERE number = $1', [inv.number]);
+    const stored = async () => (await query('SELECT description, sku, amount::float8 AS amount, kind FROM invoice_items WHERE invoice_id = $1 ORDER BY id', [row.id])).rows;
+    const edit = async (lines, extra = {}) => {
+      const r = await applyInvoiceEdit(row.id, { items: lines, addHst: true, ...extra }, { email: 'boss@x.test' });
+      equal(r.status, 200, r.data.error);
+    };
+    const booked = async () => (await query('SELECT r.code, r.discount::float8 AS d, o.coupon_code FROM coupon_redemptions r JOIN orders o ON o.id = r.order_id')).rows;
+
+    await edit(await stored(), { couponCode: 'once' });
+    equal((await booked()).length, 1); equal((await booked())[0].d, 50);
+    // Its own single use doesn't stop it being re-applied to the same sale.
+    await edit(await stored(), { couponCode: 'once' });
+    equal((await booked()).length, 1);
+    // Saving again without touching the box keeps the booking.
+    await edit(await stored());
+    equal((await booked()).length, 1);
+    await edit(await stored(), { couponCode: 'TEN' });
+    equal((await booked())[0].code, 'TEN'); equal((await booked())[0].coupon_code, 'TEN');
+    await edit((await stored()).filter((l) => l.kind !== 'discount'));
+    equal((await booked()).length, 0);
+    const { rows } = await query('SELECT coupon_code FROM orders WHERE coupon_code IS NOT NULL');
+    equal(rows.length, 0);
+    const { rows: used } = await query('SELECT COALESCE(SUM(used_count),0)::int AS n FROM coupons');
+    equal(used[0].n, 0);
   } finally { done(); }
 });

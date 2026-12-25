@@ -11,6 +11,7 @@ import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import { searchStockUnits } from '../lib/stock-match';
 import { INVOICE_SERVICES } from '../lib/constants';
 import AskOwner from './AskOwner';
+import PromoCode, { usePromoCode } from './PromoCode';
 
 // Edit an invoice: the customer's details, the line items (add, remove, reprice,
 // change warranty, add a service or a unit from stock), HST, memo and issue date.
@@ -81,6 +82,8 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   // pre-ticked — while money is still owed.
   const [resend, setResend] = useState(!settled);
 
+  const promo = usePromoCode({ items, setItems, email, addHst, taxInclusive: taxMode === 'inclusive', invoiceDate: invoiceDate || invoice.invoiceDate, invoiceId: invoice.id });
+
   // The shared stock search — stove finds ranges, 24\" is a size (lib/stock-match.js).
   const matches = searchStockUnits(inventory, q).units;
   function pickInventory(u) {
@@ -116,7 +119,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
 
   // What a save sends; also what "Ask the owner" hands over for approval.
   function editBody() {
-    return { invoiceId: invoice.id, action: 'edit', belowFloorOk, items: toPayload(items), addHst,
+    return { invoiceId: invoice.id, action: 'edit', belowFloorOk, items: toPayload(items), addHst, couponCode: promo.code,
           taxInclusive: taxMode === 'inclusive', memo,
           resend: resend && !settled,
           name, email, phone, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal,
@@ -249,6 +252,8 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
 
       <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
       {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
+
+      <PromoCode promo={promo} />
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>
         <TaxMode mode={taxMode} onChange={changeTaxMode} onDate={invoiceDate || invoice.invoiceDate} />
