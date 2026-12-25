@@ -3917,5 +3917,24 @@
   "finish": "Stainless Steel",
   "fuel": "Electric",
   "source_url": "https://api.whirlpoolcentral.ca/_resources/documents/YWFES3530RS_dimension_guide_en.pdf"
+ },
+ "GCFG3060BF": {
+  "configuration": "Front Control Gas Range",
+  "summary": "A 30 inch Frigidaire Gallery gas range with front controls, total convection and air fry. It suits households with a gas line that want a larger oven.",
+  "features": [
+   "Front-mounted controls",
+   "Total Convection",
+   "Air fry",
+   "Five sealed burners",
+   "Griddle",
+   "Steam cleaning option"
+  ],
+  "width_in": 30,
+  "height_in": 35.625,
+  "depth_in": 26,
+  "capacity": "6 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/GCFG3060B_EN.pdf"
  }
 }
