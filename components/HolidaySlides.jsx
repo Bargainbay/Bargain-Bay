@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import TwelveArt from './TwelveArt';
 import GiveawayReel from './GiveawayReel';
 import ColumnFreezerHero from './ColumnFreezerHero';
+import BoxingBanner from './BoxingBanner';
 
-const MS = 6000;
+const MS = 8000;
 const REEL_MS = 17000; // the giveaway slide stays for one full run of its reel
 
 export default function HolidaySlides({ slides, endsLabel }) {
@@ -61,6 +62,8 @@ export default function HolidaySlides({ slides, endsLabel }) {
                   </div>
                   <div className="hero-stage"><TwelveArt /><GiveawayReel active={k === i} onSound={setSound} /></div>
                 </div>
+              ) : s.board ? (
+                <BoxingBanner id={s.board} items={s.items} active={k === i} />
               ) : (
                 <a href={s.href} className="hol-banner">
                   <picture>

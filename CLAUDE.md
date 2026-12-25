@@ -6627,3 +6627,8 @@ The number comes off the job; opted-out numbers are refused; each text is a `cli
 
 ## Price asks are approvals (added 2026-12-24)
 "Ask the owner" (`/api/admin/price-ask`) files a row in `invoice_approval_requests` as well as emailing. An invoice edit is stored whole and approving it saves it through `lib/invoice-edit.js` (the same rules as the edit screen) and emails the customer; refused if the invoice changed since. Quote/order asks are notes the owner marks done. The owner nav shows "Approvals N". The Manager never answers these on its own.
+
+## Animated Boxing banners (added 2026-12-25)
+`components/BoxingBanner.jsx`, `lib/boxing-banners.js` (which products are on which board), CSS `.bx-*`, cut-outs in
+`public/banners/cut/`. CSS motion only, wide and phone layouts. **Every price is read from the units on sale**: to change a
+banner price, change the unit's price; a sold-out product drops off, and a board with nothing left falls back to the old JPG.
