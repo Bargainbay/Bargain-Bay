@@ -3759,5 +3759,163 @@
   "capacity": "22.6 cu ft",
   "finish": "Stainless Steel",
   "source_url": "https://static.pcrichard.com/docs/PRFC2383AF_Specifications-Sheet_01.pdf"
+ },
+ "Deluxe Kitchen System": {
+  "configuration": "Blender and Food Processor System",
+  "summary": "A Ninja countertop system that swaps between a large blender pitcher, a food processor bowl and a single-serve cup on one motor base. It suits households that want smoothies, chopping and dough from one appliance.",
+  "features": [
+   "1200 W motor base (1600 peak watts)",
+   "88 oz (2.6 L) crushing pitcher with pour-spout lid",
+   "9-cup food processor bowl",
+   "24 oz single-serve cup",
+   "Auto-iQ preset programs",
+   "Chopping, dough and slicing/shredding attachments",
+   "Dishwasher-safe containers, lids, discs and blades"
+  ],
+  "width_in": 8.78,
+  "height_in": 18.5,
+  "depth_in": 9.33,
+  "capacity": "88 oz",
+  "source_url": "https://www.lapennaco.com/housewares/5945-ninja-deluxe-kitchen-system-with-26-l-88-oz-pitcher-9-cup-processor-and-auto-iq-622356635035.html"
+ },
+ "XPB50-2008S(52AS)": {
+  "configuration": "Portable Twin Tub Washer",
+  "summary": "A small portable washing machine with a wash tub and a separate spin tub side by side. It suits apartments, cottages and dorms that have no laundry hookup.",
+  "features": [
+   "Separate wash and spin tubs",
+   "Wash timer and spin timer dials",
+   "Wash selector dial",
+   "Two water inlets",
+   "See-through lids"
+  ]
+ },
+ "FRTE2246AS": {
+  "configuration": "Top Freezer Refrigerator",
+  "summary": "A large top freezer refrigerator built to keep working in a garage as well as a kitchen. It suits households that want plenty of fresh food and freezer space in a simple layout.",
+  "features": [
+   "Garage ready from 38°F to 110°F",
+   "Humidity-controlled crisper drawers",
+   "Full-width deli drawer",
+   "Adjustable glass shelves and large door bins",
+   "LED interior lighting",
+   "Reversible door",
+   "Ice maker ready (ice maker not included)",
+   "Sabbath mode"
+  ],
+  "width_in": 29.6875,
+  "height_in": 66.625,
+  "depth_in": 32.6875,
+  "capacity": "21.6 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.canadianappliance.ca/pdf/frigidaire//FRTE2246AS_specifications-sheet-en.pdf"
+ },
+ "SHP65CM5N": {
+  "configuration": "Top Control Built-In Dishwasher",
+  "summary": "A quiet 24 inch built-in dishwasher from the Bosch 500 Series with a third rack. It suits households that run the dishwasher while people are home.",
+  "features": [
+   "44 dBA quiet operation",
+   "Flexible third rack",
+   "PrecisionWash",
+   "AutoAir drying",
+   "Sanitize and extra dry options",
+   "Home Connect Wi-Fi",
+   "AquaStop leak protection"
+  ],
+  "width_in": 23.5625,
+  "height_in": 33.875,
+  "depth_in": 23.75,
+  "capacity": "16 place settings",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.bosch-home.com/us/en/product/dishwashers/top-controls/SHP65CM5N"
+ },
+ "YWFES3530RS2": {
+  "configuration": "Freestanding Electric Range",
+  "summary": "A 30 inch freestanding electric range with a smooth cooktop and a storage drawer. It suits households that want a straightforward range with both self-clean and steam clean.",
+  "features": [
+   "No Preheat mode",
+   "Self-clean and steam clean",
+   "Two dual-size cooktop elements",
+   "Warm zone on the cooktop",
+   "Keep warm setting",
+   "Temperature sensor baking",
+   "Storage drawer"
+  ],
+  "width_in": 29.875,
+  "height_in": 46.625,
+  "depth_in": 27.9375,
+  "capacity": "5.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://api.whirlpoolcentral.ca/_resources/documents/YWFES3530RS_dimension_guide_en.pdf"
+ },
+ "Deebot Teo Omni": {
+  "configuration": "Robot Vacuum and Mop with Station",
+  "summary": "A robot that vacuums and mops, with a station that looks after it between runs. It suits households that want floors done with little hands-on work. The size shown is the robot itself; the station needs extra room.",
+  "features": [
+   "Vacuums and mops in one run",
+   "Dual spinning mops",
+   "Automatic mop lifting on carpet",
+   "Auto-cleaning station",
+   "Returns to the station to rinse its mops",
+   "Scheduling and virtual boundaries in the app"
+  ],
+  "width_in": 14.3,
+  "height_in": 4.1,
+  "depth_in": 14.3,
+  "finish": "White",
+  "source_url": "https://www.costco.com/p/-/ecovacs-deebot-teo-omni-vacuum-and-mop-robot-with-auto-cleaning-station/4000193549"
+ },
+ "Smoothstyle Heated Comb+Dryer brush": {
+  "configuration": "Heated Comb and Blow Dryer Brush",
+  "summary": "A Shark hair styling tool that works as a blow dryer brush on wet hair and a heated comb on dry hair. It suits people who want one tool for drying and smoothing.",
+  "features": [
+   "Wet-hair blow dryer brush mode",
+   "Dry-hair heated comb mode",
+   "Twist to switch modes",
+   "Three air temperature settings",
+   "Ceramic-coated plates",
+   "Nylon and boar bristles",
+   "Cool-touch tip"
+  ],
+  "width_in": 3.3,
+  "height_in": 3.8,
+  "depth_in": 13.9,
+  "source_url": "https://www.beyondstyle.us/prod/shark-smoothstyle-heated-comb-and-blow-dryer-brush-ht202?id=macys_16505886"
+ },
+ "Crispi Portable Glass cooking system": {
+  "configuration": "Portable Glass Air Fryer",
+  "summary": "A countertop air fryer that cooks in glass containers, so food can be cooked, served and stored in the same dish. It suits small kitchens and meals for one or two.",
+  "features": [
+   "Max Crisp, Air Fry, Bake and Recrisp functions",
+   "1500 W power pod",
+   "4 qt and 6 cup glass containers",
+   "Containers made without PFAS or PTFE",
+   "Dishwasher-safe containers",
+   "Two storage lids and two crisper plates"
+  ],
+  "width_in": 11.97,
+  "height_in": 13.58,
+  "depth_in": 13.39,
+  "source_url": "https://blqw-002.dx.commercecloud.salesforce.com/s/US-SharkNinja/FN101-MASTER.html"
+ },
+ "YWFES3530RS": {
+  "configuration": "Freestanding Electric Range",
+  "summary": "A 30 inch freestanding electric range with a smooth cooktop and a storage drawer. It suits households that want a straightforward range with both self-clean and steam clean.",
+  "features": [
+   "No Preheat mode",
+   "Self-clean and steam clean",
+   "Two dual-size cooktop elements",
+   "Warm zone on the cooktop",
+   "Keep warm setting",
+   "Temperature sensor baking",
+   "Storage drawer"
+  ],
+  "width_in": 29.875,
+  "height_in": 46.625,
+  "depth_in": 27.9375,
+  "capacity": "5.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "source_url": "https://api.whirlpoolcentral.ca/_resources/documents/YWFES3530RS_dimension_guide_en.pdf"
  }
 }
