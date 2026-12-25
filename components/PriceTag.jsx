@@ -32,6 +32,7 @@ export const PRICE_TAG_CSS = `
   .ptag .name { font-size: 15pt; font-weight: 700; line-height: 1.15; max-height: 3.45em; overflow: hidden; }
   .ptag .name.is-long { font-size: 12pt; }
   .ptag .name.is-xlong { font-size: 9.5pt; max-height: 5em; }
+  .ptag .detail { font-size: 10pt; font-weight: 700; }
   .ptag .model { font-size: 13pt; font-weight: 700; overflow-wrap: anywhere; }
   .ptag .small { font-size: 8pt; }
   .ptag .pair { display: flex; gap: .12in; }
@@ -61,6 +62,7 @@ export default function PriceTag({ tag }) {
       </div>
       <div className="box what">
         <div className={'name' + (tag.name.length > 48 ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
+        {tag.detail && <div className="detail">{tag.detail}</div>}
         {tag.model && <div className="model">{tag.model}</div>}
         <div className="small">{[tag.condition, tag.sku].filter(Boolean).join(' · ')}</div>
       </div>

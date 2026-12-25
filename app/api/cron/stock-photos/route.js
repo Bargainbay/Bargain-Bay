@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { modelPhotoRows, warmModelPhotos } from '../../../../lib/model-photos';
 import { handlePhotoGaps } from '../../../../lib/catalog-sync';
 import { fillSpecs } from '../../../../lib/spec-finder';
+import { fillRetail } from '../../../../lib/retail-finder';
+import { getAvailable } from '../../../../lib/inventory';
 import { fillGalleries } from '../../../../lib/gallery-finder';
 import { isProduction } from '../../../../lib/environment';
 import { cronAuthorized } from '../../../../lib/cron-auth';
@@ -35,9 +37,13 @@ async function run(req) {
     const specs = isProduction()
       ? await fillSpecs(rows).catch((e) => ({ set: [], error: e?.message || 'failed' }))
       : { set: [] };
+    // And market prices for units that have none, so no sticker goes out with an empty box.
+    const retail = isProduction()
+      ? await getAvailable().then((units) => fillRetail(units)).catch((e) => ({ set: [], error: e?.message || 'failed' }))
+      : { set: [] };
     // A failed pass must not count as a success: the health check is what says
     // the finder has stopped (the Manager no longer lists what it has not tried).
-    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error, galleries: extra.filled.length, galleryError: extra.error || undefined, described: specs.set.length, specError: specs.error || undefined }, { status: r.error ? 500 : 200 });
+    return NextResponse.json({ ok: !r.error, missing: missing.length, set: r.fixed.length, stillMissing: r.remaining.length, told: r.told, error: r.error, galleries: extra.filled.length, galleryError: extra.error || undefined, described: specs.set.length, specError: specs.error || undefined, priced: retail.set.length, retailError: retail.error || undefined }, { status: r.error ? 500 : 200 });
   } catch (e) {
     console.error('stock photo pass failed', e?.message || e);
     return NextResponse.json({ ok: false, error: e?.message || 'failed' }, { status: 500 });
