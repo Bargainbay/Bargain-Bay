@@ -3791,7 +3791,11 @@
    "Wash selector dial",
    "Two water inlets",
    "See-through lids"
-  ]
+  ],
+  "width_in": 24,
+  "height_in": 27,
+  "depth_in": 14,
+  "source_url": "Measured by the owner, 2026-12-25"
  },
  "FRTE2246AS": {
   "configuration": "Top Freezer Refrigerator",
