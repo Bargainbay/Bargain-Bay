@@ -2,6 +2,7 @@ import { suite, test, equal } from './_harness.mjs';
 import { setAutoSpecs } from '../lib/model-specs.js';
 import { withHeadline } from '../lib/headline.js';
 import { setAutoRetail, withAutoRetail } from '../lib/auto-retail.js';
+import { minimumFor } from '../lib/price-minimums.js';
 import { priceTag } from '../lib/price-tag.js';
 import { pricePrinted } from '../lib/retail-finder.js';
 
@@ -22,6 +23,8 @@ test('a found market price fills only a blank, and never one below our price', (
   equal(withAutoRetail({ model: 'M1', price: 999, compareAt: 0 }).compareAt, 1500);
   equal(withAutoRetail({ model: 'M1', price: 999, compareAt: 1800 }).compareAt, 1800);
   equal(withAutoRetail({ model: 'M2', price: 999, compareAt: 0 }).compareAt, 0);
+  const looked = withAutoRetail({ model: 'M1', price: 999, compareAt: 0 });
+  equal(minimumFor({ ...looked, category: 'Range', title: 'Electric Range' }), null);
   setAutoRetail({});
 });
 
