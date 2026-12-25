@@ -1440,6 +1440,11 @@ which is not a selling-surface permission). `lib/coupons.js`, tables `coupons` /
 - Deleting a coupon that has been redeemed **turns it off instead**, so nobody
   erases an affiliate's numbers by tidying up.
 
+### A promo code on a staff invoice (added 2026-12-25)
+`lib/invoice-coupon.js`, `POST /api/admin/invoices/coupon`, the "Promo code" box on the new-invoice form. Same rules as checkout;
+it is a `Promo code X` discount LINE (never `orders.discount`), and raising the invoice books the redemption (use count, affiliate
+commission). Not counted against a flat-plan rep's 10% limit. The invoice EDIT screen has no code box.
+
 ## Line kinds — discounts and trade-ins (added 2026-08-26)
 A line was only ever `unit` or `service`, and every test in the codebase asked
 "is it a service?" with unit as the else. Two more kinds broke that, so the

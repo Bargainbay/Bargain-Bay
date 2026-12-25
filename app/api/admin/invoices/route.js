@@ -13,6 +13,8 @@ import { discountProblem } from '../../../../lib/flat-discount';
 import { withFreeDelivery } from '../../../../lib/free-delivery-server';
 import { deliveryLineProblem } from '../../../../lib/delivery-line';
 import { applyInvoiceEdit, consignmentFloorCheck } from '../../../../lib/invoice-edit';
+import { applyInvoiceCoupon } from '../../../../lib/invoice-coupon';
+import { withoutPromoLines } from '../../../../lib/promo-line';
 
 
 export const dynamic = 'force-dynamic';
@@ -127,7 +129,10 @@ export async function POST(req) {
 
   // Reps on the flat sales plan need the owner's OK past 10% off. `belowFloor`
   // is what makes the form offer "ask an admin", the same path as above.
-  const discountWrong = await discountProblem(items, await getSession(), { addHst, taxInclusive, onDate: invoiceDate || null });
+  // A promo code's own line is the company's discount, not the rep's, so it is
+  // not counted against their 10% (the server works it out, never the browser).
+  const couponCode = String(body.couponCode || '').trim();
+  const discountWrong = await discountProblem(couponCode ? withoutPromoLines(items) : items, await getSession(), { addHst, taxInclusive, onDate: invoiceDate || null });
   if (discountWrong) return NextResponse.json({ error: discountWrong, belowFloor: true }, { status: 400 });
 
   // Stamp the invoice with whoever is signed in. Taken from the session, never
@@ -139,8 +144,16 @@ export async function POST(req) {
     const free = await withFreeDelivery(items, { deliveryMethod, address, city, postal, addHst, taxInclusive, onDate: invoiceDate || null });
     const noDeliveryLine = deliveryLineProblem(free.items, deliveryMethod, { free: free.applied });
     if (noDeliveryLine) return NextResponse.json({ error: noDeliveryLine }, { status: 400 });
+    let saleItems = free.items;
+    let promo = null;
+    if (couponCode) {
+      promo = await applyInvoiceCoupon(free.items, couponCode, { email, addHst, taxInclusive, onDate: invoiceDate || null });
+      if (!promo.ok) return NextResponse.json({ error: promo.error }, { status: 400 });
+      saleItems = promo.items;
+    }
     const invoice = await createAndSendInvoice({
-      name, email, items: free.items, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
+      promo,
+      name, email, items: saleItems, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
       leadSource, leadBy, hideHstNumber
     });
