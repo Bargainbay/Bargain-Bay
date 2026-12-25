@@ -114,6 +114,18 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
   const owing = Math.max(0, total - paidSoFar);
   const overpaid = Math.max(0, paidSoFar - total);
 
+  // What a save sends; also what "Ask the owner" hands over for approval.
+  function editBody() {
+    return { invoiceId: invoice.id, action: 'edit', belowFloorOk, items: toPayload(items), addHst,
+          taxInclusive: taxMode === 'inclusive', memo,
+          resend: resend && !settled,
+          name, email, phone, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal,
+          leadSource, leadBy, brand,
+          // Only send a date the owner actually changed — sending the original
+          // back unchanged would still re-stamp created_at to noon that day.
+          invoiceDate: invoiceDate !== (invoice.invoiceDate || '') ? invoiceDate : '' };
+  }
+
   async function save() {
     // Deliberately NOT the new-invoice rule. An invoice raised before this
     // existed has no source, and forcing one here would make somebody fixing a
@@ -139,14 +151,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
       const res = await fetch('/api/admin/invoices', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invoiceId: invoice.id, action: 'edit', belowFloorOk, items: toPayload(items), addHst,
-          taxInclusive: taxMode === 'inclusive', memo,
-          resend: resend && !settled,
-          name, email, phone, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal,
-          leadSource, leadBy, brand,
-          // Only send a date the owner actually changed — sending the original
-          // back unchanged would still re-stamp created_at to noon that day.
-          invoiceDate: invoiceDate !== (invoice.invoiceDate || '') ? invoiceDate : '' })
+        body: JSON.stringify(editBody())
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not save.'); setBelowFloor(!!d.belowFloor && admin); return; }
@@ -317,7 +322,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         </div>
         {/* With the button, not at the top of the page — see InvoiceForm. */}
         {err && <div className="error-box" style={{ marginTop: 10 }}>{err}</div>}
-        <AskOwner error={err} what={`Change to invoice ${invoice.number}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')}`} />
+        <AskOwner error={err} edit={editBody} what={`Change to invoice ${invoice.number}: ${items.map((i) => `${i.description} $${i.amount}`).join('; ')}`} />
         {belowFloor && (
           <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, fontSize: 13.5 }}>
             <input type="checkbox" checked={belowFloorOk} onChange={(e) => setBelowFloorOk(e.target.checked)} />

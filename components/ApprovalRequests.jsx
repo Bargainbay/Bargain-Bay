@@ -17,8 +17,17 @@ export default function ApprovalRequests() {
   const load = () => fetch('/api/admin/invoice-approvals').then((r) => r.json()).then(setD).catch(() => setD(null));
   useEffect(() => { load(); }, []);
 
-  async function act(id, action) {
-    if (action === 'approve' && !window.confirm('Approve this sale at this price? The invoice is raised and emailed to the customer straight away.')) return;
+  // Arriving from the email or the nav link: the panel loads after the page, so jump to it then.
+  const shown = !!d?.requests?.length;
+  useEffect(() => {
+    if (shown && window.location.hash === '#approvals') document.getElementById('approvals')?.scrollIntoView();
+  }, [shown]);
+
+  async function act(id, action, kind) {
+    const ask = kind === 'invoice_edit' ? 'Approve this change? It is saved to the invoice and emailed to the customer straight away.'
+      : kind === 'price_ask' ? 'Mark this done? Only after you have made the change yourself; the rep is told it is done.'
+        : 'Approve this sale at this price? The invoice is raised and emailed to the customer straight away.';
+    if (action === 'approve' && !window.confirm(ask)) return;
     setBusy(id); setErr('');
     try {
       const res = await fetch('/api/admin/invoice-approvals', {
@@ -27,6 +36,7 @@ export default function ApprovalRequests() {
       });
       const j = await res.json();
       if (!res.ok) setErr(j.error || 'Could not do that.');
+      else if (j.emailError) setErr(`Saved, but the email failed: ${j.emailError}`);
     } catch { setErr('Network error — try again.'); }
     setBusy(0); load();
   }
@@ -48,15 +58,18 @@ export default function ApprovalRequests() {
           return (
             <li key={r.id} style={{ padding: '10px 0', borderTop: '1px solid var(--line, #eee)' }}>
               <div style={{ fontSize: 14 }}>
-                <strong>{r.customer || 'Customer'}</strong> — {money(r.total)}
+                <strong>{r.customer || (r.kind === 'price_ask' ? 'Price question' : 'Customer')}</strong>
+                {r.total != null && <> — {money(r.total)}</>}
+                {r.kind === 'invoice_edit' && <span className="hint" style={{ marginLeft: 8 }}>change to {r.invoiceRef}</span>}
                 {admin && <span className="hint" style={{ marginLeft: 8 }}>asked by {r.requestedName || r.requestedBy}</span>}
                 <span className="hint" style={{ marginLeft: 8, fontSize: 12 }}>{when(r.requestedAt)}</span>
                 <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color }}>{label}</span>
-                {r.invoiceNumber && <span className="hint" style={{ marginLeft: 8 }}>→ {r.invoiceNumber}</span>}
+                {r.invoiceNumber && r.kind !== 'invoice_edit' && <span className="hint" style={{ marginLeft: 8 }}>→ {r.invoiceNumber}</span>}
               </div>
               {admin && r.status === 'pending' && (
                 <>
                   <div style={{ fontSize: 13, color: '#9b1c1c', margin: '4px 0' }}>{r.reason}</div>
+                  {r.kind === 'price_ask' && <div style={{ fontSize: 13 }}>{r.what}</div>}
                   <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 13 }}>
                     {(r.payload?.items || []).filter((i) => i?.description).map((i, k) => (
                       <li key={k}>{i.description} — {money(i.amount)}</li>
@@ -66,7 +79,9 @@ export default function ApprovalRequests() {
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
                     <input placeholder="Note to the rep (optional)" value={notes[r.id] || ''} style={{ flex: '1 1 220px' }}
                       onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
-                    <button className="btn accent" disabled={busy === r.id} onClick={() => act(r.id, 'approve')}>Approve &amp; send invoice</button>
+                    <button className="btn accent" disabled={busy === r.id} onClick={() => act(r.id, 'approve', r.kind)}>
+                      {r.kind === 'price_ask' ? 'I made the change' : 'Approve & send invoice'}
+                    </button>
                     <button className="btn" disabled={busy === r.id} onClick={() => act(r.id, 'reject')}>Reject</button>
                   </div>
                 </>

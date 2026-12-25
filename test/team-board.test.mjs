@@ -3,7 +3,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { rightsFor } from '../lib/team-board-rules.js';
 import {
-  sendMessage, listMessages, unreadSummary, markRead, ackPost, postAcks, setPinned, removeMessage, handleTeamRequest
+  sendMessage, listMessages, searchMessages, unreadSummary, markRead, ackPost, postAcks, setPinned, removeMessage, handleTeamRequest
 } from '../lib/team-board.js';
 
 const mk = (key, name, groups) => ({ key, name, groups, rights: rightsFor(groups) });
@@ -173,4 +173,28 @@ test('A PHOTO IS RE-ENCODED, ONLY THE CHANNEL CAN SEE IT, AND REMOVAL HIDES IT',
     await removeMessage(driver, msg.id);
     equal((await messagePhoto(driver, msg.id)).status, 404);
   } finally { __useTestPhotoStore(null); done(); }
+});
+
+suite('team board — search (real SQL)');
+test('finds words in your own channels only, never removed ones, and takes % literally', async () => {
+  const { done } = await withTestDb();
+  try {
+    const driver = mk('user:1', 'Rob', ['driver']);
+    const rep = mk('user:2', 'Sam', ['staff']);
+    await sendMessage(rep, { channel: 'sales', body: 'Fridge price for the secret deal' });
+    const a = await sendMessage(rep, { channel: 'delivery', body: 'The FRIDGE is at bay 2' });
+    await sendMessage(rep, { channel: 'general', kind: 'post', title: 'Fridge rule', body: 'Strap it' });
+    const gone = await sendMessage(rep, { channel: 'delivery', body: 'fridge removed' });
+    await removeMessage(rep, gone.message.id);
+
+    const bodies = async (m, q) => (await searchMessages(m, q)).messages.map((x) => x.body);
+    equal((await bodies(driver, 'fridge')).join('|'), 'Strap it|The FRIDGE is at bay 2');
+    equal((await bodies(rep, 'fridge')).length, 3);
+    equal((await bodies(driver, 'bay fridge')).join(), a.message.body);
+    equal((await bodies(driver, 'sam bay')).join(), a.message.body);
+    equal((await bodies(driver, 'f')).length, 0);
+    equal((await bodies(driver, '%%')).length, 0);
+    equal((await searchMessages(mk('z', 'Z', []), 'fridge')).status, 403);
+    equal((await handleTeamRequest(driver, { method: 'GET', params: { search: 'bay' } })).json.messages.length, 1);
+  } finally { await done(); }
 });

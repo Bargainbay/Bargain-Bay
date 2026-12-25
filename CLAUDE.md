@@ -194,6 +194,10 @@ hand in a browser on 2026-10-09 they all sit at 93–100%, so they are fine.
 the number is printed on a page about that exact model; saved in setting `model_specs_auto`.
 `data/model-specs.json` (hand-checked) always wins. A model with nothing found is retried weekly.
 
+Remote photos that CANNOT be normalised into the repo (Vesta's store, links saved on
+`/admin/photos`) are trimmed on request by `/photo-fit` (`lib/photo-fit.js` names the allowed hosts;
+added 2026-12-24), and Vesta's sale-poster images are filtered out in `toUnit`.
+
 ### Adding to `data/images.json`
 The lookup is `modelImages[model]` — an **exact string match**, no trimming, no
 case folding. Three things follow, all learned filling the gap on 2026-09-10:
@@ -6193,6 +6197,8 @@ Four fixed channels, each with **Chat** (running conversation) and **Posts** (ti
 - **Chat messages can carry one photo** (`lib/team-photos.js`, migration 0140, also self-applied on first upload). Re-encoded (no GPS), private Blob `team/…`, served only by
   `/api/team?photo=<id>` to someone who can see that channel; a removed message's photo stops being served. No caption = body `📷 Photo`. `/api/ops/team` takes the same
   multipart send and `?photo=`; the RS Ops screen does not draw photos yet. Posts have no photos.
+- **Search (added 2026-12-22):** one box over every channel the person can see, chat and posts, title / text / author, every word must match, newest 50, removed messages excluded
+  (`searchMessages`, `GET ?search=` on both routes; the RS Ops screen does not call it yet). Tapping a chat result opens the page ending at that message.
 - **Updates by polling (5s) while the page is open. No push, SMS or email** — a phone cannot be reached in the background by a web page (same OS limit as live tracking).
   Not built: other attachments, @mentions, direct messages, notifications.
 - `/team` is in `proxy.js`'s allow-list so drivers (signed in on the dispatch host) can open it.
@@ -6615,3 +6621,6 @@ the table is also created at runtime). "Text client" on the driver's stop, with 
 Sent from the delivery line through RingCentral (needs the app's SMS permission), so replies reach the driver via `lib/client-texts.js`.
 If RingCentral refuses, it goes from the Twilio operations number and `relayClientReply` (in `/api/sms/inbound`) passes replies to the driver.
 The number comes off the job; opted-out numbers are refused; each text is a `client_text` job event.
+
+## Price asks are approvals (added 2026-12-24)
+"Ask the owner" (`/api/admin/price-ask`) files a row in `invoice_approval_requests` as well as emailing. An invoice edit is stored whole and approving it saves it through `lib/invoice-edit.js` (the same rules as the edit screen) and emails the customer; refused if the invoice changed since. Quote/order asks are notes the owner marks done. The owner nav shows "Approvals N". The Manager never answers these on its own.
