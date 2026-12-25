@@ -13,6 +13,7 @@ import InvoiceForm from '../../../components/InvoiceForm';
 import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
 import { signedInvoiceIds, canSign } from '../../../lib/signoff';
 import MarkPaidControl from '../../../components/MarkPaidControl';
+import ReversePayment from '../../../components/ReversePayment';
 import ConfirmCollection from '../../../components/ConfirmCollection';
 import InvoiceActions from '../../../components/InvoiceActions';
 import SyncDashboardButton from '../../../components/SyncDashboardButton';
@@ -244,6 +245,8 @@ export default async function InvoicesPage({ searchParams }) {
                   {inv.status === 'open' || inv.status === 'partial'
                     ? <MarkPaidControl invoiceId={inv.id} balance={inv.balance ?? inv.total} payments={inv.payments || []} />
                     : (inv.method || (inv.status === 'paid' ? 'Paid' : inv.status === 'refunded' ? 'Refunded' : '—'))}
+                  {isAdmin(session) && inv.status === 'paid' && inv.channel !== 'web' && !inv.refundedTotal && inv.payments.length > 0
+                    && <ReversePayment invoiceId={inv.id} number={inv.number} payments={inv.payments} />}
                 </td>
                 <td>
                   <InvoiceActions invoice={inv} />

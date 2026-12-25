@@ -739,3 +739,21 @@ test('splits by who raised the invoice and still adds up', async () => {
   equal(s.other.length, 2);
   equal(s.total.created, 8050);
 });
+
+test('the owner can reverse a "Mark paid" pressed by mistake: owing again, unit held; staff cannot', async () => onDay('2026-10-20', async () => {
+  const db = await withTestDb();
+  try {
+    const { q, inv, i, o } = await partPaidSetup(db);
+    await inv.markInvoicePaid(i, 'etransfer', undefined, { silent: true });
+    const pay = (await q('SELECT id FROM invoice_payments WHERE invoice_id=$1', [i])).rows[0].id;
+    let refused = '';
+    try { await inv.voidInvoicePayment(i, pay); } catch (e) { refused = e.message; }
+    assert(/Only the owner/.test(refused), refused);
+    const r = await inv.voidInvoicePayment(i, pay, { isOwner: true });
+    equal(r.status, 'open');
+    const iv = (await q('SELECT status, paid_at, payment_method FROM invoices WHERE id=$1', [i])).rows[0];
+    assert(iv.status === 'open' && !iv.paid_at && !iv.payment_method, JSON.stringify(iv));
+    equal((await q('SELECT status FROM orders WHERE id=$1', [o])).rows[0].status, 'pending_payment');
+    assert((await q(`SELECT 1 FROM reservations WHERE order_id=$1 AND sku='U1'`, [o])).rows.length === 1, 'held');
+  } finally { db.done(); }
+}));

@@ -232,7 +232,7 @@ export async function PATCH(req) {
     }
     // Remove a payment recorded in error (only while the invoice isn't settled).
     if (body.action === 'void_payment') {
-      const r = await voidInvoicePayment(invoiceId, body.paymentId);
+      const r = await voidInvoicePayment(invoiceId, body.paymentId, { isOwner: await admin() });
       await audit(await getSession(), { action: 'invoice.payment_void', entity: 'invoice', entityId: r?.number || invoiceId, summary: `Payment ${body.paymentId} removed: $${r?.removed ?? '?'} by ${r?.method || '?'}`, detail: { paymentId: body.paymentId, amount: r?.removed ?? null, method: r?.method || null } });
       return NextResponse.json({ ok: true, invoice: r });
     }
