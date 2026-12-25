@@ -3129,7 +3129,11 @@
   "features": [
    "Bottom-mounted freezer",
    "HarvestFresh crisper"
-  ]
+  ],
+  "width_in": 30,
+  "height_in": 69.5,
+  "depth_in": 27.5,
+  "source_url": "Measured by the owner, 2026-12-25 (unit PS-INV117815-042)"
  },
  "GFD14JSINWW": {
   "configuration": "Compact Front Load Electric Dryer",
