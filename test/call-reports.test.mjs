@@ -28,3 +28,17 @@ test('each finished call is reported once; a call still going waits', async () =
     equal(mails[0].attachments[0].filename, 'call-c1.mp3');
   } finally { db.done(); }
 });
+
+test('a failed call raises one plain line-down alert, not one per call', async () => {
+  const db = await withTestDb();
+  try {
+    const mails = [];
+    const failed = { status: 'failed', metadata: { phone_call: { external_number: '+14165550123' }, error: { reason: 'quota exceeded' } } };
+    const io = { list: async (p) => p.startsWith('?') ? { conversations: [{ conversation_id: 'f1', status: 'failed' }, { conversation_id: 'f2', status: 'failed' }] } : failed,
+      sms: async () => ({ ok: true }), email: async (m) => { mails.push(m); return { ok: true }; }, recording: async () => null };
+    equal((await reportCalls(io)).sent, 2);
+    const alerts = mails.filter((m) => m.subject.startsWith('ACTION NEEDED'));
+    equal(alerts.length, 1);
+    assert(alerts[0].html.includes('quota exceeded'), alerts[0].html);
+  } finally { db.done(); }
+});
