@@ -35,6 +35,8 @@ export const PRICE_TAG_CSS = `
   .ptag .detail { font-size: 10pt; font-weight: 700; }
   .ptag .model { font-size: 13pt; font-weight: 700; overflow-wrap: anywhere; }
   .ptag .small { font-size: 8pt; }
+  .ptag .what > * { flex-shrink: 0; }
+  .ptag .what:has(.detail) { gap: .03in; padding: .04in .08in; }
   .ptag .pair { display: flex; gap: .12in; }
   .ptag .fill { flex: 1; height: .92in; padding: .08in .1in; font-size: 10pt; font-weight: 700; }
   .ptag .line { border-bottom: 1pt solid #000; height: .29in; }
@@ -61,7 +63,7 @@ export default function PriceTag({ tag }) {
         <div className="box price"><h4>{tag.stage ? <span>{tag.stage.priceLabel.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>)}</span> : <>BARGAIN BAY<br />PRICE</>}</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
       </div>
       <div className="box what">
-        <div className={'name' + (tag.name.length > 48 ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
+        <div className={'name' + (tag.name.length > (tag.detail ? 28 : 48) ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
         {tag.detail && <div className="detail">{tag.detail}</div>}
         {tag.model && <div className="model">{tag.model}</div>}
         <div className="small">{[tag.condition, tag.sku].filter(Boolean).join(' · ')}</div>
