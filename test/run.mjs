@@ -23,7 +23,14 @@ if (process.env.BB_TEST_FILE) {
 } else {
   // `npm test -- pickup` runs only the files whose name contains the word.
   const only = process.argv[2];
-  const files = readdirSync(here).filter((f) => f.endsWith('.test.mjs') && (!only || f.includes(only))).sort();
+  // BB_TEST_SHARD=2/4 runs every fourth file starting at the second: how CI splits the suite.
+  const [shard, shards] = (process.env.BB_TEST_SHARD || '1/1').split('/').map(Number);
+  if (!(shard >= 1 && shard <= shards)) {
+    console.error(`Bad BB_TEST_SHARD "${process.env.BB_TEST_SHARD}", expected e.g. 1/4.`);
+    process.exit(1);
+  }
+  const files = readdirSync(here).filter((f) => f.endsWith('.test.mjs') && (!only || f.includes(only))).sort()
+    .filter((_, i) => i % shards === shard - 1);
   if (!files.length) {
     console.error('No test files found.');
     process.exit(1);
