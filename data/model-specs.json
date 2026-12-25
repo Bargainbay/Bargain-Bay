@@ -3961,5 +3961,6 @@
   "finish": "Stainless Steel",
   "fuel": "Gas",
   "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/GCFG3060B_EN.pdf"
- }
+ },
+  "LSGL6337X": {"configuration": "Slide-In Gas Range", "summary": "A 30 inch slide-in gas range with five burners and a 6.3 cu ft oven. It has an InstaView window, convection, air fry and Wi-Fi control.", "features": ["Five gas burners", "6.3 cu ft convection oven", "InstaView window", "Air fry", "ThinQ Wi-Fi control"], "width_in": 29.88, "height_in": 37.13, "depth_in": 29.31, "capacity": "6.3 cu ft", "finish": "Stainless Steel", "fuel": "Gas", "source_url": "https://www.plessers.com/lg/lsgl6337x"}
 }
