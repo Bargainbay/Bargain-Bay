@@ -1,11 +1,11 @@
-import { productPath, charmPrice } from '../../lib/constants';
+import { productPath } from '../../lib/constants';
 // app/feed/route.js — Meta product feed at /feed (CSV).
 // Point Commerce Manager at https://<your-domain>/feed as a SCHEDULED feed.
 // Reuses the SAME data the storefront renders: catalog + clearance markdowns,
 // availability from reservations, images from lib/images. The `id` here equals
 // the pixel content_ids, so dynamic / Advantage+ catalog ads line up.
 import { getAll } from '../../lib/inventory';
-import { decorate as decorateClearance } from '../../lib/clearance';
+import { clearanceMap, decorate as decorateClearance } from '../../lib/clearance';
 import { consignmentFloors } from '../../lib/consignment';
 import { unavailableSkus } from '../../lib/reservations';
 import { hasRealImage, imageFor } from '../../lib/images';
@@ -15,8 +15,8 @@ import { feedTitle } from '../../lib/feed-title';
 import { SITE_URL } from '../../lib/site';
 import { partnerOf, SET_LISTINGS } from '../../lib/set-only';
 import { setFigures } from '../../lib/set-listing';
-import { resolvePrices } from '../../lib/pricing';
-import { minimumFor, fixedPriceFor } from '../../lib/price-minimums';
+import { resolvePrices, unitPrices } from '../../lib/pricing';
+import { stagePrices } from '../../lib/stage-prices';
 import { bestBundleDiscount } from '../../lib/bundles';
 import { vestaUnits } from '../../lib/vesta';
 import { setAsideSkus } from '../../lib/rep-holds';
@@ -111,20 +111,20 @@ async function setRows(all, blocked, setAside) {
 export async function GET() {
   const all = await getAll();
   const cleared = await decorateClearance(all); // clearance markdowns applied
-  // A vendor drop-off is held to the same cost + 20% floor as at checkout. This
-  // feed used to skip it, so an ad could show a consigned unit at a price the
-  // site then refused to charge. (The vendor uplift is in u.price already.)
-  // Soft-fails to "nothing is consigned", like every other read of that table.
-  const floors = await consignmentFloors(cleared.map((u) => u.id));
-  const units = cleared.map((u) => {
-    // ...and washers, dishwashers and electric stoves to their minimum share of retail.
-    const info = floors.get(u.id);
-    const fixed = fixedPriceFor(u);
-    if (fixed) return { ...u, price: Math.max(fixed, info?.floor || 0) };
-    const floor = Math.max(info?.floor || 0, minimumFor(u)?.public || 0);
-    if (!info && !(floor > u.price)) return u;
-    return { ...u, price: charmPrice(Math.max(u.price, floor), floor) };
-  });
+  // Priced by the same function as the site and checkout (vendor floor, price minimums, fixed prices and
+  // the dated holiday stage prices), so an ad never quotes a price the product page doesn't. The floor
+  // soft-fails to "nothing is consigned", like every other read of that table.
+  const floors = await consignmentFloors(all.map((u) => u.id));
+  const markdowns = await clearanceMap();
+  const staged = await stagePrices();
+  const units = cleared.map((u, i) => ({
+    ...u,
+    price: unitPrices(all[i], {
+      cl: markdowns.get(u.id),
+      floor: floors.get(u.id)?.floor || 0,
+      stage: staged.get(String(u.id).toUpperCase()) || 0,
+    }).clientPrice,
+  }));
   const blocked = await unavailableSkus();          // sold / reserved units
   const setAside = await setAsideSkus();            // long admin holds (giveaway prizes)
 
