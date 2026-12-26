@@ -2,7 +2,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { recordConsignmentUnit } from '../lib/consignment.js';
-import { requestApproval, listApprovals, approveRequest, rejectRequest, withdrawRequest, pendingApprovalCount } from '../lib/invoice-approvals.js';
+import { requestApproval, listApprovals, approveRequest, rejectRequest, withdrawRequest, pendingApprovalCount, requestAsk } from '../lib/invoice-approvals.js';
 
 const rep = { email: 'Rep@x.test', name: 'Roushi' };
 const admin = { email: 'owner@x.test', name: 'Owner' };
@@ -100,5 +100,41 @@ test('reject and withdraw close it; only the asker can withdraw', async () => {
     const b = await requestApproval(rep, body(500));
     await withdrawRequest(b.id, rep);
     equal(await pendingApprovalCount(), 0);
+  } finally { done(); }
+});
+
+const sale = async () => {
+  const { createAndSendInvoice } = await import('../lib/invoices.js');
+  return createAndSendInvoice({ name: 'Ann', email: 'ann@x.test', addHst: true, sendEmail: false,
+    items: [{ description: 'Washer', amount: 1000, kind: 'unit' }] });
+};
+
+test('asking about a change to an invoice lands on the list, and approving saves it', async () => {
+  const { done } = await setup();
+  try {
+    const { query } = await import('../lib/db.js');
+    const inv = await sale();
+    const edit = { invoiceId: inv.id, action: 'edit', addHst: true, taxInclusive: false, name: 'Ann', email: 'ann@x.test',
+      items: [{ description: 'Washer', amount: 700, kind: 'unit' }] };
+    const r = await requestAsk(rep, { reason: 'Discount over 10%: Washer', what: 'Change to invoice', edit });
+    const [row] = await listApprovals(admin, { admin: true });
+    equal(row.kind, 'invoice_edit'); equal(row.invoiceRef, inv.number); equal(row.total, 791);
+    await approveRequest(r.id, admin);
+    equal(Number((await query('SELECT total FROM invoices WHERE id = $1', [inv.id])).rows[0].total), 791);
+    equal(await pendingApprovalCount(), 0);
+  } finally { done(); }
+});
+
+test('a change is not applied over an invoice edited since the rep asked', async () => {
+  const { done } = await setup();
+  try {
+    const { query } = await import('../lib/db.js');
+    const inv = await sale();
+    const r = await requestAsk(rep, { reason: 'Discount over 10%: Washer', what: 'x',
+      edit: { invoiceId: inv.id, addHst: true, items: [{ description: 'Washer', amount: 700, kind: 'unit' }] } });
+    await query('UPDATE invoice_items SET amount = 900 WHERE invoice_id = $1', [inv.id]);
+    let err; try { await approveRequest(r.id, admin); } catch (e) { err = e; }
+    assert(/changed since/.test(err?.message), err?.message);
+    equal(await pendingApprovalCount(), 1);
   } finally { done(); }
 });

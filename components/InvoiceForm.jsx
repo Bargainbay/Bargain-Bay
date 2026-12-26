@@ -1,5 +1,6 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import PromoCode, { usePromoCode } from './PromoCode';
 import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceLines';
 import { isCardFeeLine } from '../lib/constants';
@@ -62,6 +63,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   const [belowFloorRep, setBelowFloorRep] = useState(false);
   const [repNote, setRepNote] = useState('');
   const acDone = useRef(false);
+  const promo = usePromoCode({ items, setItems, email, addHst, taxInclusive: taxMode === 'inclusive', invoiceDate });
+  // Sent whenever a code is applied: the server refuses a bad one rather than dropping it silently.
+  const couponCode = promo.code;
   const hasMaps = !!mapsKey();
 
   // Attach Google Places autocomplete the first time the address field is focused.
@@ -188,14 +192,14 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         // A walk-in quick sale has no name or email of its own.
         body: JSON.stringify({ name: quickSale ? (name || 'Walk-in sale') : name, email: quickSale ? QUICK_SALE_EMAIL : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
-          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote })
+          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote, couponCode })
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not send the request.'); return; }
       setErr(''); setBelowFloor(false); setBelowFloorRep(false); setAsked({ customer: name || email });
       setName(''); setEmail(''); setItems([blankItem()]); setMemo(''); setInvoiceDate(todayToronto());
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
-      setLeadSource(''); setLeadBy(''); setWhose(''); setRepNote('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setRepNote(''); promo.remove();
     } catch { setErr('Network error — please try again.'); }
     finally { setBusy(false); }
   }
@@ -211,7 +215,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: quickSale ? name : name, email: quickSale ? '' : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive', belowFloorOk: belowFloorOk,
           daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
-          leadSource, leadBy, quickSale, paidNow: quickSale ? paidNow : '', hideHstNumber: hideHst && taxMode === 'inclusive' })
+          leadSource, leadBy, couponCode, quickSale, paidNow: quickSale ? paidNow : '', hideHstNumber: hideHst && taxMode === 'inclusive' })
       });
       const d = await res.json();
       if (!res.ok) {
@@ -229,7 +233,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       setDeliveryMethod('pickup'); setAddress(''); setCity(''); setPostal(''); setPhone('');
       // Cleared like every other field: the next customer is a different lead,
       // and a source left over from the last sale is a wrong answer nobody typed.
-      setLeadSource(''); setLeadBy(''); setWhose(''); setPaidNow('');
+      setLeadSource(''); setLeadBy(''); setWhose(''); setPaidNow(''); promo.remove();
     } catch {
       setErr('Network error — please try again.');
     } finally {
@@ -351,6 +355,8 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
 
       <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} showCost={!hideCost || repCost} stock={inventory}
         taxInclusive={taxMode === 'inclusive'} />
+
+      <PromoCode promo={promo} />
 
       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 12px' }}>
         <TaxMode mode={taxMode} onChange={changeTaxMode} onDate={invoiceDate} />

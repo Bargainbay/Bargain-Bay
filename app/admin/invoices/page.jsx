@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession, isAdmin, isStaff, canSeeCost } from '../../../lib/auth';
 import { money, leadSourceLabel } from '../../../lib/constants';
+import { pageList } from '../../../lib/paging';
 import { hasDb } from '../../../lib/db';
 import { listInvoices, listInvoiceAuthors, listLeadSenders, INVOICE_FILTERS } from '../../../lib/invoices';
 import { pendingCollectionsForInvoices } from '../../../lib/door-money';
@@ -12,6 +13,7 @@ import InvoiceForm from '../../../components/InvoiceForm';
 import { flatKeyFor, flatReps } from '../../../lib/flat-plan';
 import { signedInvoiceIds, canSign } from '../../../lib/signoff';
 import MarkPaidControl from '../../../components/MarkPaidControl';
+import ReversePayment from '../../../components/ReversePayment';
 import ConfirmCollection from '../../../components/ConfirmCollection';
 import InvoiceActions from '../../../components/InvoiceActions';
 import SyncDashboardButton from '../../../components/SyncDashboardButton';
@@ -76,6 +78,9 @@ export default async function InvoicesPage({ searchParams }) {
     return '/admin/invoices' + (qs ? `?${qs}` : '');
   };
 
+  // If the count query failed (total 0), still offer the next page.
+  const pages = Math.max(Math.ceil(matchCount / PAGE_SIZE), hasMore ? page + 1 : page);
+
   let customers = [];
   try {
     customers = (await contactsForAutofill()).map((c) => ({
@@ -137,7 +142,7 @@ export default async function InvoicesPage({ searchParams }) {
         {/* Plain GET form — searches EVERY invoice, not just the recent page. */}
         <p><a className="btn" href="/admin/sign">✍️ Customer signature (tablet screen)</a></p>
         <form className="inv-search" action="/admin/invoices">
-          <input name="q" type="search" defaultValue={q} placeholder="INV- or BB- number, customer, phone, or an appliance / SKU on the invoice…" />
+          <input name="q" type="search" defaultValue={q} placeholder="INV- or BB- number, customer, phone, address, city, or an appliance / SKU on the invoice…" />
           <select name="status" defaultValue={status}>
             {Object.entries(INVOICE_FILTERS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
@@ -194,6 +199,8 @@ export default async function InvoicesPage({ searchParams }) {
                   )}
                   {inv.name || inv.email || '—'}{inv.name && inv.email && (
                   <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{inv.email}</div>
+                )}{inv.city && (
+                  <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{inv.city}</div>
                 )}</td>
                 <td>
                   {inv.createdByName
@@ -238,6 +245,8 @@ export default async function InvoicesPage({ searchParams }) {
                   {inv.status === 'open' || inv.status === 'partial'
                     ? <MarkPaidControl invoiceId={inv.id} balance={inv.balance ?? inv.total} payments={inv.payments || []} />
                     : (inv.method || (inv.status === 'paid' ? 'Paid' : inv.status === 'refunded' ? 'Refunded' : '—'))}
+                  {isAdmin(session) && inv.status === 'paid' && inv.channel !== 'web' && !inv.refundedTotal && inv.payments.length > 0
+                    && <ReversePayment invoiceId={inv.id} number={inv.number} payments={inv.payments} />}
                 </td>
                 <td>
                   <InvoiceActions invoice={inv} />
@@ -253,12 +262,17 @@ export default async function InvoicesPage({ searchParams }) {
             ))}
           </tbody>
         </table></div>
-        {(page > 1 || hasMore) && (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
-            {page > 1 ? <a className="btn" href={pageUrl(page - 1)}>← Newer</a> : <span />}
-            <span className="hint" style={{ margin: 0 }}>Page {page}</span>
-            {hasMore && <a className="btn" href={pageUrl(page + 1)}>Older →</a>}
-          </div>
+        {pages > 1 && (
+          <>
+            <nav className="pager" aria-label="Invoice pages">
+              {page > 1 && <a className="btn" href={pageUrl(page - 1)}>← Newer</a>}
+              {pageList(page, pages).map((n, i) => (n === null
+                ? <span key={`gap-${i}`} className="pager-gap">…</span>
+                : <a key={n} className={'btn' + (n === page ? ' primary' : '')} aria-current={n === page ? 'page' : undefined} href={pageUrl(n)}>{n}</a>))}
+              {hasMore && <a className="btn" href={pageUrl(page + 1)}>Older →</a>}
+            </nav>
+            <div className="hint" style={{ marginTop: 6, textAlign: 'center' }}>Page {page} of {pages}</div>
+          </>
         )}
       </div>
     </div>

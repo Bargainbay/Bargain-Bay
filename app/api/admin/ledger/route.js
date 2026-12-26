@@ -4,8 +4,9 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, canKeepBooks } from '../../../../lib/auth';
 import { setOpeningBalances, journal, trialBalance, getOpeningBalances } from '../../../../lib/ledger';
+import { audit } from '../../../../lib/audit';
 import { reader, partialWarning } from '../../../../lib/partial';
-import { setPurchaseInvoicePaid, unpaidPurchaseInvoices } from '../../../../lib/finance';
+import { setPurchaseInvoicePaid, unpaidPurchaseInvoices, renumberPurchaseInvoice } from '../../../../lib/finance';
 import { markConsignmentPaid, consignmentOwed, removeConsignmentUnit } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,12 @@ export async function POST(req) {
     if (b.action === 'pay_purchase') {
       await setPurchaseInvoicePaid(b.id, b.paidAt);
       return NextResponse.json({ ok: true, unpaid: await unpaidPurchaseInvoices() });
+    }
+    // The supplier re-wrote an unpaid invoice under a new number.
+    if (b.action === 'renumber_purchase') {
+      const changed = await renumberPurchaseInvoice(b.id, b.invoiceNumber, b.note);
+      await audit(s, { action: 'purchase.renumber', entity: 'purchase_invoice', entityId: String(changed.id), summary: `${changed.was} renumbered ${changed.invoiceNumber}`, detail: changed });
+      return NextResponse.json({ ok: true, changed, unpaid: await unpaidPurchaseInvoices() });
     }
     // Settling a consignment vendor: per UNIT, because that is how the deal
     // works — they are paid for the appliance that went out, not for the ones

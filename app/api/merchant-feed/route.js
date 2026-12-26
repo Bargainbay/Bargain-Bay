@@ -4,7 +4,8 @@ import { productPath, WARRANTY_SUMMARY } from '../../../lib/constants';
 //   <SITE_URL>/api/merchant-feed  (daily). See README "Google Merchant Center".
 import { getAvailable } from '../../../lib/inventory';
 import { leadSentence, conditionCopy, withWarranty, warrantyPhrase, listedWarrantyMonths } from '../../../lib/specs';
-import { specFor, sizeLine, dimensions, productName } from '../../../lib/model-specs';
+import { specFor, sizeLine, dimensions } from '../../../lib/model-specs';
+import { feedTitle } from '../../../lib/feed-title';
 import { googleCategoryId } from '../../../lib/google-category';
 import { decorate } from '../../../lib/pricing';
 import { modelGallery } from '../../../lib/images';
@@ -62,14 +63,13 @@ function item(u, img) {
   const extra = [...modelGallery(u), ...(u.photos || []), ...(u.rsopsPhotos || [])]
     .map((p) => absoluteImage(p?.url)).filter((x) => x && x !== img);
   const size = Object.fromEntries(dimensions(spec).map((d) => [d.label, d.inches]));
-  const name = productName(u);
   const details = [
     ['Type', spec?.configuration], ['Capacity', spec?.capacity], ['Fuel', spec?.fuel], ['Finish', spec?.finish],
     ['Size', sizeLine(spec)]
   ].filter(([, v]) => v);
   const lines = [
     `<g:id>${esc(u.id)}</g:id>`,
-    `<title>${esc(`${name.slice(0, 150 - u.condition.length - 3)} (${u.condition})`)}</title>`,
+    `<title>${esc(feedTitle(u, spec))}</title>`,
     `<description>${esc(describe(u, spec))}</description>`,
     `<link>${esc(`${SITE_URL}${productPath(u)}`)}</link>`,
     `<g:image_link>${esc(img)}</g:image_link>`,
@@ -134,6 +134,10 @@ function vestaItem(u) {
     '<g:availability>in_stock</g:availability>',
     '<g:condition>new</g:condition>',
     '<g:brand>Vesta</g:brand>',
+    // Not standing in our warehouse, so it is never in the local inventory feed: keep it out of
+    // the in-store listings, or Google blocks each one for "missing local inventory data".
+    '<g:excluded_destination>Local_inventory_ads</g:excluded_destination>',
+    '<g:excluded_destination>Free_local_listings</g:excluded_destination>',
     '<g:identifier_exists>no</g:identifier_exists>',
     category ? `<g:google_product_category>${category}</g:google_product_category>` : '',
     `<g:product_type>${esc(`Appliances > ${u.category}`)}</g:product_type>`

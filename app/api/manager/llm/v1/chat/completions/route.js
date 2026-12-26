@@ -2,7 +2,7 @@
 // completions, streamed). Locked twice: the bearer key we gave ElevenLabs, and the token for
 // the one call it is about. It runs the same managerTurn a turn-by-turn call does.
 import { NextResponse } from 'next/server';
-import { llmKeyOk, realtimeTurn, FILLERS } from '../../../../../../../lib/realtime';
+import { llmKeyOk, realtimeTurn, filler } from '../../../../../../../lib/realtime';
 import { callTokenOk, markEnded } from '../../../../../../../lib/manager-call';
 import { hasDb } from '../../../../../../../lib/db';
 
@@ -36,7 +36,7 @@ export async function POST(req) {
       const hold = (ms, n) => {
         clearTimeout(fill);
         fill = setTimeout(() => {
-          say(n ? 'Still on it. ' : FILLERS[Math.floor(Math.random() * 4)]);
+          say(filler(n));
           hold(6000, n + 1);
         }, ms);
       };

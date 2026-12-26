@@ -185,7 +185,7 @@ export default function ProductBuyPanel({ units, initialId, plainId, partners = 
 
         <div style={{ maxWidth: 360, marginTop: 14 }}>
           {buy}
-          {isFinalSale(sel.price, sel.compareAt) && (
+          {isFinalSale(sel.price, sel.compareAt, sel.id) && (
             <div className="final-sale-note">
               <b>Final sale</b> (more than 30% off retail): no returns, refunds or exchanges, apart from
               {sel.comingSoon ? ' a unit that fails testing or is dead on arrival' : ' a unit that is dead on arrival'}.{' '}

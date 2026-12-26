@@ -4,6 +4,8 @@ import { hasDb } from '../../../lib/db';
 import { orderBoard } from '../../../lib/order-board';
 import AdminNav from '../../../components/AdminNav';
 import AdminOrders from '../AdminOrders';
+import WhoIsBooking from '../../../components/WhoIsBooking';
+import { isSharedLogin } from '../../../lib/shared-login';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Orders — Bargain Bay' };
@@ -44,6 +46,7 @@ export default async function OrdersPage() {
   return (
     <div>
       <AdminNav active="orders" salesOnly={!admin} />
+      {isSharedLogin(session.email) && <WhoIsBooking />}
       {degraded && (
         <div className="error-box">
           Could not read all of it — if a feature was just deployed, run the schema migration from Operations.

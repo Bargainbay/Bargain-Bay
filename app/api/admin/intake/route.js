@@ -14,10 +14,12 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import {
-  listIntakePending, addIntakeUnits, addConsignmentUnit,
+  listIntakePending, addIntakeUnits, addConsignmentUnit, addNewStock,
   markIntakeTested, rejectIntake, intakeLiveStatus
 } from '../../../../lib/intake';
 import { addUnitPhotos, MAX_PHOTOS } from '../../../../lib/unit-photos';
+import { setOverride } from '../../../../lib/member-rates';
+import { audit } from '../../../../lib/audit';
 import { heldUnitsLike } from '../../../../lib/stock-reconcile';
 import { normModel } from '../../../../lib/stock-match';
 import { torontoDate } from '../../../../lib/constants';
@@ -124,9 +126,38 @@ export async function POST(req) {
     return NextResponse.json({ ok: true, sku, booked, photosSaved: photos.length, photosFailed: failed, photoError });
   }
 
+  let b; try { b = await req.json(); } catch { b = {}; }
+
+  // Brand-new items at a set selling price: staff, like the drop-off.
+  if (b.mode === 'new_stock') {
+    try {
+      if (b.confirmMore !== true && normModel(b.model)) {
+        const held = await heldUnitsLike({ model: b.model, serial: '' });
+        const have = held.sameModel.length + held.rsops.length;
+        if (have) return NextResponse.json({ duplicate: true, have, error: `We already have ${have} of this model. Tick "these are more" if you are adding new ones.` }, { status: 409 });
+      }
+      // An optional member price: checked before anything is added, saved per SKU after.
+      const member = String(b.memberPrice ?? '').trim() === '' ? null : Number(b.memberPrice);
+      if (member !== null && !(member > 0 && member >= Number(b.cost) && member <= Number(b.price))) {
+        return NextResponse.json({ error: 'The member price has to be between our cost and the selling price.' }, { status: 400 });
+      }
+      const added = await addNewStock(b);
+      let memberFailed = false;
+      if (member !== null) {
+        for (const sku of added.created) {
+          const saved = await setOverride(sku, member).catch(() => null);
+          if (!saved?.ok) memberFailed = true;
+        }
+        await audit(s, { action: 'member.price', entity: 'product', entityId: added.created[0], summary: `Member price $${member} on ${added.created.length} new unit(s)`, detail: { skus: added.created, price: member } });
+      }
+      return NextResponse.json({ ok: true, ...added, memberFailed });
+    } catch (e) {
+      return NextResponse.json({ error: e?.message || 'Could not add.' }, { status: 400 });
+    }
+  }
+
   // Everything else is the RS Ops path: admin only.
   if (!isAdmin(s)) return denied();
-  let b; try { b = await req.json(); } catch { b = {}; }
   if (!b.make && !b.model) return NextResponse.json({ error: 'Enter at least a make or model.' }, { status: 400 });
   try {
     const r = await addIntakeUnits(b);

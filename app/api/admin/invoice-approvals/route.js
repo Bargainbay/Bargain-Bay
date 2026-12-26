@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isAdmin, isStaff, validEmail, normalizeEmail } from '../../../../lib/auth';
 import { hasDb } from '../../../../lib/db';
 import { stockRuleProblem } from '../../../../lib/stock-reconcile';
-import { requestApproval, listApprovals, approveRequest, rejectRequest, withdrawRequest } from '../../../../lib/invoice-approvals';
+import { requestApproval, listApprovals, pendingApprovalCount, approveRequest, rejectRequest, withdrawRequest } from '../../../../lib/invoice-approvals';
 import { withFreeDelivery } from '../../../../lib/free-delivery-server';
 import { deliveryLineProblem } from '../../../../lib/delivery-line';
 
@@ -16,10 +16,11 @@ export const runtime = 'nodejs';
 
 const refuse = () => NextResponse.json({ error: 'Not authorized' }, { status: 403 });
 
-export async function GET() {
+export async function GET(req) {
   const s = await getSession();
   if (!s || !isStaff(s)) return refuse();
   if (!hasDb()) return NextResponse.json({ requests: [] });
+  if (req && new URL(req.url).searchParams.get('count')) return NextResponse.json({ pending: isAdmin(s) ? await pendingApprovalCount() : 0 });
   try {
     return NextResponse.json({ admin: isAdmin(s), requests: await listApprovals(s, { admin: isAdmin(s) }) });
   } catch (e) {

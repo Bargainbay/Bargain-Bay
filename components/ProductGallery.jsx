@@ -96,7 +96,7 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
           : cur.kind === 'vesta'
           ? 'Photo from Vesta Kitchen.'
           : cur.kind === 'stock'
-          ? 'Manufacturer photo — the same model, not this unit.'
+          ? 'Stock photo — the same model, not this unit.'
           : cur.kind === 'rsops'
             ? `Photo of this exact unit — ${cur.label}, taken during inspection.`
             : cur.kind === 'vendor'
@@ -123,7 +123,7 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
               type="button"
               role="tab"
               aria-selected={idx === safe}
-              aria-label={im.kind === 'video' ? 'Video of this unit' : im.kind === 'stock' ? `Manufacturer photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
+              aria-label={im.kind === 'video' ? 'Video of this unit' : im.kind === 'stock' ? `Stock photo ${idx + 1}` : `Photo of this unit: ${im.label}`}
               className={'gal-thumb' + (im.kind === 'video' ? ' gal-thumb-video' : '') + (idx === safe ? ' active' : '')}
               onClick={() => setI(idx)}
             >

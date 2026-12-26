@@ -69,3 +69,13 @@ test('a unit the owner exempted keeps its own price', () => {
   equal(minimumFor({ ...unit, id: undefined, sku: 'SS-114240-002' }), null);
   assert(minimumFor({ ...unit, id: 'X-1' }));
 });
+
+test('Midea top-load washers are $499.99 whatever the tracker or retail says', () => {
+  for (const [model, price, compareAt] of [['MLTW52M2BGG', 759.99, 949.99], ['MLTW52M2BWW', 479.49, 599], ['MLV47C4AWW', 300, 700]]) {
+    const unit = { id: 'X-2', make: 'Midea', model, category: 'Washer', price, compareAt };
+    equal(unitPrices(unit).clientPrice, 499.99);
+    equal(unitPrices(unit, { stage: 399.99 }).clientPrice, 499.99);
+    assert(unitPrices(unit, { member: true }).price <= 499.99);
+  }
+  equal(unitPrices({ id: 'X-3', make: 'LG', model: 'WT8200CW', category: 'Washer', price: 500, compareAt: 1000 }).clientPrice, 800.49);
+});

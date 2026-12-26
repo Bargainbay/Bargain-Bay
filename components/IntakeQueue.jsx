@@ -29,7 +29,7 @@ export default function IntakeQueue({ initialPending = [] }) {
       const d = await res.json();
       if (!res.ok) { setMsg(d.error || 'Failed'); return; }
       if (Array.isArray(d.pending)) setPending(d.pending);
-      if (action === 'commit') setMsg(`✓ Added ${d.count} unit(s) to the tracker${d.addedSkus?.length ? ` (${d.addedSkus.join(', ')})` : ''}.`);
+      if (action === 'commit') setMsg(`✓ Added ${d.count} unit(s) to the tracker${d.addedSkus?.length ? ` (${d.addedSkus.join(', ')})` : ''}.${d.rsops?.error ? ` ⚠ RS Ops did not get them: ${d.rsops.error}.` : d.rsops?.seeded ? ` ${d.rsops.seeded} sent to RS Ops.` : ''}`);
       if (action === 'refresh') setMsg(d.queued ? `Found ${d.queued} new invoice(s).` : 'No new invoices in the inbox.');
     } catch { setMsg('Network error'); } finally { setBusy(''); }
   }

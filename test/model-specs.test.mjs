@@ -7,7 +7,7 @@ import data from '../data/model-specs.json';
 test('every published size keeps its source and is plausible', () => {
   for (const [model, s] of Object.entries(data)) {
     // A size is only ever published with the page it came from.
-    if (s.width_in || s.height_in || s.depth_in) assert.ok(/^https:\/\//.test(s.source_url || ''), `${model} has no source`);
+    if (s.width_in || s.height_in || s.depth_in) assert.ok(/^(https:\/\/|Measured by )/.test(s.source_url || ''), `${model} has no source`);
     for (const k of ['width_in', 'height_in', 'depth_in']) {
       if (s[k] != null) assert.ok(s[k] > 1 && s[k] < 100, `${model} ${k} ${s[k]}`);
     }

@@ -45,11 +45,12 @@ test('it stops once he has answered, spaces retries, and gives up after a few', 
   const many = Array.from({ length: MAX_ATTEMPTS_PER_DAY }, (_, i) => ({ status: 'voicemail', started_at: at(1000 - i) }));
   equal(shouldCallNow({ issues: [high], today: many, now: DAY }).call, false);
 });
-test('the opening line raises one thing, like a person, with no counts', () => {
-  const t = openingLine([low, med, high], { now: DAY });
-  assert(t.includes('a thing') && /manager/.test(t), t);
-  assert(!/\d+ (things|urgent|small)|snoozed/.test(t), t);
-  assert(openingLine([], { now: DAY }).includes('on your mind'));
+test('the opening line is only a hello: no problem, no briefing', () => {
+  for (const n of [0, 0.4, 0.9]) {
+    const t = openingLine({ now: DAY, pick: () => n });
+    assert(t.length < 60 && /manager|it's me/.test(t) && t.endsWith('?'), t);
+    assert(!/today|look|thing|first/i.test(t), t);
+  }
 });
 test('something he says is done stays gone until there is more of it', () => {
   const i = { key: 'x', severity: 'high', count: 3 };
@@ -141,7 +142,10 @@ test('snooze, notes and issue detail work, and bad keys are refused', async () =
 test('the agent has no tool that can touch money, orders or customers', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../lib/manager-call.js', import.meta.url), 'utf8');
   const names = [...src.matchAll(/name: '([a-z_]+)',\n\s+description/g)].map((m) => m[1]).sort();
-  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'issue_details', 'list_drivers', 'mark_handled', 'next_overdue_invoice', 'pull_meta_leads', 'pull_orders', 'remember_rule', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_happened', 'what_i_did']);
+  equal(names, ['add_followup', 'add_note', 'assign_stop', 'business_snapshot', 'cda_status', 'close_stale_stops', 'email_details', 'end_call', 'find_overdue_invoice', 'giveaway_answers', 'issue_details', 'list_drivers', 'mark_handled', 'next_overdue_invoice', 'pull_meta_leads', 'pull_orders', 'remember_rule', 'request_code_change', 'resolve_invoice', 'run_backup_now', 'run_inventory_sync', 'set_photo_from_model', 'snooze_issue', 'stale_stops_preview', 'what_happened', 'what_i_did']);
+  // giveaway_answers only reports: its one call, pendingAnswers, reads and never writes.
+  const giveaway = (await import('node:fs')).readFileSync(new URL('../lib/twelve-days.js', import.meta.url), 'utf8').split('export async function pendingAnswers')[1].split('\nexport ')[0];
+  assert(!/\b(INSERT|UPDATE|DELETE)\b|withTransaction|setSetting/.test(giveaway), 'pendingAnswers is read-only');
   // Whatever it is allowed to do on its own, it never touches money or a customer.
   // The ONE money action is recording that a payment already arrived (resolve_invoice) plus reading the late list.
   const allowedInvoiceTools = new Set(['find_overdue_invoice', 'next_overdue_invoice', 'resolve_invoice']);

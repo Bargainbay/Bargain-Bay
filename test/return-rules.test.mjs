@@ -83,3 +83,13 @@ test('THE SALE IS STAMPED ON THE INVOICE LINE, AND A REFUND OF IT IS REFUSED', a
   equal(await refundGuard(made.id, { kind: 'items', itemIds: [light.id], restockingPct: 20 }), null);
   assert(await refundGuard(made.id, { kind: 'items', itemIds: [light.id], restockingPct: 0 }), 'fee required');
 });
+
+test('a lot the owner marked final sale is final at any discount', () => {
+  equal(isFinalSale(750, 1000, 'S-ORD116361-004'), true);
+  equal(isFinalSale(750, 1000, 's-ord116361-004'), true);
+  equal(isFinalSale(750, 1000, 'S-ORD116362-004'), false);
+  equal(isFinalSale(750, 1000), false);
+  const lines = [{ sku: 'S-ORD116361-004', amount: 750 }];
+  stampFinalSale(lines, new Map([['S-ORD116361-004', 1000]]));
+  equal(lines[0].finalSale, true);
+});

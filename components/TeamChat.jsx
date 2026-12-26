@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CHANNELS, PHOTO_ONLY } from '../lib/team-board-rules';
+import { CHANNELS, PHOTO_ONLY, channelLabel } from '../lib/team-board-rules';
 import { compress } from './photo-pick';
 
 // The team board: pick a channel, then Chat (the running conversation) or Posts
@@ -32,6 +32,8 @@ export default function TeamChat({ initialChannel = 'general' }) {
   const [channel, setChannel] = useState(initialChannel);
   const [mode, setMode] = useState('chat');
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [jump, setJump] = useState(null); // the search result that was tapped
 
   const loadSummary = useCallback(() => api('/api/team?summary=1').then(setInfo).catch(() => {}), []);
   useEffect(() => {
@@ -51,14 +53,22 @@ export default function TeamChat({ initialChannel = 'general' }) {
   const cur = info.channels[channel] || { chat: 0, post: 0, unackedPosts: 0 };
   const badge = (n) => (n > 0 ? <span className="nav-badge" style={{ marginLeft: 6 }}>{n > 99 ? '99+' : n}</span> : null);
 
+  const searching = query.trim().length >= 2;
+  const open = (m) => { setQuery(''); setError(''); setChannel(m.channel); setMode(m.kind); setJump({ id: m.id, channel: m.channel, kind: m.kind }); };
+  const target = jump && jump.channel === channel && jump.kind === mode ? jump.id : 0;
+
   return (
     <div className="team-board">
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={100}
+        placeholder="Search all chats and posts" aria-label="Search all chats and posts"
+        style={{ width: '100%', boxSizing: 'border-box', padding: 8, fontSize: 16, marginBottom: 10 }} />
+      {searching ? <Results query={query.trim()} me={info.me} onOpen={open} /> : (<>
       <div className="dash-filters" role="tablist" aria-label="Channels">
         {mine.map((c) => {
           const n = info.channels[c.id] || {};
           return (
             <button key={c.id} role="tab" aria-selected={channel === c.id}
-              className={`dash-filter${channel === c.id ? ' active' : ''}`} onClick={() => { setChannel(c.id); setError(''); }}>
+              className={`dash-filter${channel === c.id ? ' active' : ''}`} onClick={() => { setChannel(c.id); setJump(null); setError(''); }}>
               {c.label}{badge((n.chat || 0) + (n.post || 0))}
             </button>
           );
@@ -66,18 +76,52 @@ export default function TeamChat({ initialChannel = 'general' }) {
       </div>
       <p className="hint" style={{ margin: '0 0 8px' }}>{CHANNELS.find((c) => c.id === channel)?.blurb}</p>
       <div className="dash-filters" role="tablist" aria-label="Chat or posts">
-        <button className={`dash-filter${mode === 'chat' ? ' active' : ''}`} onClick={() => setMode('chat')}>Chat{badge(cur.chat)}</button>
-        <button className={`dash-filter${mode === 'post' ? ' active' : ''}`} onClick={() => setMode('post')}>Posts{badge(cur.post)}</button>
+        <button className={`dash-filter${mode === 'chat' ? ' active' : ''}`} onClick={() => { setMode('chat'); setJump(null); }}>Chat{badge(cur.chat)}</button>
+        <button className={`dash-filter${mode === 'post' ? ' active' : ''}`} onClick={() => { setMode('post'); setJump(null); }}>Posts{badge(cur.post)}</button>
       </div>
       {error && <p style={{ color: '#a33' }}>{error}</p>}
       {mode === 'chat'
-        ? <Chat key={channel} channel={channel} me={info.me} rights={rights[channel]} onChange={loadSummary} setError={setError} />
-        : <Posts key={channel} channel={channel} me={info.me} rights={rights[channel]} onChange={loadSummary} setError={setError} />}
+        ? <Chat key={`${channel}:${target}`} target={target} onLatest={() => setJump(null)} channel={channel} me={info.me} rights={rights[channel]} onChange={loadSummary} setError={setError} />
+        : <Posts key={`${channel}:${target}`} target={target} channel={channel} me={info.me} rights={rights[channel]} onChange={loadSummary} setError={setError} />}
+      </>)}
     </div>
   );
 }
 
-function Chat({ channel, me, rights, onChange, setError }) {
+function Results({ query, me, onOpen }) {
+  const [state, setState] = useState({ list: null, error: '' });
+  useEffect(() => {
+    let live = true;
+    // Wait for a pause in typing; an older answer never replaces a newer one.
+    const t = setTimeout(() => {
+      api(`/api/team?search=${encodeURIComponent(query)}`)
+        .then((d) => { if (live) setState({ list: d.messages, error: '' }); })
+        .catch((e) => { if (live) setState({ list: [], error: e.message }); });
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [query]);
+
+  if (state.error) return <p style={{ color: '#a33' }}>{state.error}</p>;
+  if (!state.list) return <p className="hint">Searching…</p>;
+  if (!state.list.length) return <p className="hint">Nothing found for “{query}”.</p>;
+  return (
+    <div>
+      <p className="hint" style={{ margin: '0 0 8px' }}>{state.list.length >= 50 ? 'Newest 50 matches. Add a word to narrow it.' : `${state.list.length} found`}</p>
+      {state.list.map((m) => (
+        <button key={m.id} type="button" className="panel" onClick={() => onOpen(m)}
+          style={{ display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'var(--charcoal)' }}>
+          <div className="hint" style={{ fontSize: 12 }}>
+            {channelLabel(m.channel)} · {m.kind === 'post' ? 'Post' : 'Chat'} · {m.authorKey === me.key ? 'You' : m.authorName} · {when(m.createdAt)}
+          </div>
+          {m.title && <b>{m.title}</b>}
+          <div style={{ fontSize: 14, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{m.body}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Chat({ channel, me, rights, onChange, setError, target, onLatest }) {
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -86,7 +130,9 @@ function Chat({ channel, me, rights, onChange, setError }) {
   const [viewing, setViewing] = useState(null); // photo opened full screen
   const endRef = useRef(null);
   const lastId = useRef(0);
-  const stick = useRef(true);
+  const stick = useRef(!target);
+  const targetRef = useRef(null);
+  const found = useRef(false);
 
   const markRead = useCallback((id) => {
     if (id) post({ action: 'read', channel, kind: 'chat', upTo: id }).then(onChange).catch(() => {});
@@ -96,7 +142,8 @@ function Chat({ channel, me, rights, onChange, setError }) {
     let live = true;
     const first = async () => {
       try {
-        const d = await api(`/api/team?channel=${channel}&kind=chat`);
+        // Opened from a search: the page that ends at that message. The poll then fills in what came after.
+        const d = await api(`/api/team?channel=${channel}&kind=chat${target ? `&before=${target + 1}` : ''}`);
         if (!live) return;
         setMsgs(d.messages); setOlder(d.messages.length >= 50);
         lastId.current = d.messages.at(-1)?.id || 0; markRead(lastId.current);
@@ -114,9 +161,12 @@ function Chat({ channel, me, rights, onChange, setError }) {
       } catch { /* next tick */ }
     }, POLL_MS);
     return () => { live = false; clearInterval(t); };
-  }, [channel, markRead, setError]);
+  }, [channel, markRead, setError, target]);
 
-  useEffect(() => { if (stick.current) endRef.current?.scrollIntoView({ block: 'end' }); }, [msgs]);
+  useEffect(() => {
+    if (stick.current) endRef.current?.scrollIntoView({ block: 'end' });
+    else if (!found.current && targetRef.current) { found.current = true; targetRef.current.scrollIntoView({ block: 'center' }); }
+  }, [msgs]);
 
   async function loadOlder() {
     try {
@@ -159,6 +209,7 @@ function Chat({ channel, me, rights, onChange, setError }) {
 
   return (
     <div className="panel" style={{ padding: 0 }}>
+      {target > 0 && <button className="btn-link" onClick={onLatest} style={{ display: 'block', margin: '8px auto 0' }}>Jump to latest messages</button>}
       <div style={{ height: '52vh', minHeight: 280, overflowY: 'auto', padding: 12 }}
         onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}>
         {older && msgs.length > 0 && <button className="btn-link" onClick={loadOlder} style={{ display: 'block', margin: '0 auto 8px' }}>Older messages</button>}
@@ -167,12 +218,13 @@ function Chat({ channel, me, rights, onChange, setError }) {
           const mineMsg = m.authorKey === me.key;
           const sameAuthor = msgs[i - 1]?.authorKey === m.authorKey;
           return (
-            <div key={m.id} style={{ display: 'flex', flexDirection: 'column', alignItems: mineMsg ? 'flex-end' : 'flex-start', marginTop: sameAuthor ? 2 : 10 }}>
+            <div key={m.id} ref={m.id === target ? targetRef : null} style={{ display: 'flex', flexDirection: 'column', alignItems: mineMsg ? 'flex-end' : 'flex-start', marginTop: sameAuthor ? 2 : 10 }}>
               {!sameAuthor && <div className="hint" style={{ fontSize: 11, margin: '0 4px 2px' }}>{mineMsg ? 'You' : m.authorName} · {when(m.createdAt)}</div>}
               <div style={{
                 maxWidth: '85%', padding: '7px 11px', borderRadius: 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14,
                 background: mineMsg ? 'var(--charcoal)' : 'var(--card)', color: mineMsg ? '#fff' : 'var(--charcoal)',
-                border: mineMsg ? 'none' : '1px solid var(--line-soft)'
+                border: mineMsg ? 'none' : '1px solid var(--line-soft)',
+                boxShadow: m.id === target ? '0 0 0 3px #e9b949' : undefined
               }}>
                 {m.photo && (
                   <button type="button" onClick={() => setViewing(m.id)} aria-label="Open photo"
@@ -221,7 +273,7 @@ function Chat({ channel, me, rights, onChange, setError }) {
   );
 }
 
-function Posts({ channel, me, rights, onChange, setError }) {
+function Posts({ channel, me, rights, onChange, setError, target }) {
   const [posts, setPosts] = useState(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -237,6 +289,7 @@ function Posts({ channel, me, rights, onChange, setError }) {
     } catch (e) { setError(e.message); setPosts([]); }
   }, [channel, onChange, setError]);
   useEffect(() => { load(); }, [load]);
+  const showTarget = useCallback((el) => el?.scrollIntoView({ block: 'center' }), []);
 
   async function act(body2) { try { await post(body2); await load(); onChange(); } catch (e) { setError(e.message); } }
   async function submit(e) {
@@ -265,7 +318,7 @@ function Posts({ channel, me, rights, onChange, setError }) {
       {posts === null && <p className="hint">Loading…</p>}
       {posts?.length === 0 && <p className="hint">No posts yet.</p>}
       {posts?.map((p) => (
-        <div key={p.id} className="panel" style={{ borderLeft: p.pinned ? '4px solid var(--red, #c0392b)' : undefined }}>
+        <div key={p.id} ref={p.id === target ? showTarget : null} className="panel" style={{ borderLeft: p.pinned ? '4px solid var(--red, #c0392b)' : undefined, boxShadow: p.id === target ? '0 0 0 3px #e9b949' : undefined }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
             <h3 style={{ margin: 0, color: 'var(--charcoal)' }}>{p.pinned ? '📌 ' : ''}{p.title}</h3>
           </div>

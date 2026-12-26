@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
 import { ALERT_COLLECTIONS, alertConsentText, alertSizes } from '../lib/stock-alert-rules';
-import { gaEnquiry } from '../lib/gtag';
+import { gaEnquiry, gaUserData } from '../lib/gtag';
 
 export default function StockAlertForm({ collection = '', sizes: picked = [], title = 'Don’t see the one you want? Get told when it arrives' }) {
   const [open, setOpen] = useState(false);
@@ -30,6 +30,7 @@ export default function StockAlertForm({ collection = '', sizes: picked = [], ti
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setErr(d.error || 'Could not save your alert.'); return; }
       setDone(d.already ? 'You already have that alert.' : 'Done. We’ll tell you when a matching one arrives.');
+      gaUserData(channel === 'email' ? { email: contact } : { phone: contact });
       if (!d.already) gaEnquiry('stock_alert');
     } catch { setErr('Network error. Please try again.'); } finally { setBusy(false); }
   }

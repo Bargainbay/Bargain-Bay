@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import HoneypotField, { HONEYPOT_FIELD } from './HoneypotField';
-import { gaEnquiry } from '../lib/gtag';
+import { gaEnquiry, gaUserData } from '../lib/gtag';
 
 export default function VisitForm({ slots, sku = '', unitTitle = '' }) {
   // slot values are local "YYYY-MM-DDTHH:MM"; the labels read "Tue, Dec 1 · 10:00 a.m."
@@ -31,6 +31,7 @@ export default function VisitForm({ slots, sku = '', unitTitle = '' }) {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || 'We could not send that. Please call or text us.');
+      gaUserData(form);
       gaEnquiry('visit_request');
       setDone(d.when || '');
     } catch (err) {

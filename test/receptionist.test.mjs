@@ -437,3 +437,14 @@ test('a caller already on file with an email is not filed a second time; a house
     });
   } finally { done(); }
 });
+
+test('a caller asking for a TV is offered the TV we have', () => {
+  const units = [
+    { id: 'T1', title: 'Samsung QLED 4K Smart TV, Black - QN75Q8FAAFXZC', make: 'Samsung', model: 'QN75Q8FAAFXZC', category: 'Television', price: 668.99 },
+    { id: 'F1', title: 'Samsung French Door Refrigerator', make: 'Samsung', model: 'RF1', category: 'Refrigerator', price: 900 }
+  ];
+  for (const query of ['75 inch Samsung TV', 'samsung television']) {
+    equal(consultStock(units, { query }).units.map((u) => u.id).join(), 'T1', query);
+  }
+  assert(/screen size/.test(consultStock(units, { query: 'a TV' }).ask_first), 'asks for screen size');
+});

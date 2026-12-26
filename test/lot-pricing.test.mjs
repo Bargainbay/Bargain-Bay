@@ -14,3 +14,8 @@ test('never lowers, never touches other lots or refurbished', () => {
   const list = [u('S-ORD116361-002', 2000, 2500), u('S-ORD116275-001', 100, 1000), u('S-ORD116361-003', 100, 1000, 'Refurbished')];
   assert.deepEqual(applyLotPricing(list).units, list);
 });
+
+test('New in Box in the lot is priced at 75% of retail on a .49 / .99 ending, even when that lowers it', () => {
+  const { units } = applyLotPricing([u('S-ORD116361-036', 843.99, 992.99, 'New in Box'), u('S-ORD116361-003', 253.49, 298, 'New in Box'), u('S-ORD116275-001', 90, 100, 'New in Box')]);
+  assert.deepEqual(units.map((x) => x.price), [744.99, 223.49, 90]);
+});

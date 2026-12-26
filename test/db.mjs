@@ -4,6 +4,7 @@
 // PGlite is Postgres compiled to WebAssembly. The modules under test are the
 // REAL ones — lib/customers, lib/invoices — running their real SQL; only the
 // connection underneath is swapped.
+import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { __useTestDatabase } from '../lib/db.js';
 import { migrate } from '../lib/migrate.js';
@@ -25,15 +26,33 @@ function adapt(db) {
   };
 }
 
+// Running every migration takes seconds, and hundreds of tests each want a fresh database. So it is
+// done once, and every test after that starts from a copy of the result. test/run.mjs builds the copy
+// once for the whole run and hands it to each test process in BB_TEST_DB_SNAPSHOT.
+let template;
+
+export async function buildSnapshot() {
+  const db = new PGlite();
+  const res = await migrate({ client: adapt(db) });
+  if (!res.ok) throw new Error(`test database migration failed: ${res.error}`);
+  const blob = await db.dumpDataDir('none');
+  await db.close();
+  return blob;
+}
+
+const snapshot = () => (template ||= process.env.BB_TEST_DB_SNAPSHOT
+  ? Promise.resolve(new Blob([readFileSync(process.env.BB_TEST_DB_SNAPSHOT)]))
+  : buildSnapshot());
+
 /**
  * A migrated, empty database, installed as the app's database for the duration.
  * Returns the client plus a `done()` that puts the real pool back — call it, or
  * the next test file inherits this database.
  */
 export async function withTestDb() {
-  const client = adapt(new PGlite());
-  const res = await migrate({ client });
-  if (!res.ok) throw new Error(`test database migration failed: ${res.error}`);
+  const db = new PGlite({ loadDataDir: await snapshot() });
+  await db.waitReady;
+  const client = adapt(db);
   __useTestDatabase(client);
   return { client, done: () => __useTestDatabase(null) };
 }

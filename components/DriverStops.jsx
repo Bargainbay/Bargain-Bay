@@ -1,6 +1,7 @@
 'use client';
 import DoorScope from './DoorScope';
 import DriverCall from './DriverCall';
+import DriverText from './DriverText';
 import DriverTeamLink from './DriverTeamLink';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { queueOrSend, flush, queueState, newRef } from '../lib/driver-outbox';
@@ -704,6 +705,12 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
             {stop.phone && <CallLink stop={stop} phone={stop.phone} label={stop.pickupPhone ? '📞 Call drop-off' : '📞 Call'} />}
             {stop.pickupPhone && <CallLink stop={stop} phone={stop.pickupPhone} end="pickup" label="📞 Call pickup" />}
           </div>
+          {(stop.phone || stop.pickupPhone) && (
+            <div className="drv-row" style={{ flexWrap: 'wrap' }}>
+              {stop.phone && <DriverText stop={stop} me={me} phone={stop.phone} label={stop.pickupPhone ? '💬 Text drop-off' : '💬 Text client'} />}
+              {stop.pickupPhone && <DriverText stop={stop} me={me} phone={stop.pickupPhone} end="pickup" label="💬 Text pickup" />}
+            </div>
+          )}
           <div className="drv-row">
             {stop.status === 'scheduled' || stop.status === 'unscheduled' ? (
               <button type="button" className="drv-btn go" onClick={() => {

@@ -3,6 +3,7 @@ import ClockPill from './ClockPill';
 import HubLink from './HubLink';
 import NavSignOut from './NavSignOut';
 import PendingBadge from './PendingBadge';
+import ApprovalsLink from './ApprovalsLink';
 import NavMenu from './NavMenu';
 import { GROUPS, pagesFor } from '../lib/nav-registry';
 
@@ -127,6 +128,7 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
         <div className="admin-nav-links">
           {salesOnly && <HubLink active={active} />}
           <NavMenu groups={GROUPS} pages={pagesFor({ salesOnly })} active={active} showRecordSearch />
+          {!salesOnly && <ApprovalsLink />}
           <a href="/" className="admin-nav-link">View store →</a>
           {/* The clock, for anyone on the team list; hides itself for everyone else. */}
           <ClockPill />

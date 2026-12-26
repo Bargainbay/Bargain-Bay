@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession, isStaff } from '../../../../lib/auth';
 import { hasDb } from '../../../../lib/db';
 import { assignDelivery } from '../../../../lib/drivers';
+import { actorName } from '../../../../lib/actor';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,8 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Invalid date.' }, { status: 400 });
   }
   try {
-    const order = await assignDelivery(orderId, { deliveryDate, driverId });
+    const session = await getSession();
+    const order = await assignDelivery(orderId, { deliveryDate, driverId, by: { email: session?.email, name: await actorName(session) } });
     if (!order) return NextResponse.json({ error: 'Order not found or not a delivery order.' }, { status: 404 });
     return NextResponse.json({
       ok: true,

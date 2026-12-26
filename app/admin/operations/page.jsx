@@ -27,6 +27,8 @@ import PurchaseIntake from '../../../components/PurchaseIntake';
 import ComingSoonPanel from '../../../components/ComingSoonPanel';
 import IntakeQueue from '../../../components/IntakeQueue';
 import { listPendingIntake } from '../../../lib/intake-queue';
+import WhoIsBooking from '../../../components/WhoIsBooking';
+import { isSharedLogin } from '../../../lib/shared-login';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Operations — Bargain Bay' };
@@ -101,6 +103,7 @@ export default async function OperationsPage() {
   return (
     <div>
       <AdminNav active="operations" />
+      {isSharedLogin(session.email) && <WhoIsBooking />}
       {needsMigration && (
         <div className="error-box">
           Could not read all tables — if you just deployed a new feature, run the schema migration below.

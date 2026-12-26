@@ -103,6 +103,11 @@ the units you would get with the other filters left as they are. Empty collectio
 link (`components/CategoryLinks.jsx`, `emptyCollections` in `lib/inventory.js`, 5-minute cache); they return with stock.
 
 
+**A model typed two ways is ONE product** (`lib/model-family.js`): a revision ending (1-2 digits, or a single
+letter when only one exists) files the unit under the plain model (`pageModel`) for cards, address and the
+"N available" list; the typed model is never rewritten. Two different letters stay apart (colours). RS Manager
+raises "model typed more than one way" so the tracker row gets fixed.
+
 ### `/refurbished` (added 2026-10-09)
 `app/refurbished/page.jsx` — same shape as `/clearance`, same source and filter as
 the Condition dropdown on `/shop` (`condition === 'Refurbished'`, marketplace units
@@ -188,6 +193,10 @@ hand in a browser on 2026-10-09 they all sit at 93–100%, so they are fine.
 `lib/spec-finder.js`, run by the hourly `/api/cron/stock-photos` pass, 4 models at a time. A size is kept only if
 the number is printed on a page about that exact model; saved in setting `model_specs_auto`.
 `data/model-specs.json` (hand-checked) always wins. A model with nothing found is retried weekly.
+
+Remote photos that CANNOT be normalised into the repo (Vesta's store, links saved on
+`/admin/photos`) are trimmed on request by `/photo-fit` (`lib/photo-fit.js` names the allowed hosts;
+added 2026-12-24), and Vesta's sale-poster images are filtered out in `toUnit`.
 
 ### Adding to `data/images.json`
 The lookup is `modelImages[model]` — an **exact string match**, no trimming, no
@@ -1430,6 +1439,15 @@ which is not a selling-surface permission). `lib/coupons.js`, tables `coupons` /
   redemption (it was a real order) and simply reports no revenue.
 - Deleting a coupon that has been redeemed **turns it off instead**, so nobody
   erases an affiliate's numbers by tidying up.
+
+### A promo code on a staff invoice (added 2026-12-25)
+`lib/invoice-coupon.js`, `POST /api/admin/invoices/coupon`, the "Promo code" box on the new-invoice form. Same rules as checkout;
+it is a `Promo code X` discount LINE (never `orders.discount`), and raising the invoice books the redemption (use count, affiliate
+commission). Not counted against a flat-plan rep's 10% limit.
+- **The edit screen takes codes too** (2026-12-25): `components/PromoCode.jsx` is the one box for both screens. Applying a
+  code on an edit releases whatever the order had booked and books the new one; removing its line gives the use and the
+  commission back (`syncEditedCoupon`); an untouched line books nothing. The sale's own booking never counts against
+  `maxUses` / per-email (`excludeOrderId`).
 
 ## Line kinds — discounts and trade-ins (added 2026-08-26)
 A line was only ever `unit` or `service`, and every test in the codebase asked
@@ -6186,6 +6204,8 @@ Four fixed channels, each with **Chat** (running conversation) and **Posts** (ti
 - **Chat messages can carry one photo** (`lib/team-photos.js`, migration 0140, also self-applied on first upload). Re-encoded (no GPS), private Blob `team/…`, served only by
   `/api/team?photo=<id>` to someone who can see that channel; a removed message's photo stops being served. No caption = body `📷 Photo`. `/api/ops/team` takes the same
   multipart send and `?photo=`; the RS Ops screen does not draw photos yet. Posts have no photos.
+- **Search (added 2026-12-22):** one box over every channel the person can see, chat and posts, title / text / author, every word must match, newest 50, removed messages excluded
+  (`searchMessages`, `GET ?search=` on both routes; the RS Ops screen does not call it yet). Tapping a chat result opens the page ending at that message.
 - **Updates by polling (5s) while the page is open. No push, SMS or email** — a phone cannot be reached in the background by a web page (same OS limit as live tracking).
   Not built: other attachments, @mentions, direct messages, notifications.
 - `/team` is in `proxy.js`'s allow-list so drivers (signed in on the dispatch host) can open it.
@@ -6582,3 +6602,37 @@ name, finger signature), `lib/signoff-rules.js` (the statements, built from the 
 - Shown on the invoice page and PDF. **The crew sees it** (`lib/door-scope.js`, `components/DoorScope.jsx`) on the driver app,
   board, run sheet and packing slip: PAID, DO IT / NOT PAID, DON'T DO IT, read live from the invoice, signed or not.
 - A new extra service needs a row in `EXTRAS` (signoff-rules) and `SHORT` (door-scope).
+
+## New items at our own price (added 2026-12-18)
+`/admin/intake` > "New items at our price" (staff): `components/NewStockForm.jsx`, `addNewStock` in `lib/intake.js`,
+`mode: 'new_stock'` on `/api/admin/intake`. For brand-new stock with no retail: the selling price (pre-tax) is typed
+into Suggested Sale Price and the sync uses it because Retail is blank. Condition New in Box, Status Tested Working,
+one SKU per piece (`NS-…-001`).
+
+## Profit 2 and 3 on the Sales dashboard (added 2026-12-20)
+Performance tab, admin only: tiles and the "Where the money goes" table (`components/ProfitSteps.jsx`,
+`profitStepsFor` in `lib/analytics.js`, `profitSteps` in `lib/monthly-pnl-math.js`). Same books and the same
+three steps as `/admin/monthly-pnl` (`lib/profit.js`), so Profit 3 is the Financial page's net profit. The
+Orders / Units sold / Avg order tiles show to sales logins only. A dividend tile (`dividendCheck`, the Monthly
+P&L's own figures, pro-rated to the days elapsed) and a "Gaps that could move these figures" list
+(`profitNotes`) sit with them.
+
+## Who booked a job (added 2026-12-20)
+`service@` and `dispatch@` are shared logins (`lib/shared-login.js`). On Dispatch, Orders and Operations they are asked
+"Who is booking?" (cookie `bb_who`, 2h); dispatch and scheduling writes save that name (`lib/actor.js`), and each stop card
+shows "Booked by". It is what the person typed, not proof. Jobs booked before this cannot be attributed.
+
+## Drivers text the client from the stop (added 2026-12-21)
+`lib/driver-texts.js`, `components/DriverText.jsx`, `POST /api/driver/text`, migration `0152_driver_texts` (**run Run schema migration after deploy**;
+the table is also created at runtime). "Text client" on the driver's stop, with On my way / 15 min / outside presets, editable.
+Sent from the delivery line through RingCentral (needs the app's SMS permission), so replies reach the driver via `lib/client-texts.js`.
+If RingCentral refuses, it goes from the Twilio operations number and `relayClientReply` (in `/api/sms/inbound`) passes replies to the driver.
+The number comes off the job; opted-out numbers are refused; each text is a `client_text` job event.
+
+## Price asks are approvals (added 2026-12-24)
+"Ask the owner" (`/api/admin/price-ask`) files a row in `invoice_approval_requests` as well as emailing. An invoice edit is stored whole and approving it saves it through `lib/invoice-edit.js` (the same rules as the edit screen) and emails the customer; refused if the invoice changed since. Quote/order asks are notes the owner marks done. The owner nav shows "Approvals N". The Manager never answers these on its own.
+
+## Animated Boxing banners (added 2026-12-25)
+`components/BoxingBanner.jsx`, `lib/boxing-banners.js` (which products are on which board), CSS `.bx-*`, cut-outs in
+`public/banners/cut/`. CSS motion only, wide and phone layouts. **Every price is read from the units on sale**: to change a
+banner price, change the unit's price; a sold-out product drops off, and a board with nothing left falls back to the old JPG.
