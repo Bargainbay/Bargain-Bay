@@ -3,6 +3,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
 import { recordCart } from '../lib/abandoned-carts.js';
+import { setSetting } from '../lib/settings.js';
 import { grantConsent, withdrawConsent } from '../lib/consent.js';
 import { notifyStaffOfAbandonedCarts, sendCartReminders, dueStep, reminderEmail } from '../lib/abandoned-cart-emails.js';
 
@@ -39,6 +40,23 @@ test('staff get ONE digest for several carts, once, with the dashboard link', as
       assert(r.sent[0].html.includes('a@x.ca') && r.sent[0].html.includes('b@x.ca'));
       await notifyStaffOfAbandonedCarts({ send: r.send });
       equal(r.sent.length, 1, 'not told twice');
+    });
+  } finally { done(); }
+});
+
+test('each rep on the call list gets a copy, without the owner-only account', async () => {
+  const { done } = await withTestDb();
+  try {
+    await prod(async () => {
+      await setSetting('lead_daily', { enabled: true, reps: ['rep@x.ca'] });
+      await unit('A1'); await unit('A2');
+      await cart('tok-dig-00008', 'a@x.ca'); await cart('tok-dig-00009', 'info@multanihomes.ca', ['A2']);
+      const r = recorder();
+      await notifyStaffOfAbandonedCarts({ send: r.send });
+      equal(r.sent.map((m) => m.to), ['sales@bargainbay.ca', 'rep@x.ca']);
+      assert(r.sent[0].html.includes('multani'));
+      assert(r.sent[1].html.includes('a@x.ca') && !r.sent[1].html.includes('multani'));
+      assert(r.sent[1].html.includes('/sales'));
     });
   } finally { done(); }
 });

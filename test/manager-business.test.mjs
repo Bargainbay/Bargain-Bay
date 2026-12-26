@@ -101,6 +101,10 @@ test('chasing expiring quotes and late invoices raises ONE follow-up each and ne
     assert(/While you were away I did 2 things/.test(reportLine(log)), reportLine(log));
     await markReported(log.map((a) => a.id));
     equal((await unreportedActions()).length, 0);
+    // Somebody presses Done: it does not come back on the next pass.
+    await c.query("UPDATE customer_tasks SET done_at = now(), done_by = 'rep@x.ca'");
+    equal((await chaseReceivables()).done, []);
+    equal((await chaseQuotes()).done, []);
   });
 });
 
