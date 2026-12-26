@@ -30,3 +30,13 @@ test('a real conversation closes the follow-up; a ring-out only goes on the reco
     assert(/tried to reach them/.test(bo.caller_context), bo.caller_context);
   } finally { db.done(); }
 });
+
+test('a reschedule the team has since talked through on the phone is closed', async () => {
+  const db = await withTestDb();
+  try {
+    const a = await upsertCustomer({ phone: '+14165550133', name: 'Arthur' });
+    await addTask({ customerId: a, title: 'Reschedule delivery BB-1611: after 4', note: 'Taken by the phone receptionist.', createdBy: 'phone receptionist' });
+    const log = async () => [{ id: '9', direction: 'Outbound', to: { phoneNumber: '+14165550133' }, startTime: new Date(Date.now() + 60000).toISOString(), duration: 120, result: 'Call connected' }];
+    equal((await sweepTeamCalls({ now: new Date(Date.now() + 120000), log, ready: () => true })).closed, 1);
+  } finally { db.done(); }
+});
