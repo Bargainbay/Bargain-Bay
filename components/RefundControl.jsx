@@ -81,6 +81,25 @@ export default function RefundControl({ invoice }) {
     }
   }
 
+  async function cancelRefund(r) {
+    if (!window.confirm(`Cancel the ${fmt(r.amount)} refund on ${number}? If it was issued as store credit, the code is emptied.`)) return;
+    setBusy(true); setErr('');
+    try {
+      const res = await fetch('/api/admin/invoices', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ invoiceId: id, action: 'cancel_refund', refundId: r.id })
+      });
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || 'Could not cancel that refund.'); return; }
+      window.location.reload();
+    } catch {
+      setErr('Network error — please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function submitItems() {
     if (!picked.size) { setErr('Tick at least one line to refund.'); return; }
     const feeLine = feeKept ? ` We keep ${fmt(feeKept)} as a ${feePct}% restocking fee.` : '';
@@ -272,7 +291,12 @@ export default function RefundControl({ invoice }) {
                 {r.restockingFee > 0 ? ` · kept ${fmt(r.restockingFee)} fee (${r.restockingPct}%)` : ''}
                 {r.reason ? ` · ${r.reason}` : ''}
               </span>
-              <b style={{ whiteSpace: 'nowrap', color: 'var(--charcoal)' }}>−{fmt(r.amount)}</b>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                <b style={{ color: 'var(--charcoal)' }}>−{fmt(r.amount)}</b>
+                {isAdmin && r.kind === 'amount' && (
+                  <> <button type="button" className="linkish" disabled={busy} onClick={() => cancelRefund(r)}>Cancel this refund</button></>
+                )}
+              </span>
             </div>
           ))}
         </div>

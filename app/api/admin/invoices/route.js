@@ -4,7 +4,7 @@ import { getSession, isAdmin, isStaff, validEmail, normalizeEmail } from '../../
 import { hasDb, query } from '../../../../lib/db';
 import { stockRuleProblem } from '../../../../lib/stock-reconcile';
 import { createAndSendInvoice, priceInvoice, listInvoices, listInvoiceAuthors, markInvoicePaid, voidInvoice, refundInvoice, refundInvoiceItems, refundInvoiceAmount, deleteInvoice,
-         updateInvoice, resendInvoice, backfillInvoiceOrder, backfillAllInvoiceOrders, recordInvoicePayment, voidInvoicePayment, applyStoreCreditToInvoice, PAYMENT_METHODS } from '../../../../lib/invoices';
+         updateInvoice, resendInvoice, backfillInvoiceOrder, backfillAllInvoiceOrders, recordInvoicePayment, voidInvoicePayment, applyStoreCreditToInvoice, cancelAmountRefund, PAYMENT_METHODS } from '../../../../lib/invoices';
 import { confirmDoorCollection, rejectDoorCollection } from '../../../../lib/door-money';
 import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
@@ -261,6 +261,13 @@ export async function PATCH(req) {
     if (body.action === 'apply_credit') {
       const r = await applyStoreCreditToInvoice(invoiceId, body.code, { amount: body.amount, by: actor });
       await audit(await getSession(), { action: 'invoice.store_credit_used', entity: 'invoice', entityId: r.number || invoiceId, summary: `Store credit ${r.creditCode} applied: $${Number(r.creditUsed).toFixed(2)}` });
+      return NextResponse.json({ ok: true, invoice: r });
+    }
+    if (body.action === 'cancel_refund') {
+      const who = await getSession();
+      if (!isAdmin(who)) return NextResponse.json({ error: 'Only an admin can cancel a refund.' }, { status: 403 });
+      const r = await cancelAmountRefund(invoiceId, Number(body.refundId), { by: actor });
+      await audit(who, { action: 'invoice.refund_cancel', entity: 'invoice', entityId: r.number || invoiceId, summary: `Refund of $${r.cancelledAmount.toFixed(2)} cancelled${r.creditCode ? `; store credit ${r.creditCode} emptied` : ''}` });
       return NextResponse.json({ ok: true, invoice: r });
     }
     // The published returns policy: final sale items are not refunded and every refund keeps the
