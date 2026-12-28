@@ -349,7 +349,12 @@ function BookIn({ line, onCancel, onPicked }) {
         <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <input type="radio" name={`src-${line.q || 'x'}`} checked={f.source === 'consignment'}
             onChange={() => setF((x) => ({ ...x, source: 'consignment' }))} />
-          A vendor dropped it off
+          A vendor dropped it off (consignment)
+        </label>
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <input type="radio" name={`src-${line.q || 'x'}`} checked={f.source === 'paid'}
+            onChange={() => setF((x) => ({ ...x, source: 'paid' }))} />
+          Already paid, no invoice or receipt
         </label>
         <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <input type="radio" name={`src-${line.q || 'x'}`} checked={f.source === 'invoice'}
@@ -367,6 +372,15 @@ function BookIn({ line, onCancel, onPicked }) {
           <span className="hint" style={{ margin: 0, flexBasis: '100%' }}>
             Booked as stock we hold but don&apos;t own — the vendor is owed the day it sells.
           </span>
+        </div>
+      ) : f.source === 'paid' ? (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+          <input style={{ flex: '1 1 160px' }} list="bookin-vendors" value={f.vendor} onChange={set('vendor')}
+            placeholder="Who did we buy it from?" />
+          <datalist id="bookin-vendors">{vendors.map((v) => <option key={v} value={v} />)}</datalist>
+          <input style={{ flex: '0 1 140px' }} type="number" min="0" step="0.01" value={f.cost} onChange={set('cost')}
+            placeholder="What we paid (optional)" />
+          <span className="hint" style={{ margin: 0, flexBasis: '100%' }}>Our own stock. Nothing is owed when it sells.</span>
         </div>
       ) : (
         <div className="hint" style={{ margin: '0 0 8px' }}>

@@ -56,6 +56,12 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Unknown intake mode.' }, { status: 400 });
     }
     const f = (k) => String(form.get(k) || '').trim();
+    // Consignment (we pay when it sells) and already-paid-without-a-receipt are different money. Never assumed.
+    const arrangement = f('arrangement');
+    if (arrangement !== 'consignment' && arrangement !== 'paid') {
+      return NextResponse.json({ error: 'Say whether this is consignment or already paid for.' }, { status: 400 });
+    }
+    const paid = arrangement === 'paid';
 
     // Do we already have this machine? A vendor drop-off is a unit nobody bought,
     // so nothing else in the building knows about it — and on 2026-09-19 a
@@ -90,7 +96,7 @@ export async function POST(req) {
       if (normModel(f('serial')).length < 4) {
         return NextResponse.json({ error: 'Enter the serial off the sticker — it is what shows this is a different machine from the ones we already have.' }, { status: 400 });
       }
-      notes = `Vendor drop-off booked in by ${s.name || s.email} on ${torontoDate(new Date())} although we already held ${already.length} of this model (${already.map((u) => u.sku).slice(0, 8).join(', ')}) — confirmed a different machine, serial ${f('serial')}.`;
+      notes = `${paid ? 'Paid unit (no invoice)' : 'Vendor drop-off'} booked in by ${s.name || s.email} on ${torontoDate(new Date())} although we already held ${already.length} of this model (${already.map((u) => u.sku).slice(0, 8).join(', ')}) — confirmed a different machine, serial ${f('serial')}.`;
     }
 
     let sku;
@@ -99,7 +105,7 @@ export async function POST(req) {
       const r = await addConsignmentUnit({
         make: f('make'), model: f('model'), category: f('category'), condition: f('condition'),
         retail: f('retail'), cost: f('cost'), vendor: f('vendor'), serial: f('serial'),
-        description: f('description'), note: f('note'), notes,
+        description: f('description'), note: f('note'), notes, paid,
         createdBy: s.email || null
       });
       sku = r.sku;

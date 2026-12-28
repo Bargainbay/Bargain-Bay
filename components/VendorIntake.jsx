@@ -18,7 +18,7 @@ import { syncSummary } from '../lib/sync-report';
 // Must match MAX_PHOTOS in lib/unit-photos.js — the server is the one that
 // enforces it; this only stops the rep picking twelve and losing four silently.
 const MAX_PHOTOS = 8;
-const blank = { make: '', model: '', category: 'Refrigerator', condition: '', retail: '', cost: '', vendor: '', serial: '', note: '' };
+const blank = { make: '', model: '', category: 'Refrigerator', condition: '', retail: '', cost: '', vendor: '', serial: '', note: '', arrangement: '' };
 
 export default function VendorIntake() {
   const [form, setForm] = useState(blank);
@@ -94,6 +94,7 @@ export default function VendorIntake() {
     if (different && !form.serial.trim()) { setErr('Enter the serial — it is what shows this is a different machine.'); return; }
     if (!form.condition) { setErr('Pick a condition — the tracker works the sale price out from it, and without one the unit will never reach the site.'); return; }
     if (!(Number(form.retail) > 0)) { setErr('Enter the retail price — the sale price is a percentage of it.'); return; }
+    if (!form.arrangement) { setErr('Pick one: consignment, or already paid for.'); return; }
     setBusy(true);
     try {
       const fd = new FormData();
@@ -119,7 +120,7 @@ export default function VendorIntake() {
       }, ...a]);
       photos.forEach((p) => URL.revokeObjectURL(p.url));
       setPhotos([]); setPhotoWarn('');
-      setForm({ ...blank, category: form.category, vendor: form.vendor });
+      setForm({ ...blank, category: form.category, vendor: form.vendor, arrangement: form.arrangement });
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
@@ -173,14 +174,22 @@ export default function VendorIntake() {
 
   return (
     <div className="panel" style={{ marginTop: 18 }}>
-      <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Vendor drop-off</h2>
+      <h2 style={{ marginTop: 0, color: 'var(--charcoal)' }}>Vendor drop-off or paid unit</h2>
       <p className="hint" style={{ marginTop: 0 }}>
-        For appliances a vendor leaves with us — <b>no invoice</b>, a cost agreed with them, and we pay
-        once the unit sells. These arrive already working, so they skip the refurb floor: this writes the
-        unit into the <b>master tracker</b> as <b>Tested Working</b>, and your photos go on the product page
-        under <b>&ldquo;Photos of this exact unit&rdquo;</b>. Press <b>Sync inventory</b> underneath when
+        For appliances with <b>no invoice</b>. They arrive already working, so they skip the refurb floor: this
+        writes the unit into the <b>master tracker</b> as <b>Tested Working</b>, and your photos go on the product
+        page under <b>&ldquo;Photos of this exact unit&rdquo;</b>. Press <b>Sync inventory</b> underneath when
         you&apos;re done and it goes live.
       </p>
+
+      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 10, fontSize: 13.5 }}>
+        {[['consignment', 'Consignment: we pay after it sells'], ['paid', 'Already paid: no invoice or receipt']].map(([v, label]) => (
+          <label key={v} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', margin: 0 }}>
+            <input type="radio" name="arrangement" value={v} checked={form.arrangement === v} onChange={set('arrangement')}
+              style={{ width: 18, height: 18, margin: 0, flex: '0 0 auto' }} /> {label}
+          </label>
+        ))}
+      </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <input placeholder="Make" value={form.make} onChange={set('make')} style={{ ...inp, width: 130 }} />
@@ -195,11 +204,11 @@ export default function VendorIntake() {
         <input type="number" min="0" step="0.01" placeholder="Retail $" value={form.retail} onChange={set('retail')}
           style={{ ...inp, width: 96 }} title="Retail / MSRP. The sale price is this × the condition tier." />
         <input type="number" min="0" step="0.01" placeholder="Cost $" value={form.cost} onChange={set('cost')}
-          style={{ ...inp, width: 92 }} title="What we've agreed to pay the vendor when it sells." />
+          style={{ ...inp, width: 92 }} title="What we pay the vendor when it sells, or what we already paid." />
         <input placeholder="Vendor" value={form.vendor} onChange={set('vendor')} style={{ ...inp, width: 130 }} />
         <input placeholder="Serial" value={form.serial} onChange={set('serial')} style={{ ...inp, width: 150 }} />
         <input placeholder="Note for the tracker (optional)" value={form.note} onChange={set('note')} style={{ ...inp, width: 220 }}
-          title="Goes in the Invoice column beside CONSIGNMENT — e.g. the terms, or who dropped it off." />
+          title="Goes in the Invoice column beside the label — e.g. the terms, or who dropped it off." />
       </div>
 
       {dup && (

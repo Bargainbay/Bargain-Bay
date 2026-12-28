@@ -27,7 +27,7 @@ export async function POST(req) {
     const r = await bookInForInvoice({
       make: b.make, model: b.model, category: b.category, serial: b.serial,
       description: b.description, rsopsSku: b.rsopsSku ? String(b.rsopsSku) : null,
-      source: b.source === 'consignment' ? 'consignment' : 'invoice',
+      source: b.source === 'consignment' || b.source === 'paid' ? b.source : 'invoice',
       vendor: b.vendor, cost: b.cost,
       by: s.name || s.email, byEmail: s.email || null
     });
