@@ -7,7 +7,7 @@ import { setOpeningBalances, journal, trialBalance, getOpeningBalances } from '.
 import { audit } from '../../../../lib/audit';
 import { reader, partialWarning } from '../../../../lib/partial';
 import { setPurchaseInvoicePaid, unpaidPurchaseInvoices, renumberPurchaseInvoice } from '../../../../lib/finance';
-import { markConsignmentPaid, consignmentOwed, removeConsignmentUnit } from '../../../../lib/consignment';
+import { markConsignmentPaid, consignmentOwed, removeConsignmentUnit, addExistingConsignmentUnit } from '../../../../lib/consignment';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -48,6 +48,10 @@ export async function POST(req) {
     if (b.action === 'not_consigned') {
       const gone = await removeConsignmentUnit(b.sku);
       return NextResponse.json({ ok: true, removed: gone, owed: await consignmentOwed() });
+    }
+    // A vendor's unit that is already on the tracker (booked in some other way) and has to be owed for when it sells.
+    if (b.action === 'add_consigned') {
+      return NextResponse.json({ ok: true, added: await addExistingConsignmentUnit({ sku: b.sku, vendor: b.vendor, cost: b.cost, createdBy: s.email || null }), owed: await consignmentOwed() });
     }
     return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   } catch (e) {
