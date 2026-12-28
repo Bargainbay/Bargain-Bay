@@ -14,6 +14,7 @@ const TABS = [
   // Back to the staff portal: dashboard, orders, dispatch, intake, Facebook and the rest.
   ['/admin/dashboard', 'Sales portal'],
   ['/sales', 'Home'],
+  ['/admin/crm', 'CRM'],
   ['/sales/leads', 'Leads'],
   ['/sales/pipeline', 'Pipeline'],
   ['/sales/catalog', 'Catalog'],

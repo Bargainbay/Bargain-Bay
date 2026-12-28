@@ -19,6 +19,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     { key: 'copilot', label: 'Sarah', href: '/admin/agent' },
     { key: 'manager', label: 'Manager', href: '/admin/manager' },
     { key: 'bookings', label: 'Bookings', href: '/admin/bookings', sales: true },
+    // Everyone who reaches out, from every source, in one place.
+    { key: 'crm', label: 'CRM', href: '/admin/crm', sales: true },
     { key: 'quotes', label: 'Quotes', href: '/admin/quotes', sales: true },
     { key: 'invoices', label: 'Invoices', href: '/admin/invoices', sales: true },
     // The orders board used to be a fold on the admin-only Operations page, so

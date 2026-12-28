@@ -6599,3 +6599,16 @@ The number comes off the job; opted-out numbers are refused; each text is a `cli
 `components/BoxingBanner.jsx`, `lib/boxing-banners.js` (which products are on which board), CSS `.bx-*`, cut-outs in
 `public/banners/cut/`. CSS motion only, wide and phone layouts. **Every price is read from the units on sale**: to change a
 banner price, change the unit's price; a sold-out product drops off, and a board with nothing left falls back to the old JPG.
+
+## The CRM (added 2026-12-28)
+`/admin/crm` (staff; nav "CRM") is the one front door for leads. Plan and gap list: `docs/crm/PLAN.md`. Built ON the Sales Hub's
+`leads` table (`lib/leads.js`), not beside it. `lib/lead-capture.js` (`captureLead`, the only intake path), `lib/lead-pull.js`
+(cron `lead-capture`, every 10 min: receptionist/visit/cart follow-ups, open quotes, bookings, Instagram, RingCentral calls and
+texts; it only READS those), `lib/lead-import.js` + `lead-read.js` + `lead-sheet.js` (paste, WhatsApp export, screenshots,
+spreadsheet, vCard, Facebook download; preview writes nothing), `lib/crm-hub.js` (views, person timeline, bulk, merge, export),
+`lib/crm-rules.js` (no imports), `POST /api/leads/capture` (phone shortcut; personal key = `linkToken('capture', email)`).
+- A repeat enquiry is logged on the existing lead, never refused. Match is phone, email or account id, never a name.
+- `lead_inbox.external_key` makes every source safe to re-run. "Not a lead" is remembered there (outcome `ignored`).
+- `leads.inbound_at` later than `last_activity_at` = "waiting on us". Outbound RingCentral calls to a lead are logged by themselves.
+- Admin sees all; everyone else only the leads they own. It never emails or texts anybody on its own.
+- Personal Facebook and WhatsApp groups have no API: files and screenshots only. Do not script either account.
