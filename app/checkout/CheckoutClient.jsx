@@ -8,6 +8,8 @@ import DeliveryScope from '../../components/DeliveryScope';
 import CheckoutAddOns from '../../components/CheckoutAddOns';
 import { shipmentCount, notPickable } from '../../lib/marketplace-rules';
 import { loadGoogleMaps, placesReady, mapsKey } from '../../lib/maps';
+import { readCartOffer } from '../../components/CartOfferBar';
+import { CART_OFFER_KEY, CART_OFFER_EVENT } from '../../lib/cart-offer-rules';
 import HoneypotField from '../../components/HoneypotField';
 import MarketingOptIn, { CONSENT_TEXT } from '../../components/MarketingOptIn';
 import SmsOptIn from '../../components/SmsOptIn';
@@ -58,6 +60,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   // An automatic promotion the cart qualifies for (no code typed). Only a
   // preview: /api/checkout works the real figure out again.
   const [auto, setAuto] = useState(null);
+  // What the 30-minute cart offer takes off (preview only; /api/checkout decides).
+  const [offerOff, setOfferOff] = useState(0);
 
   useEffect(() => {
     setSkus(getCart());
@@ -158,6 +162,25 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
     return () => { live = false; clearTimeout(t); };
   }, [wantsDelivery, form.address, form.city, form.postal]);
 
+  const offerBase = Math.max(Number(applied?.discount) || 0, Number(auto?.discount) || 0);
+  useEffect(() => {
+    let live = true;
+    let timer;
+    const load = () => {
+      clearTimeout(timer);
+      const o = readCartOffer();
+      if (!o || !skus || !skus.length) { setOfferOff(0); return; }
+      timer = setTimeout(load, Math.max(1000, o.until - Date.now() + 500));
+      fetch('/api/cart-offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, t: o.t, skus, otherDiscount: offerBase }) })
+        .then((r) => r.json())
+        .then((d) => { if (live) setOfferOff(d && d.ok ? Number(d.discount) || 0 : 0); })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener(CART_OFFER_EVENT, load);
+    return () => { live = false; clearTimeout(timer); window.removeEventListener(CART_OFFER_EVENT, load); };
+  }, [skus, offerBase]);
+
   if (skus === null) return <p>Loading checkout…</p>;
 
   const items = skus.map((sku) => catalog.find((u) => u.id === sku)).filter(Boolean);
@@ -185,7 +208,8 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
   // A typed code and an automatic promotion never stack; the shopper gets the
   // better one, exactly as the server will decide.
   const shown = applied && (!auto || applied.discount >= auto.discount) ? applied : auto;
-  const discount = shown ? Math.min(shown.discount, subtotal) : 0;
+  const mainOff = shown ? Math.min(shown.discount, subtotal) : 0;
+  const discount = round2(Math.min(mainOff + offerOff, subtotal));
   // "Sold for" is after the discount, spread over the units, exactly as the invoice judges it.
   const paidShare = subtotal > 0 ? (subtotal - discount) / subtotal : 1;
   const isFinal = (u) => isFinalSale(Number(u.price) * paidShare, u.compareAt, u.id);
@@ -249,7 +273,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          skus, ...form, deliveryMethod: method,
+          skus, ...form, cartOffer: readCartOffer(), deliveryMethod: method,
           cardRetry: readCardRetry(),
           paymentMethod: payBy,
           addons: addons.lines.map((l) => ({ sku: l.sku, key: l.key })),
@@ -262,6 +286,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.offerGone) { localStorage.removeItem(CART_OFFER_KEY); window.dispatchEvent(new Event(CART_OFFER_EVENT)); }
         if (res.status === 409 && Array.isArray(data.unavailable)) {
           data.unavailable.forEach((sku) => removeFromCart(sku));
           setError(data.error || 'Some items just sold and were removed from your cart.');
@@ -280,6 +305,7 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
       if (data.url) {
         try { sessionStorage.setItem('bb_card_retry', JSON.stringify(data.cardRetry)); } catch {}
       } else clearCart();
+      if (data.orderNumber) { localStorage.removeItem(CART_OFFER_KEY); window.dispatchEvent(new Event(CART_OFFER_EVENT)); }
       gaUserData({ email: form.email, phone: form.phone });
       gaOrderPlaced({ orderNumber: data.orderNumber, value: data.total });
       window.location.href = data.url || data.orderUrl;
@@ -436,9 +462,14 @@ export default function CheckoutClient({ catalog, session, prefill, addonOverrid
             <div className="summary-row" style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 10 }}>
               <span>Subtotal</span><span>{money(subtotal)}</span>
             </div>
-            {discount > 0 && (
+            {offerOff > 0 && (
+              <div className="summary-row" style={{ color: '#b3261e', fontWeight: 700 }}>
+                <span>Extra 5% off (30-minute offer)</span><span>−{money(offerOff)}</span>
+              </div>
+            )}
+            {mainOff > 0 && (
               <div className="summary-row">
-                <span>{shown.auto ? 'Automatic discount' : `Promo ${shown.code}`}{shown.label ? ` (${shown.label})` : ''}</span><span>−{money(discount)}</span>
+                <span>{shown.auto ? 'Automatic discount' : `Promo ${shown.code}`}{shown.label ? ` (${shown.label})` : ''}</span><span>−{money(mainOff)}</span>
               </div>
             )}
             {addons.lines.map((l) => (

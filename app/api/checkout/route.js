@@ -30,6 +30,7 @@ import { bestBuildDiscount } from '../../../lib/build-bundle';
 import { pedestalDiscount } from '../../../lib/pedestals';
 import { PEDESTAL_CODE, PEDESTAL_PCT } from '../../../lib/pedestal-rules';
 import { validateCoupon, bestAutoCoupon, typedCodeUnits, redeemCouponWithClient, ensureCouponSchema } from '../../../lib/coupons';
+import { cartOfferState, cartOfferDiscount, cartOfferCode, useCartOfferWithClient } from '../../../lib/cart-offer';
 import { upsertCustomer } from '../../../lib/customers';
 import { attachPartnerForOrder, isMemberReferralCode } from '../../../lib/referral-partners';
 import { getMembership } from '../../../lib/members';
@@ -264,8 +265,22 @@ export async function POST(req) {
   const mainDiscount = discount;
   const pedestal = await pedestalDiscount(items.filter((u) => !u.marketplace), priced, { exclude: bundledSkus });
   discount = round2(discount + pedestal.discount);
+  // The 30-minute abandoned-cart offer, on top of the rest. Only while its server-side clock runs.
+  let cartOffer = null;
+  let offerOff = 0;
+  if (body.cartOffer) {
+    try {
+      const o = await cartOfferState(body.cartOffer);
+      if (o && o.state === 'running') {
+        offerOff = await cartOfferDiscount(o, items, priced, { otherDiscount: discount });
+        if (offerOff > 0) { cartOffer = o; discount = round2(discount + offerOff); }
+      }
+    } catch (e) {
+      console.error('cart offer check failed (continuing without)', e.message);
+    }
+  }
   // What the order and invoice record as the code: a real coupon's, or the package's.
-  const appliedCode = coupon ? coupon.code : bundleCodeUsed || (pedestal.discount ? PEDESTAL_CODE : null);
+  const appliedCode = coupon ? coupon.code : bundleCodeUsed || (pedestal.discount ? PEDESTAL_CODE : cartOffer ? cartOfferCode(cartOffer.id) : null);
   const promoLabel = bundleCodeUsed
     ? (buildLabel || 'Package price')
     : coupon
@@ -435,6 +450,7 @@ export async function POST(req) {
       }
       if (coupon) await redeemCouponWithClient(client, coupon, { orderId, email, subtotal, discount: mainDiscount });
       if (attributeTo) await redeemCouponWithClient(client, attributeTo, { orderId, email, subtotal, discount: 0 });
+      if (cartOffer) await useCartOfferWithClient(client, cartOffer.id, orderId);
       // A seller's units: re-verify they are still on sale, then write each seller's part of the order.
       await createVendorOrdersTx(client, {
         orderId, orderNumber: numbered[0].order_number, units: items, deliveryMethod,
@@ -449,6 +465,7 @@ export async function POST(req) {
         { status: 409 }
       );
     }
+    if (e.code === 'OFFER_GONE') return NextResponse.json({ error: `${e.message} Press Place order again to continue at the regular price.`, offerGone: true }, { status: 409 });
     if (e.code === 'NOT_PICKABLE') return NextResponse.json({ error: e.message }, { status: 400 });
     if (creditCode && /store credit/i.test(e.message || '')) return NextResponse.json({ error: e.message }, { status: 400 });
     console.error('checkout transaction failed', e);
@@ -507,6 +524,7 @@ export async function POST(req) {
         // The discount rides as a negative service line, so the invoice totals
         // what the customer actually pays and the code is on the paperwork.
         ...(mainDiscount ? [{ description: promoLabel, amount: -mainDiscount, kind: 'discount' }] : []),
+        ...(offerOff ? [{ description: 'Extra 5% off (30-minute cart offer)', amount: -offerOff, kind: 'discount' }] : []),
         ...(pedestal.discount ? [{ description: `${PEDESTAL_PCT}% off matching pedestal`, amount: -pedestal.discount, kind: 'discount' }] : [])
       ],
       addHst: hst > 0,
