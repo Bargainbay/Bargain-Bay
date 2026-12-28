@@ -1,8 +1,8 @@
 // Staff, not admin: this is what a rep does with a customer on the phone.
-// Nothing here is cost-derived. Sending the 5% offer is separate and admin only (/api/admin/cart-offers).
+// Nothing here is cost-derived. Sending the 5% offer is separate (/api/admin/cart-offers).
 // GET lists the carts; POST clears ones that have been dealt with.
 import { NextResponse } from 'next/server';
-import { getSession, isStaff, isAdmin } from '../../../../lib/auth';
+import { getSession, isStaff } from '../../../../lib/auth';
 import { recentCartOffers } from '../../../../lib/cart-offer';
 import { abandonedCarts, raiseAbandonedCartTasks, clearAbandonedCarts, DEFAULT_QUIET_HOURS } from '../../../../lib/abandoned-carts';
 
@@ -21,7 +21,7 @@ export async function GET(req) {
   const offers = await recentCartOffers(carts.map((c) => c.email)).catch(() => new Map());
   return NextResponse.json({
     hours,
-    canSendOffer: isAdmin(s),
+    canSendOffer: true,
     carts: carts.map((c) => ({ ...c, offer: offers.get(String(c.email || '').toLowerCase()) || null }))
   });
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 // Carts left behind, for staff to phone, and to clear once they have. The only thing that writes to
-// a shopper is the admin's "Send 5% offer" button, one cart at a time, after a confirm.
+// a shopper is the "Send 5% offer" button, one cart at a time, after a confirm.
 // A follow-up is also raised for each in My Day; this is the detail behind it.
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 const ago = (h) => { const n = Number(h) || 0; return n < 1 ? 'under an hour ago' : n < 24 ? `${Math.round(n)}h ago` : `${Math.round(n / 24)}d ago`; };

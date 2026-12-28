@@ -1,6 +1,7 @@
-// Send the 30-minute abandoned-cart offer. Admin: it gives money off. Dry run unless told otherwise.
+// Send the 30-minute abandoned-cart offer. Staff may send it for carts they name; only an admin
+// may send to every cart at once. Dry run unless told otherwise.
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin } from '../../../../lib/auth';
+import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import { sendCartOffers } from '../../../../lib/cart-offer';
 import { audit } from '../../../../lib/audit';
 
@@ -9,8 +10,11 @@ export const runtime = 'nodejs';
 
 export async function POST(req) {
   const s = await getSession();
-  if (!s || !isAdmin(s)) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+  if (!s || !isStaff(s)) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   const body = await req.json().catch(() => ({}));
+  if (!isAdmin(s) && !(Array.isArray(body.cartIds) && body.cartIds.length === 1)) {
+    return NextResponse.json({ error: 'Send one cart at a time.' }, { status: 403 });
+  }
   try {
     const dryRun = body.dryRun !== false;
     const out = await sendCartOffers({ cartIds: body.cartIds, dryRun });
