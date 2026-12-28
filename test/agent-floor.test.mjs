@@ -11,17 +11,17 @@ const hb = (o = {}) => ({ last_run_at: ago(10 * 60_000), last_ok_at: ago(10 * 60
 
 suite('agent floor states');
 test('a job that ran a moment ago is working', () => {
-  equal(agentState({ now: NOW, agent: cron('cda'), hb: hb({ last_run_at: ago(60_000), last_ok_at: ago(60_000) }) }), 'working');
+  equal(agentState({ now: NOW, agent: cron('freightcom'), hb: hb({ last_run_at: ago(60_000), last_ok_at: ago(60_000) }) }), 'working');
 });
 test('a job that ran on schedule and is quiet is asleep', () => {
-  equal(agentState({ now: NOW, agent: cron('cda'), hb: hb() }), 'asleep');
+  equal(agentState({ now: NOW, agent: cron('freightcom'), hb: hb() }), 'asleep');
 });
 test('past its allowance is late, using the health email\'s own allowance', () => {
-  const stale = ago(EXPECTED.cda + H);
-  equal(agentState({ now: NOW, agent: cron('cda'), hb: hb({ last_ok_at: stale, last_run_at: stale }) }), 'late');
+  const stale = ago(EXPECTED.freightcom + H);
+  equal(agentState({ now: NOW, agent: cron('freightcom'), hb: hb({ last_ok_at: stale, last_run_at: stale }) }), 'late');
 });
 test('a run that failed after an earlier success is a warning, not late', () => {
-  equal(agentState({ now: NOW, agent: cron('cda'), hb: hb({ last_status: 500, last_run_at: ago(5 * 60_000) }) }), 'warning');
+  equal(agentState({ now: NOW, agent: cron('freightcom'), hb: hb({ last_status: 500, last_run_at: ago(5 * 60_000) }) }), 'warning');
 });
 test('a job that has run and never succeeded is failing', () => {
   equal(agentState({ now: NOW, agent: cron('tracker'), hb: hb({ last_ok_at: null, last_status: 500 }) }), 'failing');
@@ -83,8 +83,8 @@ test('only the safe jobs can be woken, and not twice in a minute', () => {
   equal(wakeProblem({ id: 'shift-nudge' }) !== null, true);     // texts drivers
   equal(wakeProblem({ id: 'daily-report' }) !== null, true);    // emails the owner
   equal(wakeProblem({ id: 'vendor-orders' }) !== null, true);   // strikes sellers
-  equal(wakeProblem({ id: 'cda', lastRunAt: new Date(NOW - 10_000).toISOString(), now: NOW }) !== null, true);
-  equal(wakeProblem({ id: 'cda', lastRunAt: new Date(NOW - 5 * 60_000).toISOString(), now: NOW }), null);
+  equal(wakeProblem({ id: 'freightcom', lastRunAt: new Date(NOW - 10_000).toISOString(), now: NOW }) !== null, true);
+  equal(wakeProblem({ id: 'freightcom', lastRunAt: new Date(NOW - 5 * 60_000).toISOString(), now: NOW }), null);
 });
 test('every wakeable job has a loader and every loader is wakeable', () => {
   equal([...WAKEABLE].sort(), wakeIds().sort());
@@ -103,15 +103,15 @@ test('heartbeats feed the daily tally, and the loader turns them into levels and
   const m = await migrate({ client }); assert(m.ok, m.error);
   __useTestDatabase(client);
   try {
-    const mk = (status) => withHeartbeat('cda', async () => new Response('{}', { status }));
+    const mk = (status) => withHeartbeat('freightcom', async () => new Response('{}', { status }));
     await mk(200)(); await mk(200)(); await mk(500)();
-    const { rows } = await client.query(`SELECT runs, fails FROM cron_daily WHERE name = 'cda'`);
+    const { rows } = await client.query(`SELECT runs, fails FROM cron_daily WHERE name = 'freightcom'`);
     equal([Number(rows[0].runs), Number(rows[0].fails)], [3, 1]);
     const f = await loadAgentFloor();
-    const cda = f.agents.find((a) => a.id === 'cda');
-    equal(cda.state, 'warning');                       // the latest run failed, so a failure shows over "just ran"
-    equal(cda.canWake, true);
-    assert(cda.xp > 0 && cda.level >= 1);
+    const fc = f.agents.find((a) => a.id === 'freightcom');
+    equal(fc.state, 'warning');                       // the latest run failed, so a failure shows over "just ran"
+    equal(fc.canWake, true);
+    assert(fc.xp > 0 && fc.level >= 1);
     equal(f.zones.length, 4);
     assert(f.zones.every((z) => z.level >= 1 && z.stat && z.stat.n === 0));
     assert(f.castle.level >= 1);

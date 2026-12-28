@@ -94,10 +94,15 @@ export async function PATCH(req) {
       return NextResponse.json({ ok: true, job, unchanged: !job });
     }
     if (body.action === 'status') {
+      // The only taps the driver app has. Done goes through the close-out form (proof),
+      // and cancelling or unscheduling a stop is the office's call.
+      if (!['on_the_way', 'arrived', 'failed'].includes(body.status)) {
+        return NextResponse.json({ error: 'That can only be changed by the office.' }, { status: 403 });
+      }
       const { rows } = await query('SELECT status FROM jobs WHERE id = $1', [jobId]);
       // Replay of something already done, or of a step the stop has moved past:
       // report success rather than an error the driver can do nothing about.
-      if (['done', 'failed'].includes(rows[0]?.status)) {
+      if (['done', 'failed', 'cancelled'].includes(rows[0]?.status)) {
         return NextResponse.json({ ok: true, alreadyClosed: true });
       }
       if (rows[0]?.status === body.status) return NextResponse.json({ ok: true, unchanged: true });

@@ -151,7 +151,7 @@ test('partner ads, repeat calls and waiting imports are each said once', async (
     const [r] = await send('repeat_service', { now });
     assert(r.body.split('\n').length === 1 && r.body.includes('Oct 01'), r.body);
 
-    const batch = (o) => insert('import_batches', { created_by: 'cda-watch', rows: JSON.stringify([['a'], ['b'], ['c']]), created_at: at('06:00').toISOString(), ...o });
+    const batch = (o) => insert('import_batches', { created_by: 'freightcom-watch', rows: JSON.stringify([['a'], ['b'], ['c']]), created_at: at('06:00').toISOString(), ...o });
     await batch({ batch_number: 'IMP-1' });
     await batch({ batch_number: 'IMP-2', status: 'approved', decided_at: at('07:00').toISOString(), job_ids: [1], overrides: JSON.stringify({ 0: { drop: true } }) });
     await batch({ batch_number: 'IMP-3', status: 'cancelled' });

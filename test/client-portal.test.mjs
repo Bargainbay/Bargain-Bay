@@ -215,6 +215,12 @@ test('invoiceClientJobs can bill chosen stops at chosen charges, with an extra l
       invoiceDate: '2026-10-26', memo: 'Invoice 1000311', addHst: true
     }, { email: 'o@x', name: 'Owner' });
     equal(Number(r.total), 1220.4);
+    // A second click while the first is still raising the invoice must not bill again.
+    await client.query('UPDATE jobs SET billing_claim = now() WHERE id = $1', [j3]);
+    let busy = '';
+    try { await invoiceClientJobs(a.id, { from: '2026-10-19', to: '2026-10-19', jobIds: [j3] }); } catch (e) { busy = e.message; }
+    assert(busy.includes('already being invoiced'), busy);
+    await client.query('UPDATE jobs SET billing_claim = NULL WHERE id = $1', [j3]);
     const inv = (await client.query('SELECT subtotal, hst, total, memo, brand FROM invoices WHERE id = $1', [r.invoiceId])).rows[0];
     equal(Number(inv.subtotal), 1080);
     equal(Number(inv.hst), 140.4);

@@ -6,7 +6,7 @@ import { scanIssues, loadSnoozes } from '../../../../lib/manager-issues';
 import {
   startManagerCall, recentCalls, openNotes, ensureManagerSchema, callConfigured, managerTarget
 } from '../../../../lib/manager-call';
-import { planStaleClose, closeStaleStops, backupNow, cdaStatus } from '../../../../lib/manager-fixes';
+import { planStaleClose, closeStaleStops, backupNow } from '../../../../lib/manager-fixes';
 import { setSetting } from '../../../../lib/settings';
 import { query } from '../../../../lib/db';
 import { audit } from '../../../../lib/audit';
@@ -138,8 +138,6 @@ export async function POST(req) {
         const r = await backupNow();
         return NextResponse.json({ ok: r.ok, reason: r.reason, dormant: r.dormant });
       }
-      case 'cda_status':
-        return NextResponse.json(await cdaStatus());
       default:
         return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
     }

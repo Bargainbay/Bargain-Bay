@@ -27,9 +27,6 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
   // browser at call time — a review call that can be pointed at an arbitrary
   // number is a robocaller with our name on it.
   const [callTo, setCallTo] = useState('');
-  const [cda, setCda] = useState(null);      // { configured, connected, account, fileId, files? }
-  const [cdaMsg, setCdaMsg] = useState('');
-  const [cdaLink, setCdaLink] = useState('');
   const [callReady, setCallReady] = useState(false);
   const [vanName, setVanName] = useState('');
   const [vanPlate, setVanPlate] = useState('');
@@ -209,49 +206,6 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
         .catch(() => {});
     }
   }, [isOwner]);
-
-  const loadCda = useCallback(async (withFiles) => {
-    try {
-      const res = await fetch('/api/admin/dispatch?view=cda' + (withFiles ? '&files=1' : ''));
-      const d = await res.json();
-      if (res.ok) setCda(d);
-    } catch {}
-  }, []);
-  useEffect(() => { if (canManageDrivers) loadCda(false); }, [canManageDrivers, loadCda]);
-
-  async function cdaPost(body, label) {
-    setBusy(label); setErr(''); setCdaMsg('');
-    try {
-      const res = await fetch('/api/admin/dispatch', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const d = await res.json();
-      if (!res.ok) { setErr(d.error || 'That did not work.'); }
-      else if (body.action === 'cda_link') {
-        setCda(d);
-        setCdaMsg(d.resolved?.resolveError
-          ? `Saved the link, but Microsoft would not resolve it yet: ${d.resolved.resolveError}`
-          : d.resolved?.name
-            ? `That link is “${d.resolved.name}”. It will be read from here on.`
-            : 'Link saved.');
-        setCdaLink('');
-      }
-      else if (body.action === 'cda_check') {
-        // `stagedCount`, not `fresh` — they are different numbers whenever a
-        // batch is capped, and saying "12 staged" when 60 lines are new is how
-        // the other 48 went unnoticed.
-        setCdaMsg(d.ok === false ? `Could not read it: ${d.reason}`
-          : d.baseline ? `Remembered ${d.rows} rows already on the sheet.${d.rekeyed ? ' (Re-read after a change to how rows are identified.)' : ''} From now on only NEW lines are staged.`
-          : d.stagedCount ? `${d.stagedCount} new row${d.stagedCount === 1 ? '' : 's'} staged \u2014 check them on the Import tab.`
-              + (d.skipped ? ` ${d.skipped} more did not fit and will come through on the next run.` : '')
-              + (d.warning ? ` Note: ${d.warning}.` : '')
-          : `Nothing new. ${d.rows} rows on the sheet.`);
-        loadCda(false);
-      } else { setCda(d); }
-    } catch { setErr('Network error.'); }
-    setBusy('');
-  }
 
   async function saveCallNumber(e) {
     e.preventDefault();
@@ -632,87 +586,6 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
               Drivers see <b>⭐ Ask for a Google review</b> on a stop once it&apos;s finished.{' '}
               <a href={reviewUrl} target="_blank" rel="noopener noreferrer">Check the link goes to the right page ↗</a>
             </p>
-          )}
-        </section>
-      )}
-
-      {canManageDrivers && cda && (
-        <section className="panel">
-          <h3 style={{ marginTop: 0 }}>Canadian Discount Appliances&apos; sheet</h3>
-          <p className="hint" style={{ marginTop: 0 }}>
-            CDA don&apos;t email their work — they edit one shared Microsoft workbook, so nothing tells
-            us when rows appear. Connected, it is read every three hours and anything <b>new</b> is
-            staged on the Import tab. It only ever reads.
-          </p>
-
-          {!cda.configured && (
-            <p className="hint" style={{ color: 'var(--danger)' }}>
-              Microsoft keys aren&apos;t set on this deployment yet (<code>MS_CLIENT_ID</code> and
-              <code> MS_CLIENT_SECRET</code>).
-            </p>
-          )}
-
-          {cda.configured && !cda.connected && (
-            <p style={{ margin: '8px 0' }}>
-              <a className="btn accent" href="/api/admin/onedrive/connect">Connect Microsoft</a>
-              <span className="hint" style={{ marginLeft: 10 }}>
-                Sign in once as the account CDA shared the file with.
-              </span>
-            </p>
-          )}
-
-          {cda.connected && (
-            <>
-              <p className="hint" style={{ margin: '6px 0' }}>
-                Connected{cda.account ? <> as <b>{cda.account}</b></> : null}
-                {cda.fileId ? <> · workbook chosen</> : <> · <b>no workbook chosen yet</b></>}
-              </p>
-              {/* The link is offered FIRST and works on its own. The picker below
-                  needs the signed-in account to own a OneDrive of its own, which
-                  a desk mailbox generally does not — so a list that comes back
-                  empty is the expected case, not a fault. */}
-              <div className="disp-setup-form">
-                <input type="url" value={cdaLink} placeholder="Paste the OneDrive share link CDA sent"
-                  style={{ flex: '1 1 320px' }} disabled={!!busy}
-                  onChange={(e) => setCdaLink(e.target.value)} />
-                <button type="button" className="btn accent" disabled={!!busy || !cdaLink.trim()}
-                  onClick={() => cdaPost({ action: 'cda_link', url: cdaLink.trim() }, 'cdalink')}>
-                  {busy === 'cdalink' ? 'Asking Microsoft…' : 'Use this link'}
-                </button>
-              </div>
-              {cda.fileName && (
-                <p className="hint" style={{ margin: '6px 0' }}>
-                  Reading <b>{cda.fileName}</b>{cda.shareUrl ? ' — from the share link, re-resolved if the id ever stops working' : ''}.
-                </p>
-              )}
-              <div className="disp-setup-form">
-                <button type="button" className="btn" disabled={!!busy}
-                  onClick={() => loadCda(true)}>Show files shared with us</button>
-                {cda.fileId && (
-                  <button type="button" className="btn accent" disabled={busy === 'cdacheck'}
-                    onClick={() => cdaPost({ action: 'cda_check' }, 'cdacheck')}>
-                    {busy === 'cdacheck' ? 'Reading the sheet…' : 'Check the sheet now'}
-                  </button>
-                )}
-              </div>
-              {cda.filesError && <p className="hint" style={{ color: 'var(--danger)' }}>{cda.filesError}</p>}
-              {cda.files && (
-                <ul className="disp-setup-list">
-                  {cda.files.length === 0 && <li className="hint">Nothing is shared with that account yet.</li>}
-                  {cda.files.map((f) => (
-                    <li key={f.id}>
-                      <strong>{f.name}</strong>
-                      {f.by ? <span className="hint"> · from {f.by}</span> : null}
-                      <button type="button" className="disp-toggle" style={{ marginLeft: 8 }} disabled={!!busy}
-                        onClick={() => cdaPost({ action: 'cda_file', fileId: f.id, driveId: f.driveId, name: f.name }, 'cdafile')}>
-                        {cda.fileId === f.id ? 'chosen' : 'use this one'}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {cdaMsg && <p className="hint" style={{ marginBottom: 0 }}>{cdaMsg}</p>}
-            </>
           )}
         </section>
       )}

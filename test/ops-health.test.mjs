@@ -18,9 +18,9 @@ test('everything fresh and configured is all clear', () => {
   equal(r.bad, []); assert(r.ok);
 });
 test('a job past its allowance is a problem, and says how long', () => {
-  const hb = allFresh().map((h) => h.name === 'cda' ? { ...h, last_ok_at: ago(30), last_status: 500, last_error: 'MS_CLIENT_SECRET missing' } : h);
+  const hb = allFresh().map((h) => h.name === 'freightcom' ? { ...h, last_ok_at: ago(30), last_status: 500, last_error: 'mailbox unreachable' } : h);
   const r = evaluateHealth({ now: NOW, heartbeats: hb, env, offsite: { copied: 3 } });
-  equal(r.bad.length, 1); assert(r.bad[0].includes('cda') && r.bad[0].includes('30h') && r.bad[0].includes('MS_CLIENT_SECRET'));
+  equal(r.bad.length, 1); assert(r.bad[0].includes('freightcom') && r.bad[0].includes('30h') && r.bad[0].includes('mailbox unreachable'));
 });
 test('a job that has never succeeded is a problem', () => {
   const hb = allFresh().map((h) => h.name === 'tracker' ? { ...h, last_ok_at: null, last_status: 500, runs: 12 } : h);
@@ -33,9 +33,6 @@ test('a job with no heartbeat yet is only a note, not an alarm', () => {
 test('missing backup folder, Sentry and Resend are all flagged', () => {
   const r = evaluateHealth({ now: NOW, heartbeats: allFresh(), env: {} });
   assert(r.bad.some((m) => m.includes('BACKUP_DRIVE_FOLDER_ID')) && r.bad.some((m) => m.includes('SENTRY_DSN')) && r.bad.some((m) => m.includes('RESEND_API_KEY')));
-});
-test('MS_CLIENT_ID without its secret is flagged', () => {
-  assert(evaluateHealth({ now: NOW, heartbeats: allFresh(), env: { ...env, MS_CLIENT_ID: 'a' }, offsite: { copied: 1 } }).bad.some((m) => m.includes('MS_CLIENT_SECRET')));
 });
 
 suite('off-site backup helpers');
