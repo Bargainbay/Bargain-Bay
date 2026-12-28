@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-// Carts left behind, for staff to phone, and to clear once they have. Nothing here sends anything
-// to the shopper (CASL — a typed email at checkout is not marketing consent).
+// Carts left behind, for staff to phone, and to clear once they have. The only thing that writes to
+// a shopper is the admin's "Send 5% offer" button, one cart at a time, after a confirm.
 // A follow-up is also raised for each in My Day; this is the detail behind it.
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 const ago = (h) => { const n = Number(h) || 0; return n < 1 ? 'under an hour ago' : n < 24 ? `${Math.round(n)}h ago` : `${Math.round(n / 24)}d ago`; };
@@ -14,6 +14,23 @@ export default function AbandonedCarts({ page = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [notes, setNotes] = useState({});
+
+  async function sendOffer(c) {
+    if (!window.confirm(`Email ${c.email} an extra 5% off their cart, with a 30-minute timer once they claim it?`)) return;
+    setBusy(true);
+    setNotes((n) => ({ ...n, [c.id]: 'Sending…' }));
+    const res = await fetch('/api/admin/cart-offers', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dryRun: false, cartIds: [c.id] })
+    }).catch(() => null);
+    const out = res ? await res.json().catch(() => null) : null;
+    const note = out?.sent?.length ? 'Offer sent.'
+      : out?.skipped?.length ? `Not sent: ${out.skipped[0].why}.`
+        : out?.error ? `Not sent: ${out.error}` : 'Could not confirm it sent. Reload before trying again.';
+    setNotes((n) => ({ ...n, [c.id]: note }));
+    setBusy(false);
+    setReload((n) => n + 1);
+  }
 
   async function clear(ids) {
     setBusy(true); setError('');
@@ -67,6 +84,9 @@ export default function AbandonedCarts({ page = false }) {
                 : <span className="hint" style={{ marginLeft: 8, fontSize: 12 }}>no phone on file</span>}
               {c.customerId && <a href={`/admin/customers/${c.customerId}`} style={{ marginLeft: 8, fontSize: 12.5 }}>customer</a>}
               <button type="button" className="btn" disabled={busy} onClick={() => clear([c.id])} style={{ marginLeft: 8, padding: '2px 8px', fontSize: 12 }}>Spoken to · clear</button>
+              {d.canSendOffer && c.email && c.availableCount > 0 && !c.offer && (
+                <button type="button" className="btn accent" disabled={busy} onClick={() => sendOffer(c)} style={{ marginLeft: 8, padding: '2px 8px', fontSize: 12 }}>Send 5% offer</button>
+              )}
             </div>
             <div className="hint" style={{ fontSize: 12, marginTop: 2 }}>
               left {ago(c.ageHours)} · {new Date(c.updatedAt).toLocaleString('en-CA')} ·{' '}
@@ -74,6 +94,12 @@ export default function AbandonedCarts({ page = false }) {
                 ? <strong>bought before: {c.history.orders} order{c.history.orders === 1 ? '' : 's'}, {money(c.history.spent)}</strong>
                 : 'new customer'}
             </div>
+            {(c.offer || notes[c.id]) && (
+              <div style={{ fontSize: 12.5, marginTop: 4, fontWeight: 700, color: '#1d7a46' }}>
+                {c.offer && <>5% offer sent {new Date(c.offer.sentAt).toLocaleString('en-CA')} · {c.offer.state}. </>}
+                {notes[c.id] && <span role="status">{notes[c.id]}</span>}
+              </div>
+            )}
             <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, fontSize: 13 }}>
               {c.units.map((u) => {
                 const [label, color] = STATE[u.state] || STATE.gone;

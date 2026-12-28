@@ -5,7 +5,7 @@ import { query } from '../lib/db.js';
 import { recordCart } from '../lib/abandoned-carts.js';
 import { withdrawConsent } from '../lib/consent.js';
 import { linkToken } from '../lib/links.js';
-import { sendCartOffers, cartOfferState, claimCartOffer, cartOfferDiscount, useCartOfferWithClient } from '../lib/cart-offer.js';
+import { sendCartOffers, recentCartOffers, cartOfferState, claimCartOffer, cartOfferDiscount, useCartOfferWithClient } from '../lib/cart-offer.js';
 
 const unit = (sku, price, cost = 0) =>
   query(`INSERT INTO products (sku, make, model, title, price, cost, active) VALUES ($1,'LG','M1',$2,$3,$4,true)`, [sku, `Fridge ${sku}`, price, cost]);
@@ -28,6 +28,7 @@ test('dry run sends nothing; a real send is one email with a signed link and uns
     assert(r.sent[0].html.includes('Unsubscribe') && r.sent[0].headers['List-Unsubscribe']);
     await sendCartOffers({ dryRun: false, send: r.send });
     equal(r.sent.length, 1, 'not sent twice');
+    equal((await recentCartOffers(['A@x.ca'])).get('a@x.ca').state, 'not claimed yet');
   } finally { done(); }
 });
 
