@@ -53,6 +53,12 @@ test('Facebook download thread', () => {
   const c = fromFacebookThread(t, 'Me');
   equal([c.name, c.phone, c.wantedCategory], ['Lee', '4165550166', 'range']);
 });
+test('encrypted-chat download reads the same way', () => {
+  const t = { threadName: 'Lee_1', participants: ['Lee', 'Me'],
+    messages: [{ senderName: 'Me', text: 'yes', timestamp: 2000 }, { senderName: 'Lee', text: 'fridge? 416-555-0166', timestamp: 1000 }] };
+  const c = fromFacebookThread(t, 'Me');
+  equal([c.name, c.phone, c.wantedCategory, c.message], ['Lee', '4165550166', 'refrigerator', 'fridge? 416-555-0166']);
+});
 test('a reader that invents a number is overruled', async () => {
   const before = process.env.ANTHROPIC_API_KEY;
   process.env.ANTHROPIC_API_KEY = 'x';
