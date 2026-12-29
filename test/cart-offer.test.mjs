@@ -5,7 +5,7 @@ import { query } from '../lib/db.js';
 import { recordCart } from '../lib/abandoned-carts.js';
 import { withdrawConsent } from '../lib/consent.js';
 import { linkToken } from '../lib/links.js';
-import { sendCartOffers, recentCartOffers, cartOfferState, claimCartOffer, cartOfferDiscount, useCartOfferWithClient } from '../lib/cart-offer.js';
+import { sendCartOffers, sendAutoCartOffers, recentCartOffers, cartOfferState, claimCartOffer, cartOfferDiscount, useCartOfferWithClient } from '../lib/cart-offer.js';
 
 const unit = (sku, price, cost = 0) =>
   query(`INSERT INTO products (sku, make, model, title, price, cost, active) VALUES ($1,'LG','M1',$2,$3,$4,true)`, [sku, `Fridge ${sku}`, price, cost]);
@@ -73,4 +73,25 @@ test('an expired offer is worth nothing', async () => {
     const id = String(rows[0].id);
     equal((await claimCartOffer({ id, t: linkToken('cartoffer', id) })).state, 'expired');
   } finally { done(); }
+});
+
+test('automatic send: after an hour, new carts only, daytime only, once', async () => {
+  const { done } = await withTestDb();
+  const was = process.env.VERCEL_ENV; process.env.VERCEL_ENV = 'production';
+  try {
+    await unit('A1', 600); await unit('A2', 600); await unit('A3', 600);
+    await cart('tok-auto-0001', 'due@x.ca', ['A1']);
+    await recordCart({ token: 'tok-auto-0002', skus: ['A2'], email: 'fresh@x.ca' });
+    await cart('tok-auto-0003', 'old@x.ca', ['A3']);
+    await query(`UPDATE cart_sessions SET updated_at = now() - interval '3 days' WHERE token = 'tok-auto-0003'`);
+    const r = recorder();
+    const since = '2000-01-01T00:00:00Z';
+    await sendAutoCartOffers({ send: r.send, hour: 3, since });
+    equal(r.sent.length, 0, 'quiet at night');
+    await sendAutoCartOffers({ send: r.send, hour: 12, since: '2999-01-01T00:00:00Z' });
+    equal(r.sent.length, 0, 'carts from before the switch-on are left alone');
+    await sendAutoCartOffers({ send: r.send, hour: 12, since });
+    await sendAutoCartOffers({ send: r.send, hour: 12, since });
+    equal(r.sent.map((m) => m.to), ['due@x.ca']);
+  } finally { if (was === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = was; done(); }
 });

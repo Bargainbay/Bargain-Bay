@@ -78,6 +78,7 @@
       "path": "/api/cron/vendor-orders",
       "schedule": "*/30 * * * *"
     },
+    { "path": "/api/cron/cart-offers", "schedule": "*/5 * * * *" },
     {
       "path": "/api/cron/abandoned-carts",
       "schedule": "40 * * * *"
