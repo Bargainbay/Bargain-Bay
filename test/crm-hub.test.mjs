@@ -162,3 +162,19 @@ test('automatic pull: calls, visit requests and quotes; safe to repeat', () => w
   equal(all.length, 2);
   equal(all.find((l) => l.phone_key.endsWith('0192')).stage, 'contacted');
 }));
+
+test('an answered call is not waiting on us; a missed one is; an email in the phone box is an email', () => withDb(async (client) => {
+  const at = new Date().toISOString();
+  const rec = (n, num, result) => ({ id: n, direction: 'Inbound', startTime: at, duration: 90, result, from: { phoneNumber: num }, to: { phoneNumber: '+16479437714' } });
+  await pullLeads({ log: async () => [rec('a', '+14165550193', 'Accepted'), rec('b', '+14165550194', 'Missed')], texts: async () => [], phoneReady: () => true });
+  const view = await listCrm({ view: 'waiting' }, OWNER, { units: [] });
+  equal(view.rows.map((l) => l.phone.slice(-4)), ['0194']);
+  await captureLead({ channel: 'cart', externalKey: 'c1', phone: 'kim@example.com' });
+  const kim = (await leads(client)).at(-1);
+  equal([kim.phone, kim.email], [null, 'kim@example.com']);
+}));
+
+test('a hair dryer is not a dryer; matches are cheapest first', () => {
+  equal(wantedFrom('Shark heated comb & blow dryer'), null);
+  equal(matchUnits({ wanted_category: 'dryer' }, [{ id: 'b', category: 'Dryer', price: 900, title: 'x' }, { id: 'a', category: 'Dryer', price: 300, title: 'y' }]).map((u) => u.id), ['a', 'b']);
+});
