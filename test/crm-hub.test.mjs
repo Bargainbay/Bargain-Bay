@@ -186,7 +186,7 @@ test('a team member’s test cart is not a lead, and one already filed is remove
   __resetStaffCache();
   const { rows: [cu] } = await c.query(`INSERT INTO customers (name, email, phone) VALUES ('Sam Rep','rep2@example.com','416-555-0188') RETURNING id`);
   const task = () => c.query(`INSERT INTO customer_tasks (customer_id, title, created_by) VALUES ($1,'Abandoned cart: 1 unit','system')`, [cu.id]);
-  await c.query(`INSERT INTO leads (name, email, created_by) VALUES ('Sam Rep','rep2@example.com','crm:cart')`);
+  await c.query(`INSERT INTO leads (contact_name, email, created_by) VALUES ('Sam Rep','rep2@example.com','crm:cart')`);
   await task();
   await pullLeads({ phoneReady: () => false });
   equal((await leads(c)).length, 0);
