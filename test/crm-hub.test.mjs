@@ -5,6 +5,7 @@ import { withTestDb } from './db.mjs';
 import { captureLead, markNotLead } from '../lib/lead-capture.js';
 import { listCrm, person, updateLead, mergeLeads, bulk, exportCsv } from '../lib/crm-hub.js';
 import { pullLeads } from '../lib/lead-pull.js';
+import { __resetStaffCache } from '../lib/staff.js';
 import { commit, preview, readFile } from '../lib/lead-import.js';
 import { readText, textFromZip } from '../lib/lead-read.js';
 import { fromSheet } from '../lib/lead-sheet.js';
@@ -180,6 +181,16 @@ test('an answered call is not waiting on us; a missed one is; an email in the ph
   equal([kim.phone, kim.email], [null, 'kim@example.com']);
 }));
 
+test('a team member’s test cart is not a lead, and one already filed is removed', () => withDb(async (c) => {
+  await c.query(`INSERT INTO staff_access (email, role) VALUES ('rep2@example.com','sales')`);
+  __resetStaffCache();
+  const { rows: [cu] } = await c.query(`INSERT INTO customers (name, email, phone) VALUES ('Sam Rep','rep2@example.com','416-555-0188') RETURNING id`);
+  const task = () => c.query(`INSERT INTO customer_tasks (customer_id, title, created_by) VALUES ($1,'Abandoned cart: 1 unit','system')`, [cu.id]);
+  await c.query(`INSERT INTO leads (name, email, created_by) VALUES ('Sam Rep','rep2@example.com','crm:cart')`);
+  await task();
+  await pullLeads({ phoneReady: () => false });
+  equal((await leads(c)).length, 0);
+}));
 test('a hair dryer is not a dryer; matches are cheapest first', () => {
   equal(wantedFrom('Shark heated comb & blow dryer'), null);
   equal(matchUnits({ wanted_category: 'dryer' }, [{ id: 'b', category: 'Dryer', price: 900, title: 'x' }, { id: 'a', category: 'Dryer', price: 300, title: 'y' }]).map((u) => u.id), ['a', 'b']);
