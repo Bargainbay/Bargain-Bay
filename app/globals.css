@@ -2807,3 +2807,7 @@ a.pq-btn { text-decoration: none; }
   .bx-phone .bx-tag span { font-size: 2.9cqw; }
 }
 @media (prefers-reduced-motion: reduce) { .bx.on * { animation: none !important; } }
+
+/* The CRM's filter and log rows sit side by side, not one full-width field per line. */
+.crm input, .crm select { width: auto; max-width: 100%; }
+.crm input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin-top: 3px; }

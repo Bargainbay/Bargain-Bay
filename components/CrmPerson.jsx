@@ -29,7 +29,7 @@ export default function CrmPerson({ initial, isAdmin }) {
   const name = l.contact_name || l.company || (l.phone ? formatPhone(l.phone) : l.email) || 'No name';
 
   return (
-    <div>
+    <div className="crm">
       <p style={{ margin: '4px 0' }}><a href="/admin/crm">← CRM</a></p>
       <h1 style={{ margin: '4px 0', color: 'var(--charcoal)' }}>{name}</h1>
       <p className="hint">{l.stage}{l.lost_reason ? ` (${l.lost_reason.replace(/_/g, ' ')})` : ''} · {channelLabel(l.inbound_channel) || l.source} · added {ago(l.created_at)} · score {l.score}{l.why.length ? ` (${l.why.join(', ')})` : ''}{isAdmin ? ` · ${l.owner_email || 'nobody’s'}` : ''}{d.orders ? ` · bought ${d.orders}×, $${d.spent.toFixed(2)}` : ''}</p>

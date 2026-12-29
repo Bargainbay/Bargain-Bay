@@ -63,7 +63,7 @@ export default function CrmHub({ initial, status, reps = [], isAdmin, capture })
   const counts = data.counts || {};
 
   return (
-    <div>
+    <div className="crm">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <h1 style={{ margin: '4px 0', color: 'var(--charcoal)' }}>CRM</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
