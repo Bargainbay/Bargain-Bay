@@ -4252,5 +4252,23 @@
   "capacity": "1.1 cu ft",
   "finish": "Stainless Steel",
   "source_url": "https://www.samsung.com/ca/business/microwave-ovens/over-the-range/me6000a-me11a7710ds-me6000ame11a7710ds-me11a7510ds-ac/"
+ },
+ "LF24WZP62S": {
+  "configuration": "Counter-Depth French Door Refrigerator (3-Door)",
+  "summary": "A 36-inch counter-depth French door refrigerator with a bottom freezer drawer and an outside ice and water dispenser. Its zero-clearance hinge and flat doors suit a kitchen where the fridge should sit nearly flush with the cabinets.",
+  "features": [
+   "Outside ice and water dispenser, cubed and crushed ice",
+   "Zero Clearance hinge system",
+   "Slim SpacePlus ice system",
+   "15.8 cu ft fridge and 7.9 cu ft freezer",
+   "Flat doors with pocket handles",
+   "Fingerprint and smudge resistant finish"
+  ],
+  "width_in": 35.75,
+  "height_in": 70.25,
+  "depth_in": 27.5,
+  "capacity": "23.7 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lf24wzp62s/"
  }
 }
