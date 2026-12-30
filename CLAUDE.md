@@ -6618,3 +6618,6 @@ spreadsheet, vCard, Facebook download; preview writes nothing), `lib/crm-hub.js`
 `SERVICE_EMAIL` when /shop shows no products or the database refuses; repeats hourly; says when it is back.
 **It must not depend on the database** (its memory is a Blob file). A Vercel-wide outage stops it too.
 The Neon plan is per installation, so never create a database with `--plan`: that is what took the site down on 2026-12-28.
+
+`lib/balance-watch.js` (`/api/cron/balance-watch`, every 3 h) warns by the same text and email when Twilio is under $10,
+ElevenLabs under 20,000 credits, or Claude refuses for billing. Once a day per problem.
