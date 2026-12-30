@@ -11,6 +11,8 @@ import { decorate } from '../../../../lib/pricing';
 import { availableSlots } from '../../../../lib/pickup';
 import { PICKUP_ADDRESS, BUSINESS_HOURS, SALES_EMAIL, DELIVERY_FEE, money } from '../../../../lib/constants';
 import { hasDb } from '../../../../lib/db';
+import { specFor } from '../../../../lib/model-specs';
+import { modelsMatch } from '../../../../lib/stock-match';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
 import { handleCall, consultStock, textCallerAddress, orderStatus, findOrder, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 import * as extra from '../../../../lib/receptionist-extra';
@@ -49,7 +51,9 @@ function authorized(req) {
 function speakUnit(u) {
   const bits = [u.make, u.model, u.category].filter(Boolean).join(' ');
   const cond = u.condition ? `, ${u.condition}` : '';
-  return `${bits}${cond} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.${u.comingSoon ? ` ${u.comingSoon.label}: not here yet, pre-order only.` : ''}`;
+  const spec = specFor(u);
+  const facts = spec ? [spec.width_in && `${spec.width_in} inches wide`, spec.finish, spec.fuel].filter(Boolean).join(', ') : '';
+  return `${bits}${cond}${facts ? ` [${facts}]` : ''} — ${money(u.clientPrice ?? u.price)}${u.compareAt ? ` (retail ${money(u.compareAt)})` : ''}. Reference ${u.id}.${u.comingSoon ? ` ${u.comingSoon.label}: not here yet, pre-order only.` : ''}`;
 }
 
 export async function POST(req) {
@@ -88,9 +92,13 @@ async function dispatch(action, body) {
         const sku = String(body.sku || '').trim().toUpperCase();
         const units = await decorate(await getAvailable(), null);
         const hit = units.find((u) => String(u.id).toUpperCase() === sku);
-        return NextResponse.json(hit
-          ? { available: true, detail: speakUnit(hit) }
-          : { available: false, detail: 'That one is no longer available.' });
+        if (hit) return NextResponse.json({ available: true, detail: speakUnit(hit) });
+        // Callers read out the MODEL number, which used to be answered "no longer available"
+        // while units of that model sat in stock.
+        const same = sku ? units.filter((u) => u.model && modelsMatch(u.model, sku)) : [];
+        return NextResponse.json(same.length
+          ? { available: true, detail: same.slice(0, 2).map(speakUnit).join(' '), note: 'They gave a model number; these units of that model are listed.' }
+          : { available: false, detail: "I don't see that one listed right now. It may have sold or be on hold. Offer to have the team check, or to find something close." });
       }
 
       // ---- store facts ------------------------------------------------------
@@ -165,7 +173,8 @@ async function dispatch(action, body) {
         if (!(body.insisted === true || body.insisted === 'true')) {
           return NextResponse.json({
             ok: true, transfer: false, callback_taken: false,
-            say: "All of our reps are with other customers at the moment, but I can help you in exactly the same way, if not better. What can I help you with?"
+            say: "All of our reps are with other customers at the moment, but I can help you in exactly the same way, if not better. What can I help you with?",
+            then: 'If they already said what it is about, do not ask again: say the first sentence and carry on with their matter.'
           });
         }
         const r = await handleCall('other', { ...body, detail: body.reason || body.message || 'Asked for a live agent' });

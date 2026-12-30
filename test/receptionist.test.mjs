@@ -6,6 +6,7 @@ import { withTestDb } from './db.mjs';
 import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers, callSummary } from '../lib/receptionist.js';
 import { POST as toolsPost } from '../app/api/voice/tools/route.js';
 import { myDay } from '../lib/crm.js';
+import { deliveryStatus } from '../lib/receptionist-extra.js';
 import { query } from '../lib/db.js';
 
 const NOON = new Date('2026-12-11T17:00:00Z');   // 12:00 Toronto
@@ -494,4 +495,68 @@ test('a caller asking for a TV is offered the TV we have', () => {
     equal(consultStock(units, { query }).units.map((u) => u.id).join(), 'T1', query);
   }
   assert(/screen size/.test(consultStock(units, { query: 'a TV' }).ask_first), 'asks for screen size');
+});
+
+suite('receptionist — what four weeks of real calls got wrong');
+
+test('a stock search offers the appliance asked for, not accessories, hoods, brushes or dishwashers', () => {
+  const u = (id, category, title, price = 500) => ({ id, category, title, price });
+  const units = [u('1', 'Refrigerator', 'Refrigerator Accessories', 99), u('2', 'Refrigerator', 'French Door Refrigerator', 900),
+    u('3', 'Range Hood', 'Range Hood', 300), u('4', 'Range', 'Electric Range', 800), u('5', 'Washer', 'Hair dryer brush', 119),
+    u('6', 'Dishwasher', 'Dishwasher', 200), u('7', 'Washer', 'Top Load Washer', 450)];
+  const ids = (q, category) => consultStock(units, { query: q, category, maxPrice: 2000 }).units.map((x) => x.id);
+  equal(ids('fridge', 'refrigerator'), ['2']);
+  equal(ids('stove', 'range'), ['4']);
+  equal(ids('washer', 'washer'), ['7']);
+  equal(ids('range hood', ''), ['3']);
+});
+
+test('somebody still waiting after half an hour is flagged again, once', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async ({ texts }) => {
+      const body = { name: 'Priya Shah', phone: '4165550142', issue: 'delivery time' };
+      await handleCall('delivery', body, { now: NOON });
+      await query(`UPDATE customer_tasks SET created_at = now() - interval '2 hours'`);
+      const before = texts.length;
+      const again = await handleCall('delivery', body, { now: NOON });
+      assert(again.duplicate && again.chased && /still waiting/.test(again.say), 'flagged');
+      equal(texts.length, before + 1);
+      assert(/CALLED AGAIN/.test(texts.at(-1).body), 'staff are told');
+      const third = await handleCall('delivery', body, { now: NOON });
+      assert(!third.chased, 'not buzzed twice in the hour'); equal(texts.length, before + 1);
+    });
+  } finally { done(); }
+});
+
+test('a model number read out finds the units of that model', async () => {
+  const { done } = await withTestDb();
+  try {
+    await query(`INSERT INTO products (sku, make, model, category, title, condition, price, compare_at, cost, active)
+      VALUES ('T-1','Frigidaire','FPFU19F8WF','Freezer','Upright Freezer','New Scratch & Dent',1499,3692,900,true)`);
+    const ask = async (sku) => (await toolsPost(new Request('http://x/api/voice/tools', { method: 'POST', body: JSON.stringify({ action: 'check_unit', sku }) }))).json();
+    const hit = await ask('fpfu19f8wf');
+    assert(hit.available && /T-1/.test(hit.detail), 'found by model');
+    const none = await ask('ZZZ999');
+    assert(!none.available && !/no longer/.test(none.detail), 'does not claim it sold');
+  } finally { done(); }
+});
+
+test('waiting for a time today files the call-back itself; a passed day is urgent', async () => {
+  const { done } = await withTestDb();
+  try {
+    await withOutbound(async () => {
+      const n = await mkOrder('4165550163');
+      const id = (await query('SELECT id FROM orders WHERE order_number = $1', [n])).rows[0].id;
+      await query(`INSERT INTO jobs (job_number, type, status, job_date, order_id, customer_name, address) VALUES ('T-9','delivery','scheduled','2026-12-11',$1,'Priya Shah','1 Test St')`, [id]);
+      const ask = () => deliveryStatus({ order_number: n, caller_phone: '+14165550163' }, { now: NOON });
+      const today = await ask();
+      assert(today.filed && /today's run/.test(today.say), today.say);
+      equal((await myDay({ email: 'x@y.ca' })).unowned.length, 1);
+      await query(`UPDATE jobs SET job_date = '2026-12-09'`);
+      assert(/don't see it marked delivered/.test((await ask()).say), 'missed');
+      await query(`UPDATE jobs SET job_date = '2026-12-14', window_start = '13:00', window_end = '16:00'`);
+      equal((await ask()).say, 'Your delivery is booked for Monday, December 14, between 1 p.m. and 4 p.m.');
+    });
+  } finally { done(); }
 });
