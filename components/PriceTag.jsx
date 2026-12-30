@@ -43,6 +43,7 @@ export const PRICE_TAG_CSS = `
   .ptag.sized .fill { height: .7in; }
   .ptag.sized .last { height: .8in; }
   .ptag .line { border-bottom: 1pt solid #000; height: .29in; }
+  .ptag.sized .line { height: .2in; }
   .ptag .last { height: .94in; padding: .1in .12in; font-size: 11pt; font-weight: 700; }
   .ptag.sized .row { height: .29in; }
   .ptag .row { display: flex; align-items: flex-end; gap: .08in; height: .35in; }
