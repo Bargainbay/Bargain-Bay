@@ -6612,3 +6612,9 @@ spreadsheet, vCard, Facebook download; preview writes nothing), `lib/crm-hub.js`
 - `leads.inbound_at` later than `last_activity_at` = "waiting on us". Outbound RingCentral calls to a lead are logged by themselves.
 - Admin sees all; everyone else only the leads they own. It never emails or texts anybody on its own.
 - Personal Facebook and WhatsApp groups have no API: files and screenshots only. Do not script either account.
+
+## Site-down alert (added 2026-12-30)
+`lib/site-watch.js`, `/api/cron/site-watch` (every 5 min). Texts (`ALERT_SMS_TO`, else `MANAGER_CALL_TO`) and emails
+`SERVICE_EMAIL` when /shop shows no products or the database refuses; repeats hourly; says when it is back.
+**It must not depend on the database** (its memory is a Blob file). A Vercel-wide outage stops it too.
+The Neon plan is per installation, so never create a database with `--plan`: that is what took the site down on 2026-12-28.
