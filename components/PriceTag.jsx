@@ -64,6 +64,7 @@ export default function PriceTag({ tag }) {
       </div>
       <div className="box what">
         <div className={'name' + (tag.name.length > (tag.detail ? 28 : 48) ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
+        {tag.size && <div className="detail">{tag.size}</div>}
         {tag.detail && <div className="detail">{tag.detail}</div>}
         {tag.model && <div className="model">{tag.model}</div>}
         <div className="small">{[tag.condition, tag.sku].filter(Boolean).join(' · ')}</div>

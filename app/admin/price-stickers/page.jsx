@@ -4,6 +4,7 @@ import { getSession, isAdmin, isStaff } from '../../../lib/auth';
 import { getAvailable } from '../../../lib/inventory';
 import { decorate } from '../../../lib/pricing';
 import { priceTag } from '../../../lib/price-tag';
+import { specFor, sizeLine } from '../../../lib/model-specs';
 import { STAGES } from '../../../lib/stage-prices';
 import AdminNav from '../../../components/AdminNav';
 import PriceTags from '../../../components/PriceTags';
@@ -30,7 +31,9 @@ export default async function PriceStickersPage({ searchParams }) {
   const stage = STAGES.find((s) => s.id === sp?.stage) || null;
   const available = await getAvailable();
   // No session on purpose: a signed-in member must not print their own price onto a public sticker.
-  const units = await decorate(available, undefined, stage ? { at: noon(stage.from) } : {});
+  const priced = await decorate(available, undefined, stage ? { at: noon(stage.from) } : {});
+  // Width x height x depth on the sticker, only where the model's size is confirmed.
+  const units = priced.map((u) => ({ ...u, size: sizeLine(specFor(u)) }));
   let changes = [];
   let tags;
   if (stage) {
