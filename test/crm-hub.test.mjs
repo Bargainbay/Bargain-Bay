@@ -4,7 +4,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { captureLead, markNotLead } from '../lib/lead-capture.js';
 import { listCrm, person, updateLead, mergeLeads, bulk, exportCsv } from '../lib/crm-hub.js';
-import { pullLeads } from '../lib/lead-pull.js';
+import { pullLeads, pullCalls } from '../lib/lead-pull.js';
 import { __resetStaffCache } from '../lib/staff.js';
 import { commit, preview, readFile } from '../lib/lead-import.js';
 import { readText, textFromZip } from '../lib/lead-read.js';
@@ -209,4 +209,16 @@ test('a sale to the same phone closes the lead; a later enquiry opens it again',
   await captureLead(call({ externalKey: 'k2', message: 'Calling again' }));
   const again = await listCrm({}, OWNER, { units: [] });
   equal([again.rows.length, (await leads(client))[0].stage], [1, 'new']);
+}));
+
+test('a call just made shows on the lead, once', () => withDb(async () => {
+  await captureLead({ channel: 'text', externalKey: 't1', phone: '416-555-0101', message: 'fridge?' });
+  const log = async () => [{ id: 'z', direction: 'Outbound', startTime: new Date().toISOString(), duration: 130, result: 'Call connected',
+    from: { name: 'Sam' }, to: { phoneNumber: '+14165550101' } }];
+  const deps = { log, phoneReady: () => true };
+  equal((await listCrm({ view: 'all' }, OWNER, { units: [] })).rows[0].last_call, null);
+  equal((await pullCalls(deps)).logged, 1);
+  equal((await pullCalls({ ...deps, now: new Date(Date.now() + 60000) })).logged, 0);
+  const row = (await listCrm({ view: 'all' }, OWNER, { units: [] })).rows[0];
+  equal([row.last_call.by, row.last_call.kind, row.stage], ['Sam', 'call', 'contacted']);
 }));

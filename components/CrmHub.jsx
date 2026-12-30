@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useLiveCalls, CallStatus } from './CrmCalls';
 import CrmImport from './CrmImport';
 import { CHANNELS, channelLabel } from '../lib/crm-rules';
 import { LOST_REASONS } from '../lib/lead-rules';
@@ -39,6 +40,7 @@ export default function CrmHub({ initial, status, reps = [], isAdmin, capture })
     if (!r.ok) return setMsg(d.error || 'Could not load.');
     setData(p.offset ? { ...d, rows: [...data.rows, ...d.rows] } : d);
   }
+  useLiveCalls(() => { if (!picked.length) load(); });
   const go = (view) => { setTab(view); setMsg(''); if (view !== 'add') load({ view }); };
   const post = async (body) => {
     setBusy(true); setMsg('');
@@ -134,6 +136,7 @@ export default function CrmHub({ initial, status, reps = [], isAdmin, capture })
                   <span title={l.why.join(', ')} style={{ fontSize: 12, fontWeight: 700, padding: '1px 8px', borderRadius: 10, background: l.score >= 60 ? '#b4452c' : l.score >= 35 ? '#a86b00' : '#777', color: '#fff' }}>{l.score}</span>
                   <span className="hint" style={{ fontSize: 12 }}>{channelLabel(l.inbound_channel) || l.source || ''}{l.source_detail ? ` · ${l.source_detail}` : ''} · {ago(l.inbound_at || l.created_at)} · {l.stage}{isAdmin ? ` · ${l.owner_email || 'nobody'}` : ''}</span>
                 </div>
+                {l.phone && <div style={{ fontSize: 13 }}><CallStatus call={l.last_call} ago={ago} /></div>}
                 {l.wanted && <div style={{ fontSize: 14 }}>Wants: {l.wanted}</div>}
                 {l.last_note && <div className="hint" style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.last_note}</div>}
                 {l.matches[0] && <div style={{ fontSize: 13 }}>In stock: <a href={`/product/${encodeURIComponent(l.matches[0].id)}`} target="_blank" rel="noreferrer">{l.matches[0].title}</a> ${Math.round(l.matches[0].price)}</div>}

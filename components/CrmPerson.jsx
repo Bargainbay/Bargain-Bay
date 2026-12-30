@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useLiveCalls, CallStatus } from './CrmCalls';
 import { ago, digits, offer } from './CrmHub';
 import { channelLabel } from '../lib/crm-rules';
 import { ACTIVITY_TYPES, OUTCOMES, LOST_REASONS, WANTED_CATEGORIES, STAGES } from '../lib/lead-rules';
@@ -15,6 +16,7 @@ export default function CrmPerson({ initial, isAdmin }) {
   const [busy, setBusy] = useState(false);
 
   const reload = async () => { const r = await fetch(`/api/admin/crm-hub?id=${l.id}`); if (r.ok) setD(await r.json()); };
+  useLiveCalls(reload);
   const post = async (body, ok) => {
     setBusy(true); setMsg('');
     const r = await fetch('/api/admin/crm-hub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -44,6 +46,7 @@ export default function CrmPerson({ initial, isAdmin }) {
         {!l.customer_id && (l.phone || l.email) && <button className="btn" disabled={busy} onClick={() => post({ action: 'convert', id: l.id }, 'Now a customer.')}>Make a customer</button>}
         <button className="btn" disabled={busy} onClick={() => window.confirm('Not a lead? This number will not come back.') && post({ action: 'notlead', id: l.id }, 'Removed from the list.')}>Not a lead</button>
       </div>
+      {l.phone && <p style={{ margin: '0 0 10px' }}><CallStatus call={l.last_call} ago={ago} /></p>}
       {msg && <p role="status" style={{ fontWeight: 700 }}>{msg}</p>}
 
       {edit && (

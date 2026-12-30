@@ -5,7 +5,7 @@ import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import { listCrm, person, updateLead, mergeLeads, bulk, exportCsv } from '../../../../lib/crm-hub';
 import { logLeadActivity, setLeadStage, convertLead, LeadError } from '../../../../lib/leads';
 import { markNotLead } from '../../../../lib/lead-capture';
-import { pullLeads } from '../../../../lib/lead-pull';
+import { pullLeads, pullCalls } from '../../../../lib/lead-pull';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -55,6 +55,7 @@ export async function POST(req) {
         return NextResponse.json({ ok: await markNotLead(b.id, v.email) });
       }
       case 'pull': return NextResponse.json(await pullLeads());
+      case 'calls': return NextResponse.json(await pullCalls());
       default: return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
     }
   } catch (e) { return fail(e); }
