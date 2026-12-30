@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { LOST_REASONS } from '../lib/lead-rules';
 
 // Per-row invoice actions in the admin list.
 //   open      → Edit · Resend · Void · Delete · Packing slip
@@ -17,6 +18,26 @@ export default function InvoiceActions({ invoice }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
+  // Leads this sale had closed, still to be answered after a void or delete.
+  const [leads, setLeads] = useState([]);
+
+  async function answer(leadId, lostReason) {
+    setBusy('lead'); setErr('');
+    try {
+      const res = await fetch('/api/admin/invoices', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'crm_after_cancel', leadId, lostReason })
+      });
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || 'Failed'); setBusy(''); return; }
+      const rest = leads.filter((l) => l.id !== leadId);
+      if (!rest.length) { window.location.reload(); return; }
+      setLeads(rest); setBusy('');
+    } catch {
+      setErr('Network error'); setBusy('');
+    }
+  }
 
   async function send(method, bodyExtra, confirmMsg, label) {
     if (confirmMsg && !window.confirm(confirmMsg)) return;
@@ -29,6 +50,7 @@ export default function InvoiceActions({ invoice }) {
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Failed'); setBusy(''); return; }
+      if (d.crmLeads?.length) { setLeads(d.crmLeads); setBusy(''); return; }
       window.location.reload();
     } catch {
       setErr('Network error'); setBusy('');
@@ -58,6 +80,24 @@ export default function InvoiceActions({ invoice }) {
   const link = { textDecoration: 'underline', cursor: 'pointer' };
   const danger = { ...link, color: 'var(--danger, #c0392b)', background: 'none', border: 'none', padding: 0, font: 'inherit' };
   const btn = { ...link, background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--charcoal)' };
+
+  if (leads.length) {
+    return (
+      <span role="alert" style={{ display: 'inline-flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
+        {leads.map((l) => (
+          <span key={l.id} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <b>{l.name}’s lead was closed by this sale. What now?</b>
+            <button className="btn" style={{ padding: '5px 10px' }} disabled={!!busy} onClick={() => answer(l.id, null)}>Reopen lead</button>
+            <select value="" disabled={!!busy} aria-label={`Mark ${l.name} lost`} onChange={(e) => e.target.value && answer(l.id, e.target.value)}>
+              <option value="">Lost, because…</option>
+              {LOST_REASONS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+            </select>
+          </span>
+        ))}
+        {err && <span style={{ color: 'var(--danger, #c0392b)' }}>{err}</span>}
+      </span>
+    );
+  }
 
   return (
     <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>

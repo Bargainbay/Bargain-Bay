@@ -4,7 +4,8 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { captureLead, markNotLead } from '../lib/lead-capture.js';
 import { listCrm, person, updateLead, mergeLeads, bulk, exportCsv } from '../lib/crm-hub.js';
-import { createAndSendInvoice } from '../lib/invoices.js';
+import { invoiceContact, leadsToAskAfterCancel, settleLeadAfterCancel } from '../lib/crm-hub.js';
+import { createAndSendInvoice, voidInvoice } from '../lib/invoices.js';
 import { logLeadActivity } from '../lib/leads.js';
 import { pullLeads, pullCalls } from '../lib/lead-pull.js';
 import { __resetStaffCache } from '../lib/staff.js';
@@ -218,6 +219,20 @@ test('raising an invoice closes the lead before anyone opens the CRM, paid or no
   await createAndSendInvoice({ name: 'Buyer', email: 'buyer@example.com', phone: '416-555-0101', addHst: true, sendEmail: false,
     items: [{ kind: 'service', description: 'Delivery', amount: 100 }] });
   equal((await leads(client))[0].stage, 'won');
+}));
+
+test('a voided sale asks about the lead it closed, and takes the answer once', () => withDb(async (client) => {
+  await captureLead(call({ at: new Date(Date.now() - 86400000).toISOString() }));
+  const inv = await createAndSendInvoice({ name: 'Buyer', email: 'buyer@example.com', phone: '416-555-0101', addHst: true, sendEmail: false,
+    items: [{ kind: 'service', description: 'Delivery', amount: 100 }] });
+  const contact = await invoiceContact(inv.id);
+  equal((await leadsToAskAfterCancel(contact)).length, 0);
+  await voidInvoice(inv.id);
+  const [ask] = await leadsToAskAfterCancel(contact);
+  await settleLeadAfterCancel(ask.id, { lostReason: 'price' }, OWNER);
+  const [l] = await leads(client);
+  equal([l.stage, l.lost_reason], ['lost', 'price']);
+  assert(await settleLeadAfterCancel(ask.id, {}, OWNER).then(() => false, () => true), 'answered once');
 }));
 
 test('a rep can log the result Closed, even on a lead marked lost', () => withDb(async (client) => {

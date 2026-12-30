@@ -5,6 +5,7 @@ import { hasDb, query } from '../../../../lib/db';
 import { stockRuleProblem } from '../../../../lib/stock-reconcile';
 import { createAndSendInvoice, priceInvoice, listInvoices, listInvoiceAuthors, markInvoicePaid, voidInvoice, refundInvoice, refundInvoiceItems, refundInvoiceAmount, deleteInvoice,
          updateInvoice, resendInvoice, backfillInvoiceOrder, backfillAllInvoiceOrders, recordInvoicePayment, voidInvoicePayment, applyStoreCreditToInvoice, cancelAmountRefund, PAYMENT_METHODS } from '../../../../lib/invoices';
+import { invoiceContact, leadsToAskAfterCancel, settleLeadAfterCancel } from '../../../../lib/crm-hub';
 import { confirmDoorCollection, rejectDoorCollection } from '../../../../lib/door-money';
 import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
@@ -183,6 +184,15 @@ export async function PATCH(req) {
   let body;
   try { body = await req.json(); } catch { body = {}; }
 
+  // The answer to "their lead was closed by that sale". No invoice id: after a delete there is none.
+  if (body.action === 'crm_after_cancel') {
+    try {
+      return NextResponse.json(await settleLeadAfterCancel(body.leadId, { lostReason: body.lostReason || null }, await getSession()));
+    } catch (e) {
+      return NextResponse.json({ error: e?.message || 'Could not update the lead.' }, { status: 400 });
+    }
+  }
+
   // Bulk repair — no specific invoice. Backfills orders for every paid invoice
   // missing one (fixes paid invoices invisible to the dashboard).
   if (body.action === 'backfill_all') {
@@ -250,10 +260,11 @@ export async function PATCH(req) {
       return NextResponse.json({ ok: true, invoice: r });
     }
     if (body.action === 'void') {
+      const contact = await invoiceContact(invoiceId);
       const voided = await voidInvoice(invoiceId);
       if (!voided) return NextResponse.json({ error: 'Only an open invoice can be voided.' }, { status: 409 });
       await audit(await getSession(), { action: 'invoice.void', entity: 'invoice', entityId: voided.number, summary: 'Invoice voided' });
-      return NextResponse.json({ ok: true, invoice: { id: voided.id, number: voided.number, status: 'void' } });
+      return NextResponse.json({ ok: true, invoice: { id: voided.id, number: voided.number, status: 'void' }, crmLeads: await leadsToAskAfterCancel(contact) });
     }
     // Whoever is signed in owns the refund, same rule as invoice creation: taken
     // from the session, never from the body.
@@ -336,9 +347,10 @@ export async function DELETE(req) {
   const invoiceId = Number(body.invoiceId);
   if (!invoiceId) return NextResponse.json({ error: 'invoiceId is required.' }, { status: 400 });
   try {
+    const contact = await invoiceContact(invoiceId);
     const res = await deleteInvoice(invoiceId);
     await audit(await getSession(), { action: 'invoice.delete', entity: 'invoice', entityId: res?.number || invoiceId, summary: `Invoice deleted${res?.snapshot ? ` — ${res.snapshot.name || 'no name'}, total ${res.snapshot.total}, raised by ${res.snapshot.created_by_name || res.snapshot.created_by || 'unknown'}` : ''}`, detail: res?.snapshot || null });
-    return NextResponse.json({ ok: true, invoice: res });
+    return NextResponse.json({ ok: true, invoice: res, crmLeads: await leadsToAskAfterCancel(contact) });
   } catch (e) {
     console.error('delete invoice failed', e?.message || e);
     return NextResponse.json({ error: e?.message || 'Could not delete the invoice.' }, { status: 400 });
