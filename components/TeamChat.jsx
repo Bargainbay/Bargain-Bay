@@ -4,7 +4,7 @@ import { CHANNELS, PHOTO_ONLY, channelLabel } from '../lib/team-board-rules';
 import { compress } from './photo-pick';
 
 // The team board: pick a channel, then Chat (the running conversation) or Posts
-// (important notices people tick "Got it" on). Polls while the page is on screen;
+// (a live to-do list: finished items drop off). Polls while the page is on screen;
 // there is no background push, same OS limit as everything else on a phone.
 const POLL_MS = 5000;
 const when = (t) => new Date(t).toLocaleString('en-CA', {
@@ -278,7 +278,6 @@ function Posts({ channel, me, rights, onChange, setError, target }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [open, setOpen] = useState(false);
-  const [seen, setSeen] = useState({});
 
   const load = useCallback(async () => {
     try {
@@ -297,9 +296,9 @@ function Posts({ channel, me, rights, onChange, setError, target }) {
     try { await post({ action: 'send', channel, kind: 'post', title, body }); setTitle(''); setBody(''); setOpen(false); await load(); }
     catch (err) { setError(err.message); }
   }
-  async function showSeen(id) {
-    try { const d = await api(`/api/team?acks=${id}`); setSeen((s) => ({ ...s, [id]: d.acks })); } catch (e) { setError(e.message); }
-  }
+  const canDone = channel !== 'general' || rights?.moderate;
+  // The list is live: what somebody else finishes, or a call that is logged, drops off without a refresh.
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(); }, 30000); return () => clearInterval(t); }, [load]);
 
   return (
     <div>
@@ -316,25 +315,23 @@ function Posts({ channel, me, rights, onChange, setError, target }) {
       ) : <button className="btn" onClick={() => setOpen(true)} style={{ marginBottom: 10 }}>+ New post</button>)}
       {!rights?.post && <p className="hint">Notices here are posted by the office. Use Chat to talk.</p>}
       {posts === null && <p className="hint">Loading…</p>}
-      {posts?.length === 0 && <p className="hint">No posts yet.</p>}
+      {posts?.length === 0 && <p className="hint">Nothing to do. All clear.</p>}
       {posts?.map((p) => (
         <div key={p.id} ref={p.id === target ? showTarget : null} className="panel" style={{ borderLeft: p.pinned ? '4px solid var(--red, #c0392b)' : undefined, boxShadow: p.id === target ? '0 0 0 3px #e9b949' : undefined }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
             <h3 style={{ margin: 0, color: 'var(--charcoal)' }}>{p.pinned ? '📌 ' : ''}{p.title}</h3>
           </div>
           <div className="hint" style={{ fontSize: 12, margin: '2px 0 8px' }}>{p.authorName} · {when(p.createdAt)}</div>
-          <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 }}>{p.body}</div>
+          {p.items ? p.items.map((it) => (
+            <div key={it.line} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
+              <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{it.text}</span>
+              {canDone && <button className="btn" style={{ padding: '5px 12px' }} onClick={() => act({ action: 'done', id: p.id, line: it.line })}>Done</button>}
+            </div>
+          )) : <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 }}>{p.body}</div>}
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
-            {p.ackedByMe
-              ? <span className="hint">✓ You got it</span>
-              : <button className="btn" onClick={() => act({ action: 'ack', id: p.id })}>Got it</button>}
-            {rights?.moderate && <button className="btn-link" onClick={() => showSeen(p.id)}>{p.acks} got it — who?</button>}
+            {!p.items && canDone && <button className="btn" onClick={() => act({ action: 'done', id: p.id })}>Done</button>}
             {rights?.moderate && <button className="btn-link" onClick={() => act({ action: 'pin', id: p.id, pinned: !p.pinned })}>{p.pinned ? 'Unpin' : 'Pin'}</button>}
-            {(p.authorKey === me.key || rights?.moderate) && (
-              <button className="btn-link" onClick={() => { if (confirm('Remove this post?')) act({ action: 'delete', id: p.id }); }}>Remove</button>
-            )}
           </div>
-          {seen[p.id] && <p className="hint" style={{ marginBottom: 0 }}>{seen[p.id].length ? seen[p.id].map((a) => a.name).join(', ') : 'Nobody yet.'}</p>}
         </div>
       ))}
     </div>
