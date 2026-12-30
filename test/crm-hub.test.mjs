@@ -4,6 +4,8 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { captureLead, markNotLead } from '../lib/lead-capture.js';
 import { listCrm, person, updateLead, mergeLeads, bulk, exportCsv } from '../lib/crm-hub.js';
+import { createAndSendInvoice } from '../lib/invoices.js';
+import { logLeadActivity } from '../lib/leads.js';
 import { pullLeads, pullCalls } from '../lib/lead-pull.js';
 import { __resetStaffCache } from '../lib/staff.js';
 import { commit, preview, readFile } from '../lib/lead-import.js';
@@ -209,6 +211,21 @@ test('a sale to the same phone closes the lead; a later enquiry opens it again',
   await captureLead(call({ externalKey: 'k2', message: 'Calling again' }));
   const again = await listCrm({}, OWNER, { units: [] });
   equal([again.rows.length, (await leads(client))[0].stage], [1, 'new']);
+}));
+
+test('raising an invoice closes the lead before anyone opens the CRM, paid or not', () => withDb(async (client) => {
+  await captureLead(call({ at: new Date(Date.now() - 86400000).toISOString() }));
+  await createAndSendInvoice({ name: 'Buyer', email: 'buyer@example.com', phone: '416-555-0101', addHst: true, sendEmail: false,
+    items: [{ kind: 'service', description: 'Delivery', amount: 100 }] });
+  equal((await leads(client))[0].stage, 'won');
+}));
+
+test('a rep can log the result Closed, even on a lead marked lost', () => withDb(async (client) => {
+  await captureLead(call());
+  await client.query("UPDATE leads SET stage='lost', lost_reason='price'");
+  await logLeadActivity((await leads(client))[0].id, { kind: 'call', outcome: 'closed' }, OWNER);
+  const [l] = await leads(client);
+  equal([l.stage, l.lost_reason], ['won', null]);
 }));
 
 test('a call just made shows on the lead, once', () => withDb(async () => {
