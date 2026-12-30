@@ -1762,7 +1762,8 @@
   "capacity": "6.3 cu ft oven",
   "finish": "Stainless Steel",
   "fuel": "Gas",
-  "source_url": "https://lg.com/us/support/products/documents/LSSG3016ST%20Spec%20Sheet.pdf"
+  "source_url": "https://www.lg.com/us/support/products/documents/LSSG3016ST%20Spec%20Sheet.pdf",
+  "height_in": 37.1
  },
  "LT18S2100S": {
   "configuration": "Top Freezer Refrigerator",
@@ -4337,5 +4338,65 @@
   "capacity": "8.0 cu ft",
   "finish": "White",
   "source_url": "https://www.midea.com/ca/laundry/dryers/advanced-front-load-dryer.mle52n4aww"
+ },
+ "MER30B14ASTC": {
+  "configuration": "Freestanding Electric Range",
+  "summary": "This is a 30-inch-class freestanding electric range with a smooth glass cooktop and a large single oven. It suits busy households and home cooks who want room for big meals and easy cleanup.",
+  "features": [
+   "6.3 cu. ft. oven capacity",
+   "4-element electric smoothtop cooktop",
+   "Crystal Clear viewing window",
+   "Adjustable oven rack positions",
+   "Steam cleaning feature",
+   "Hot surface indicator",
+   "Keep warm feature",
+   "Halogen oven light"
+  ],
+  "height_in": 46.18,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Electric",
+  "width_in": 29.92,
+  "depth_in": 26.97,
+  "source_url": "https://www.midea.com/ca/cooking-range/freestanding/spacious-freestanding-electric-range.mer30b14astc"
+ },
+ "LRFNS2200S": {
+  "configuration": "Freestanding French 3-Door Refrigerator",
+  "summary": "This LG refrigerator is a freestanding French 3-door model with a smudge-resistant stainless steel finish and a 21.8 cu ft total capacity. It suits households that want a standard-depth, Energy Star certified fridge with built-in diagnostic support.",
+  "features": [
+   "SmartDiagnosis technology for troubleshooting by phone or smartphone app",
+   "Smart Cooling Plus system",
+   "Digital temperature control",
+   "Spill Protector tempered glass shelves",
+   "Fingerprint and smudge resistant finish",
+   "Energy Star certified",
+   "Linear compressor with Multi-Air Flow system",
+   "Glide N'Serve drawer and 2 humidity crisper drawers"
+  ],
+  "width_in": 29.75,
+  "capacity": "21.8 cu ft",
+  "finish": "Smudge Resistant Stainless Steel",
+  "height_in": 68.5,
+  "depth_in": 35.5,
+  "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lrfns2200s/"
+ },
+ "PFD 101 U": {
+  "configuration": "Built-In Professional Dishwasher",
+  "summary": "This 24-inch Miele ProfiLine dishwasher is a built-in model that runs short cycles and opens its door automatically at the end of the program for drying. It suits busy households or light commercial settings that run up to 5 wash cycles per day and want fast, dependable cleaning.",
+  "features": [
+   "13 place settings washed in just 52 minutes",
+   "AutoOpen assisted drying opens the door automatically at the end of the program",
+   "AutoClose door closes with a light touch",
+   "Delay start of up to 24 hours",
+   "ExtraComfort basket with baskets as standard",
+   "Integrated water softener",
+   "WiFiConn@ct as standard",
+   "Tested for 12,500 program cycles"
+  ],
+  "width_in": 23.5,
+  "depth_in": 22.4,
+  "finish": "Stainless Steel",
+  "height_in": 31.75,
+  "source_url": "https://www.mieleusa.com/p/pfd-101-u-11605420-pp"
  }
 }
