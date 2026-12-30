@@ -3962,5 +3962,295 @@
   "fuel": "Gas",
   "source_url": "https://assets.ajmadison.com/ajmadison/itemdocs/GCFG3060B_EN.pdf"
  },
-  "LSGL6337X": {"configuration": "Slide-In Gas Range", "summary": "A 30 inch slide-in gas range with five burners and a 6.3 cu ft oven. It has an InstaView window, convection, air fry and Wi-Fi control.", "features": ["Five gas burners", "6.3 cu ft convection oven", "InstaView window", "Air fry", "ThinQ Wi-Fi control"], "width_in": 29.88, "height_in": 37.13, "depth_in": 29.31, "capacity": "6.3 cu ft", "finish": "Stainless Steel", "fuel": "Gas", "source_url": "https://www.plessers.com/lg/lsgl6337x"}
+ "LSGL6337X": {
+  "configuration": "Slide-In Gas Range",
+  "summary": "A 30 inch slide-in gas range with five burners and a 6.3 cu ft oven. It has an InstaView window, convection, air fry and Wi-Fi control.",
+  "features": [
+   "Five gas burners",
+   "6.3 cu ft convection oven",
+   "InstaView window",
+   "Air fry",
+   "ThinQ Wi-Fi control"
+  ],
+  "width_in": 29.88,
+  "height_in": 37.13,
+  "depth_in": 29.31,
+  "capacity": "6.3 cu ft",
+  "finish": "Stainless Steel",
+  "fuel": "Gas",
+  "source_url": "https://www.plessers.com/lg/lsgl6337x"
+ },
+ "LF21G6201S": {
+  "configuration": "French Door Refrigerator",
+  "summary": "A counter-depth, three-door French door refrigerator with a bottom freezer. It suits kitchens with a narrower fridge space.",
+  "features": [
+   "Counter-depth design",
+   "Built-in ice maker",
+   "Smart Inverter compressor",
+   "Two humidity-controlled crisper drawers",
+   "Glide N' Serve pantry drawer",
+   "ENERGY STAR qualified"
+  ],
+  "width_in": 32.9375,
+  "height_in": 69.9375,
+  "depth_in": 31.1875,
+  "capacity": "20.8 cu ft",
+  "finish": "PrintProof Stainless Steel",
+  "source_url": "https://www.lg.com/us/refrigerators/lg-lf21g6201s-french-3-door-refrigerator"
+ },
+ "LS23NCP20V": {
+  "configuration": "Side-by-Side Refrigerator",
+  "summary": "An LG counter-depth side-by-side refrigerator with flat doors and pocket handles. It suits kitchens that want a flush look and do not need a water or ice dispenser.",
+  "features": [
+   "Counter-depth design",
+   "14.9 cu ft fridge and 8.5 cu ft freezer",
+   "Door Cooling+",
+   "Multi-Air Flow system",
+   "ThinQ Wi-Fi",
+   "Smart Inverter compressor",
+   "No ice maker or water dispenser"
+  ],
+  "width_in": 36,
+  "height_in": 70.5,
+  "depth_in": 28.875,
+  "capacity": "23.4 cu ft",
+  "finish": "Stainless Steel Look",
+  "source_url": "https://www.lg.com/ca_en/refrigerators/side-by-side/ls23ncp20v/"
+ },
+ "PFD87ESMVRS": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A GE Profile front load electric dryer with steam and Wi-Fi. It suits households that want large loads and remote monitoring.",
+  "features": [
+   "Steam and sanitize cycles",
+   "Built-in Wi-Fi",
+   "Reversible door",
+   "Stainless steel drum",
+   "Damp alert and reduce static options",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 28,
+  "height_in": 39.75,
+  "depth_in": 32,
+  "capacity": "7.8 cu ft",
+  "finish": "Sapphire Blue",
+  "fuel": "Electric",
+  "source_url": "https://www.corbeilelectro.com/en/pfd87esmvrs"
+ },
+ "SHE53B75UC": {
+  "configuration": "Built-In Front Control Dishwasher",
+  "summary": "A Bosch 24 inch built-in dishwasher with front controls and a third rack. It suits households that want quiet operation.",
+  "features": [
+   "46 dBA",
+   "15 place settings",
+   "Third rack",
+   "Stainless steel tub",
+   "PrecisionWash and PureDry",
+   "Home Connect Wi-Fi",
+   "AquaStop leak protection"
+  ],
+  "width_in": 23.5625,
+  "height_in": 34.0625,
+  "depth_in": 22.5625,
+  "finish": "Stainless Steel",
+  "source_url": "https://www.bosch-home.com/us/en/product/SHE53B75UC"
+ },
+ "SHP65CC5UC": {
+  "configuration": "Built-In Top Control Dishwasher",
+  "summary": "A Bosch 24 inch built-in dishwasher with hidden top controls and a pocket handle. It suits kitchens where noise and a clean front matter.",
+  "features": [
+   "44 dBA",
+   "15 place settings",
+   "Third rack",
+   "Stainless steel tub",
+   "PrecisionWash and PureDry",
+   "Home Connect Wi-Fi",
+   "AquaStop Plus leak protection"
+  ],
+  "width_in": 23.5625,
+  "height_in": 34.0625,
+  "depth_in": 22.5625,
+  "finish": "Stainless Steel Anti-fingerprint",
+  "source_url": "https://www.bosch-home.com/us/en/product/SHP65CC5UC"
+ },
+ "PFW870SPVRS": {
+  "configuration": "Front Load Washer",
+  "summary": "A large GE Profile front load washer with a built-in venting system to fight odour. It suits busy households with big loads.",
+  "features": [
+   "UltraFresh Vent System+ with OdorBlock",
+   "SmartHQ Wi-Fi",
+   "PowerSteam",
+   "Sanitize cycle",
+   "Reversible door",
+   "ENERGY STAR certified"
+  ],
+  "width_in": 28,
+  "height_in": 39.75,
+  "depth_in": 34,
+  "capacity": "6.1 cu ft",
+  "finish": "Sapphire Blue",
+  "source_url": "https://www.geappliances.com/appliance/GE-Profile-5-3-cu-ft-Capacity-Smart-Front-Load-ENERGY-STAR-Washer-with-UltraFresh-Vent-System-with-OdorBlock-PFW870SPVRS"
+ },
+ "WFW5720RR": {
+  "configuration": "Front Load Washer",
+  "summary": "A Whirlpool 27 inch front load washer with Wi-Fi and a fan-powered freshening system. It suits families and stacked laundry spaces.",
+  "features": [
+   "FreshFlow vent system",
+   "Sanitize cycle with steam option",
+   "25 minute quick wash",
+   "Wi-Fi app control",
+   "Stackable with a separate kit",
+   "12 wash cycles"
+  ],
+  "width_in": 27,
+  "height_in": 39,
+  "depth_in": 31.5625,
+  "capacity": "5.2 cu ft",
+  "finish": "Radiant Silver",
+  "source_url": "https://www.pcrichard.com/whirlpool-27-in-4.5-cu-ft-smart-stackable-front-load-washer-with-freshflow-vent-system-sanitize-and-steam-cycle-volcano-black/WFW5720RR.html"
+ },
+ "WDTA50SAKZ": {
+  "configuration": "Built-In Top Control Dishwasher",
+  "summary": "A Whirlpool 24 inch built-in dishwasher with a third rack. It suits households that want extra loading space.",
+  "features": [
+   "Third rack",
+   "Adjustable second rack",
+   "Soil sensor cycle",
+   "1 to 24 hour delay start",
+   "Quick Wash and Soak and Clean cycles",
+   "Fingerprint resistant finish"
+  ],
+  "width_in": 23.875,
+  "height_in": 33.4375,
+  "depth_in": 24.5,
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "source_url": "https://images.salsify.com/image/upload/s--XnTJPsfB--/a1650dbcd6ffcc327d43dd83d9bca4c16e070a5a.pdf"
+ },
+ "WF45T6000AW": {
+  "configuration": "Front Load Washer",
+  "summary": "A Samsung 27 inch front load washer designed to reduce vibration. It suits closet or stacked laundry spaces.",
+  "features": [
+   "Vibration Reduction Technology+",
+   "Self Clean+",
+   "10 wash cycles",
+   "1200 RPM maximum spin",
+   "Direct drive motor",
+   "Stackable with a separate kit",
+   "Smart Care app support"
+  ],
+  "width_in": 27,
+  "height_in": 38.75,
+  "depth_in": 31.375,
+  "capacity": "5.2 cu ft",
+  "finish": "White",
+  "source_url": "https://static.pcrichard.com/docs/WF45T6000AW_Specifications-Sheet_01.pdf"
+ },
+ "SHE4AEH5N": {
+  "configuration": "Built-In Front Control Dishwasher",
+  "summary": "A Bosch 300 Series 24 inch dishwasher with a recessed handle and third rack. It suits households that want quiet, connected cleaning.",
+  "features": [
+   "48 dBA",
+   "15 place settings",
+   "Flexible third rack",
+   "Stainless steel tub with Polinox base",
+   "PrecisionWash and PureDry",
+   "Home Connect Wi-Fi",
+   "Sanitize option"
+  ],
+  "width_in": 23.5625,
+  "height_in": 33.875,
+  "depth_in": 22.5625,
+  "finish": "Stainless Steel Anti-fingerprint",
+  "source_url": "https://media3.bsh-group.com/Documents/28631759_SHE4AEH5N-CA-ENG.pdf"
+ },
+ "YKMML550RPS": {
+  "configuration": "Low Profile Over-the-Range Microwave",
+  "summary": "A KitchenAid slim over-the-range microwave with a built-in exhaust fan. It suits kitchens that want more room above the cooktop.",
+  "features": [
+   "1000 watts",
+   "600 CFM venting",
+   "Sensor cooking",
+   "Wi-Fi app control",
+   "12 inch removable turntable",
+   "Vents outdoors or recirculates"
+  ],
+  "width_in": 29.87,
+  "height_in": 10.31,
+  "depth_in": 18.5,
+  "capacity": "1.1 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "source_url": "https://www.pcrichard.com/kitchenaid-30-in-1.1-cu-ft-1000w-low-profile-smart-over-the-range-microwave-with-600-cfm-and-sensor-cooking-fingerprint-resistant-stainless/KMML550RPS.html"
+ },
+ "WA44A3205AW": {
+  "configuration": "Top Load Washer",
+  "summary": "A Samsung top load washer with a centre agitator and soft-close lid. It suits households that prefer a traditional top loader.",
+  "features": [
+   "ActiveWave agitator",
+   "Soft-close lid",
+   "8 preset wash cycles",
+   "700 RPM maximum spin",
+   "Self Clean cycle",
+   "Vibration Reduction Technology+"
+  ],
+  "width_in": 27,
+  "height_in": 44,
+  "depth_in": 29.3125,
+  "capacity": "5.0 cu ft",
+  "finish": "White",
+  "source_url": "https://pdf.lowes.com/productdocuments/2ee50727-487a-456d-80ad-d0deff726876/42460195.pdf"
+ },
+ "NTW4516FW": {
+  "configuration": "Top Load Washer",
+  "summary": "An Amana top load washer with an agitator and simple controls. It suits households that want a straightforward machine.",
+  "features": [
+   "Dual action agitator",
+   "Porcelain tub",
+   "Late lid lock",
+   "Deep water wash option",
+   "8 wash cycles",
+   "5 temperature settings"
+  ],
+  "width_in": 27,
+  "height_in": 42.75,
+  "depth_in": 26.75,
+  "capacity": "3.5 cu ft",
+  "finish": "White",
+  "source_url": "https://www.amana.com/content/dam/global/documents/202003/specification-sheet-ntw4516fspecsheetv01.pdf"
+ },
+ "ME11A7710DS": {
+  "configuration": "Low Profile Over-the-Range Microwave",
+  "summary": "A Samsung slim over-the-range microwave with strong venting. It suits kitchens that want more room above the cooktop.",
+  "features": [
+   "1100 watts",
+   "550 CFM 4-speed vent fan",
+   "Sensor cooking",
+   "Wi-Fi and voice control",
+   "Ceramic enamel interior",
+   "Glass touch controls",
+   "LED cooktop lighting"
+  ],
+  "width_in": 29.875,
+  "height_in": 10.75,
+  "depth_in": 19.125,
+  "capacity": "1.1 cu ft",
+  "finish": "Fingerprint Resistant Stainless Steel",
+  "source_url": "https://image-us.samsung.com/SamsungUS/home/pdf/ME11A7710_Slim_V4.pdf"
+ },
+ "ME11A7510DS": {
+  "configuration": "Low Profile Over-the-Range Microwave",
+  "summary": "A Samsung slim over-the-range microwave with a built-in hood fan. It suits kitchens that want more room above the cooktop.",
+  "features": [
+   "400 CFM venting",
+   "Wi-Fi and voice control",
+   "Ceramic enamel interior",
+   "Glass touch controls",
+   "Recessed handle",
+   "Eco mode"
+  ],
+  "width_in": 29.875,
+  "height_in": 10.75,
+  "depth_in": 19.125,
+  "capacity": "1.1 cu ft",
+  "finish": "Stainless Steel",
+  "source_url": "https://www.samsung.com/ca/business/microwave-ovens/over-the-range/me6000a-me11a7710ds-me6000ame11a7710ds-me11a7510ds-ac/"
+ }
 }
