@@ -63,7 +63,7 @@ export default function PriceTag({ tag }) {
         <div className="box price"><h4>{tag.stage ? <span>{tag.stage.priceLabel.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>)}</span> : <>BARGAIN BAY<br />PRICE</>}</h4><p className={tag.price.length > 8 ? 'is-big' : ''}>{tag.price ? `$${tag.price}` : ''}</p></div>
       </div>
       <div className="box what">
-        <div className={'name' + (tag.name.length > (tag.detail ? 28 : 48) ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
+        <div className={'name' + (tag.name.length > (tag.size ? 0 : tag.detail ? 28 : 48) ? ' is-long' : '') + (tag.name.length > 70 ? ' is-xlong' : '')}>{tag.name}</div>
         {tag.size && <div className="detail">{tag.size}</div>}
         {tag.detail && <div className="detail">{tag.detail}</div>}
         {tag.model && <div className="model">{tag.model}</div>}
