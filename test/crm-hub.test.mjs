@@ -222,3 +222,20 @@ test('a call just made shows on the lead, once', () => withDb(async () => {
   const row = (await listCrm({ view: 'all' }, OWNER, { units: [] })).rows[0];
   equal([row.last_call.by, row.last_call.kind, row.stage], ['Sam', 'call', 'contacted']);
 }));
+
+suite('crm order: yesterday and today first');
+
+test('fresh sales leads lead, fresh service follows, older ones after; a purchase does not close a service case', async () => {
+  await withDb(async (client) => {
+    const ago = (h) => new Date(Date.now() - h * 3600000).toISOString();
+    await captureLead(call({ externalKey: 'old', phone: '4165550111', name: 'Old', at: ago(24 * 5) }));
+    await captureLead(call({ externalKey: 'svc', phone: '4165550122', name: 'Service', at: ago(1) }));
+    await captureLead(call({ externalKey: 'new', phone: '4165550133', name: 'Sales', at: ago(2) }));
+    await client.query("UPDATE leads SET next_step = 'Service: washer lid' WHERE contact_name = 'Service'");
+    await client.query("UPDATE leads SET temperature = 'hot' WHERE contact_name = 'Old'");
+    await client.query("INSERT INTO orders (order_number, status, total, subtotal, hst, phone, name, email) VALUES ('BB-1','confirmed',10,9,1,'4165550122','S','s@example.com')");
+    const r = await listCrm({ view: 'all' }, OWNER, { units: [] });
+    equal(r.rows.map((l) => l.contact_name), ['Sales', 'Service', 'Old']);
+    equal(r.rows.map((l) => l.stage), ['new', 'new', 'new']);
+  });
+});
