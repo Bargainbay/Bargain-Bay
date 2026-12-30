@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import DownloadPhoto from './DownloadPhoto';
+import PhotoZoom from './PhotoZoom';
 
 // The product photo viewer: one big image, a thumbnail strip, arrows, swipe.
 //
@@ -39,6 +40,7 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
   useEffect(() => { setI(0); }, [key]);
 
   const touch = useRef(null);
+  const [zoomed, setZoomed] = useState(false);
   const [broken, setBroken] = useState(false);
   // On a phone the thumbnails are one sliding row: keep the current one in view.
   // scrollTo on the strip itself, never scrollIntoView, which also moves the page.
@@ -76,7 +78,8 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
             aria-label={`Video of this exact unit: ${alt}`} onError={() => setBroken(true)} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`} />
+          <img key={cur.url} ref={check(cur.url)} onError={() => drop(cur.url)} src={cur.url} alt={cur.kind === 'stock' ? alt : `${alt} — ${cur.label}`}
+            className="gal-zoomable" onClick={() => setZoomed(true)} />
         )}
         {n > 1 && (
           <>
@@ -133,8 +136,19 @@ export default function ProductGallery({ images: all = [], alt = '', badge = nul
           ))}
         </div>
       )}
+      {zoomed && !isVideo && (
+        <PhotoZoom url={cur.url} alt={alt} name={`${alt || 'photo'}-${safe + 1}`}
+          onClose={() => setZoomed(false)}
+          onStep={n > 1 ? (d) => {
+            // The video has its own player; step over it.
+            let next = (safe + d + n) % n;
+            if (images[next].kind === 'video') next = (next + d + n) % n;
+            setI(next);
+          } : null} />
+      )}
       {!isVideo && (
-        <div style={{ margin: '4px 0 8px' }}>
+        <div style={{ display: 'flex', gap: 8, margin: '4px 0 8px' }}>
+          <button type="button" className="btn" style={{ padding: '3px 12px', fontSize: 13 }} onClick={() => setZoomed(true)}>🔍 Zoom</button>
           <DownloadPhoto url={cur.url} name={`${alt || 'photo'}-${safe + 1}`} style={{ padding: '3px 12px', fontSize: 13 }}>⤓ Download this photo</DownloadPhoto>
         </div>
       )}
