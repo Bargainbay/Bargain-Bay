@@ -1,5 +1,5 @@
 import { suite, test, assert, equal } from './_harness.mjs';
-import { runSiteWatch, REPEAT_MS } from '../lib/site-watch.js';
+import { runSiteWatch, runRsOpsWatch, checkRsOps, REPEAT_MS } from '../lib/site-watch.js';
 
 suite('site watch');
 
@@ -50,4 +50,16 @@ test('an undelivered alert is retried next run', async () => {
   const res = await r.run();
   equal(res.ok, false);
   equal(r.out.saved.down, false);
+});
+
+test('RS Ops is down on any non-200 answer, and says so under its own name', async () => {
+  equal(await checkRsOps(async () => ({ ok: true, status: 200 })), []);
+  assert((await checkRsOps(async () => ({ ok: false, status: 503 })))[0].includes('503'));
+  assert((await checkRsOps(async () => { throw new Error('timeout'); }))[0].includes('timeout'));
+  const sent = [];
+  await runRsOpsWatch({
+    check: async () => ['x'], wait: async () => {}, read: async () => ({ down: false }), write: async () => {},
+    send: async (subject) => { sent.push(subject); return { sms: true, email: true, errors: [] }; }
+  });
+  equal(sent, ['RS OPS PROBLEM']);
 });
