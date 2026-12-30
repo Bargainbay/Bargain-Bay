@@ -195,3 +195,18 @@ test('a hair dryer is not a dryer; matches are cheapest first', () => {
   equal(wantedFrom('Shark heated comb & blow dryer'), null);
   equal(matchUnits({ wanted_category: 'dryer' }, [{ id: 'b', category: 'Dryer', price: 900, title: 'x' }, { id: 'a', category: 'Dryer', price: 300, title: 'y' }]).map((u) => u.id), ['a', 'b']);
 });
+
+test('a sale to the same phone closes the lead; a later enquiry opens it again', () => withDb(async (client) => {
+  const two = 2 * 86400000;
+  await captureLead(call({ at: new Date(Date.now() - two).toISOString() }));
+  await listCrm({}, OWNER, { units: [] });
+  equal((await leads(client))[0].stage, 'new');
+  await client.query(`INSERT INTO orders (order_number, email, name, phone, delivery_method, subtotal, hst, total, status)
+    VALUES ('BB-9001', 'buyer@example.com', 'Buyer', '+1 (416) 555-0101', 'pickup', 100, 13, 113, 'confirmed')`);
+  await client.query(`UPDATE orders SET created_at = now() - interval '1 day'`);
+  const after = await listCrm({}, OWNER, { units: [] });
+  equal([after.rows.length, (await leads(client))[0].stage], [0, 'won']);
+  await captureLead(call({ externalKey: 'k2', message: 'Calling again' }));
+  const again = await listCrm({}, OWNER, { units: [] });
+  equal([again.rows.length, (await leads(client))[0].stage], [1, 'new']);
+}));
