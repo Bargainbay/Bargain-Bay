@@ -4286,5 +4286,56 @@
   "capacity": "4.5 / 5.9 cu ft",
   "finish": "White",
   "source_url": "https://www.corbeilelectro.com/en/gud27eemnww"
+ },
+ "MLHW52S7AWW": {
+  "configuration": "Front Load Washer",
+  "summary": "A 27-inch, 5.2 cu ft front load washer with a steam cycle. It can be paired with a matching 27-inch dryer side by side.",
+  "features": [
+   "5.2 cu ft capacity",
+   "Front load with steam option",
+   "Inverter motor",
+   "Sanitize, quick wash and delay start cycles",
+   "Internal heater",
+   "Child lock"
+  ],
+  "width_in": 27,
+  "height_in": 39.8,
+  "depth_in": 34.2,
+  "capacity": "5.2 cu ft",
+  "finish": "White",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/MLH52S7AWW.html"
+ },
+ "MLH52S7AWW": {
+  "configuration": "Front Load Washer",
+  "summary": "A 27-inch, 5.2 cu ft front load washer with a steam cycle. It can be paired with a matching 27-inch dryer side by side.",
+  "features": [
+   "5.2 cu ft capacity",
+   "Front load with steam option",
+   "Inverter motor",
+   "Sanitize, quick wash and delay start cycles",
+   "Internal heater",
+   "Child lock"
+  ],
+  "width_in": 27,
+  "height_in": 39.8,
+  "depth_in": 34.2,
+  "capacity": "5.2 cu ft",
+  "finish": "White",
+  "source_url": "https://www.ajmadison.com/cgi-bin/ajmadison/MLH52S7AWW.html"
+ },
+ "MLE52N4AWW": {
+  "configuration": "Front Load Electric Dryer",
+  "summary": "A 27-inch, 8.0 cu ft vented electric dryer with sensor drying that pairs with a 27-inch front load washer.",
+  "features": [
+   "8.0 cu ft capacity",
+   "Sensor dry",
+   "Front load, electric"
+  ],
+  "width_in": 27,
+  "height_in": 39.75,
+  "depth_in": 33.66,
+  "capacity": "8.0 cu ft",
+  "finish": "White",
+  "source_url": "https://www.midea.com/ca/laundry/dryers/advanced-front-load-dryer.mle52n4aww"
  }
 }
