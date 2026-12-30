@@ -1,7 +1,7 @@
 // Admin only: how the phone receptionist is set up to sound, and its latest calls.
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin } from '../../../../lib/auth';
-import { readAgent, tuneAgent, readTools, addToolFields } from '../../../../lib/voice-agent';
+import { readAgent, tuneAgent, readTools, addToolFields, readHistory } from '../../../../lib/voice-agent';
 import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,9 @@ async function admin() {
 export async function GET(req) {
   if (!(await admin())) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
   try {
-    if (new URL(req.url).searchParams.get('view') === 'tools') return NextResponse.json(await readTools());
+    const q = new URL(req.url).searchParams;
+    if (q.get('view') === 'tools') return NextResponse.json(await readTools());
+    if (q.get('view') === 'history') return NextResponse.json(await readHistory({ days: q.get('days'), cursor: q.get('cursor') || '', size: q.get('size') }));
     return NextResponse.json(await readAgent());
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
 }

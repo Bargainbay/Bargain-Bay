@@ -174,7 +174,7 @@ test('the tools door refuses callers without the secret in production, and accep
 });
 
 // ================= phase 2: the AI does the work, up to the money line =================
-import { orderStatus, openCase, sendProductLink, policyAnswer, normalizeOrderNumber, verifiedOrder, warrantyEnd, postToTeam } from '../lib/receptionist.js';
+import { orderStatus, openCase, sendProductLink, policyAnswer, normalizeOrderNumber, verifiedOrder, warrantyEnd, postToTeam, staffOrderNote } from '../lib/receptionist.js';
 
 async function mkOrder(phone = '4165550142', status = 'confirmed') {
   const { rows } = await query(`INSERT INTO orders (email, name, phone, delivery_method, status, subtotal, total) VALUES ('buyer@example.com','Priya Shah',$1,'delivery',$2,500,565) RETURNING id`, [phone, status]);
@@ -202,6 +202,53 @@ test('the order owner (right order AND right phone) hears status; nobody else do
     assert(!wrongPhone.verified && !noOrder.verified, 'both refused');
     equal(wrongPhone.say, noOrder.say, 'same words either way, so it cannot be used to probe which orders exist');
     assert(!(await verifiedOrder(n, '')).ok, 'no phone = no verification');
+  } finally { done(); }
+});
+
+async function invoiceFor(orderNumber, n = '1234') {
+  await query(`INSERT INTO invoices (number, order_id, email, name, status, subtotal, hst, total) SELECT $1, id, email, name, 'paid', 500, 65, 565 FROM orders WHERE order_number = $2`, [`INV-${n}`, orderNumber]);
+}
+
+test('an invoice number read out as INB, IMV, bare or spaced finds the order', async () => {
+  const { done } = await withTestDb();
+  try {
+    const n = await mkOrder('4165550163');
+    await invoiceFor(n);
+    for (const said of ['INB1234', 'IMV 1234', 'INV-1234', '1234', 'invoice number 12 34', '1230, uh, sorry, 1234']) {
+      const r = await orderStatus({ order_number: said, phone: '416-555-0163' });
+      assert(r.verified && r.order_number === n, `${said} finds ${n}`);
+    }
+    // Their callback number differs from the caller ID that is on the order.
+    assert((await orderStatus({ order_number: 'INB1234', phone: '6475550000', caller_phone: '+14165550163' })).verified, 'caller ID counts');
+  } finally { done(); }
+});
+
+test('a number with a different phone asks for name and address, and the address then proves it', async () => {
+  const { done } = await withTestDb();
+  try {
+    const n = await mkOrder('4165550142');
+    await query(`UPDATE orders SET address = '12 Maple Road' WHERE order_number = $1`, [n]);
+    await invoiceFor(n);
+    const first = await orderStatus({ order_number: 'INV 1234', phone: '4165559999' });
+    assert(!first.verified && /name and the delivery address/.test(first.say), 'asks');
+    const nameOnly = await orderStatus({ order_number: '1234', phone: '4165559999', name: 'Priya Shah' });
+    assert(nameOnly.verified && !nameOnly.record, 'a name earns the status, not the money');
+    const full = await orderStatus({ order_number: '1234', phone: '4165559999', address: '12 Maple Rd' });
+    assert(full.verified && full.record.total === 565, 'the address earns the record');
+    assert(!(await orderStatus({ order_number: '1234', phone: '4165559999', name: 'Someone Else' })).verified, 'wrong name refused');
+    // First name beside the phone on the order, and no number at all.
+    assert((await orderStatus({ name: 'Priya', phone: '4165550142' })).verified, 'first name + phone');
+  } finally { done(); }
+});
+
+test('a misheard long number is not dialled; the team note names the real order', async () => {
+  equal(cleanPhone('41655500199'), ''); equal(cleanPhone('+447911123456'), '+447911123456');
+  const { done } = await withTestDb();
+  try {
+    const n = await mkOrder('4165550163');
+    await invoiceFor(n);
+    const note = await staffOrderNote('INB1234', ['416-555-0163']);
+    assert(note.includes(n) && /Priya Shah/.test(note) && /is on it/.test(note), note);
   } finally { done(); }
 });
 
