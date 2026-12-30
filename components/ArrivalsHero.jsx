@@ -1,9 +1,18 @@
 // The New Arrivals homepage hero. Server component: the words and pictures come from lib/arrivals.js.
-import { Jost, Playfair_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 import ArrivalsSlides from './ArrivalsSlides';
 
-const heavy = Jost({ subsets: ['latin'], weight: ['600', '800', '900'], variable: '--arr-sans', display: 'swap' });
-const serif = Playfair_Display({ subsets: ['latin'], weight: ['700'], style: ['normal', 'italic'], variable: '--arr-serif', display: 'swap' });
+// Stored in the repo: fetching from Google during a build kept failing deployments.
+const heavy = localFont({ src: '../app/fonts/jost.woff2', weight: '600 900', variable: '--arr-sans', display: 'swap' });
+const serif = localFont({
+  src: [
+    { path: '../app/fonts/playfair-700.woff2', weight: '700', style: 'normal' },
+    { path: '../app/fonts/playfair-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
+  variable: '--arr-serif',
+  adjustFontFallback: 'Times New Roman',
+  display: 'swap',
+});
 
 export default function ArrivalsHero({ slides, cta }) {
   return (

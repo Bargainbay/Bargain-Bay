@@ -1,9 +1,10 @@
 // The animated Boxing banners. One design canvas (1200x600 wide, 1080x1350 phone) scaled with container units, so
 // it looks the same at every width. Motion is CSS only and runs while the slide is showing (.bx.on).
-import { Archivo } from 'next/font/google';
+import localFont from 'next/font/local';
 import { BOARDS } from '../lib/boxing-banners';
 
-const archivo = Archivo({ subsets: ['latin'], weight: ['700', '900'], display: 'swap' });
+// Stored in the repo: fetching from Google during a build kept failing deployments.
+const archivo = localFont({ src: '../app/fonts/archivo.woff2', weight: '700 900', display: 'swap' });
 
 // Where each product stands: centre x, floor line, box width and height, in canvas pixels.
 const SPOTS = {
