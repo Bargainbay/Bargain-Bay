@@ -39,15 +39,19 @@ export const PRICE_TAG_CSS = `
   .ptag .what:has(.detail) { gap: .03in; padding: .04in .08in; }
   .ptag .pair { display: flex; gap: .12in; }
   .ptag .fill { flex: 1; height: .92in; padding: .08in .1in; font-size: 10pt; font-weight: 700; }
+  /* The size line needs room: the write-in boxes give it up. */
+  .ptag.sized .fill { height: .7in; }
+  .ptag.sized .last { height: .8in; }
   .ptag .line { border-bottom: 1pt solid #000; height: .29in; }
   .ptag .last { height: .94in; padding: .1in .12in; font-size: 11pt; font-weight: 700; }
+  .ptag.sized .row { height: .29in; }
   .ptag .row { display: flex; align-items: flex-end; gap: .08in; height: .35in; }
   .ptag .row span { flex: 1; border-bottom: 1pt solid #000; }
 `;
 
 export default function PriceTag({ tag }) {
   return (
-    <div className={'ptag' + (tag.stage ? ' staged' : '')}>
+    <div className={'ptag' + (tag.stage ? ' staged' : '') + (tag.size ? ' sized' : '')}>
       <div className="head">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/bargain-bay-logo-print.png" alt="Bargain Bay" />
