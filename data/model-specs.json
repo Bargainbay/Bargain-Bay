@@ -4270,5 +4270,21 @@
   "capacity": "23.7 cu ft",
   "finish": "Stainless Steel",
   "source_url": "https://www.lg.com/ca_en/refrigerators/french-door/lf24wzp62s/"
+ },
+ "GUD27EEMNWW": {
+  "configuration": "Unitized Washer and Electric Dryer Laundry Centre",
+  "summary": "A 27-inch one-piece laundry centre with a top-load washer below a vented electric dryer. It suits a closet or a space too small for two side-by-side machines.",
+  "features": [
+   "4.5 cu ft top-load washer",
+   "5.9 cu ft vented electric dryer",
+   "One-piece stacked design",
+   "800 rpm maximum spin"
+  ],
+  "width_in": 27,
+  "height_in": 75.5,
+  "depth_in": 30.81,
+  "capacity": "4.5 / 5.9 cu ft",
+  "finish": "White",
+  "source_url": "https://www.corbeilelectro.com/en/gud27eemnww"
  }
 }
