@@ -70,6 +70,11 @@ suite('flow-sales: phone');
     await logEvent('call', { phone: ME });
     await query("UPDATE receptionist_events SET at = now() + interval '10 minutes' WHERE kind='call'");
     texts.length = 0; mails.length = 0;
+    // Inside four hours a repeat call is normal: nothing is marked urgent or buzzed.
+    await cronTick({ now });
+    equal(texts.length, 0);
+    assert(/busy with other calls/.test((await call('callback_status', {}, now)).say));
+    await query("UPDATE customer_tasks SET created_at = now() - interval '5 hours'");
     await cronTick({ now });
     const t = (await query("SELECT title FROM customer_tasks WHERE title LIKE '%Call back%'")).rows[0];
     assert(t.title.startsWith('URGENT'), t.title);

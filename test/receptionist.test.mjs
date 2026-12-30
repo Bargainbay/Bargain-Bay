@@ -511,14 +511,18 @@ test('a stock search offers the appliance asked for, not accessories, hoods, bru
   equal(ids('range hood', ''), ['3']);
 });
 
-test('somebody still waiting after half an hour is flagged again, once', async () => {
+test('a repeat caller is reassured for four hours, then flagged once', async () => {
   const { done } = await withTestDb();
   try {
     await withOutbound(async ({ texts }) => {
       const body = { name: 'Priya Shah', phone: '4165550142', issue: 'delivery time' };
       await handleCall('delivery', body, { now: NOON });
-      await query(`UPDATE customer_tasks SET created_at = now() - interval '2 hours'`);
+      await query(`UPDATE customer_tasks SET created_at = now() - interval '3 hours'`);
       const before = texts.length;
+      const soon = await handleCall('delivery', body, { now: NOON });
+      assert(soon.duplicate && !soon.chased && /busy with other customers/.test(soon.say), soon.say);
+      equal(texts.length, before, 'nobody buzzed inside four hours');
+      await query(`UPDATE customer_tasks SET created_at = now() - interval '5 hours'`);
       const again = await handleCall('delivery', body, { now: NOON });
       assert(again.duplicate && again.chased && /still waiting/.test(again.say), 'flagged');
       equal(texts.length, before + 1);
