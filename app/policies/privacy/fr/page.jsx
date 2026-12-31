@@ -137,6 +137,17 @@ export default function PrivacyPageFr() {
         ne soit sûre à 100 %.
       </p>
 
+      <h2 id="driver-app">Application RS Driver</h2>
+      <p>
+        L&apos;application RS Driver est destinée aux chauffeurs-livreurs de RS Solutions. Elle recueille votre nom et
+        votre numéro de cellulaire pour vous connecter; les photos, signatures, notes, montants en argent comptant et
+        pleins d&apos;essence que vous inscrivez pour un travail; et, seulement pendant votre quart, la position de votre
+        téléphone, même écran éteint. Le personnel de répartition et les autres
+        chauffeurs peuvent voir où vous êtes. Les trajets sont supprimés après environ 30 jours. Nous ne
+        vendons pas ces renseignements. Pour les consulter ou les faire supprimer, écrivez à{' '}
+        <a href="mailto:dispatch@rssolutions.ca" style={{ textDecoration: 'underline' }}>dispatch@rssolutions.ca</a>.
+      </p>
+
       <h2>Vos droits</h2>
       <p>
         En vertu de la LPRPDE, vous pouvez demander l&apos;accès à vos renseignements personnels ou leur rectification, et

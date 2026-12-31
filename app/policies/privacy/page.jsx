@@ -127,6 +127,16 @@ export default function PrivacyPage() {
         though no method of transmission or storage is 100% secure.
       </p>
 
+      <h2 id="driver-app">RS Driver app</h2>
+      <p>
+        The RS Driver app is for RS Solutions delivery drivers. It collects your name and mobile number to sign
+        you in; the photos, signatures, notes, cash and fuel entries you record on a job; and, only while you are
+        clocked on, your phone&rsquo;s location, including with the screen off. Dispatch staff and other
+        drivers can see where you are. Location trails are deleted after about 30 days. We do
+        not sell this information. To ask to see or delete it, write to{' '}
+        <a href="mailto:dispatch@rssolutions.ca" style={{ textDecoration: 'underline' }}>dispatch@rssolutions.ca</a>.
+      </p>
+
       <h2>Your rights</h2>
       <p>
         Under PIPEDA you may request access to, or correction of, your personal information, and may withdraw

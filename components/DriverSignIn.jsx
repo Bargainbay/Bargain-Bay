@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { nativeApp, native, signInPath } from '../lib/native-app';
 
 // How a driver gets in, every day after the first.
 //
@@ -15,6 +16,23 @@ export default function DriverSignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  // Inside the phone app a texted link opens the browser, not the app, so the
+  // link can be pasted here instead.
+  const [inApp, setInApp] = useState(false);
+  const [link, setLink] = useState('');
+  const [linkErr, setLinkErr] = useState('');
+  useEffect(() => {
+    setInApp(!!nativeApp());
+    // Signed out, however it happened: the phone stops recording.
+    native('signedOut');
+  }, []);
+
+  function openLink(e) {
+    e.preventDefault();
+    const path = signInPath(link, window.location.origin);
+    if (!path) { setLinkErr('That is not one of our sign-in links. Copy the whole text message.'); return; }
+    window.location.href = path;
+  }
 
   async function post(payload) {
     const res = await fetch('/api/driver/signin', {
@@ -95,6 +113,17 @@ export default function DriverSignIn() {
       <p className="hint" style={{ marginTop: 14 }}>
         Signed in on this phone for six months. If the office texted you a link, that still works too.
       </p>
+      {inApp && (
+        <form onSubmit={openLink}>
+          <div className="drv-field">
+            <label htmlFor="drv-link">Or paste the sign-in link from the text</label>
+            <input id="drv-link" value={link} onChange={(e) => { setLink(e.target.value); setLinkErr(''); }}
+              inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="https://…/d/…" />
+          </div>
+          {linkErr && <div className="error-box">{linkErr}</div>}
+          <button className="drv-btn small" disabled={!link.trim()}>Open the link</button>
+        </form>
+      )}
     </div>
   );
 }
