@@ -633,19 +633,19 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
                   {v.fuelPaidBy === 'carrier'
                     ? ` · fuel billed by ${v.carrierName || 'the carrier'}`
                     : ' · we pay the fuel'}
-                  {v.dayRate ? ` · $${v.dayRate.toFixed(2)}/day` : ' · no day rate'}
+                  {canManageDrivers && (v.dayRate ? ` · $${v.dayRate.toFixed(2)}/day` : ' · no day rate')}
                   {v.kmRate != null ? ` · $${v.kmRate}/km after ${v.kmIncluded || 0} km` : ''}
                   {v.trackerDeviceId ? ` · tracker ${v.trackerDeviceId}` : ''}
                 </span>
                 {!v.active && <span className="hint" style={{ margin: 0 }}> · retired</span>}
-                <button type="button" className="disp-toggle" style={{ marginLeft: 8 }} disabled={!!busy}
+                {canManageDrivers && <button type="button" className="disp-toggle" style={{ marginLeft: 8 }} disabled={!!busy}
                   onClick={() => setEditVan(editVan?.id === v.id ? null
                     : { id: v.id, fuelPaidBy: v.fuelPaidBy || 'us', carrierName: v.carrierName || '',
                         dayRate: v.dayRate == null ? '' : String(v.dayRate),
                         kmIncluded: v.kmIncluded == null ? '' : String(v.kmIncluded),
                         kmRate: v.kmRate == null ? '' : String(v.kmRate) })}>
                   fuel, day rate &amp; km
-                </button>
+                </button>}
                 <button type="button" className="disp-toggle" style={{ marginLeft: 8 }} disabled={!!busy}
                   onClick={() => setEditTracker(editTracker?.id === v.id ? null
                     : { id: v.id, trackerDeviceId: v.trackerDeviceId || '' })}>
@@ -717,6 +717,7 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
               only a mileage record. Get it wrong on the box truck and the P&L
               charges the same diesel twice — once as the fill, again inside the
               carrier's fortnightly invoice. */}
+          {canManageDrivers && <>
           <select value={vanFuel} onChange={(e) => setVanFuel(e.target.value)} style={{ minWidth: 260 }}>
             <option value="us">We pay the fuel — driver pumps, we e-transfer them</option>
             <option value="carrier">Carrier pays — billed to us with the truck</option>
@@ -730,6 +731,7 @@ export default function DispatchSetup({ clients = [], drivers = [], canManageDri
               one truck is one truck. */}
           <input value={vanRate} onChange={(e) => setVanRate(e.target.value)} inputMode="decimal"
             style={{ width: 150 }} placeholder="Day rate, e.g. 60" />
+          </>}
           <button className="btn accent" disabled={busy === 'van'}>{busy === 'van' ? 'Adding…' : 'Add van'}</button>
         </form>
         {/* Where the vans end up. It is here rather than in general settings

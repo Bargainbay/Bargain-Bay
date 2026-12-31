@@ -2791,6 +2791,9 @@ order-based `/api/driver/{deliveries,start,pod}` + `DriverDeliveries` /
   asked" and clock taps are dropped. One sender at a time (`jobLine` / `shiftLine`). `lib/driver-queued.js`
   lays unsent taps back over the stop list. Office side: Edit sends only changed fields, a closed stop can't
   be moved by the status buttons (Reopen first), and an order's delivery fee counts on one stop only.
+- **Pay, charges and van/driver rates are admin-only on the SERVER** (2026-12-31): `lib/dispatch-redact.js`
+  strips them from every dispatch response for a non-`full` login. A new dispatch response carrying money
+  must go through it.
 - **The phones update themselves** (added 2026-09-08). An installed app is opened
   once and then lives in a pocket for days, so a phone can run an old build long
   after a change ships. The SW already `skipWaiting()`s and claims the page; a

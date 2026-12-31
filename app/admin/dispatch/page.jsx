@@ -3,6 +3,7 @@ import { dispatchAccess } from '../../../lib/dispatch-access';
 import { hasDb } from '../../../lib/db';
 import { dispatchBoard, torontoToday, openTicketCount } from '../../../lib/jobs';
 import AdminNav from '../../../components/AdminNav';
+import { boardWithoutMoney } from '../../../lib/dispatch-redact';
 import DispatchBoard from '../../../components/DispatchBoard';
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +53,7 @@ export default async function DispatchPage({ searchParams }) {
           who has been running this board for a year is greeted by a tour — and
           it is answered from the database rather than the browser, because the
           warehouse machine is shared. Everyone keeps the replay button. */}
-      <DispatchBoard initial={board} canManageClients={full} openTickets={openTickets}
+      <DispatchBoard initial={full ? board : boardWithoutMoney(board)} canManageClients={full} openTickets={openTickets}
         canConfirmMoney={full} isOwner={!coordinator && full}
         showTour={coordinator && !tourSeen}
         tourName={String(session.name || '').trim().split(/\s+/)[0] || ''}

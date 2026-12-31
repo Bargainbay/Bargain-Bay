@@ -193,7 +193,7 @@ export default function JobForm({ date, clients = [], drivers = [], canManageCli
           pickupAddress: isTransfer ? pickupAddress : null,
           pickupCity: isTransfer ? pickupCity : null,
           pickupPostal: isTransfer ? pickupPostal : null,
-          chargeAmount: chargeAmount === '' ? null : Number(chargeAmount),
+          chargeAmount: !canManageClients ? undefined : chargeAmount === '' ? null : Number(chargeAmount),
           collectCash: collectCash === '' ? null : Number(collectCash),
           collectCashNote: collectCashNote || null,
           orderId: type === 'service_call' && who === 'bb' && orderId ? orderId : null,
@@ -495,7 +495,7 @@ export default function JobForm({ date, clients = [], drivers = [], canManageCli
         )}
       </div>
 
-      <div className="field">
+      {canManageClients && <div className="field">
         <label>What we&apos;re charging the client (optional)</label>
         <input type="number" min="0" step="0.01" inputMode="decimal" style={{ width: 150 }}
           value={chargeAmount} onChange={(e) => setChargeAmount(e.target.value)} placeholder="150.00" />
@@ -504,7 +504,7 @@ export default function JobForm({ date, clients = [], drivers = [], canManageCli
           finished jobs that belong to a client company, so a Bargain Bay delivery never reaches it.
           Either way it only bills once the job is finished.
         </div>
-      </div>
+      </div>}
 
       {/* Not what we charge the client — what the CUSTOMER hands the driver at
           the door: a haul-away they pay for on the spot, a client's surcharge.

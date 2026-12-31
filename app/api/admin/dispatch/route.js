@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query, hasDb } from '../../../../lib/db';
+import {
+  boardWithoutMoney, driversWithoutMoney, vehiclesWithoutMoney, historyWithoutMoney, stopWithoutMoney, vehicleKeepingTerms
+} from '../../../../lib/dispatch-redact';
 import { isOn } from '../../../../lib/flow-switches';
 import { SW } from '../../../../lib/flow-office-common';
 import { stopMissing } from '../../../../lib/flow-office-dispatch';
@@ -121,7 +124,8 @@ export async function GET(req) {
     // this up, which is why "his name got erased and I don't know how" had no
     // answer — job_events had recorded it all along and nothing rendered it.
     if (sp.get('view') === 'history') {
-      return NextResponse.json({ events: await jobHistory(sp.get('jobId')) });
+      const events = await jobHistory(sp.get('jobId'));
+      return NextResponse.json({ events: s.full ? events : historyWithoutMoney(events) });
     }
     // A staged sheet, and what it still needs answered. Readable from anywhere,
     // which is the point of staging it — the tab it was uploaded in is not the
@@ -176,7 +180,8 @@ export async function GET(req) {
       return NextResponse.json({ url: (await getSetting('google_review_url', '')) || '' });
     }
     if (sp.get('view') === 'vehicles') {
-      return NextResponse.json({ vehicles: await listVehicles({ includeInactive: true }) });
+      const vehicles = await listVehicles({ includeInactive: true });
+      return NextResponse.json({ vehicles: s.full ? vehicles : vehiclesWithoutMoney(vehicles) });
     }
     // Where the vans are. Staff, not admin: this is the dispatcher's job, and
     // it is the same information they already get by ringing the driver.
@@ -198,7 +203,8 @@ export async function GET(req) {
       return NextResponse.json({ trail: await vehicleTrail(sp.get('vehicleId'), { date: sp.get('date') }) });
     }
     if (sp.get('view') === 'drivers') {
-      return NextResponse.json({ drivers: await listDriversForOffice() });
+      const drivers = await listDriversForOffice();
+      return NextResponse.json({ drivers: s.full ? drivers : driversWithoutMoney(drivers) });
     }
     // Every stop whose day has gone that nobody closed. Staff, like the board
     // itself: whoever notices it is whoever should be able to deal with it.
@@ -208,7 +214,8 @@ export async function GET(req) {
     if (sp.get('view') === 'tickets') {
       return NextResponse.json(await listTickets({ status: sp.get('status') || 'open_states' }));
     }
-    return NextResponse.json(await dispatchBoard(sp.get('date') || ''));
+    const board = await dispatchBoard(sp.get('date') || '');
+    return NextResponse.json(s.full ? board : boardWithoutMoney(board));
   } catch (e) {
     return fail(e);
   }
@@ -235,7 +242,7 @@ export async function POST(req) {
       const failed = [];
       for (const stop of stops) {
         try {
-          const job = await createJob({ ...stop, source: 'import', createdBy: who(s) });
+          const job = await createJob({ ...(s.full ? stop : stopWithoutMoney(stop)), source: 'import', createdBy: who(s) });
           created.push({ job: job.jobNumber, customerName: stop.customerName || null });
         } catch (e) {
           // One bad row must not cost the other twenty-nine.
@@ -528,7 +535,11 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, url: raw });
     }
     if (body.action === 'vehicle') {
-      return NextResponse.json({ ok: true, vehicle: await upsertVehicle(body) });
+      if (s.full) return NextResponse.json({ ok: true, vehicle: await upsertVehicle(body) });
+      const current = body.id
+        ? (await listVehicles({ includeInactive: true })).find((v) => v.id === Number(body.id)) : null;
+      const vehicle = await upsertVehicle(vehicleKeepingTerms(body, current));
+      return NextResponse.json({ ok: true, vehicle: vehiclesWithoutMoney([vehicle])[0] });
     }
     if (body.action === 'driver') {
       // Making someone a driver IS a permission, so this one stays admin-only.
@@ -565,7 +576,7 @@ export async function POST(req) {
       await markTourSeen(s);
       return NextResponse.json({ ok: true });
     }
-    const job = await createJob({ ...body, createdBy: who(s) });
+    const job = await createJob({ ...(s.full ? body : stopWithoutMoney(body)), createdBy: who(s) });
     return NextResponse.json({ ok: true, job });
   } catch (e) {
     return fail(e);

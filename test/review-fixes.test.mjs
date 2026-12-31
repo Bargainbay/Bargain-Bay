@@ -1,6 +1,8 @@
-import test from 'node:test';
+import { suite, test } from './_harness.mjs';
 import assert from 'node:assert/strict';
 import { applyQueued } from '../lib/driver-queued.js';
+
+suite('dispatch review fixes');
 
 test('queued taps are laid back over a stale stop list', () => {
   const stops = [{ id: 1, status: 'scheduled' }, { id: 2, status: 'arrived', items: [{ id: 9 }] }];
@@ -25,4 +27,15 @@ test('a refused close-out is kept; a refused tick is not', async () => {
     assert.equal(close.refused, 'Not yours.');
     assert.equal(await sendNow({ kind: 'patch', ref: 'b', body: { action: 'load' } }), 'drop');
   } finally { globalThis.fetch = was; }
+});
+
+test('a sales login is sent no pay, charges or rates', async () => {
+  const r = await import('../lib/dispatch-redact.js');
+  const board = r.boardWithoutMoney({ date: 'd', jobs: [{ id: 1, payAmount: 5, chargeAmount: 9, collectCash: 50 }], drivers: [{ id: 2 }] });
+  assert.deepEqual(board.jobs[0], { id: 1, collectCash: 50 });
+  assert.deepEqual(r.driversWithoutMoney([{ id: 2, hourlyRate: 20, paidAsOwner: true }]), [{ id: 2 }]);
+  assert.deepEqual(r.vehiclesWithoutMoney([{ id: 3, name: 'v', dayRate: 60, day_rate: '60', km_rate: '1' }]), [{ id: 3, name: 'v' }]);
+  assert.equal(r.historyWithoutMoney([{ event: 'pay_set' }, { event: 'assigned' }]).length, 1);
+  // retiring a van without seeing its rate must not wipe the rate
+  assert.equal(r.vehicleKeepingTerms({ id: 3, active: false }, { dayRate: 60, fuelPaidBy: 'carrier' }).dayRate, 60);
 });
