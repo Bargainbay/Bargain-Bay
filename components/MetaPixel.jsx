@@ -9,14 +9,17 @@ import { FB_PIXEL_ID, pageview } from '../lib/fpixel';
 export default function MetaPixel() {
   const pathname = usePathname();
   const first = useRef(true);
+  // Never on the driver screens: they are a work app, not the shop, and the app
+  // stores are told there is no ad tracking in it.
+  const off = pathname === '/driver' || pathname?.startsWith('/driver/');
 
   useEffect(() => {
-    if (!FB_PIXEL_ID) return;
+    if (!FB_PIXEL_ID || off) return;
     if (first.current) { first.current = false; return; } // inline snippet fired page 1
     pageview();
-  }, [pathname]);
+  }, [pathname, off]);
 
-  if (!FB_PIXEL_ID) return null;
+  if (!FB_PIXEL_ID || off) return null;
 
   return (
     <Script id="meta-pixel" strategy="afterInteractive"
