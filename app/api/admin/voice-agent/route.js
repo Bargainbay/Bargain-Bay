@@ -6,7 +6,7 @@ import { audit } from '../../../../lib/audit';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 async function admin() {
   const s = await getSession();
@@ -31,6 +31,7 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     // Check RingCentral now instead of at the next five-minute pass.
     if (body.teamCalls) return NextResponse.json(await (await import('../../../../lib/team-calls')).sweepTeamCalls({ force: true }));
+    if (body.digest) return NextResponse.json({ text: await (await import('../../../../lib/call-study')).studyDigest(body.digest) });
     if (body.transcribe) return NextResponse.json(await (await import('../../../../lib/call-study')).studyTranscript(body.transcribe));
     // What the manager would be told about one person.
     if (body.whatHappened) return NextResponse.json(await (await import('../../../../lib/happened')).whatHappened(body.whatHappened));
