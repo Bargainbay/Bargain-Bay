@@ -10,6 +10,8 @@ export default function MemberOffers({ units, initial }) {
   const [sku, setSku] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
+  const [phone, setPhone] = useState('');
+  const [needPhone, setNeedPhone] = useState(false);   // only when the account has no number
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const unit = units.find((u) => u.id === sku);
@@ -22,8 +24,9 @@ export default function MemberOffers({ units, initial }) {
   async function send(e) {
     e.preventDefault(); setMsg(''); setBusy(true);
     try {
-      const r = await fetch('/api/account/offers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sku, amount: Number(amount), note }) });
+      const r = await fetch('/api/account/offers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sku, amount: Number(amount), note, phone }) });
       const d = await r.json().catch(() => ({}));
+      if (d.code === 'phone') setNeedPhone(true);
       if (!r.ok) throw new Error(d.error || 'Could not send your offer.');
       setSku(''); setAmount(''); setNote(''); setMsg('Offer sent. We will answer by email, usually within a business day.');
       await refresh();
@@ -54,6 +57,11 @@ export default function MemberOffers({ units, initial }) {
           <label style={{ fontWeight: 600, flex: 1, minWidth: 200 }}>Note (optional)
             <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} style={{ display: 'block', marginTop: 4, width: '100%' }} placeholder="e.g. taking three this month" />
           </label>
+          {needPhone && (
+            <label style={{ fontWeight: 600 }}>Your phone number
+              <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" style={{ display: 'block', marginTop: 4, width: 170 }} />
+            </label>
+          )}
           <button className="btn" disabled={busy || !sku}>Send offer</button>
         </div>
         {unit && <p className="hint" style={{ marginBottom: 0 }}>Your price today is {money(unit.price)}. An accepted offer holds the unit for you for 4 hours at the agreed price, and the order must be paid within 12 hours of checkout.</p>}

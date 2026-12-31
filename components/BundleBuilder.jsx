@@ -125,8 +125,8 @@ export default function BundleBuilder({ units = [], user = null }) {
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </div>
         <div className="field">
-          <label>Phone (optional)</label>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(555) 555-5555" />
+          <label>Phone *</label>
+          <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(555) 555-5555" />
         </div>
         <SmsOptIn checked={smsOptIn} onChange={setSmsOptIn} />
         <div className="field">

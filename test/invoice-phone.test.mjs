@@ -1,6 +1,6 @@
 import { suite, test, equal, assert } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { phoneProblem } from '../lib/constants.js';
+import { phoneProblem, contactPhoneProblem } from '../lib/constants.js';
 import { createAndSendQuote, getQuoteByNumber, convertQuoteToInvoice } from '../lib/quotes.js';
 
 suite('invoice phone numbers');
@@ -19,4 +19,9 @@ test('a quote with no number on file cannot become an invoice until one is given
     equal(code, 'PHONE_REQUIRED');
     assert((await convertQuoteToInvoice(stored.id, { email: 'a@b.ca' }, { phone: '416-555-0123' })).number);
   });
+});
+
+test('website orders, offers and quote requests ask the customer for a full number', () => {
+  assert(contactPhoneProblem('') && contactPhoneProblem('12345'));
+  equal(contactPhoneProblem('416 555 0123'), '');
 });

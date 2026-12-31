@@ -2096,7 +2096,10 @@ lines would not become expenses. A newly linked bank starts at `DETAILS_V` for t
 
 **A phone number is required on every invoice a person raises or edits** (owner, 2026-12-31; `phoneProblem` in
 `lib/constants.js`, 10+ digits): new invoice incl. quick sale, edit, approval request, quote conversion (asks for one if the
-customer has none on file), salvage and Sarah. Not on storefront checkout or dispatch client billing, which are automatic.
+customer has none on file), salvage and Sarah. Not on dispatch client billing, which is automatic.
+The website asks too, checked on the SERVER (`contactPhoneProblem`): checkout, offers (guest and reseller; a reseller with
+no number on the account is asked once and it is saved), bundle quote requests and lot requests. Offers and orders are
+different routes, so a new one must call it.
 
 ## Dispatch — deliveries & service calls (added 2026-08-25)
 The daily run sheet used to be built by hand because the work comes from several

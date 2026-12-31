@@ -12,7 +12,7 @@ import {
   getSession, hashPassword, createSessionToken,
   sessionCookieOptions, SESSION_COOKIE, normalizeEmail, validEmail
 } from '../../../lib/auth';
-import { round2, money, HST_RATE, DELIVERY_FEE, SERVICE_EMAIL, torontoToday, CARD_MAX_ONLINE } from '../../../lib/constants';
+import { contactPhoneProblem, round2, money, HST_RATE, DELIVERY_FEE, SERVICE_EMAIL, torontoToday, CARD_MAX_ONLINE } from '../../../lib/constants';
 import { priceAddons } from '../../../lib/addons';
 import { loadAddonOverrides } from '../../../lib/addon-prices';
 import { quoteDelivery } from '../../../lib/delivery-fee';
@@ -77,6 +77,7 @@ export async function POST(req) {
   if (!skus.length) return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
   if (!validEmail(email)) return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
   if (!name) return NextResponse.json({ error: 'Please enter your name.' }, { status: 400 });
+  if (contactPhoneProblem(phone)) return NextResponse.json({ error: contactPhoneProblem(phone) }, { status: 400 });
   if (deliveryMethod === 'delivery' && (!address || !city || !postal)) {
     return NextResponse.json({ error: 'Delivery requires a street address, city, and postal code.' }, { status: 400 });
   }

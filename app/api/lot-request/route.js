@@ -5,7 +5,7 @@ import { lotStock, canBuyLots } from '../../../lib/lots';
 import { priceLot, tierFor, LOT_MIN, LOT_MAX, LOT_TERMS } from '../../../lib/lot-rules';
 import { createLotQuote } from '../../../lib/quotes';
 import { notifyOwner, esc } from '../../../lib/email';
-import { money } from '../../../lib/constants';
+import { contactPhoneProblem, money } from '../../../lib/constants';
 import { SITE_URL } from '../../../lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function POST(req) {
   const phone = clip(body.phone, 40);
   if (!name) return bad('Enter your name.');
   if (!validEmail(email)) return bad('Enter a valid email.');
-  if (!phone) return bad('Enter a phone number so we can arrange the lot.');
+  if (contactPhoneProblem(phone)) return bad(contactPhoneProblem(phone));
   const skus = [...new Set((Array.isArray(body.skus) ? body.skus : []).map(String))];
   if (skus.length < LOT_MIN) return bad(`A lot starts at ${LOT_MIN} units.`);
   if (skus.length > LOT_MAX) return bad(`Please send no more than ${LOT_MAX} units at once.`);

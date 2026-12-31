@@ -5,7 +5,7 @@ import { normalizeEmail, validEmail } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import { createQuoteRequest } from '../../../lib/quotes';
 import { notifyOwner, esc } from '../../../lib/email';
-import { money } from '../../../lib/constants';
+import { contactPhoneProblem, money } from '../../../lib/constants';
 import { SITE_URL } from '../../../lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +22,7 @@ export async function POST(req) {
   const email = normalizeEmail(body.email);
   if (!validEmail(email)) return NextResponse.json({ error: 'Enter a valid email so we can send your quote.' }, { status: 400 });
   const skus = Array.isArray(body.skus) ? body.skus : [];
+  if (contactPhoneProblem(body.phone)) return NextResponse.json({ error: contactPhoneProblem(body.phone) }, { status: 400 });
   if (!skus.length) return NextResponse.json({ error: 'Add at least one appliance to your bundle.' }, { status: 400 });
 
   try {

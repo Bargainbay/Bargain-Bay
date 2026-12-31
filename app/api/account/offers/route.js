@@ -26,7 +26,7 @@ export async function GET() {
 export async function POST(req) {
   const g = await gate(); if (g.res) return g.res;
   let b; try { b = await req.json(); } catch { b = {}; }
-  try { return NextResponse.json(await submitOffer(g.session, { sku: b.sku, amount: b.amount, note: b.note })); } catch (e) { return fail(e); }
+  try { return NextResponse.json(await submitOffer(g.session, { sku: b.sku, amount: b.amount, note: b.note, phone: b.phone })); } catch (e) { return fail(e); }
 }
 
 export async function PATCH(req) {
