@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { queueOrSend, flush, queueState, newRef } from '../lib/driver-outbox';
 import { cashAtTheDoor } from '../lib/cash-at-the-door';
 import { formatPhone } from '../lib/constants';
+import { native, nativeApp } from '../lib/native-app';
 import { startSharing, stopSharing, markNow, geoSupported } from '../lib/driver-geo';
 import DriverFinish from './DriverFinish';
 import DriverPhotos from './DriverPhotos';
@@ -116,6 +117,9 @@ export default function DriverStops({ initial, driverName, driverId }) {
       if (typeof d.reviewUrl === 'string') setReviewUrl(d.reviewUrl);
     } catch { /* offline: keep what's on screen */ }
   }, [date]);
+
+  // Inside the phone app: tell the driver when the office changes their stops.
+  useEffect(() => { if (nativeApp()) native('watchChanges', { driverId: String(driverId || '') }); }, [driverId]);
 
   // Location sharing, while the app is open.
   //

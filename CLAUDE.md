@@ -2952,6 +2952,15 @@ inbox said nothing, and neither side had any way to tell which one was wrong.
   on iOS) is told to reopen in the real browser and offered a copy-link button,
   and an already-installed app is told nothing at all.
 
+## The driver PHONE APP (added 2026-12-31)
+The same `/driver` screens inside a real app, built from the PRIVATE `dispatch-platform` repo
+(`mobile/customers/rssolutions`, `ca.rssolutions.driver`, loads dispatch.rssolutions.ca/driver). This repo
+only carries the hooks: `lib/native-app.js`, `components/AppLocation.jsx`, `trackShift` in `DriverShift`,
+`/api/driver/location` with `background: true` (kept only for time on shift, `recordShiftPings`) and
+`/api/driver/changes` (new-stop alerts, `lib/day-changes.js`). Every hook does nothing in a browser.
+Not wired: push (alerts are by polling) and native background sending of saved work (the web queue sends
+while the app is open). The API shapes must match the app: change them in both repos.
+
 ## The clock, and what a delivery makes (added 2026-08-26)
 Three things arrived together because they are the same thing: dispatch could not
 say when a stop happened, so it could not say what a stop cost, so it could not

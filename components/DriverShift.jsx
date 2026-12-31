@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { queueOrSend, newRef, flushShift, waitingShift, SHIFT_URL } from '../lib/driver-outbox';
 import { compress } from './photo-pick';
+import { trackShift } from '../lib/native-app';
+import AppLocation from './AppLocation';
 
 // Clocking on and off, and the fill-up in between.
 //
@@ -80,9 +82,11 @@ export default function DriverShift({ onChanged, driverId }) {
       const s = last.body.action === 'end' ? null : asShift(last.body, d?.vehicles || [], d?.mates || []);
       setShift(s);
       keepShift(driverId, s);
+      trackShift(s, driverId);
     } else if (d) {
       setShift(d.shift || null);
       keepShift(driverId, d.shift || null);
+      trackShift(d.shift || null, driverId);
       setOk((m) => (m === SAVED ? '' : m));   // it has landed
     } else {
       setShift((now) => now || keptShift(driverId));
@@ -137,7 +141,10 @@ export default function DriverShift({ onChanged, driverId }) {
       setForm(null);
       // Refused: the reason arrives with the 'rs-shift-refused' event above.
       if (r === 'drop') return;
-      setShift(asShift(body, vehicles, mates));
+      const started = asShift(body, vehicles, mates);
+      setShift(started);
+      keepShift(driverId, started);
+      trackShift(started, driverId);
       setOk(r === 'sent' ? 'Shift started.' : SAVED);
       onChanged?.();
       load();
@@ -160,6 +167,8 @@ export default function DriverShift({ onChanged, driverId }) {
       setForm(null);
       if (r === 'drop') return;
       setShift(null);
+      keepShift(driverId, null);
+      trackShift(null, driverId);
       setOk(r === 'sent' ? 'Shift ended. Have a good night.' : SAVED);
       onChanged?.();
       load();
@@ -207,6 +216,7 @@ export default function DriverShift({ onChanged, driverId }) {
     <div className="drv-shift">
       {err && <div className="error-box">{err}</div>}
       {ok && <div className="drv-sending">{ok}</div>}
+      <AppLocation />
 
       {!shift ? (
         form === 'start'
