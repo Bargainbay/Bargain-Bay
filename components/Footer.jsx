@@ -46,6 +46,7 @@ export default function Footer() {
             <a href="/policies/privacy">Privacy Policy</a>
             <a href="/policies/terms">Terms of Service</a>
             <a href="/contact">Contact Us</a>
+            <a href="/careers">Careers</a>
             <a href="/visit">Book a pickup or viewing</a>
             <a href="/texts">Deals by text</a>
           </div>
