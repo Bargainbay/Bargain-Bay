@@ -140,7 +140,7 @@ function render(invoice, B, signoff = null) {
     // Dates
     let y = hy + 10;
     doc.font('Helvetica').fontSize(10).fillColor(grey)
-      .text(`Issued ${fmtDate(invoice.created_at)}${invoice.due_date && open ? `   -   Due ${fmtDate(invoice.due_date)}` : ''}`, L, y);
+      .text(`Issued ${fmtDate(invoice.created_at)}${open ? '   -   Due on receipt' : ''}`, L, y);
     y = doc.y + 12;
 
     // Bill to / Ship to

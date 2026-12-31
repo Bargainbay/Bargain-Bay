@@ -29,7 +29,6 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
   // How a quick sale was paid. No default, so nobody is booked as cash unless somebody said so ('unpaid' = leave open).
   const [paidNow, setPaidNow] = useState('');
   const [hideHst, setHideHst] = useState(false);        // cash + tax-in: customer copy leaves our HST number off
-  const [daysUntilDue, setDaysUntilDue] = useState(14);
   const [invoiceDate, setInvoiceDate] = useState(todayToronto());
   const [memo, setMemo] = useState('');
   // Where the sale came from. Deliberately starts EMPTY rather than defaulting to
@@ -193,7 +192,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         // A walk-in quick sale has no name or email of its own.
         body: JSON.stringify({ name: quickSale ? (name || 'Walk-in sale') : name, email: quickSale ? QUICK_SALE_EMAIL : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive',
-          daysUntilDue, memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote, couponCode })
+          memo, deliveryMethod, address, city, postal, phone, sendEmail: quickSale ? false : sendEmail, invoiceDate, leadSource, leadBy, repNote, couponCode })
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not send the request.'); return; }
@@ -215,7 +214,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: quickSale ? name : name, email: quickSale ? '' : email, items: toPayload(items), addHst, taxInclusive: taxMode === 'inclusive', belowFloorOk: belowFloorOk,
-          daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
+          memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
           leadSource, leadBy, couponCode, quickSale, paidNow: quickSale ? paidNow : '', hideHstNumber: hideHst && taxMode === 'inclusive' })
       });
       const d = await res.json();
@@ -368,10 +367,6 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           title="Backdate for a sale you rang up late. Revenue counts on THIS date — the day the sale was made — not the day the money clears.">
           Invoice date
           <input style={{ width: 150 }} type="date" max={todayToronto()} value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-          Due in
-          <input style={{ width: 70 }} type="number" min="1" max="90" value={daysUntilDue} onChange={(e) => setDaysUntilDue(e.target.value)} /> days
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
           <input type="checkbox" style={{ width: 'auto' }} checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> Email this invoice to the customer

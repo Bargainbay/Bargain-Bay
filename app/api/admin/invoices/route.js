@@ -85,7 +85,6 @@ export async function POST(req) {
   // The rep typed prices with the tax already in them. The split happens in the
   // lib, from these same amounts — the browser's preview is never taken as read.
   const taxInclusive = !!body.taxInclusive;
-  const daysUntilDue = Math.min(Math.max(parseInt(body.daysUntilDue, 10) || 14, 1), 90);
   const memo = String(body.memo || '').trim();
   const deliveryMethod = body.deliveryMethod === 'delivery' ? 'delivery' : 'pickup';
   const address = String(body.address || '').trim();
@@ -155,7 +154,7 @@ export async function POST(req) {
     }
     const invoice = await createAndSendInvoice({
       promo,
-      name, email, items: saleItems, addHst, taxInclusive, daysUntilDue, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
+      name, email, items: saleItems, addHst, taxInclusive, memo, deliveryMethod, address, city, postal, billingAddress, billingCity, billingPostal, phone, sendEmail, invoiceDate,
       createdBy: { email: session?.email, name: session?.name },
       leadSource, leadBy, hideHstNumber
     });

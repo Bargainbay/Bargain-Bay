@@ -131,7 +131,7 @@ export default async function InvoicePage({ params, searchParams }) {
         <a href={pdfHref} className="btn accent" style={{ float: 'right', fontSize: 13 }}>Download PDF</a>
         <span className={'pill ' + (paid ? 'ok' : (voided || refunded) ? 'sold' : 'warn')}>{statusLabel}</span>
         <span style={{ fontSize: 13, color: 'var(--muted)', marginLeft: 10 }}>
-          Issued {fmtDate(invoice.created_at)}{invoice.due_date && open ? ` · due ${fmtDate(invoice.due_date)}` : ''}
+          Issued {fmtDate(invoice.created_at)}{open ? ' · due on receipt' : ''}
         </span>
       </div>
 

@@ -56,7 +56,7 @@ export async function POST(req) {
         // Parts-only or not, it's a taxable supply. This used to follow a
         // checkbox that defaulted to OFF, which is how zero-HST invoices got
         // into the books in the first place.
-        name, email, phone, items, addHst: true, daysUntilDue: body.daysUntilDue, memo: String(body.memo || 'Salvage / parts-only sale').slice(0, 500)
+        name, email, phone, items, addHst: true, memo: String(body.memo || 'Salvage / parts-only sale').slice(0, 500)
       });
       const prices = {};
       items.forEach((it) => { prices[it.sku] = it.amount; });

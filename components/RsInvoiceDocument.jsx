@@ -76,7 +76,7 @@ export default function RsInvoiceDocument({ invoice, B, rows, portalHref, pdfHre
           <div className="sm">{invoice.number}</div>
           <div className="k" style={{ marginTop: 12 }}>Date</div>
           <div className="sm">{issued}</div>
-          {invoice.due_date && open && <><div className="k" style={{ marginTop: 12 }}>Due</div><div className="sm">{torontoDate(invoice.due_date)}</div></>}
+          {open && <><div className="k" style={{ marginTop: 12 }}>Due</div><div className="sm">On receipt</div></>}
         </div>
       </div>
 
