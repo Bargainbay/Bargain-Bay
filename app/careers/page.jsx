@@ -26,7 +26,7 @@ const JOBS = [
   },
   {
     title: 'Sales Associate, Showroom Floor',
-    meta: 'On site · 1135 Squires Beach Rd, Pickering',
+    meta: 'Full time · On site · 1135 Squires Beach Rd, Pickering',
     intro: 'Help customers on our floor find the right appliance and take it from first question to paid invoice.',
     does: [
       'Greet customers, show units and explain condition, features and warranty',
