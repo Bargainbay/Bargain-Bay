@@ -3,6 +3,7 @@ import { getSession, isAdmin, validEmail, normalizeEmail } from '../../../../lib
 import { hasDb } from '../../../../lib/db';
 import { listSalvage, syncSalvage, markSalvageDisposed } from '../../../../lib/salvage';
 import { createAndSendInvoice } from '../../../../lib/invoices';
+import { phoneProblem } from '../../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -47,13 +48,15 @@ export async function POST(req) {
       .map((it) => ({ sku: String(it.sku || '').trim(), description: String(it.description || '').trim().slice(0, 500), amount: Number(it.amount) }))
       .filter((it) => it.sku && it.description && it.amount > 0);
     if (!validEmail(email)) return NextResponse.json({ error: 'Enter a valid buyer email.' }, { status: 400 });
+    const phone = String(body.phone || '').trim();
+    if (phoneProblem(phone)) return NextResponse.json({ error: phoneProblem(phone) }, { status: 400 });
     if (!items.length) return NextResponse.json({ error: 'Select at least one unit and enter a price.' }, { status: 400 });
     try {
       const invoice = await createAndSendInvoice({
         // Parts-only or not, it's a taxable supply. This used to follow a
         // checkbox that defaulted to OFF, which is how zero-HST invoices got
         // into the books in the first place.
-        name, email, items, addHst: true, daysUntilDue: body.daysUntilDue, memo: String(body.memo || 'Salvage / parts-only sale').slice(0, 500)
+        name, email, phone, items, addHst: true, daysUntilDue: body.daysUntilDue, memo: String(body.memo || 'Salvage / parts-only sale').slice(0, 500)
       });
       const prices = {};
       items.forEach((it) => { prices[it.sku] = it.amount; });

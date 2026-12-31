@@ -11,6 +11,7 @@ export default function AdminSalvage({ initial }) {
   const [sel, setSel] = useState({}); // sku -> price string
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -38,10 +39,10 @@ export default function AdminSalvage({ initial }) {
     if (!items.length || items.some((it) => !(it.amount > 0))) { setMsg('✗ Select units and enter a price for each.'); return; }
     setBusy(true); setMsg('');
     try {
-      const res = await fetch('/api/admin/salvage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'invoice', name, email, items }) });
+      const res = await fetch('/api/admin/salvage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'invoice', name, email, phone, items }) });
       const d = await res.json();
       if (!res.ok) { setMsg('✗ ' + (d.error || 'Invoice failed')); return; }
-      apply(d); setSel({}); setName(''); setEmail('');
+      apply(d); setSel({}); setName(''); setEmail(''); setPhone('');
       setMsg(`✓ Salvage invoice ${d.invoice?.number} sent to ${email} — ${items.length} unit(s) marked disposed.`);
     } catch { setMsg('✗ Network error'); } finally { setBusy(false); }
   }
@@ -67,6 +68,7 @@ export default function AdminSalvage({ initial }) {
             <div className="form-2col" style={{ marginBottom: 10 }}>
               <div className="field"><label>Buyer name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Scrapper / parts buyer" /></div>
               <div className="field"><label>Buyer email *</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="buyer@example.com" /></div>
+              <div className="field"><label>Buyer phone *</label><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="416-555-0123" /></div>
             </div>
             <div className="table-wrap">
               <table className="admin">

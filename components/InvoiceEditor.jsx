@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import InvoiceLines, { fromInvoice, toPayload, stockLineProblem } from './InvoiceLines';
-import { isCardFeeLine } from '../lib/constants';
+import { phoneProblem, isCardFeeLine } from '../lib/constants';
 import TaxMode, { previewTotals, modeOf, NO_TAX, servicesBeforeTax } from './TaxMode';
 import useFreeDelivery from './useFreeDelivery';
 import { deliveryLineProblem, withDeliveryLine, withoutAutoDeliveryLine } from '../lib/delivery-line';
@@ -136,6 +136,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
     // guessed source is worse than a blank one, because it counts. So: adding
     // one is welcome, clearing one that was recorded is refused, and a source
     // that needs a name still needs one.
+    if (phoneProblem(phone)) { setErr(phoneProblem(phone)); return; }
     const hadSource = !!invoice.leadSource;
     if (hadSource && !leadSource) {
       setErr('This sale already says where the customer came from — pick a source rather than clearing it. If it was recorded wrongly, choose the right one.');
@@ -228,7 +229,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
             <input style={{ width: 150 }} value={billingPostal} onChange={(e) => setBillingPostal(e.target.value)} placeholder="Postal code" />
           </div>
         </div>
-        <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
+        <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" placeholder="Customer phone *" />
         <div className="hint">These flow onto the matching BB order too, so the two never disagree.</div>
       </div>
 

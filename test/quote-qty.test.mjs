@@ -21,7 +21,7 @@ test('totals multiply by quantity, and conversion raises one line per appliance 
     equal(stored.items.map((i) => i.qty).join(), '30,3,1');
     equal(Number(stored.subtotal), 26049.7);
     equal(Number(stored.retail_subtotal), 38970);
-    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' }, { phone: '416-555-0123' });
     equal(inv.lines, 34);
     const { rows } = await client.query('SELECT COUNT(*)::int AS n, SUM(amount) AS s FROM invoice_items WHERE invoice_id = $1', [inv.invoiceId]);
     equal(rows[0].n, 34);
@@ -49,7 +49,7 @@ test('a Vesta model (ordered in) can be quoted and invoiced in quantity', async 
   try {
     const q = await createAndSendQuote({ email: 'c@example.ca', items: [{ description: 'Vesta hood', amount: 300, sku: 'VS-123', qty: 4 }] });
     const stored = await getQuoteByNumber(q.number);
-    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' }, { phone: '416-555-0123' });
     equal(inv.lines, 4);
   } finally { await done(); }
 });
@@ -85,7 +85,7 @@ test('our cost is kept per line, carried to the invoice, and never in the custom
     // An edit by somebody who can't see cost leaves it alone.
     await updateQuote(stored.id, { email: 'd@example.ca', items: [{ description: 'Fridge', amount: 790, qty: 3 }], canSetCost: false, sendEmail: false });
     equal((await quoteLineCosts(stored.id)).join(), '500');
-    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' });
+    const inv = await convertQuoteToInvoice(stored.id, { email: 'a@b.ca', name: 'A' }, { phone: '416-555-0123' });
     const { rows } = await client.query('SELECT SUM(cost) AS c FROM invoice_items WHERE invoice_id = $1', [inv.invoiceId]);
     equal(Number(rows[0].c), 1500);
   } finally { await done(); }

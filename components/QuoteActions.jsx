@@ -9,17 +9,21 @@ export default function QuoteActions({ quoteId, status, invoiceUrl, number }) {
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState('');
 
-  async function act(action) {
+  async function act(action, phone) {
     if (action === 'void' && !confirm('Void this quote? It stays on record but can no longer be converted.')) return;
-    if (action === 'convert' && !confirm('Convert to an invoice? This emails the customer an e-transfer invoice and will mark its units sold once you mark it paid.')) return;
+    if (action === 'convert' && !phone && !confirm('Convert to an invoice? This emails the customer an e-transfer invoice and will mark its units sold once you mark it paid.')) return;
     setBusy(action); setErr('');
     try {
       const res = await fetch('/api/admin/quotes', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quoteId, action })
+        body: JSON.stringify({ quoteId, action, phone })
       });
       const d = await res.json();
+      if (!res.ok && d.needsPhone) {
+        const typed = window.prompt(d.error);
+        if (typed) return act(action, typed);
+      }
       if (!res.ok) { setErr(d.error || 'Action failed.'); return; }
       if (action === 'convert' && d.invoiceUrl) { setMsg(d); return; }
       window.location.reload();

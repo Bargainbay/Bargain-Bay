@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import PromoCode, { usePromoCode } from './PromoCode';
 import { loadGoogleMaps, placesReady, mapsKey } from '../lib/maps';
 import InvoiceLines, { blankItem, toPayload, stockLineProblem } from './InvoiceLines';
-import { isCardFeeLine } from '../lib/constants';
+import { phoneProblem, isCardFeeLine } from '../lib/constants';
 import TaxMode, { previewTotals } from './TaxMode';
 import LeadSource, { whatsWrongWithLead } from './LeadSource';
 import useFreeDelivery from './useFreeDelivery';
@@ -160,6 +160,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
       return `“${email.trim() || 'blank'}” isn’t a complete email address — it needs a domain with a dot, like jane@gmail.com.`;
     }
     if (quickSale && !paidNow) return 'Pick how they paid (or “Not paid yet”).';
+    if (phoneProblem(phone)) return phoneProblem(phone);
     const priced = toPayload(items).filter((it) => String(it.description || '').trim() && Number(it.amount) > 0);
     if (!priced.length) {
       const named = items.find((it) => String(it.description || '').trim() && !(Number(it.amount) > 0));
@@ -298,6 +299,9 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
               <option value="card">Card</option><option value="unpaid">Not paid yet</option>
             </select>
           </label>
+          <label style={{ fontSize: 14 }}>Phone *{' '}
+            <input type="tel" required style={{ width: 160 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="416-555-0123" />
+          </label>
           <label style={{ fontSize: 14 }}>Label (optional){' '}
             <input style={{ width: 200 }} value={name} onChange={(e) => setName(e.target.value)} placeholder="Walk-in sale" />
           </label>
@@ -408,7 +412,7 @@ export default function InvoiceForm({ inventory = [], customers = [], senders = 
           </div>
           <div className="hint" style={{ marginTop: 4 }}>Enter it exactly as the card issuer has it, so the card payment&rsquo;s address check passes. Shipping can be somewhere else.</div>
         </div>
-        <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Customer phone (optional)" />
+        <input style={{ marginTop: 8 }} value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" required placeholder="Customer phone *" />
       </div>
 
       {myLead && (

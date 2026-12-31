@@ -7,7 +7,7 @@ import { createAndSendInvoice, priceInvoice, listInvoices, listInvoiceAuthors, m
          updateInvoice, resendInvoice, backfillInvoiceOrder, backfillAllInvoiceOrders, recordInvoicePayment, voidInvoicePayment, applyStoreCreditToInvoice, cancelAmountRefund, PAYMENT_METHODS } from '../../../../lib/invoices';
 import { invoiceContact, leadsToAskAfterCancel, settleLeadAfterCancel } from '../../../../lib/crm-hub';
 import { confirmDoorCollection, rejectDoorCollection } from '../../../../lib/door-money';
-import { QUICK_SALE_EMAIL } from '../../../../lib/constants';
+import { phoneProblem, QUICK_SALE_EMAIL } from '../../../../lib/constants';
 import { consignmentFloorProblem } from '../../../../lib/consignment';
 import { refundGuard } from '../../../../lib/refund-guard';
 import { discountProblem } from '../../../../lib/flat-discount';
@@ -104,6 +104,7 @@ export async function POST(req) {
   const leadBy = String(body.leadBy || '').trim();
 
   if (!quickSale && !validEmail(email)) return NextResponse.json({ error: 'Enter a valid customer email.' }, { status: 400 });
+  if (phoneProblem(phone)) return NextResponse.json({ error: phoneProblem(phone) }, { status: 400 });
   if (!items.some((it) => String(it?.description || '').trim() && Number(it?.amount) > 0)) {
     return NextResponse.json({ error: 'Add at least one line item with a description and a positive amount.' }, { status: 400 });
   }

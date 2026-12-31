@@ -10,6 +10,7 @@ import { stockRuleProblem } from '../../../../lib/stock-reconcile';
 import { requestApproval, listApprovals, pendingApprovalCount, approveRequest, rejectRequest, withdrawRequest } from '../../../../lib/invoice-approvals';
 import { withFreeDelivery } from '../../../../lib/free-delivery-server';
 import { deliveryLineProblem } from '../../../../lib/delivery-line';
+import { phoneProblem } from '../../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -40,6 +41,7 @@ export async function POST(req) {
   // an admin is never asked to approve something that could not be raised anyway.
   const items = Array.isArray(body.items) ? body.items : [];
   if (!validEmail(normalizeEmail(body.email))) return NextResponse.json({ error: 'Enter a valid customer email.' }, { status: 400 });
+  if (phoneProblem(body.phone)) return NextResponse.json({ error: phoneProblem(body.phone) }, { status: 400 });
   if (!items.some((it) => String(it?.description || '').trim() && Number(it?.amount) > 0)) {
     return NextResponse.json({ error: 'Add at least one line item with a description and a positive amount.' }, { status: 400 });
   }

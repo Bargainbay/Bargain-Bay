@@ -115,7 +115,7 @@ export async function PATCH(req) {
       const s = await getSession();
       const tooCheap = await discountProblem(await storedQuoteLines(quoteId), s);
       if (tooCheap) return NextResponse.json({ error: `${tooCheap} Ask the owner to convert this quote.` }, { status: 400 });
-      const result = await convertQuoteToInvoice(quoteId, { email: s?.email, name: s?.name });
+      const result = await convertQuoteToInvoice(quoteId, { email: s?.email, name: s?.name }, { phone: body.phone });
       return NextResponse.json({ ok: true, ...result });
     }
     if (body.action === 'update') {
@@ -143,6 +143,7 @@ export async function PATCH(req) {
     }
     return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   } catch (e) {
+    if (e?.code === 'PHONE_REQUIRED') return NextResponse.json({ error: e.message, needsPhone: true }, { status: 400 });
     console.error('update quote failed', e?.message || e);
     return NextResponse.json({ error: e?.message || 'Could not update the quote.' }, { status: 500 });
   }

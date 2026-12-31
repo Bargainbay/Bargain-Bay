@@ -2094,6 +2094,10 @@ make visible.
 (clear the flag, pull) and **never exchanges a token or resets the cursor** - a reset re-reads history in "details only" mode and the missed
 lines would not become expenses. A newly linked bank starts at `DETAILS_V` for the same reason.
 
+**A phone number is required on every invoice a person raises or edits** (owner, 2026-12-31; `phoneProblem` in
+`lib/constants.js`, 10+ digits): new invoice incl. quick sale, edit, approval request, quote conversion (asks for one if the
+customer has none on file), salvage and Sarah. Not on storefront checkout or dispatch client billing, which are automatic.
+
 ## Dispatch — deliveries & service calls (added 2026-08-25)
 The daily run sheet used to be built by hand because the work comes from several
 client companies through several channels (email, spreadsheet, phone) and no one
