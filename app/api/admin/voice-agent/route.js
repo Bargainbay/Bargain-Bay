@@ -19,6 +19,7 @@ export async function GET(req) {
     const q = new URL(req.url).searchParams;
     if (q.get('view') === 'tools') return NextResponse.json(await readTools());
     if (q.get('view') === 'history') return NextResponse.json(await readHistory({ days: q.get('days'), cursor: q.get('cursor') || '', size: q.get('size') }));
+    if (q.get('view') === 'team-calls') return NextResponse.json(await (await import('../../../../lib/call-study')).studyPage({ from: q.get('from'), to: q.get('to'), page: Number(q.get('page')) || 1 }));
     return NextResponse.json(await readAgent());
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
 }
@@ -30,6 +31,7 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     // Check RingCentral now instead of at the next five-minute pass.
     if (body.teamCalls) return NextResponse.json(await (await import('../../../../lib/team-calls')).sweepTeamCalls({ force: true }));
+    if (body.transcribe) return NextResponse.json(await (await import('../../../../lib/call-study')).studyTranscript(body.transcribe));
     // What the manager would be told about one person.
     if (body.whatHappened) return NextResponse.json(await (await import('../../../../lib/happened')).whatHappened(body.whatHappened));
     if (body.tool) {
