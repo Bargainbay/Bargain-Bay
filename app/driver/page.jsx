@@ -83,7 +83,7 @@ export default async function DriverPage({ searchParams }) {
           iPhone Safari's Share button to an Android driver just tells them the
           app is broken. */}
       <AddToHome welcome={sp?.welcome === '1'} />
-      <DriverStops initial={initial} driverName={session.name || ''} />
+      <DriverStops initial={initial} driverName={session.name || ''} driverId={session.userId} />
     </DriverShell>
   );
 }

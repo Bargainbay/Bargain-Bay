@@ -1207,7 +1207,9 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
    16px+ text (never smaller — iOS zooms the page on a smaller focused field),
    and one obvious action per stop. No hover states: nothing here is ever
    touched by a mouse. */
-.drv-page { max-width: 640px; margin: 0 auto; padding: 8px 12px calc(28px + env(safe-area-inset-bottom, 0px)); }
+.drv-page { max-width: 640px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(28px + env(safe-area-inset-bottom, 0px)); }
+/* An iPhone draws its clock and camera over the page; keep scrolled text out from under them. */
+.drv-page::before, .drv-sheet::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 50; }
 .drv-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 6px 0 12px; }
 .drv-hello { font-size: 21px; font-weight: 700; color: var(--charcoal); line-height: 1.15; }
 .drv-date { font-size: 14px; color: var(--muted); }
@@ -1317,7 +1319,7 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
   position: fixed; inset: 0; z-index: 2147482000; background: var(--bg);
   overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
-.drv-sheet-inner { max-width: 640px; margin: 0 auto; padding: 12px 14px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.drv-sheet-inner { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(40px + env(safe-area-inset-bottom, 0px)); }
 .drv-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 17px; }
 .drv-x { background: none; border: none; font-size: 22px; line-height: 1; padding: 6px 10px; cursor: pointer; color: var(--muted); }
 .drv-field { margin-bottom: 16px; }
@@ -2305,7 +2307,7 @@ a.pq-btn { text-decoration: none; }
 .drv-tick.is-on { border-color: var(--ok); background: var(--ok); color: #fff; }
 .drv-load-open { width: 100%; margin: 0 0 10px; }
 .drv-progress {
-  position: sticky; top: 0; z-index: 2; margin-bottom: 8px; padding: 10px 12px; border-radius: 10px;
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; margin-bottom: 8px; padding: 10px 12px; border-radius: 10px;
   background: var(--charcoal); color: #fff; font-size: 16px; font-weight: 800; text-align: center;
 }
 .drv-progress.is-all { background: var(--ok); }

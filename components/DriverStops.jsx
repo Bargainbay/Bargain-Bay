@@ -54,7 +54,7 @@ const fullAddress = (s) => [s.address, s.city, s.postal].filter(Boolean).join(',
 const mapsUrl = (a) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}`;
 const windowLabel = (s) => (s.windowStart && s.windowEnd ? `${s.windowStart}–${s.windowEnd}` : 'Any time');
 
-export default function DriverStops({ initial, driverName }) {
+export default function DriverStops({ initial, driverName, driverId }) {
   const [stops, setStops] = useState(initial.stops || []);
   // Tomorrow's work, so the night before is plannable. Kept apart from `stops`
   // on purpose: nothing here can be started, finished or failed today.
@@ -392,7 +392,7 @@ export default function DriverStops({ initial, driverName }) {
           fill-up on the road. Above the stop list because it is the first and
           last thing touched, and because a shift nobody started is a day nobody
           gets paid for. */}
-      {viewingToday && <DriverShift onChanged={push} />}
+      {viewingToday && <DriverShift onChanged={push} driverId={driverId} />}
 
       {toLoad.total > 0 && (
         <button type="button" className={'drv-btn drv-load-open' + (toLoad.loaded < toLoad.total ? ' go' : '')}

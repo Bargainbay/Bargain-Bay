@@ -19,6 +19,19 @@ const asDuration = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).pa
 
 const SAVED = 'Saved on this phone. It sends by itself as soon as it gets through.';
 
+// The shift as last known, so an app reopened with no signal does not offer
+// "Start shift" to a driver who is already clocked on. Forgotten after a long day.
+const ON = 'rs-shift';
+const KEEP_HOURS = 16;
+const keepShift = (driverId, shift) => { try { localStorage.setItem(ON, JSON.stringify({ driverId, shift })); } catch { /* full or private */ } };
+const keptShift = (driverId) => {
+  try {
+    const k = JSON.parse(localStorage.getItem(ON));
+    if (k?.driverId !== driverId || !k.shift) return null;
+    return Date.now() - new Date(k.shift.startedAt).getTime() < KEEP_HOURS * 3600000 ? k.shift : null;
+  } catch { return null; }
+};
+
 // What a start looks like on screen before the office has answered.
 const asShift = (body, vans, crew) => ({
   startedAt: new Date(body.at).toISOString(),
@@ -31,7 +44,7 @@ const asShift = (body, vans, crew) => ({
     ? null : (crew.find((m) => String(m.id) === String(body.ridingWith))?.name || null)
 });
 
-export default function DriverShift({ onChanged }) {
+export default function DriverShift({ onChanged, driverId }) {
   const [shift, setShift] = useState(null);
   const [vehicles, setVehicles] = useState([]);
   const [mates, setMates] = useState([]);
@@ -63,10 +76,16 @@ export default function DriverShift({ onChanged }) {
       setMates(d.mates || []);
       setQuestion(last ? null : (d.question || null));
     }
-    if (last) setShift(last.body.action === 'end' ? null : asShift(last.body, d?.vehicles || [], d?.mates || []));
-    else if (d) {
+    if (last) {
+      const s = last.body.action === 'end' ? null : asShift(last.body, d?.vehicles || [], d?.mates || []);
+      setShift(s);
+      keepShift(driverId, s);
+    } else if (d) {
       setShift(d.shift || null);
+      keepShift(driverId, d.shift || null);
       setOk((m) => (m === SAVED ? '' : m));   // it has landed
+    } else {
+      setShift((now) => now || keptShift(driverId));
     }
     setLoaded(true);
   }
