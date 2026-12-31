@@ -546,7 +546,7 @@ test('a model number read out finds the units of that model', async () => {
   } finally { done(); }
 });
 
-test('waiting for a time today files the call-back itself; a passed day is urgent', async () => {
+test('a delivery gets a date and a promise of a call, never a time; a passed day is urgent', async () => {
   const { done } = await withTestDb();
   try {
     await withOutbound(async () => {
@@ -555,12 +555,12 @@ test('waiting for a time today files the call-back itself; a passed day is urgen
       await query(`INSERT INTO jobs (job_number, type, status, job_date, order_id, customer_name, address) VALUES ('T-9','delivery','scheduled','2026-12-11',$1,'Priya Shah','1 Test St')`, [id]);
       const ask = () => deliveryStatus({ order_number: n, caller_phone: '+14165550163' }, { now: NOON });
       const today = await ask();
-      assert(today.filed && /today's run/.test(today.say), today.say);
-      equal((await myDay({ email: 'x@y.ca' })).unowned.length, 1);
+      assert(!today.filed && /will call you before/.test(today.say), today.say);
+      equal((await myDay({ email: 'x@y.ca' })).unowned.length, 0);
       await query(`UPDATE jobs SET job_date = '2026-12-09'`);
       assert(/don't see it marked delivered/.test((await ask()).say), 'missed');
       await query(`UPDATE jobs SET job_date = '2026-12-14', window_start = '13:00', window_end = '16:00'`);
-      equal((await ask()).say, 'Your delivery is booked for Monday, December 14, between 1 p.m. and 4 p.m.');
+      equal((await ask()).say, 'Your delivery is booked for Monday, December 14. The delivery team always calls before they come.');
     });
   } finally { done(); }
 });
