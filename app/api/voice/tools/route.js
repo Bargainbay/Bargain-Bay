@@ -14,7 +14,7 @@ import { hasDb } from '../../../../lib/db';
 import { specFor } from '../../../../lib/model-specs';
 import { modelsMatch } from '../../../../lib/stock-match';
 import { returnsPolicyBrief } from '../../../../lib/return-rules';
-import { handleCall, consultStock, textCallerAddress, orderStatus, findOrder, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
+import { handleCall, consultStock, priceGuide, textCallerAddress, orderStatus, findOrder, openCase, sendProductLink, policyAnswer, callSummary } from '../../../../lib/receptionist';
 import * as extra from '../../../../lib/receptionist-extra';
 import { runRx } from '../../../../lib/rx-registry';
 import { ACTIONS_VOICE as FLOW_VOICE, bookingBlock } from '../../../../lib/flow-sales-voice';
@@ -75,10 +75,13 @@ async function dispatch(action, body) {
         const r = consultStock(await decorate(await getAvailable(), null), {
           query: body.query, category: body.category, maxPrice: Number(body.max_price) || 0
         });
-        if (r.ask_first) return NextResponse.json({ units: [], ask_first: r.ask_first });
+        const guide = await priceGuide({ query: body.query, category: body.category });
+        const price_guide = guide ? guide.say : '';
+        if (r.ask_first) return NextResponse.json({ units: [], ask_first: r.ask_first, price_guide });
         if (!r.units.length || r.overBudget || r.missing?.length) await noteUnfilled(body.query, { phone: body.caller_phone, maxPrice: body.max_price }).catch(() => {});
         return NextResponse.json({
           units: r.units.map(speakUnit),
+          price_guide,
           over_budget: r.overBudget ? 'Nothing fits their budget. These are the closest above it: say so plainly.' : '',
           not_confirmed: r.missing?.length ? `The listing does not confirm: ${r.missing.join(', ')}. Say so honestly.` : '',
           how_to_present: r.units.length

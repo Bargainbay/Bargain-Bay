@@ -3,7 +3,7 @@
 // everything a caller or a confused model could do to the business through it.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
-import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers, callSummary } from '../lib/receptionist.js';
+import { consultStock, handleCall, unitMatches, smsWindowOpen, followUpDue, cleanPhone, clean, staffNumbers, callSummary, priceGuide } from '../lib/receptionist.js';
 import { POST as toolsPost } from '../app/api/voice/tools/route.js';
 import { myDay } from '../lib/crm.js';
 import { deliveryStatus } from '../lib/receptionist-extra.js';
@@ -562,5 +562,23 @@ test('waiting for a time today files the call-back itself; a passed day is urgen
       await query(`UPDATE jobs SET job_date = '2026-12-14', window_start = '13:00', window_end = '16:00'`);
       equal((await ask()).say, 'Your delivery is booked for Monday, December 14, between 1 p.m. and 4 p.m.');
     });
+  } finally { done(); }
+});
+
+test('a price range comes from what we sold, narrows to the brand, and says nothing when it cannot', async () => {
+  const { done } = await withTestDb();
+  try {
+    const n = await mkOrder('4165550142');
+    const id = (await query('SELECT id FROM orders WHERE order_number = $1', [n])).rows[0].id;
+    for (const [i, make, price] of [[1, 'LG', 800], [2, 'LG', 900], [3, 'LG', 1000], [4, 'Midea', 400], [5, 'Midea', 450]]) {
+      await query(`INSERT INTO products (sku, make, model, category, title, price, active) VALUES ($1,$2,'M','Refrigerator','Refrigerator',1,false)`, [`S-${i}`, make]);
+      await query('INSERT INTO order_items (order_id, sku, title, price) VALUES ($1,$2,$3,$4)', [id, `S-${i}`, 'Refrigerator', price]);
+    }
+    const all = await priceGuide({ query: 'fridge' });
+    equal([all.low, all.high, all.narrowed], [400, 1000, false]);
+    const lg = await priceGuide({ query: 'LG fridge' });
+    equal([lg.low, lg.high, lg.narrowed], [800, 1000, true]);
+    equal(await priceGuide({ query: 'massage chair' }), null);
+    equal(await priceGuide({ query: 'dishwasher', category: 'dishwasher' }), null, 'too few sales to say');
   } finally { done(); }
 });
