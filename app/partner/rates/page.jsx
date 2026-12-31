@@ -93,9 +93,9 @@ export default async function RatesPage() {
           ['Dishwasher basic install (remove old and install new)', '$119.99'],
           ['Electric wall oven (remove old and install new)', '$174.99'],
           ['Fridge waterline, existing', '$24.99'],
-          ['Fridge waterline, new (up to 20 ft)', '$149.99'],
+          ['Fridge waterline, new (up to 20 ft)', '$249.99'],
           ['Gas dryer or range, existing connection', '$249.99'],
-          ['Over-the-range microwave or vented range hood (remove old and install new)', '$124.99']
+          ['Over-the-range microwave or vented range hood (remove old and install new)', '$149.99']
         ]} />
       </Sec>
 

@@ -27,7 +27,7 @@ suite('add-ons — the rate sheet, and who is offered what');
 test('prices are the Delivery Rate Sheet 2026', () => {
   const p = Object.fromEntries(ADDONS.map((a) => [a.key, a.price]));
   equal(p, { haul_away: 19.99, fridge_door_removal: 19.99, home_door_removal: 19.99, laundry_install: 39.99, laundry_stack: 74.99, dishwasher_install: 119.99, wall_oven_install: 174.99,
-    fridge_waterline_existing: 24.99, fridge_waterline_new: 149.99, gas_install: 249.99, otr_install: 124.99 });
+    fridge_waterline_existing: 24.99, fridge_waterline_new: 249.99, gas_install: 249.99, otr_install: 149.99 });
 });
 
 test('every add-on is read by dispatch as an install, a haul-away or a door removal', () => {
@@ -138,11 +138,11 @@ test('delivery order: add-ons are service lines inside the subtotal, HST applies
     { sku: dwSku, key: 'dishwasher_install' }, { sku: dwSku, key: 'haul_away' }, { sku: frSku, key: 'fridge_waterline_new' }] });
   equal(res.status, 200);
   const o = await order((await res.json()).orderNumber);
-  // goods 1300 + add-ons (120 + 20 + 150) = 1590; delivery 95 (no distance key in tests: Zone A, unverified); HST on 1685
-  equal(Number(o.subtotal), 1589.95);
+  // goods 1300 + add-ons (120 + 20 + 250) = 1690; delivery 95 (no distance key in tests: Zone A, unverified); HST on 1785
+  equal(Number(o.subtotal), 1689.95);
   const fee = Number(o.total) - Number(o.subtotal) - Number(o.hst);
   equal(Math.round(fee * 100), 9499, 'delivery fee, as every reader infers it, is untouched');
-  equal(Number(o.hst), Math.round(1684.94 * 0.13 * 100) / 100);
+  equal(Number(o.hst), Math.round(1784.94 * 0.13 * 100) / 100);
   const lines = (await query(`SELECT sku, title, price, kind FROM order_items WHERE order_id = $1 ORDER BY id`, [o.id])).rows;
   equal(lines.filter((l) => l.kind === 'service').length, 3);
   assert(lines.filter((l) => l.kind === 'service').every((l) => l.sku === null));
