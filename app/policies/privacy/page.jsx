@@ -127,6 +127,13 @@ export default function PrivacyPage() {
         though no method of transmission or storage is 100% secure.
       </p>
 
+      <h2 id="job-applications">Job applications</h2>
+      <p>
+        If you apply for a job on our careers page, we receive your name, phone number, email address, resume and
+        anything else you write, by email. We use it only to consider you for work and to contact you about it.
+        Ask us to delete it at any time using the contact details below.
+      </p>
+
       <h2 id="driver-app">RS Driver app</h2>
       <p>
         The RS Driver app is for RS Solutions delivery drivers. It collects your name and mobile number to sign

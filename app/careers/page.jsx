@@ -1,4 +1,5 @@
 import { SERVICE_EMAIL } from '../../lib/constants';
+import CareersApply from '../../components/CareersApply';
 
 export const metadata = {
   alternates: { canonical: '/careers' },
@@ -43,16 +44,13 @@ const JOBS = [
   }
 ];
 
-const applyHref = (title) =>
-  `mailto:${SERVICE_EMAIL}?subject=${encodeURIComponent(`Application: ${title}`)}`;
-
 export default function CareersPage() {
   return (
     <div className="prose">
       <h1>Job openings</h1>
       <p>
-        Bargain Bay sells name-brand appliances from our Pickering warehouse. To apply, email your
-        resume to <a href={`mailto:${SERVICE_EMAIL}`}>{SERVICE_EMAIL}</a> with the job title in the subject line.
+        Bargain Bay sells name-brand appliances from our Pickering warehouse. Apply below the job you
+        want, or email your resume to <a href={`mailto:${SERVICE_EMAIL}`}>{SERVICE_EMAIL}</a>.
       </p>
       {JOBS.map((job) => (
         <section key={job.title}>
@@ -63,7 +61,7 @@ export default function CareersPage() {
           <ul>{job.does.map((x) => <li key={x}>{x}</li>)}</ul>
           <p>What you bring:</p>
           <ul>{job.brings.map((x) => <li key={x}>{x}</li>)}</ul>
-          <p><a className="btn primary" href={applyHref(job.title)} style={{ color: '#fff' }}>Apply for this job</a></p>
+          <CareersApply job={job.title} />
         </section>
       ))}
       <p>
