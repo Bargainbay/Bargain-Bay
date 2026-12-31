@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { query, hasDb } from '../../../../lib/db';
 import { isOn } from '../../../../lib/flow-switches';
 import { SW } from '../../../../lib/flow-office-common';
 import { stopMissing } from '../../../../lib/flow-office-dispatch';
@@ -21,7 +22,7 @@ import { livePositions, driverTrail, vehicleTrail } from '../../../../lib/driver
 import { pollTrackers, trackerStatus } from '../../../../lib/tracker-watch';
 import { sendSms, smsConfigured } from '../../../../lib/sms';
 import { SITE_URL } from '../../../../lib/site';
-import { hasDb } from '../../../../lib/db';
+
 import { getSetting, setSetting } from '../../../../lib/settings';
 import { addReturnToBase, saveBases, listBases, driversOut } from '../../../../lib/return-to-base';
 import {
@@ -627,6 +628,12 @@ export async function PATCH(req) {
       if (!job) return NextResponse.json({ error: 'That stop is not on the way.' }, { status: 409 });
       return NextResponse.json({ ok: true, job });
     }
+    if (body.action === 'status' || body.action === 'cancel') {
+      const { rows } = await query('SELECT status FROM jobs WHERE id = $1', [jobId]);
+      if (['done', 'failed', 'cancelled'].includes(rows[0]?.status)) {
+        return NextResponse.json({ error: 'That stop is already closed. Reload the board; use Reopen if it needs changing.' }, { status: 409 });
+      }
+    }
     if (body.action === 'status') {
       const job = await setJobStatus(jobId, body.status, body, who(s));
       // The office finishing a stop has to mean what the driver's Done means.
@@ -634,7 +641,7 @@ export async function PATCH(req) {
       // order behind it stayed 'out for delivery' — no delivered email, no
       // units in the sold ledger — because only the phone ever called this.
       // Idempotent, best-effort, and a no-op on a job with no order.
-      if (body.status === 'done') markOrderDeliveredForJob(jobId).catch(() => {});
+      if (body.status === 'done') await markOrderDeliveredForJob(jobId).catch(() => {});
       return NextResponse.json({ ok: true, job });
     }
     // The times, typed in. A driver who forgets to tap Done leaves a stop with
@@ -643,7 +650,7 @@ export async function PATCH(req) {
     // one. The real times are in the WhatsApp group; this is where they land.
     if (body.action === 'times') {
       const job = await setJobTimes(jobId, body, who(s));
-      if (job.status === 'done' && body.markDone === true) markOrderDeliveredForJob(jobId).catch(() => {});
+      if (job.status === 'done' && body.markDone === true) await markOrderDeliveredForJob(jobId).catch(() => {});
       return NextResponse.json({ ok: true, job });
     }
     // The balance collected at the door, recorded against the order's invoice
@@ -672,7 +679,10 @@ export async function PATCH(req) {
       return NextResponse.json({ ok: true, invoice: r, invoiceNumber: target.invoiceNumber });
     }
     if (body.action === 'service_complete' || body.action === 'complete') {
-      return NextResponse.json({ ok: true, job: await completeJob(jobId, body, who(s)) });
+      const job = await completeJob(jobId, body, who(s));
+      const { rows } = await query('SELECT status FROM jobs WHERE id = $1', [jobId]);
+      if (rows[0]?.status === 'done') await markOrderDeliveredForJob(jobId).catch(() => {});
+      return NextResponse.json({ ok: true, job });
     }
     if (body.action === 'charge') {
       if (!s.full) return NextResponse.json({ error: 'Only an admin can set what a job charges.' }, { status: 403 });

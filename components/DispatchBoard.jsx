@@ -76,6 +76,24 @@ function useTicking(active) {
   }, [active]);
 }
 
+// A date box reports every half-typed date as a change, so the stop only moves
+// when the button is pressed (or Enter).
+function DayPicker({ value, disabled, onMove }) {
+  const [day, setDay] = useState(value);
+  useEffect(() => { setDay(value); }, [value]);
+  const move = () => { if (day !== value) onMove(day || null); };
+  return (
+    <label>
+      Day
+      <input type="date" value={day} disabled={disabled} onChange={(e) => setDay(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); move(); } }} />
+      {day !== value && (
+        <button type="button" className="btn accent" disabled={disabled} onClick={move}>Move</button>
+      )}
+    </label>
+  );
+}
+
 // Correcting the clock by hand. A driver who forgets to tap Done is the most
 // common thing that happens to these times, and the real ones are sitting in the
 // WhatsApp group — so the fix has to be four keystrokes on the card, not a
@@ -85,13 +103,13 @@ function TimesForm({ job, busy, onTimes, onDone }) {
   const [timeOut, setTimeOut] = useState(timeField(job.timeOut));
   const [note, setNote] = useState('');
   const open = !['done', 'failed', 'cancelled'].includes(job.status);
-  const [markDone, setMarkDone] = useState(open);
+  const [markDone, setMarkDone] = useState(true);
   return (
     <form
       className="disp-times-form"
       onSubmit={(e) => {
         e.preventDefault();
-        onTimes(job.id, { date: job.jobDate, timeIn, timeOut, note, markDone: open && markDone })
+        onTimes(job.id, { date: job.jobDate, timeIn, timeOut, note, markDone: open && markDone && !!timeOut })
           .then((ok) => { if (ok) onDone(); });
       }}
     >
@@ -101,8 +119,9 @@ function TimesForm({ job, busy, onTimes, onDone }) {
         onChange={(e) => setNote(e.target.value)} />
       {open && (
         <label className="disp-times-close">
-          <input type="checkbox" checked={markDone} onChange={(e) => setMarkDone(e.target.checked)} />
-          and mark the stop done
+          <input type="checkbox" checked={markDone && !!timeOut} disabled={!timeOut}
+            onChange={(e) => setMarkDone(e.target.checked)} />
+          and mark the stop done{timeOut ? '' : ' (needs a finish time)'}
         </label>
       )}
       <button type="submit" className="btn accent" disabled={busy}>Save times</button>
@@ -757,11 +776,8 @@ function JobCard({ job, drivers, busy, onAssign, onStatus, onUndoStart, onCancel
           {/* Moving a stop to another day was only possible by cancelling it and
               typing it in again. A customer rescheduling is the single most
               ordinary thing that happens to a delivery. */}
-          <label>
-            Day
-            <input type="date" value={job.jobDate || ''} disabled={busy || closed}
-              onChange={(e) => onAssign(job.id, { jobDate: e.target.value || null })} />
-          </label>
+          <DayPicker value={job.jobDate || ''} disabled={busy || closed}
+            onMove={(d) => onAssign(job.id, { jobDate: d })} />
           {closed && (
             <span className="disp-closed-note">
               {STATUS_LABEL[job.status]} — reopen it to change the driver or the day.
@@ -892,6 +908,17 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
       setBoard(d);
     } catch { setErr('Network error — the board may be out of date.'); }
   }
+
+  // A board left open must not show this morning's picture all day: catch up when
+  // somebody comes back to it, unless a form is open.
+  const catchUp = useRef(() => {});
+  catchUp.current = () => { if (!busy && !adding && !editing && !closing && document.visibilityState === 'visible') refresh(); };
+  useEffect(() => {
+    const go = () => catchUp.current();
+    window.addEventListener('focus', go);
+    const t = setInterval(go, 120000);
+    return () => { window.removeEventListener('focus', go); clearInterval(t); };
+  }, []);
 
   async function send(method, body) {
     setBusy(true); setErr('');
@@ -1489,7 +1516,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
 
       {closing && (
         <div className="panel">
-          <ServiceVisitForm job={closing} busy={busy} canSetPay={canManageClients}
+          <ServiceVisitForm key={closing.id} job={closing} busy={busy} canSetPay={canManageClients}
             onSubmit={onServiceComplete} onCancel={() => setClosing(null)} />
         </div>
       )}
@@ -1507,7 +1534,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
           a customer who moved shouldn't mean cancel-and-retype. */}
       {editing && (
         <div className="panel" ref={editPanel} style={{ scrollMarginTop: 12 }}>
-          <JobForm job={editing} date={editing.jobDate || board.date}
+          <JobForm key={editing.id} job={editing} date={editing.jobDate || board.date}
             clients={board.clients} drivers={board.drivers} canManageClients={canManageClients}
             onClientAdded={(c) => setBoard((b) => ({ ...b, clients: [...b.clients, c].sort((x, y) => x.name.localeCompare(y.name)) }))}
             onDone={() => { setEditing(null); refresh(); }} />

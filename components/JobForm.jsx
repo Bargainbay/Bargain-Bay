@@ -178,14 +178,8 @@ export default function JobForm({ date, clients = [], drivers = [], canManageCli
     if (!appliance && o.items?.length) setAppliance(o.items.map((i) => i.title).join(', '));
   }
 
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true); setErr('');
-    try {
-      const res = await fetch('/api/admin/dispatch', {
-        method: editing ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+  function buildPayload() {
+    return {
           ...(editing ? { action: 'edit', jobId: job.id } : {}),
           type, clientId: clientId || null, customerName, phone, email,
           address, city, postal, lat: coords.lat, lng: coords.lng,
@@ -208,7 +202,34 @@ export default function JobForm({ date, clients = [], drivers = [], canManageCli
           driver2Id: driverId ? (driver2Id || null) : null,
           notes,
           items: what.split(',').map((s) => s.trim()).filter(Boolean).map((d) => ({ description: d }))
-        })
+      };
+  }
+
+  // Edit sends only what was changed here: resending the whole form would put
+  // back whatever somebody else has altered since it was opened.
+  const opened = useRef(null);
+  if (editing && !opened.current) opened.current = buildPayload();
+  function changedOnly(now) {
+    const out = { action: now.action, jobId: now.jobId };
+    for (const [k, v] of Object.entries(now)) {
+      if (JSON.stringify(v) !== JSON.stringify(opened.current[k])) out[k] = v;
+    }
+    // The window's two ends are one promise.
+    if ('windowStart' in out || 'windowEnd' in out) Object.assign(out, { windowStart: now.windowStart, windowEnd: now.windowEnd });
+    // Both seats are one decision.
+    if ('driverId' in out || 'driver2Id' in out) Object.assign(out, { driverId: now.driverId, driver2Id: now.driver2Id });
+    return out;
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    try {
+      const payload = buildPayload();
+      const res = await fetch('/api/admin/dispatch', {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editing ? changedOnly(payload) : payload)
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || (editing ? 'Could not save that.' : 'Could not add the job.')); return; }

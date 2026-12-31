@@ -12,7 +12,7 @@
 // activation. It is the one lever that reaches a driver's home screen: an
 // installed app that has been in a pocket since Tuesday is otherwise holding
 // whatever it last saw.
-const CACHE = 'bb-driver-v16';
+const CACHE = 'bb-driver-v17';
 const SHELL = '/driver';
 
 self.addEventListener('install', (e) => {
@@ -39,8 +39,12 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(SHELL, copy)).catch(() => {});
+          // Only the stop screen itself, and only when it loaded properly: the
+          // team page or an error page must not become the offline copy.
+          if (res.ok && url.pathname === SHELL) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(SHELL, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(SHELL).then((r) => r || new Response(

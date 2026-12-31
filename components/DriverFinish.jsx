@@ -193,7 +193,7 @@ export default function DriverFinish({ stop, onClose, onDone }) {
         kind: 'complete', jobId: stop.id, ref: refs.current.complete,
         signature: sig, photos: photos.map((p) => p.blob),
         fields: {
-          timeIn: stop.arrivedAt || stop.startedAt || new Date().toISOString(),
+          timeIn: stop.timeIn || stop.arrivedAt || '',
           timeOut: new Date().toISOString(),
           outcome: isService ? outcome : '',
           partsUsed: isService ? partsUsed : '',

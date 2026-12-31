@@ -2786,6 +2786,11 @@ order-based `/api/driver/{deliveries,start,pod}` + `DriverDeliveries` /
 - PWA: `public/driver.webmanifest` + `public/driver-sw.js` (shell only —
   network-first for the page, never caches `/api`). Installed via **Add to Home
   Screen**; there is no app store and no native build.
+- **Refused work is never deleted from a phone** (2026-12-31). A 4xx on a close-out, photos, money, fuel,
+  a note or a status keeps the item, shows the driver the reason with a Delete button; only ticks, "review
+  asked" and clock taps are dropped. One sender at a time (`jobLine` / `shiftLine`). `lib/driver-queued.js`
+  lays unsent taps back over the stop list. Office side: Edit sends only changed fields, a closed stop can't
+  be moved by the status buttons (Reopen first), and an order's delivery fee counts on one stop only.
 - **The phones update themselves** (added 2026-09-08). An installed app is opened
   once and then lives in a pocket for days, so a phone can run an old build long
   after a change ships. The SW already `skipWaiting()`s and claims the page; a

@@ -137,6 +137,14 @@ export default function PrivacyPageFr() {
         ne soit sûre à 100 %.
       </p>
 
+      <h2 id="job-applications">Candidatures</h2>
+      <p>
+        Si vous postulez à un emploi sur notre page Carrières, nous recevons par courriel votre nom, votre numéro
+        de téléphone, votre adresse courriel, votre curriculum vitæ et tout ce que vous écrivez d&apos;autre. Nous ne
+        les utilisons que pour étudier votre candidature et communiquer avec vous à ce sujet. Vous pouvez nous
+        demander de les supprimer en tout temps aux coordonnées ci-dessous.
+      </p>
+
       <h2 id="driver-app">Application RS Driver</h2>
       <p>
         L&apos;application RS Driver est destinée aux chauffeurs-livreurs de RS Solutions. Elle recueille votre nom et

@@ -4,7 +4,8 @@ import DriverCall from './DriverCall';
 import DriverText from './DriverText';
 import DriverTeamLink from './DriverTeamLink';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { queueOrSend, flush, queueState, newRef } from '../lib/driver-outbox';
+import { queueOrSend, flush, queueState, newRef, pending, drop } from '../lib/driver-outbox';
+import { applyQueued } from '../lib/driver-queued';
 import { cashAtTheDoor } from '../lib/cash-at-the-door';
 import { formatPhone } from '../lib/constants';
 import { native, nativeApp } from '../lib/native-app';
@@ -72,7 +73,9 @@ export default function DriverStops({ initial, driverName, driverId }) {
   const [date, setDate] = useState(initial.date || '');
   // The server says what today is — never the phone. A driver's clock can be a
   // day out and the run sheet cannot.
-  const today = initial.today || initial.date || '';
+  const [today, setToday] = useState(initial.today || initial.date || '');
+  const todayRef = useRef(today);
+  const [refused, setRefused] = useState([]);         // work the office system said no to
   const viewingToday = !date || date === today;
   const [online, setOnline] = useState(true);
   const [queued, setQueued] = useState(0);
@@ -103,17 +106,27 @@ export default function DriverStops({ initial, driverName, driverId }) {
       setQueued(q.total);
       setStuck(q.stuck);
       setStorageBroken(!q.ok);
+      const waiting = await pending().catch(() => []);
+      setRefused(waiting.filter((r) => r.refused));
+      const paint = (xs) => applyQueued(xs, waiting);
       // Only work that is still going somewhere holds the list. An item the
       // phone has given up on would otherwise freeze this screen permanently —
       // no new stop the office added all day would ever appear on it.
-      if (q.total - q.stuck > 0) return;
+      if (q.total - q.stuck > 0) { setStops(paint); setEarlier(paint); return; }
       const res = await fetch(`/api/driver/jobs?date=${encodeURIComponent(date)}`, { cache: 'no-store' });
       if (!res.ok) return;
       const d = await res.json();
       if (changes.current !== before) return;
-      if (Array.isArray(d.stops)) setStops(d.stops);
+      // Left open overnight: move on to the new day rather than sit on yesterday.
+      if (d.today && d.today !== todayRef.current) {
+        const wasToday = !date || date === todayRef.current;
+        todayRef.current = d.today;
+        setToday(d.today);
+        if (wasToday) { setStops([]); setDate(d.today); return; }
+      }
+      if (Array.isArray(d.stops)) setStops(paint(d.stops));
       if (Array.isArray(d.tomorrow)) setTomorrow(d.tomorrow);
-      if (Array.isArray(d.earlier)) setEarlier(d.earlier);
+      if (Array.isArray(d.earlier)) setEarlier(paint(d.earlier));
       if (typeof d.reviewUrl === 'string') setReviewUrl(d.reviewUrl);
     } catch { /* offline: keep what's on screen */ }
   }, [date]);
@@ -156,8 +169,14 @@ export default function DriverStops({ initial, driverName, driverId }) {
     setQueued(left);
     setStuck(jammed || 0);
     if (broken) setStorageBroken(true);
-    if (left - (jammed || 0) === 0) refresh();
+    refresh();   // holds off by itself while something is still waiting
   }, [refresh]);
+
+  async function discard(row) {
+    if (!window.confirm('Delete this from the phone? It was NOT saved at the office.')) return;
+    await drop(row.ref).catch(() => {});
+    push();
+  }
 
   // Walking the day back or forward. The list on screen belongs to the old day,
   // so it is cleared rather than left there looking like the new day's work.
@@ -207,7 +226,8 @@ export default function DriverStops({ initial, driverName, driverId }) {
     setStops(apply);
     setEarlier(apply);
     try {
-      await queueOrSend({ kind: 'patch', jobId: stop.id, body: { jobId: stop.id, ...body }, ref: newRef() });
+      // The tap's own time travels with it: sent later, it must not be stamped then.
+      await queueOrSend({ kind: 'patch', jobId: stop.id, body: { jobId: stop.id, at: new Date().toISOString(), ...body }, ref: newRef() });
     } catch (e) {
       const undo = (xs) => xs.map((s) => (s.id === stop.id ? before : s));
       if (before) { setStops(undo); setEarlier(undo); }
@@ -253,6 +273,7 @@ export default function DriverStops({ initial, driverName, driverId }) {
       setErr(`${e?.message || 'Those photos didn’t save.'} Try again where you have signal.`);
       return;
     }
+    changes.current += 1;
     setStops((xs) => xs.map((s) => (s.id === stop.id ? { ...s, photoCount: (s.photoCount || 0) + blobs.length } : s)));
     setAdding(null);
     push();
@@ -295,7 +316,8 @@ export default function DriverStops({ initial, driverName, driverId }) {
     );
     const pick = keys[Number(answer) - 1];
     if (!pick) return;
-    const note = window.prompt('Anything to add? (optional)') || '';
+    const note = window.prompt('Anything to add? (optional)');
+    if (note === null) return;
     act(stop, { status: 'failed', failReason: pick }, { action: 'status', status: 'failed', failReason: pick, note });
   }
 
@@ -367,7 +389,13 @@ export default function DriverStops({ initial, driverName, driverId }) {
       {/* Something the phone has tried and tried and cannot get through. It is
           still held and still being retried, but the driver is told rather than
           left believing the office has it. */}
-      {stuck > 0 && (
+      {refused.map((r) => (
+        <div className="drv-stuck" key={r.ref}>
+          The office system refused something you sent: <b>{r.refused}</b> Tell the office.{' '}
+          <button type="button" className="btn" onClick={() => discard(r)}>Delete it</button>
+        </div>
+      ))}
+      {stuck > refused.length && (
         <div className="drv-stuck">
           {stuck === 1 ? 'One thing you did isn’t' : `${stuck} things you did aren’t`} getting through to the office.
           Nothing is lost — it keeps trying. <b>Tell the office</b> so they can check the stop.
@@ -513,6 +541,7 @@ export default function DriverStops({ initial, driverName, driverId }) {
           onDone={(patch) => {
             // The stop may be in either list — a close-out from the earlier pile
             // has to leave that pile, not sit there still saying Finish.
+            changes.current += 1;
             const applied = (s) => (s.id === finishing.id ? { ...s, status: 'done', ...patch } : s);
             setStops((xs) => xs.map(applied));
             setEarlier((xs) => xs.filter((s) => s.id !== finishing.id));

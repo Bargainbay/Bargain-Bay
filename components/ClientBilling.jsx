@@ -34,12 +34,12 @@ export default function ClientBilling({ canBill }) {
   const dropExtra = (id, i) => setExtras((e) => ({ ...e, [id]: extrasOf(id).filter((_, j) => j !== i) }));
   const extraTotal = (id) => extrasOf(id).reduce((a, x) => a + (Number(x.amount) > 0 ? Number(x.amount) : 0), 0);
 
-  async function load(f = from, tt = to) {
+  async function load(f = from, tt = to, keep = {}) {
     setLoading(true); setErr('');
     try {
       const d = await fetch(`/api/admin/dispatch?view=billing&from=${f}&to=${tt}`).then((r) => r.json());
       if (d.error) { setErr(d.error); return; }
-      setData(d); setDraft({});
+      setData(d); setDraft(keep);
     } catch { setErr('Network error — could not load the billing.'); }
     finally { setLoading(false); }
   }
@@ -56,12 +56,16 @@ export default function ClientBilling({ canBill }) {
       });
       const d = await res.json();
       if (!res.ok) { setErr(d.error || 'Could not save that charge.'); return; }
-      await load();
+      const { [jobId]: _saved, ...others } = draft;
+      await load(from, to, others);
     } catch { setErr('Network error — the charge was not saved.'); }
     finally { setBusy(''); }
   }
 
   async function invoice(c) {
+    if (c.lines.some((l) => draft[l.id] !== undefined && Number(draft[l.id] || 0) !== Number(l.charge || 0))) {
+      setErr('Save the charges you have typed first — the invoice uses the saved ones.'); return;
+    }
     const ex = extrasOf(c.clientId).filter((x) => String(x.description).trim() || x.amount !== '');
     if (ex.some((x) => !String(x.description).trim() || !(Number(x.amount) > 0))) {
       setErr('Every extra line needs a description and an amount above zero.'); return;
