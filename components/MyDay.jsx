@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { TASKS_CHANGED } from './RepTodoEditor';
 
 // What is actually owed to somebody today.
 //
@@ -26,12 +27,19 @@ function Task({ t, onDone, busy }) {
   );
 }
 
-export default function MyDay() {
+// `as`: an admin looking at a rep's screen (the API ignores it from anyone else). It then re-reads itself.
+export default function MyDay({ as = '' }) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () => fetch('/api/admin/crm?view=my-day').then((r) => r.json()).then(setD).catch(() => setD(null));
-  useEffect(() => { load(); }, []);
+  const load = () => fetch(`/api/admin/crm?view=my-day${as ? `&as=${encodeURIComponent(as)}` : ''}`, { cache: 'no-store' }).then((r) => r.json()).then(setD).catch(() => setD(null));
+  useEffect(() => {
+    load();
+    if (!as) return undefined;
+    const t = setInterval(load, 30000);
+    window.addEventListener(TASKS_CHANGED, load);
+    return () => { clearInterval(t); window.removeEventListener(TASKS_CHANGED, load); };
+  }, [as]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function done(taskId) {
     setBusy(true);

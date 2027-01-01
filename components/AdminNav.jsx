@@ -42,6 +42,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // 4 x 6 price stickers for the units on the floor, printed on the Zebra.
     { key: 'price-stickers', label: 'Price stickers', href: '/admin/price-stickers', sales: true },
     // The daily call list. Opens for a rep, an admin, or a sales associate who is on the list.
+    // Admin: open any rep's Sales Hub screen and to-do list, live.
+    { key: 'rep-view', label: 'Rep screens', href: '/sales' },
     { key: 'my-leads', label: 'My leads', href: '/sales/leads', sales: true },
     // Warm leads sent by partners' lead generators: claim one, work it. Sales and reps (it is the customer's sale).
     { key: 'partner-leads', label: 'Partner leads', href: '/admin/partner-leads', sales: true },

@@ -84,7 +84,7 @@ function Detail({ r }) {
   );
 }
 
-export default function FlatCommission({ initial, admin = false, repNames = [] }) {
+export default function FlatCommission({ initial, admin = false, repNames = [], live = true }) {
   const [data, setData] = useState(initial || null);
   const [month, setMonth] = useState(initial?.month || '');
   const [open, setOpen] = useState('');
@@ -101,7 +101,7 @@ export default function FlatCommission({ initial, admin = false, repNames = [] }
     .then((d) => { if (d?.ready) { setData(d); setUpdated(new Date().toLocaleTimeString('en-CA')); } })
     .catch(() => {}), [month]);
 
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { if (!live) return undefined; load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load, live]);
 
   async function change(body) {
     setBusy(true); setMsg('');

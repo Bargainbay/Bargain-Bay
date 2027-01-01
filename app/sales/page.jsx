@@ -1,5 +1,8 @@
 import { hubPage, NotAuthorized } from '../../lib/sales-page';
-import { hasDb } from '../../lib/db';
+import { hasDb, query } from '../../lib/db';
+import { assignableReps } from '../../lib/lead-log';
+import RepViewBar from '../../components/RepViewBar';
+import RepTodoEditor from '../../components/RepTodoEditor';
 import { homeSummary, slaBreaches } from '../../lib/leads';
 import { repScorecard } from '../../lib/analytics';
 import { repToday } from '../../lib/sales-commission';
@@ -28,12 +31,24 @@ function Counter({ label, have, target }) {
   );
 }
 
-export default async function SalesHome() {
+export default async function SalesHome({ searchParams }) {
   const g = await hubPage('/sales');
   if (g.denied) return <NotAuthorized email={g.email} />;
-  const { viewer, side } = g;
+  const { viewer: me, side } = g;
+  // ADMIN ONLY: ?as=<rep email> renders this page exactly as that rep gets it. Ignored for anyone else.
+  const as = me.admin ? String((await searchParams)?.as || '').trim().toLowerCase() : '';
 
   if (!hasDb()) return <div className="panel">Database not configured — set POSTGRES_URL.</div>;
+
+  const reps = me.admin ? [...new Set([
+    ...(await assignableReps(me).catch(() => [])),
+    ...String(process.env.SALES_REP_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+  ])].sort() : [];
+  let viewer = me;
+  if (as) {
+    const { rows } = await query(`SELECT name FROM users WHERE lower(email) = $1`, [as]).catch(() => ({ rows: [] }));
+    viewer = { email: as, name: rows[0]?.name || '', admin: false };
+  }
 
   const [home, team, sla, today, flat] = await Promise.all([
     homeSummary(viewer, { side }),
@@ -49,7 +64,9 @@ export default async function SalesHome() {
 
   return (
     <div>
-      <SalesNav side={side} name={viewer.name} admin={viewer.admin} />
+      <SalesNav side={side} name={me.name} admin={me.admin} />
+      {me.admin && <RepViewBar reps={reps} current={as} />}
+      {as && <RepTodoEditor rep={as} reps={reps} />}
 
       {viewer.admin && sla.length > 0 && (
         <div className="panel" style={{ borderLeft: '4px solid var(--red, #c33)' }}>
@@ -60,9 +77,9 @@ export default async function SalesHome() {
         </div>
       )}
 
-      {today && <RepClock />}
+      {today && !as && <RepClock />}
       {today && <RepTodayCard t={today} />}
-      {flat?.me && <FlatCommission initial={flat} />}
+      {flat?.me && <FlatCommission key={as ? JSON.stringify(flat.me) : 'own'} initial={flat} live={!as} />}
       {/* The older monthly-quota card is for reps without a commission plan; one on the plan has the card above. */}
       {!today && team?.me && <div className="panel"><MyQuota data={team} /></div>}
 
@@ -79,7 +96,9 @@ export default async function SalesHome() {
       {home.newAssigned.length > 0 && (
         <div className="panel">
           <h2 style={{ marginTop: 0, fontSize: 16 }}>New leads assigned to you</h2>
-          <LeadAccept leads={home.newAssigned.map((l) => ({ id: l.id, company: l.company, contact_name: l.contact_name, phone: l.phone, email: l.email, assigned_at: l.assigned_at }))} />
+          {as
+            ? <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>{home.newAssigned.map((l) => <li key={l.id}><a href={`/sales/leads?owner=${encodeURIComponent(as)}&open=${l.id}`}>{l.company || l.contact_name}</a> — not accepted yet</li>)}</ul>
+            : <LeadAccept leads={home.newAssigned.map((l) => ({ id: l.id, company: l.company, contact_name: l.contact_name, phone: l.phone, email: l.email, assigned_at: l.assigned_at }))} />}
         </div>
       )}
 
@@ -88,14 +107,14 @@ export default async function SalesHome() {
         {home.overdue.length + home.today.length === 0 && <p className="hint" style={{ margin: 0 }}>Nothing due. Add a next step to a lead and it will show here.</p>}
         {[...home.overdue.map((l) => ({ ...l, late: true })), ...home.today].map((l) => (
           <div key={l.id} style={{ padding: '7px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
-            <a href={`/sales/leads?open=${l.id}`} style={{ fontWeight: 700, color: l.late ? 'var(--red, #c33)' : 'var(--charcoal)' }}>{l.company || l.contact_name}</a>
+            <a href={`/sales/leads?${as ? `owner=${encodeURIComponent(as)}&` : ''}open=${l.id}`} style={{ fontWeight: 700, color: l.late ? 'var(--red, #c33)' : 'var(--charcoal)' }}>{l.company || l.contact_name}</a>
             {' — '}{l.next_step || 'follow up'} <span className="hint">({l.next_step_at}{l.late ? ', overdue' : ''})</span>
             {l.phone && <a href={`tel:${l.phone}`} style={{ marginLeft: 8, fontSize: 13 }}>{l.phone}</a>}
           </div>
         ))}
       </div>
 
-      <div className="panel"><h2 style={{ marginTop: 0, fontSize: 16 }}>Customer follow-ups</h2><MyDay /></div>
+      <div className="panel"><h2 style={{ marginTop: 0, fontSize: 16 }}>Customer follow-ups</h2><MyDay as={as} /></div>
     </div>
   );
 }

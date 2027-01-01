@@ -5,11 +5,13 @@
 // CLAUDE.md: the customer's sale, not the business's books). Nothing here
 // exposes cost or profit.
 import { NextResponse } from 'next/server';
-import { getSession, isStaff } from '../../../../lib/auth';
+import { getSession, isStaff, isAdmin } from '../../../../lib/auth';
 import {
   logActivity, customerActivity, addTask, completeTask, reopenTask,
-  customerTasks, myDay, ACTIVITY_KINDS
+  customerTasks, myDay, repTasks, moveTask, ACTIVITY_KINDS
 } from '../../../../lib/crm';
+import { upsertCustomer } from '../../../../lib/customers';
+import { torontoToday } from '../../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -25,7 +27,13 @@ export async function GET(req) {
 
   const sp = new URL(req.url).searchParams;
   if (sp.get('view') === 'my-day') {
-    return NextResponse.json(await myDay({ email: session.email }));
+    // Only an admin may look at somebody else's day; for anyone else `as` is ignored.
+    const as = isAdmin(session) ? sp.get('as') : null;
+    return NextResponse.json(await myDay({ email: as || session.email }));
+  }
+  if (sp.get('view') === 'rep-tasks') {
+    if (!isAdmin(session)) return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+    return NextResponse.json({ tasks: await repTasks(sp.get('as')) });
   }
   const id = Number(sp.get('customer'));
   if (!id) return NextResponse.json({ error: 'Which customer?' }, { status: 400 });
@@ -66,6 +74,17 @@ export async function POST(req) {
         return NextResponse.json(await completeTask(body.taskId, {
           by: session.email, outcome: body.outcome, note: body.note
         }));
+      case 'rep-task': {
+        if (!isAdmin(session)) return NextResponse.json({ error: 'Only an admin can do that.' }, { status: 403 });
+        const rep = String(body.rep || '').trim().toLowerCase();
+        if (!rep) return NextResponse.json({ error: 'Which rep?' }, { status: 400 });
+        const customerId = await upsertCustomer({ email: body.email, name: body.name, phone: body.phone });
+        if (!customerId) return NextResponse.json({ error: 'Give a phone number or an email for who it is about.' }, { status: 400 });
+        return NextResponse.json({ ok: true, task: await addTask({ customerId, title: body.title, dueOn: body.dueOn || torontoToday(), ownerEmail: rep, createdBy: session.email }) });
+      }
+      case 'move':
+        if (!isAdmin(session)) return NextResponse.json({ error: 'Only an admin can do that.' }, { status: 403 });
+        return NextResponse.json(await moveTask(body.taskId, { dueOn: body.dueOn, ownerEmail: body.rep }));
       case 'reopen':
         return NextResponse.json(await reopenTask(body.taskId, { by: session.email }));
       default:

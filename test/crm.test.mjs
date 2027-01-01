@@ -9,7 +9,7 @@ import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { upsertCustomer, mergeCustomers } from '../lib/customers.js';
 import {
-  logActivity, customerActivity, addTask, completeTask, reopenTask,
+  logActivity, customerActivity, addTask, completeTask, reopenTask, repTasks, moveTask,
   customerTasks, myDay, ACTIVITY_KINDS
 } from '../lib/crm.js';
 import { torontoToday } from '../lib/constants.js';
@@ -239,5 +239,20 @@ test('A MERGE MOVES BOTH THE TIMELINE AND THE FOLLOW-UPS', async () => {
     const tasks = await customerTasks(keep);
     assert(tasks.some((t) => t.title === 'Ring back Thursday'), 'so did the follow-up');
     equal((await myDay({ email: ME })).counts.today, 1, 'and it is still on somebody’s day');
+  } finally { done(); }
+});
+
+test("the owner's view of a rep's list: every open task, and it can be re-dated and moved", async () => {
+  const { done } = await withTestDb();
+  try {
+    const customerId = await upsertCustomer({ phone: '416-555-0111', name: 'Lee' });
+    const { id } = await addTask({ customerId, title: 'Call Lee', dueOn: '2099-01-01', ownerEmail: 'john@x.ca' });
+    equal((await repTasks('John@x.ca')).length, 1, 'a later task is listed');
+    equal((await repTasks('John@x.ca'))[0].due, '2099-01-01');
+    await moveTask(id, { dueOn: '2098-05-05' });
+    equal((await repTasks('john@x.ca'))[0].due, '2098-05-05');
+    await moveTask(id, { ownerEmail: 'amy@x.ca' });
+    equal((await repTasks('john@x.ca')).length, 0);
+    equal((await repTasks('amy@x.ca'))[0].due, '2098-05-05', 'date kept when only the owner changes');
   } finally { done(); }
 });
