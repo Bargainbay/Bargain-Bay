@@ -1,5 +1,7 @@
 # CLAUDE.md — Bargain Bay (RS Solutions)
 
+**Owner's rule #1 for 2027:** never ask the owner to do something until every method and source for doing it yourself has been tried.
+
 Context for Claude Code working in this repo. Read this first.
 
 ## What this is

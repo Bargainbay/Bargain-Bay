@@ -1,7 +1,7 @@
 import { suite, test, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { pace, chaseList, cleanPlan } from '../lib/work-board-math.js';
-import { unpaidInvoices, openQuotes, setTarget, getTarget } from '../lib/work-board.js';
+import { unpaidInvoices, openQuotes, setTarget, getTarget, getPlan, setPlan, seedBoard } from '../lib/work-board.js';
 
 suite('work board');
 
@@ -37,4 +37,19 @@ test('goals and to-dos are trimmed, and junk is dropped', () => {
   equal(p.goals[0].title, 'Grow');
   equal(p.goals[0].steps, [{ t: 'a', done: false }]);
   equal(p.todos, []);
+});
+
+test('the 2027 goals load once, keeping what is there and what is deleted', async () => {
+  const { done } = await withTestDb();
+  try {
+    await setPlan({ goals: [{ id: 'mine', title: 'My own', steps: [] }], todos: [{ id: 't', text: 'call' }] });
+    await setTarget(45000);
+    await seedBoard();
+    const p = await getPlan();
+    equal([p.goals.length, p.goals[0].title, p.todos.length], [7, 'My own', 1]);
+    equal(await getTarget(), 45000);
+    await setPlan({ goals: [], todos: [] });
+    await seedBoard();
+    equal((await getPlan()).goals.length, 0);
+  } finally { done(); }
 });
