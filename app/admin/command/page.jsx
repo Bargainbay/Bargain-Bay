@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession, isAdmin } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
-import { workBoard, getPlan } from '../../../lib/work-board';
+import { workBoard, getPlan, seedBoard } from '../../../lib/work-board';
 import { torontoToday } from '../../../lib/constants';
 import AdminNav from '../../../components/AdminNav';
 import WorkOS from '../../../components/WorkOS';
@@ -19,6 +19,7 @@ export default async function CommandPage() {
   }
   if (!hasDb()) return (<div><AdminNav active="command" /><div className="panel">Database not configured.</div></div>);
 
+  await seedBoard();
   const [b, plan] = await Promise.all([workBoard(session.email), getPlan()]);
   const now = new Date();
   const hour = Number(now.toLocaleString('en-CA', { hour: 'numeric', hour12: false, timeZone: 'America/Toronto' }));
