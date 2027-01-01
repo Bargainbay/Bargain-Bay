@@ -1,4 +1,5 @@
 // lib/referral-partners.js — a partner is paid a % of PROFIT on every order their clients place.
+import { torontoToday } from '../lib/constants.js';
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
@@ -144,12 +145,12 @@ test('funnel, contact details and the monthly statement', async () => {
     await attachPartnerByCode('jayson', { email: 'b@x.ca', name: 'B Client' });
     await query(`INSERT INTO users (email, name, password_hash, member_status) VALUES ('a@x.ca','A','x','approved'), ('b@x.ca','B','x','pending')`);
     await order('a@x.ca', { price: 1000, cost: 500, status: 'delivered' });
-    await recordPayment({ partnerEmail: JAY, amount: 50, paidOn: new Date().toISOString().slice(0, 10) }, OWNER);
+    await recordPayment({ partnerEmail: JAY, amount: 50, paidOn: torontoToday() }, OWNER);
     const r = await partnerReport(JAY);
     equal(r.funnel.signedUp, 2); equal(r.funnel.applied, 2); equal(r.funnel.approved, 1);
     const a = r.clients.find((c) => c.email === 'a@x.ca');
     equal(a.phone, '4165550101'); equal(a.membership, 'approved');
-    const st = statementFor(r, new Date().toISOString().slice(0, 7));
+    const st = statementFor(r, torontoToday().slice(0, 7));
     equal(st.orders.length, 1); equal(st.totals.commission, 50); equal(st.totals.paid, 50); equal(st.balance, 0);
     const csv = statementCsv(r, st);
     assert(csv.includes('BB-P') && csv.includes('Balance owed'), 'csv has the orders and the balance');
