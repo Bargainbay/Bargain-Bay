@@ -37,6 +37,7 @@ function Rules({ data, perSaleOnly = false }) {
 }
 
 function Detail({ r }) {
+  const [all, setAll] = useState(false);
   return (
     <>
       <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', marginTop: 10 }}>
@@ -60,7 +61,7 @@ function Detail({ r }) {
           <table className="admin" style={{ minWidth: 0 }}>
             <thead><tr><th>Sale</th><th>Entered</th><th>Customer</th><th>Closed by</th><th>Whose lead</th><th style={right}>Before tax</th><th style={right}>Per sale</th></tr></thead>
             <tbody>
-              {r.feed.map((s) => (
+              {(all ? r.feed : r.feed.slice(0, 5)).map((s) => (
                 <tr key={s.numbers.join()}>
                   <td>{s.numbers.join(', ')}</td>
                   <td>{s.at}</td>
@@ -75,6 +76,11 @@ function Detail({ r }) {
               ))}
             </tbody>
           </table>
+          {r.feed.length > 5 && (
+            <button type="button" className="btn ghost" style={{ marginTop: 6, fontSize: 12.5 }} onClick={() => setAll(!all)}>
+              {all ? 'Show only the last 5' : `Show all ${r.feed.length}`}
+            </button>
+          )}
         </div>
       )}
       {r.days.some((d) => d.commission > 0) && (

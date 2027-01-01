@@ -10,7 +10,7 @@ import { TASKS_CHANGED } from './RepTodoEditor';
 // CRM people stop reading.
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-CA') : '');
 
-function Task({ t, onDone, busy }) {
+function Task({ t, onDone, busy, leadHref }) {
   return (
     <li style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '7px 0', borderTop: '1px solid var(--line, #eee)' }}>
       <button className="btn" style={{ fontSize: 12 }} disabled={busy} onClick={() => onDone(t.id)}>Done</button>
@@ -21,6 +21,7 @@ function Task({ t, onDone, busy }) {
         {' — '}{t.title}
         {/* The number is here so the call can be made without opening anything. */}
         {t.customer_phone && <a href={`tel:${t.customer_phone}`} style={{ marginLeft: 8, fontSize: 12.5 }}>{t.customer_phone}</a>}
+        {leadHref && <a href={leadHref} style={{ marginLeft: 8, fontSize: 12.5 }}>open lead</a>}
         {t.due_on && <span className="hint" style={{ marginLeft: 8, fontSize: 12 }}>{fmt(t.due_on)}</span>}
       </span>
     </li>
@@ -28,7 +29,8 @@ function Task({ t, onDone, busy }) {
 }
 
 // `as`: an admin looking at a rep's screen (the API ignores it from anyone else). It then re-reads itself.
-export default function MyDay({ as = '' }) {
+// On the Sales Hub: `hub` puts today above overdue and scrolls a long list; `leadLinks` is { customerId: lead URL }.
+export default function MyDay({ as = '', hub = false, leadLinks = {} }) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -67,28 +69,34 @@ export default function MyDay({ as = '' }) {
         </p>
       )}
 
+      <div style={{ display: 'flex', flexDirection: 'column', ...(hub ? { maxHeight: 460, overflowY: 'auto' } : {}) }}>
+        <div style={{ order: hub ? 2 : 1, flex: 'none' }}>
       {d.overdue.length > 0 && (
         <>
           <h3 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.04em', color: '#b3261e', margin: '10px 0 0' }}>
             Overdue ({d.overdue.length})
           </h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {d.overdue.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} />)}
+            {d.overdue.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} leadHref={leadLinks[t.customer_id]} />)}
           </ul>
         </>
       )}
 
+        </div>
+        <div style={{ order: hub ? 1 : 2, flex: 'none' }}>
       {d.today.length > 0 && (
         <>
           <h3 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--muted)', margin: '14px 0 0' }}>
             Today ({d.today.length})
           </h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {d.today.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} />)}
+            {d.today.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} leadHref={leadLinks[t.customer_id]} />)}
           </ul>
         </>
       )}
 
+        </div>
+        <div style={{ order: 3, flex: 'none' }}>
       {d.unowned.length > 0 && (
         <>
           <h3 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--muted)', margin: '14px 0 0' }}>
@@ -98,10 +106,12 @@ export default function MyDay({ as = '' }) {
             Not assigned to anyone, so everyone sees them — which is why they do not get forgotten.
           </p>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {d.unowned.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} />)}
+            {d.unowned.map((t) => <Task key={t.id} t={t} onDone={done} busy={busy} leadHref={leadLinks[t.customer_id]} />)}
           </ul>
         </>
       )}
+        </div>
+      </div>
     </div>
   );
 }

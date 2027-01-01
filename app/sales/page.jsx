@@ -6,6 +6,7 @@ import RepTodoEditor from '../../components/RepTodoEditor';
 import { homeSummary, slaBreaches } from '../../lib/leads';
 import { repScorecard } from '../../lib/analytics';
 import { repToday } from '../../lib/sales-commission';
+import { myDay } from '../../lib/crm';
 import RepClock from '../../components/RepClock';
 import RepTodayCard from '../../components/RepTodayCard';
 import FlatCommission from '../../components/FlatCommission';
@@ -62,6 +63,20 @@ export default async function SalesHome({ searchParams }) {
     flatCommission({ name: viewer.name, email: viewer.email }).catch(() => null)
   ]);
 
+  // A lead that already has a to-do is shown once, as the to-do, with a link to the lead on it.
+  const day = await myDay({ email: viewer.email }).catch(() => null);
+  const tasks = day ? [...day.today, ...day.overdue, ...day.unowned] : [];
+  const digits = (v) => { const d = String(v || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? d : null; };
+  const leadUrl = (l) => `/sales/leads?${as ? `owner=${encodeURIComponent(as)}&` : ''}open=${l.id}`;
+  const leadLinks = {};
+  const hasTask = (l) => {
+    const mine = tasks.filter((t) => (l.email && String(t.customer_email || '').toLowerCase() === String(l.email).toLowerCase())
+      || (digits(l.phone) && digits(t.customer_phone) === digits(l.phone)));
+    mine.forEach((t) => { leadLinks[t.customer_id] = leadUrl(l); });
+    return mine.length > 0;
+  };
+  const due = [...home.overdue.map((l) => ({ ...l, late: true })), ...home.today].filter((l) => !hasTask(l));
+
   return (
     <div>
       <SalesNav side={side} name={me.name} admin={me.admin} />
@@ -78,6 +93,32 @@ export default async function SalesHome({ searchParams }) {
       )}
 
       {today && !as && <RepClock />}
+      {home.newAssigned.length > 0 && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0, fontSize: 16 }}>New leads assigned to you</h2>
+          {as
+            ? <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>{home.newAssigned.map((l) => <li key={l.id}><a href={`/sales/leads?owner=${encodeURIComponent(as)}&open=${l.id}`}>{l.company || l.contact_name}</a> — not accepted yet</li>)}</ul>
+            : <LeadAccept leads={home.newAssigned.map((l) => ({ id: l.id, company: l.company, contact_name: l.contact_name, phone: l.phone, email: l.email, assigned_at: l.assigned_at }))} />}
+        </div>
+      )}
+
+      <MyDay as={as} hub leadLinks={leadLinks} />
+
+      {due.length > 0 && (
+        <div className="panel">
+          <h2 style={{ marginTop: 0, fontSize: 16 }}>Other lead follow-ups due ({due.length})</h2>
+          <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+            {due.map((l) => (
+              <div key={l.id} style={{ padding: '7px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
+                <a href={leadUrl(l)} style={{ fontWeight: 700, color: l.late ? 'var(--red, #c33)' : 'var(--charcoal)' }}>{l.company || l.contact_name}</a>
+                {' — '}{l.next_step || 'follow up'} <span className="hint">({l.next_step_at}{l.late ? ', overdue' : ''})</span>
+                {l.phone && <a href={`tel:${l.phone}`} style={{ marginLeft: 8, fontSize: 13 }}>{l.phone}</a>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {today && <RepTodayCard t={today} />}
       {flat?.me && <FlatCommission key={as ? JSON.stringify(flat.me) : 'own'} initial={flat} live={!as} />}
       {/* The older monthly-quota card is for reps without a commission plan; one on the plan has the card above. */}
@@ -92,29 +133,6 @@ export default async function SalesHome({ searchParams }) {
           <Counter label="Proposals" have={home.counters.proposals} target={home.targets.proposals} />
         </div>
       </div>
-
-      {home.newAssigned.length > 0 && (
-        <div className="panel">
-          <h2 style={{ marginTop: 0, fontSize: 16 }}>New leads assigned to you</h2>
-          {as
-            ? <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>{home.newAssigned.map((l) => <li key={l.id}><a href={`/sales/leads?owner=${encodeURIComponent(as)}&open=${l.id}`}>{l.company || l.contact_name}</a> — not accepted yet</li>)}</ul>
-            : <LeadAccept leads={home.newAssigned.map((l) => ({ id: l.id, company: l.company, contact_name: l.contact_name, phone: l.phone, email: l.email, assigned_at: l.assigned_at }))} />}
-        </div>
-      )}
-
-      <div className="panel">
-        <h2 style={{ marginTop: 0, fontSize: 16 }}>Follow-ups due</h2>
-        {home.overdue.length + home.today.length === 0 && <p className="hint" style={{ margin: 0 }}>Nothing due. Add a next step to a lead and it will show here.</p>}
-        {[...home.overdue.map((l) => ({ ...l, late: true })), ...home.today].map((l) => (
-          <div key={l.id} style={{ padding: '7px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
-            <a href={`/sales/leads?${as ? `owner=${encodeURIComponent(as)}&` : ''}open=${l.id}`} style={{ fontWeight: 700, color: l.late ? 'var(--red, #c33)' : 'var(--charcoal)' }}>{l.company || l.contact_name}</a>
-            {' — '}{l.next_step || 'follow up'} <span className="hint">({l.next_step_at}{l.late ? ', overdue' : ''})</span>
-            {l.phone && <a href={`tel:${l.phone}`} style={{ marginLeft: 8, fontSize: 13 }}>{l.phone}</a>}
-          </div>
-        ))}
-      </div>
-
-      <div className="panel"><h2 style={{ marginTop: 0, fontSize: 16 }}>Customer follow-ups</h2><MyDay as={as} /></div>
     </div>
   );
 }

@@ -7,6 +7,7 @@
 // second person to edit it silently overwrote the first.
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
+import { query } from '../lib/db.js';
 import { upsertCustomer, mergeCustomers } from '../lib/customers.js';
 import {
   logActivity, customerActivity, addTask, completeTask, reopenTask, repTasks, moveTask,
@@ -254,5 +255,19 @@ test("the owner's view of a rep's list: every open task, and it can be re-dated 
     await moveTask(id, { ownerEmail: 'amy@x.ca' });
     equal((await repTasks('john@x.ca')).length, 0);
     equal((await repTasks('amy@x.ca'))[0].due, '2098-05-05', 'date kept when only the owner changes');
+  } finally { done(); }
+});
+
+test('a visit follow-up closes itself once the visitor buys, and nothing else does', async () => {
+  const { done } = await withTestDb();
+  try {
+    const customerId = await upsertCustomer({ email: 'wayne@x.ca', name: 'Wayne' });
+    await addTask({ customerId, title: 'Visit request: Thu 10 AM', ownerEmail: 'john@x.ca' });
+    await addTask({ customerId, title: 'Call about the dryer', ownerEmail: 'john@x.ca' });
+    equal((await repTasks('john@x.ca')).length, 2, 'no order yet');
+    await query(`INSERT INTO orders (order_number, email, status) VALUES ('BB-1','Wayne@X.ca','confirmed')`);
+    const left = await repTasks('john@x.ca');
+    equal(left.length, 1);
+    equal(left[0].title, 'Call about the dryer');
   } finally { done(); }
 });

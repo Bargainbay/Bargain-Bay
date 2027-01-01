@@ -23,6 +23,12 @@ export default function RepTodayCard({ t }) {
             </div>
           )}
         </div>
+        {q.over ? (
+          <div style={{ flex: '1 1 280px' }}>
+            <div className="hint">Last quota window, {day(q.windowStart)} – {day(q.windowEnd)}, has ended</div>
+            <div style={{ fontSize: 14 }}>{money(q.collected)} of {money(q.target)} collected. No new window is set yet.</div>
+          </div>
+        ) : (
         <div style={{ flex: '1 1 280px' }}>
           <div className="hint">Quota window {day(q.windowStart)} – {day(q.windowEnd)}</div>
           <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--charcoal)' }}>
@@ -32,10 +38,10 @@ export default function RepTodayCard({ t }) {
             <div style={{ width: `${pct}%`, height: 8, background: pct >= 100 ? 'var(--ok, #1a7f4b)' : 'var(--charcoal, #222)', borderRadius: 5 }} />
           </div>
           <div style={{ fontSize: 13.5 }}>
-            {q.over ? (q.left > 0 ? `Window over: ${money(q.left)} short.` : 'Quota met.')
-              : q.left > 0 ? <>{money(q.left)} to go over {q.workingDaysLeft} working day{q.workingDaysLeft === 1 ? '' : 's'} — about <b>{money(q.perDayNeeded)}</b> a day.</> : 'Quota met.'}
+            {q.left > 0 ? <>{money(q.left)} to go over {q.workingDaysLeft} working day{q.workingDaysLeft === 1 ? '' : 's'} — about <b>{money(q.perDayNeeded)}</b> a day.</> : 'Quota met.'}
           </div>
         </div>
+        )}
       </div>
       <p style={{ margin: '10px 0 0', fontSize: 13 }}><a href="/sales/performance">See your weekly statement →</a></p>
     </div>
