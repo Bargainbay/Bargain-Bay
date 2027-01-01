@@ -5684,6 +5684,11 @@ account; the card step says "Bargain Bay, powered by RS Solutions".
   5 card pages an hour per invoice, blocklist applies,
   and no online card payment over $5,000 (`CARD_MAX_ONLINE`; site only, Clover itself has no amount rule). Never loosen these without the owner. Not yet run against the live Clover account.
 
+## Card payments that did not go through (added 2027-01-01)
+`/admin/card-payments` (staff, Sell menu), `cardAttempts` / `recordCardEvent` in `lib/card-pay.js`, table `card_events` (migration 0157).
+Declines from Clover's notice, our own blocks and a card page that would not open are recorded; an opened page with no notice after 30
+minutes shows "Not finished" (Clover often sends nothing, and gives no reason for a bank refusal).
+
 ## What is NOT in this repo
 The master tracker sheet/xlsx, Meta/Shopify/Clover/Vercel cloud config, Google Drive image folders, and the broader RS Solutions business docs (policies, brand assets, prospect lists, social calendar, labor tracking) live in the connected "RS Solutions Complete Tracker" folder and external services — not here.
 

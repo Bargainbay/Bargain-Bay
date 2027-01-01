@@ -1,7 +1,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import crypto from 'node:crypto';
 import { withTestDb } from './db.mjs';
-import { handleCloverWebhook, rememberCardCheckout, releaseCardAttempt, tooManyCardTries } from '../lib/card-pay.js';
+import { handleCloverWebhook, rememberCardCheckout, releaseCardAttempt, tooManyCardTries, recordCardEvent, cardAttempts, cardResult } from '../lib/card-pay.js';
 import { createAndSendInvoice } from '../lib/invoices.js';
 import { expireReservations } from '../lib/reservations.js';
 import { cardPaymentsOn, createHostedCheckout } from '../lib/clover.js';
@@ -88,4 +88,22 @@ test('card payment: verified amount confirms the order once; anything else is he
     for (const k of Object.keys(ENV)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
     done();
   }
+});
+
+test('a card that does not go through is listed with what happened', async () => {
+  const saved = { ...process.env };
+  Object.assign(process.env, ENV);
+  const { client, done } = await withTestDb();
+  try {
+    const a = await cardOrder(client, 'BB-9101', 'SKU-F');
+    await rememberCardCheckout({ sessionId: 'sess-d', orderId: a.orderId, invoiceId: a.invoiceId, amountCents: 11300 });
+    const no = signed({ type: 'PAYMENT', status: 'DECLINED', id: 'PAYMENT0009', data: 'sess-d', message: 'Declined by issuer' });
+    equal((await handleCloverWebhook(...no)).note, 'declined');
+    equal((await handleCloverWebhook(...no)).note, 'declined'); // redelivered: one decline
+    await recordCardEvent({ kind: 'no_page', invoiceId: a.invoiceId, amountCents: 11300, detail: 'Clover refused the checkout (500)' });
+    const list = await cardAttempts();
+    equal(list.map((r) => r.result).sort(), ['Card page did not open', 'Declined']);
+    equal(list.find((r) => r.result === 'Declined').why, 'The card or bank refused it. Clover said: Declined by issuer.');
+    equal(cardResult({ status: 'open', declines: 0, created_at: '2027-01-01T10:00:00Z' }).result, 'Not finished');
+  } finally { done(); process.env = saved; }
 });

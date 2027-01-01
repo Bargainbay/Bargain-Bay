@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getInvoiceByNumber } from '../../../lib/invoices';
 import { verifyLinkToken, linkToken } from '../../../lib/links';
 import { cardPaymentsOn, createHostedCheckout } from '../../../lib/clover';
-import { rememberCardCheckout, tooManyCardTries } from '../../../lib/card-pay';
+import { rememberCardCheckout, tooManyCardTries, recordCardEvent } from '../../../lib/card-pay';
 import { isBlocked, clientIp } from '../../../lib/antifraud';
 import { CARD_MAX_ONLINE } from '../../../lib/constants';
 import { SITE_URL } from '../../../lib/site';
@@ -25,7 +25,10 @@ export async function POST(req) {
     return NextResponse.redirect(page, 303);
   }
   // Somebody on the blocklist, or hammering one invoice with card after card, gets no payment page.
-  if (await isBlocked({ email: invoice.email, ip: clientIp(req), phone: invoice.phone }) || await tooManyCardTries(invoice.id)) {
+  const failed = { invoiceId: invoice.id, orderId: invoice.order_id || null, amountCents };
+  const blocked = await isBlocked({ email: invoice.email, ip: clientIp(req), phone: invoice.phone });
+  if (blocked || await tooManyCardTries(invoice.id)) {
+    await recordCardEvent({ ...failed, kind: 'blocked', detail: blocked ? 'On the blocked list.' : 'Too many tries on this invoice in one hour.' });
     return NextResponse.redirect(`${page}&card=failed`, 303);
   }
   try {
@@ -37,6 +40,7 @@ export async function POST(req) {
     return NextResponse.redirect(url, 303);
   } catch (e) {
     console.error('invoice card checkout failed', invoice.number, e.message);
+    await recordCardEvent({ ...failed, kind: 'no_page', detail: e.message });
     return NextResponse.redirect(`${page}&card=failed`, 303);
   }
 }

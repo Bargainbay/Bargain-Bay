@@ -6,7 +6,7 @@ import { preorderDate, preorderTitle, preorderHoldMinutes } from '../../../lib/c
 import { unavailableSkus, reserveWithClient, expireReservations, RESERVATION_MINUTES, CHECKOUT_HOLD_MINUTES } from '../../../lib/reservations';
 import { ensureOrderLineKind } from '../../../lib/orders';
 import { cardPaymentsOn, createHostedCheckout } from '../../../lib/clover';
-import { rememberCardCheckout, releaseCardAttempt } from '../../../lib/card-pay';
+import { rememberCardCheckout, releaseCardAttempt, recordCardEvent } from '../../../lib/card-pay';
 import { linkToken, verifyLinkToken } from '../../../lib/links';
 import {
   getSession, hashPassword, createSessionToken,
@@ -578,6 +578,7 @@ export async function POST(req) {
       };
     } catch (e) {
       console.error('Clover checkout failed — cancelling order', e);
+      await recordCardEvent({ kind: 'no_page', orderId: order.id, invoiceId: webInvoice?.id || null, amountCents: Math.round(total * 100), detail: e.message });
       await releaseCardAttempt(order.orderNumber).catch((err) => console.error('card release failed', err.message));
       return NextResponse.json({ error: 'Card payment is unavailable right now. Please try again, or choose e-transfer.' }, { status: 502 });
     }
