@@ -62,6 +62,8 @@ export default function DriverStops({ initial, driverName, driverId }) {
   // on purpose: nothing here can be started, finished or failed today.
   const [tomorrow, setTomorrow] = useState(initial.tomorrow || []);
   const [showNext, setShowNext] = useState(false);
+  // Service requests waiting for a day: read only until the office schedules them.
+  const [requests, setRequests] = useState(initial.requests || []);
   // Stops from before today that nobody ever closed. Held apart from the day's
   // work — they used to sit inline above this morning's first delivery, and the
   // "to go" count at the top was counting them.
@@ -126,6 +128,7 @@ export default function DriverStops({ initial, driverName, driverId }) {
       }
       if (Array.isArray(d.stops)) setStops(paint(d.stops));
       if (Array.isArray(d.tomorrow)) setTomorrow(d.tomorrow);
+      if (Array.isArray(d.requests)) setRequests(d.requests);
       if (Array.isArray(d.earlier)) setEarlier(paint(d.earlier));
       if (typeof d.reviewUrl === 'string') setReviewUrl(d.reviewUrl);
     } catch { /* offline: keep what's on screen */ }
@@ -442,6 +445,25 @@ export default function DriverStops({ initial, driverName, driverId }) {
             ? 'No stops today. The office will text you if that changes.'
             : 'Nothing on this day.'}
         </p></div>
+      )}
+
+      {viewingToday && requests.length > 0 && (
+        <>
+          <h2 className="drv-sub">Service requests · no date yet</h2>
+          {requests.map((r) => (
+            <div key={r.id} className="drv-card">
+              <b>{[r.jobNumber, r.appliance].filter(Boolean).join(' · ')}</b>
+              <p style={{ margin: '4px 0' }}>{r.issue}</p>
+              <p className="hint" style={{ margin: 0 }}>{r.customerName} · <a href={`tel:${r.phone}`}>{r.phone}</a><br />
+                <a href={mapsUrl(r.address)} target="_blank" rel="noreferrer">{r.address}</a></p>
+              {r.photos.length > 0 && (
+                <p style={{ margin: '6px 0 0' }}>{r.photos.map((id, n) => (
+                  <a key={id} href={`/api/driver/request-photo?id=${id}`} target="_blank" rel="noreferrer" style={{ marginRight: 12 }}>Photo {n + 1}</a>
+                ))}</p>
+              )}
+            </div>
+          ))}
+        </>
       )}
 
       {left.map((s, i) => (

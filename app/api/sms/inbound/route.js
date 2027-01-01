@@ -27,6 +27,7 @@ import { flowDeliveryReply } from '../../../../lib/flow-delivery';
 import { ownerCommand } from '../../../../lib/flow-sales-voice';
 import { relayClientReply } from '../../../../lib/driver-texts';
 import { staffReply } from '../../../../lib/staff-replies';
+import { ownerAnswer, callerPhoto } from '../../../../lib/rx-solve';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -102,6 +103,11 @@ export async function POST(req) {
   // The owner (or Ravi) texting the operations number is talking to the Manager;
   // "cancel that stop" is an instruction, not an opt-out. A bare STOP still is.
   const media = mediaFrom(params);
+  // The receptionist asked a question during a call: this text is the answer.
+  if (which === 'operations' && !media.length) {
+    const answered = await ownerAnswer(from, body).catch(() => null);
+    if (answered) return twiml(answered);
+  }
   if (which === 'operations' && callerFor(from)) {
     const rule = await ownerCommand(body).catch(() => null);
     if (rule) return twiml(rule.say);
@@ -126,6 +132,14 @@ export async function POST(req) {
         return null;
       });
       if (heard !== null) return twiml(heard);
+      // A photo from somebody the receptionist asked for one.
+      if (media.length) {
+        const kept = await callerPhoto(from, media).catch((e) => {
+          captureError(e, { tags: { where: 'sms-caller-photo' }, fingerprint: 'sms-caller-photo:failed' });
+          return null;
+        });
+        if (kept) return twiml(kept);
+      }
       // A client answering a driver's own text: the driver hears it too.
       if (!BARE_STOP.test(body)) {
         await relayClientReply(from, body, { media }).catch((e) => captureError(e, { tags: { where: 'sms-driver-relay' }, fingerprint: 'sms-driver-relay:failed' }));

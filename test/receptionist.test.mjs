@@ -97,7 +97,7 @@ test('a delivery call goes to the dispatch desk and delivery phones, never shows
   try {
     await withOutbound(async ({ emails, texts }) => {
       const r = await handleCall('delivery', { name: 'Dev Patel', phone: '4165550123', order_number: 'BB-1179', issue: 'need to move my delivery to Saturday' }, { now: NOON });
-      assert(/someone will contact you/i.test(r.say), 'tells them someone will be in touch');
+      assert(/someone will call you back within 24 hours/i.test(r.say), 'tells them someone will be in touch');
       equal(texts.map((t) => t.to), ['+14165550199']); assert(/BB-1179/.test(texts[0].body), 'order number in staff text');
       equal(toOf(emails[0]), ['dispatch@rssolutions.ca']);
       assert(!/total|\$|address/i.test(r.say), 'nothing about the order is read back');
@@ -364,7 +364,7 @@ test('"I want a person" never transfers: it is a call-back with a team post, and
       equal(first.callback_taken, false); assert(/reps are with other customers/.test(first.say) && /exactly the same way/.test(first.say), 'first ask: busy, we can help');
       equal((await teamRows()).length, 0); equal(texts.length + emails.length, 0);
       const ok = await (await toolsPost(mk({ action: 'request_human', insisted: true, name: 'Ana Lee', phone: '4165550166', reason: 'wants to talk about a bulk order' }))).json();
-      equal(ok.transfer, false); assert(/live agent to contact you back as soon as possible/.test(ok.say), 'says it');
+      equal(ok.transfer, false); assert(/live agent to call you back within 24 hours/.test(ok.say), 'says it');
       assert(/bulk order/.test((await teamRows())[0].body), 'posted with the reason');
       const none = await (await toolsPost(mk({ action: 'request_human', insisted: true, name: 'Ana' }))).json();
       equal(none.ok, false); assert(/number/i.test(none.say), 'asks for a number');

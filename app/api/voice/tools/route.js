@@ -182,7 +182,7 @@ async function dispatch(action, body) {
         }
         const r = await handleCall('other', { ...body, detail: body.reason || body.message || 'Asked for a live agent' });
         if (!r.ok) return NextResponse.json(r);
-        return NextResponse.json({ ...r, transfer: false, say: `Of course. I've asked a live agent to contact you back as soon as possible${body.name ? `, ${String(body.name).split(' ')[0]}` : ''}.` });
+        return NextResponse.json({ ...r, transfer: false, say: `Of course. I've asked a live agent to call you back within 24 hours${body.name ? `, ${String(body.name).split(' ')[0]}` : ''}.` });
       }
 
       // ---- after-hours / unresolved message --------------------------------
