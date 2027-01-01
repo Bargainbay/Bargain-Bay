@@ -15,6 +15,21 @@ export default function AbandonedCarts({ page = false }) {
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [notes, setNotes] = useState({});
+  const [pick, setPick] = useState({});
+
+  async function assign(c) {
+    setBusy(true);
+    setNotes((n) => ({ ...n, [c.id]: 'Saving…' }));
+    const res = await fetch('/api/admin/abandoned-carts', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'assign', id: c.id, rep: pick[c.id] })
+    }).catch(() => null);
+    const out = res ? await res.json().catch(() => null) : null;
+    const note = out?.ok ? `Added to ${out.assignedTo}'s to-do list, due today${out.emailed ? ' and they have been emailed.' : '. The email did not go, so tell them.'}`
+      : out?.error || 'Could not confirm it saved. Reload before trying again.';
+    setNotes((n) => ({ ...n, [c.id]: note }));
+    setBusy(false);
+    setReload((n) => n + 1);
+  }
 
   async function sendOffer(c) {
     if (!window.confirm(`Email ${c.email} an extra 5% off their cart, with a 30-minute timer once they claim it?`)) return;
@@ -94,6 +109,22 @@ export default function AbandonedCarts({ page = false }) {
                 ? <strong>bought before: {c.history.orders} order{c.history.orders === 1 ? '' : 's'}, {money(c.history.spent)}</strong>
                 : 'new customer'}
             </div>
+            {(c.assignedTo || d.reps?.length > 0) && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 13 }}>
+                {c.assignedTo && <span>Assigned to <b>{c.assignedTo}</b></span>}
+                {d.reps?.length > 0 && (
+                  <>
+                    <select value={pick[c.id] || ''} onChange={(e) => setPick((p) => ({ ...p, [c.id]: e.target.value }))} aria-label="Sales rep to contact them">
+                      <option value="">Pick a sales rep…</option>
+                      {d.reps.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                    <button type="button" className="btn" disabled={busy || !pick[c.id]} onClick={() => assign(c)} style={{ padding: '2px 8px', fontSize: 12 }}>
+                      {c.assignedTo ? 'Move task' : 'Add to their to-do'}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             {(c.offer || notes[c.id]) && (
               <div style={{ fontSize: 12.5, marginTop: 4, fontWeight: 700, color: '#1d7a46' }}>
                 {c.offer && <>5% offer sent {new Date(c.offer.sentAt).toLocaleString('en-CA')} · {c.offer.state}. </>}

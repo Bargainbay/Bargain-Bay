@@ -2,7 +2,7 @@
 import { suite, test, assert, equal } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
 import { query } from '../lib/db.js';
-import { recordCart, abandonedCarts, raiseAbandonedCartTasks, clearAbandonedCarts } from '../lib/abandoned-carts.js';
+import { recordCart, abandonedCarts, raiseAbandonedCartTasks, clearAbandonedCarts, assignAbandonedCart } from '../lib/abandoned-carts.js';
 import { myDay } from '../lib/crm.js';
 
 const fresh = () => withTestDb();
@@ -165,5 +165,24 @@ test('a signed-in cart with no phone borrows it from their account, and shows hi
     equal(c.name, 'Sam Lee');
     equal(c.history.orders, 1);
     assert(c.units[0].image, 'unit carries a picture');
+  } finally { done(); }
+});
+
+test('giving a cart to a rep moves its one follow-up onto their list, and moves it again', async () => {
+  const { done } = await fresh();
+  try {
+    await unit('A1');
+    await recordCart({ token: 'tok-assign-01', skus: ['A1'], email: 'a@b.ca' });
+    await age('tok-assign-01', 9);
+    await raiseAbandonedCartTasks({ hours: 4 });
+    const [c] = await abandonedCarts({ hours: 4 });
+    const r = await assignAbandonedCart({ id: c.id, rep: 'Rep@x.ca', by: 'owner@x.ca' });
+    equal(r.assignedTo, 'rep@x.ca');
+    equal((await myDay({ email: 'rep@x.ca' })).today.length, 1);
+    await assignAbandonedCart({ id: c.id, rep: 'other@x.ca', by: 'owner@x.ca' });
+    equal((await myDay({ email: 'rep@x.ca' })).today.length, 0);
+    equal((await myDay({ email: 'other@x.ca' })).today.length, 1);
+    equal((await abandonedCarts({ hours: 4 }))[0].assignedTo, 'other@x.ca');
+    equal((await query('SELECT count(*)::int AS n FROM customer_tasks')).rows[0].n, 1);
   } finally { done(); }
 });
