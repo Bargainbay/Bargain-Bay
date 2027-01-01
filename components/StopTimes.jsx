@@ -259,8 +259,9 @@ function TimeEdit({ row, busy, onSave }) {
       <label>Finished<input type="time" value={timeOut} onChange={(e) => setTimeOut(e.target.value)} /></label>
       {open && (
         <label className="disp-times-close">
-          <input type="checkbox" checked={markDone} onChange={(e) => setMarkDone(e.target.checked)} />
-          and mark it done
+          <input type="checkbox" checked={markDone && !!timeOut} disabled={!timeOut}
+            onChange={(e) => setMarkDone(e.target.checked)} />
+          and mark it done{timeOut ? '' : ' (needs a finish time)'}
         </label>
       )}
       <button type="submit" className="btn accent" disabled={busy}>Save</button>

@@ -1327,7 +1327,7 @@ export default function DispatchBoard({ initial, canManageClients, canConfirmMon
       {view === 'tickets' && <TicketQueue onChanged={() => refresh()} />}
 
       {view === 'import' && (
-        <StopImport clients={board.clients} date={board.date} onDone={() => refresh()} />
+        <StopImport canSeeMoney={canManageClients} clients={board.clients} date={board.date} onDone={() => refresh()} />
       )}
 
       {view === 'billing' && <ClientBilling canBill={canManageClients} />}

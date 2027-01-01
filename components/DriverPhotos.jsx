@@ -42,7 +42,8 @@ export default function DriverPhotos({ stop, onClose, onAdded }) {
       <div className="drv-sheet-inner">
         <div className="drv-sheet-top">
           <b>Add photos · {stop.customerName || stop.jobNumber}</b>
-          <button type="button" className="drv-x" onClick={onClose} aria-label="Close">✕</button>
+          <button type="button" className="drv-x" aria-label="Close"
+            onClick={() => { if (!photos.length || window.confirm('Close without saving these photos?')) onClose(); }}>✕</button>
         </div>
 
         <p className="hint" style={{ marginTop: 0 }}>

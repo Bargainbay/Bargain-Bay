@@ -19,7 +19,7 @@ export default function TicketActions({ ticket, onChanged }) {
 
   async function move(status, label) {
     if (['cancelled', 'closed'].includes(status) &&
-        !window.confirm(`${label} ${ticket.ticketNumber}?`)) return;
+        !window.confirm(`${label} ${ticket.ticketNumber}? Any visit not yet started comes off the board.`)) return;
     setBusy(status); setErr('');
     try {
       const res = await fetch('/api/admin/dispatch', {

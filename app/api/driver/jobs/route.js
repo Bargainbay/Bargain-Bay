@@ -4,7 +4,7 @@ import { getSession } from '../../../../lib/auth';
 import { hasDb, query } from '../../../../lib/db';
 import { isDriver, touchDriverSeen } from '../../../../lib/drivers';
 import {
-  driverJobs, jobBelongsToDriver, podAlreadyRecorded, photoBatchRecorded, jobPhotoCount,
+  driverJobs, jobBelongsToDriver, podAlreadyRecorded, jobPhotoCount,
   jobPhotosWithRef, saveJobSignature, addJobPhoto, markOrderDeliveredForJob, setItemLoaded
 } from '../../../../lib/driver-jobs';
 import {
@@ -158,7 +158,7 @@ export async function POST(req) {
   // The offline queue can send the same thing twice. The second one is answered,
   // not written — otherwise a lost signal costs the customer a duplicate set of
   // photos and the office a duplicate stop history.
-  if (ref && await (photosOnly ? photoBatchRecorded(jobId, ref) : podAlreadyRecorded(jobId, ref))) {
+  if (ref && !photosOnly && await podAlreadyRecorded(jobId, ref)) {
     return NextResponse.json({ ok: true, duplicate: true, photoCount: await jobPhotoCount(jobId) });
   }
 
@@ -175,8 +175,10 @@ export async function POST(req) {
     if (!photos.length) return NextResponse.json({ error: 'No photos in that.' }, { status: 400 });
     try {
       const base = `pod/jobs/${j[0].job_number}`;
-      const already = await jobPhotoCount(jobId);
-      for (let i = 0; i < photos.length && i < 8; i++) {
+      // Resume a batch that died partway; what already landed is not sent twice.
+      const done = ref ? await jobPhotosWithRef(jobId, ref) : 0;
+      const already = (await jobPhotoCount(jobId)) - done;
+      for (let i = done; i < photos.length && i < 8; i++) {
         const p = photos[i];
         const r = await put(`${base}/photo-${already + i}.jpg`, p, {
           access: 'private', addRandomSuffix: true, contentType: p.type || 'image/jpeg'

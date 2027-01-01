@@ -39,3 +39,20 @@ test('a sales login is sent no pay, charges or rates', async () => {
   // retiring a van without seeing its rate must not wipe the rate
   assert.equal(r.vehicleKeepingTerms({ id: 3, active: false }, { dayRate: 60, fuelPaidBy: 'carrier' }).dayRate, 60);
 });
+
+test('imported dates with no year are this year or next, never 2001', async () => {
+  const { normalizeDateCell, normalizeTimeCell, isQuebecBound, guessMapping } = await import('../lib/stop-import.js');
+  const year = new Date().getFullYear();
+  for (const v of ['Aug 26', '26-Aug', '8/9', 'Friday Jan 4']) {
+    const y = Number(normalizeDateCell(v).slice(0, 4));
+    assert.ok(y === year || y === year + 1, `${v} gave ${normalizeDateCell(v)}`);
+  }
+  assert.equal(normalizeDateCell('2026-08-26'), '2026-08-26');
+  assert.equal(normalizeDateCell('Jul - 04 - 2026'), '2026-07-04');
+  assert.equal(normalizeTimeCell('0.375'), '09:00');
+  assert.equal(isQuebecBound({ address: '12 Quebec St, Guelph' }), false);
+  assert.equal(isQuebecBound({ address: '4 Rue Principale, Hull, QC J8X 1A1' }), true);
+  const map = guessMapping(['Address', 'Unit Price', 'Total', 'Sale Price']);
+  assert.equal(map.address, 0);
+  for (const k of ['address2', 'windowEnd', 'charge']) assert.equal(map[k], undefined, k);
+});

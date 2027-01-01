@@ -66,11 +66,16 @@ export async function POST(req) {
   // so it gets the same guard as the shift's. A fill is where a driver in the
   // wrong truck is most likely to be caught: they are standing still, looking
   // at the dash, and the number is fresh.
-  if (vehicleId && num('odometer') && shift?.driving !== false) {
+  // A reading that can't be right is left off and noted. The fill itself is the
+  // driver's money and is never thrown back over a typo.
+  let odometer = num('odometer') && shift?.driving !== false ? Math.round(num('odometer')) : null;
+  let odometerNote = '';
+  if (vehicleId && odometer) {
     try {
-      await assertOdometer(vehicleId, Math.round(num('odometer')), { vehicleName: shift?.vehicleName });
-    } catch (e) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
+      await assertOdometer(vehicleId, odometer, { vehicleName: shift?.vehicleName });
+    } catch {
+      odometerNote = `Odometer typed as ${odometer} km, which can't be right — not recorded.`;
+      odometer = null;
     }
   }
 
@@ -95,9 +100,9 @@ export async function POST(req) {
         litres, odometer_km, vehicle_id, shift_id, receipt_path, receipt_url, ref)
      VALUES ($1,'gas',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
      RETURNING id, expense_date, amount, litres, odometer_km`,
-    [date, round2(amount), s.userId, String(form.get('note') || '').trim().slice(0, 300) || null,
+    [date, round2(amount), s.userId, [String(form.get('note') || '').trim(), odometerNote].filter(Boolean).join(' · ').slice(0, 300) || null,
      s.email || null, s.name || null,
-     num('litres'), num('odometer') && shift?.driving !== false ? Math.round(num('odometer')) : null,
+     num('litres'), odometer,
      vehicleId, shift?.id || null, receipt.pathname, receipt.url, ref || null]
   );
   return NextResponse.json({ ok: true, fuel: rows[0], receiptSaved: !!receipt.pathname });

@@ -17,7 +17,7 @@ import { ROUTE_BASES } from '../lib/constants';
 // through once. Now an upload STAGES a batch server-side (`lib/import-batches`)
 // and this screen is one of two things that can review it; the other one rings
 // the owner's phone. Nothing is on the board until the batch is approved.
-export default function StopImport({ clients = [], date, onDone }) {
+export default function StopImport({ canSeeMoney = false, clients = [], date, onDone }) {
   const [text, setText] = useState('');
   const [batch, setBatch] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -413,7 +413,10 @@ export default function StopImport({ clients = [], date, onDone }) {
                     <td>{clientOf(s.job.clientId) || <span className="imp-none">none</span>}</td>
                     <td>{s.job.jobDate || '—'}</td>
                     <td>{s.job.windowStart ? `${s.job.windowStart}–${s.job.windowEnd || '?'}` : 'Any time'}</td>
-                    <td>{s.job.items.map((it) => it.description).join(', ') || '—'}</td>
+                    <td>
+                      {s.job.items.map((it) => it.description).join(', ') || '—'}
+                      {canSeeMoney && s.job.chargeAmount != null && <div><b>bill ${Number(s.job.chargeAmount).toFixed(2)}</b></div>}
+                    </td>
                     <td className="imp-prob">
                       {s.problems.filter((p) => !p.info).map((p) => p.text).join(' · ')}
                       {s.corrected && <span className="imp-fixed"> corrected</span>}
@@ -438,7 +441,7 @@ export default function StopImport({ clients = [], date, onDone }) {
           </div>
 
           {fixing != null && batch.stops[fixing] && (
-            <RowFix stop={batch.stops[fixing]} clients={list} busy={busy}
+            <RowFix key={fixing} stop={batch.stops[fixing]} clients={list} busy={busy}
               onSave={(fields) => { fixRow(fixing, fields); setFixing(null); }}
               onCancel={() => setFixing(null)} />
           )}
@@ -473,6 +476,12 @@ export default function StopImport({ clients = [], date, onDone }) {
       )}
     </div>
   );
+}
+
+// Only what was changed here is saved, or an untouched empty day would pin the
+// row as undated when the whole sheet is then given one.
+function changed(fields, job) {
+  return Object.fromEntries(Object.entries(fields).filter(([k, v]) => String(v ?? '') !== String(job[k] ?? '')));
 }
 
 // One row, corrected. Deliberately only the fields that BLOCK a row or get it
@@ -510,11 +519,11 @@ function RowFix({ stop, clients, busy, onSave, onCancel }) {
       <div className="imp-row" style={{ justifyContent: 'flex-end' }}>
         <button type="button" className="btn" onClick={onCancel}>Cancel</button>
         <button type="button" className="btn accent" disabled={busy}
-          onClick={() => onSave({
+          onClick={() => onSave(changed({
             address: address.trim(), city: city.trim(), postal: postal.trim(),
             clientId: clientId ? Number(clientId) : null,
             jobDate: jobDate || null
-          })}>
+          }, stop.job))}>
           Save this row
         </button>
       </div>

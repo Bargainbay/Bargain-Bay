@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { queueOrSend, newRef } from '../lib/driver-outbox';
 import { compressPhotos } from './photo-pick';
+import { cashAtTheDoor } from '../lib/cash-at-the-door';
 import { holdReload, releaseReload } from '../lib/driver-busy';
 
 // Closing out a stop: photos, a signature, who signed, and — where there's money
@@ -51,7 +52,10 @@ export default function DriverFinish({ stop, onClose, onDone }) {
   // office put back). Don't pre-tick it a second time: the money is on the
   // office's list once, and twice is a claim nobody can reconcile.
   const alreadyReported = Number(stop.reported) > 0;
-  const [collect, setCollect] = useState(stop.balanceDue > 0 && !alreadyReported);
+  // Asked, never pre-ticked: tapping straight through must not report money.
+  const [took, setTook] = useState(alreadyReported ? 'no' : '');
+  const collect = took === 'yes';
+  const cash = cashAtTheDoor(stop);
   // A trade-in has to be answered, not defaulted: 'yes' it's on the van, 'no' it
   // isn't. Pre-ticking it would turn the one question that protects a unit we
   // have already paid for into a box nobody reads.
@@ -78,6 +82,7 @@ export default function DriverFinish({ stop, onClose, onDone }) {
   // refs simply overwrite the earlier attempt instead of stacking a second
   // payment behind it.
   const refs = useRef(null);
+  const inked = useRef(0);   // how much line is on the signature pad
   if (!refs.current) refs.current = { payment: newRef(), complete: newRef(), extra: newRef() };
 
   // The signature pad. Sized to its own box in device pixels so the line lands
@@ -85,20 +90,38 @@ export default function DriverFinish({ stop, onClose, onDone }) {
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
-    const rect = c.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    c.width = Math.round(rect.width * dpr);
-    c.height = Math.round(rect.height * dpr);
     const ctx = c.getContext('2d');
-    ctx.scale(dpr, dpr);
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#111';
+    let width = 0;
+    let from = null;
+    const fit = () => {
+      const rect = c.getBoundingClientRect();
+      // Only a width change: the keyboard opening must not wipe a signature.
+      if (Math.round(rect.width) === width) return;
+      width = Math.round(rect.width);
+      c.width = Math.round(rect.width * dpr);
+      c.height = Math.round(rect.height * dpr);
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#111';
+      signed.current = false;
+      inked.current = 0;
+    };
+    fit();
+    window.addEventListener('resize', fit);
     const pt = (e) => {
       const r = c.getBoundingClientRect();
       const t = e.touches ? e.touches[0] : e;
       return [t.clientX - r.left, t.clientY - r.top];
     };
-    const down = (e) => { drawing.current = true; signed.current = true; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); e.preventDefault(); };
-    const move = (e) => { if (!drawing.current) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); e.preventDefault(); };
+    const down = (e) => { drawing.current = true; const [x, y] = pt(e); from = [x, y]; ctx.beginPath(); ctx.moveTo(x, y); e.preventDefault(); };
+    // A tap or a brush is not a signature.
+    const move = (e) => {
+      if (!drawing.current) return;
+      const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke();
+      inked.current += Math.hypot(x - from[0], y - from[1]); from = [x, y];
+      if (inked.current > 40) signed.current = true;
+      e.preventDefault();
+    };
     const up = () => { drawing.current = false; };
     c.addEventListener('pointerdown', down);
     c.addEventListener('pointermove', move);
@@ -107,13 +130,21 @@ export default function DriverFinish({ stop, onClose, onDone }) {
       c.removeEventListener('pointerdown', down);
       c.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('resize', fit);
     };
   }, []);
+
+  function leave() {
+    const entered = signed.current || photos.length || signedBy || note || explain || productOk || propertyOk
+      || tradeIn || extraWork || partsUsed || partsNeeded;
+    if (!entered || window.confirm('Close without finishing? The signature, photos and answers will be lost.')) onClose();
+  }
 
   function clearSig() {
     const c = canvas.current;
     c.getContext('2d').clearRect(0, 0, c.width, c.height);
     signed.current = false;
+    inked.current = 0;
   }
 
   // A photo that can't be read now SAYS SO. It used to be swallowed, so a driver
@@ -153,6 +184,7 @@ export default function DriverFinish({ stop, onClose, onDone }) {
         if (!signedBy.trim()) { setErr('Print the name of the person who signed.'); return; }
       }
     }
+    if (stop.balanceDue > 0 && !took) { setErr('Did you take the money? Tap Yes or No.'); return; }
     if (collect && !(Number(amount) > 0)) { setErr('How much did you take?'); return; }
     if (hasTradeIn && !tradeIn) { setErr('Did you load their old unit? Tap Yes or No.'); return; }
     if (hasTradeIn && tradeIn === 'no' && !tradeInNote.trim()) {
@@ -238,7 +270,7 @@ export default function DriverFinish({ stop, onClose, onDone }) {
       <div className="drv-sheet-inner">
         <div className="drv-sheet-top">
           <b>Finish · {stop.customerName || stop.jobNumber}</b>
-          <button type="button" className="drv-x" onClick={onClose} aria-label="Back">✕</button>
+          <button type="button" className="drv-x" onClick={leave} aria-label="Back">✕</button>
         </div>
 
         {stop.balanceDue > 0 && (
@@ -249,10 +281,13 @@ export default function DriverFinish({ stop, onClose, onDone }) {
 
         {stop.balanceDue > 0 && (
           <div className="drv-field">
-            <label className="drv-check">
-              <input type="checkbox" checked={collect} onChange={(e) => setCollect(e.target.checked)} />
-              I took the money
-            </label>
+            <label>Did you take the money?</label>
+            <div className="drv-yesno">
+              {['yes', 'no'].map((v) => (
+                <button type="button" key={v} className={'drv-btn' + (took === v ? ' is-on' : '')}
+                  onClick={() => setTook(v)}>{v === 'yes' ? 'Yes' : 'No'}</button>
+              ))}
+            </div>
             {/* Said plainly, because a driver who thinks this closes the invoice
                 stops chasing a short envelope. It goes to the office to check. */}
             {collect && <div className="drv-hint">The office confirms it before the invoice is marked paid.</div>}
@@ -269,9 +304,11 @@ export default function DriverFinish({ stop, onClose, onDone }) {
                 </select>
               </div>
             )}
-            {!collect && <div className="drv-warn">Leaving without it? The office will chase it.</div>}
+            {took === 'no' && !alreadyReported && <div className="drv-warn">Leaving without it? The office will chase it.</div>}
           </div>
         )}
+
+        {cash && <div className="drv-collect big">${Number(cash.amount).toFixed(2)} CASH AT THE DOOR</div>}
 
         {hasTradeIn && (
           <>
@@ -446,7 +483,12 @@ export default function DriverFinish({ stop, onClose, onDone }) {
         <div className="drv-field">
           <label>Print name</label>
           <input value={signedBy} onChange={(e) => setSignedBy(e.target.value)}
-            placeholder="Who signed, in full" autoComplete="name" />
+            placeholder="Who signed, in full" autoComplete="off" />
+          {stop.customerName && signedBy !== stop.customerName && (
+            <button type="button" className="drv-btn small" onClick={() => setSignedBy(stop.customerName)}>
+              {stop.customerName} signed
+            </button>
+          )}
         </div>
 
         <div className="drv-field">

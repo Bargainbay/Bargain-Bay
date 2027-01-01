@@ -25,6 +25,11 @@ const SAVED = 'Saved on this phone. It sends by itself as soon as it gets throug
 // "Start shift" to a driver who is already clocked on. Forgotten after a long day.
 const ON = 'rs-shift';
 const KEEP_HOURS = 16;
+// The van list and the last van used, so a start with no signal still names a van.
+const VANS = 'rs-vans';
+const LAST_VAN = 'rs-van';
+const remember = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or private */ } };
+const recall = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const keepShift = (driverId, shift) => { try { localStorage.setItem(ON, JSON.stringify({ driverId, shift })); } catch { /* full or private */ } };
 const keptShift = (driverId) => {
   try {
@@ -75,6 +80,7 @@ export default function DriverShift({ onChanged, driverId }) {
     finally { clearTimeout(late); }
     if (d) {
       setVehicles(d.vehicles || []);
+      remember(VANS, d.vehicles || []);
       setMates(d.mates || []);
       setQuestion(last ? null : (d.question || null));
     }
@@ -90,6 +96,7 @@ export default function DriverShift({ onChanged, driverId }) {
       setOk((m) => (m === SAVED ? '' : m));   // it has landed
     } else {
       setShift((now) => now || keptShift(driverId));
+      setVehicles((v) => (v.length ? v : recall(VANS) || []));
     }
     setLoaded(true);
   }
@@ -135,6 +142,7 @@ export default function DriverShift({ onChanged, driverId }) {
   async function begin({ driving, vehicleId, startKm, ridingWith }) {
     if (busy) return;
     setErr(''); setOk(''); setBusy(true);
+    if (vehicleId) remember(LAST_VAN, String(vehicleId));
     const body = { action: 'start', driving, vehicleId, startKm, ridingWith, at: Date.now() };
     try {
       const r = await clock(body);
@@ -277,7 +285,12 @@ export default function DriverShift({ onChanged, driverId }) {
 // number they cannot see, and they will type something.
 function StartForm({ vehicles, mates, busy, onCancel, onStart }) {
   const [driving, setDriving] = useState(null);
-  const [vehicleId, setVehicleId] = useState(vehicles[0]?.id ? String(vehicles[0].id) : '');
+  const [vehicleId, setVehicleId] = useState(() => {
+    // The van used last time; only a one-van fleet is assumed.
+    const last = recall(LAST_VAN);
+    if (vehicles.some((v) => String(v.id) === last)) return last;
+    return vehicles.length === 1 ? String(vehicles[0].id) : '';
+  });
   const [km, setKm] = useState('');
   const [ridingWith, setRidingWith] = useState('');
 

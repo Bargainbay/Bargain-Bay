@@ -2794,6 +2794,10 @@ order-based `/api/driver/{deliveries,start,pod}` + `DriverDeliveries` /
 - **Pay, charges and van/driver rates are admin-only on the SERVER** (2026-12-31): `lib/dispatch-redact.js`
   strips them from every dispatch response for a non-`full` login. A new dispatch response carrying money
   must go through it.
+- **Close-out and import rules** (2026-12-31): the money question is Yes/No and never pre-ticked; a signature
+  needs a real stroke; a refused payment or note does not hold back the signature and photos; a bad fuel
+  odometer is noted, not rejected. Imports: a date with no year is this or next year, Excel time fractions are
+  read, headings match on whole words only. Closing a ticket takes its unstarted visits off the board.
 - **The phones update themselves** (added 2026-09-08). An installed app is opened
   once and then lives in a pocket for days, so a phone can run an old build long
   after a change ships. The SW already `skipWaiting()`s and claims the page; a
