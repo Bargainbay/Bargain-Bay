@@ -210,3 +210,15 @@ test('AN OLD LINE WITHOUT A NUMBER GETS IT ADDED', async () => {
     equal(d.messages[0].items[0].text, 'Trish Example (416) 555-0100 - with nobody');
   } finally { await done(); }
 });
+test('EACH CALL-BACK LINE SAYS WHAT THE CALLER WANTED', async () => {
+  const { done } = await withTestDb();
+  try {
+    await sendMessage(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post', title: 'Phone leads not called yet', body: 'Sam Example - (416) 555-0100' });
+    const { query } = await import('../lib/db.js');
+    const { rows: [c] } = await query("INSERT INTO customers (name, phone, phone_key) VALUES ('Sam Example', '+14165550100', '+14165550100') RETURNING id");
+    await query(`INSERT INTO customer_tasks (customer_id, title, note, created_by) VALUES ($1, 'HOT Call back (phone lead): a white dryer under $400', $2, 'phone receptionist')`,
+      [c.id, 'Phone: (416) 555-0100\nBest time: after 5\nTaken by the phone receptionist.']);
+    const d = await listMessages(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post' });
+    equal(d.messages[0].items[0].note, 'a white dryer under $400 · Best time: after 5');
+  } finally { await done(); }
+});

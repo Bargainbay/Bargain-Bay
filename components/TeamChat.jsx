@@ -336,7 +336,10 @@ function Posts({ channel, me, rights, onChange, setError, target }) {
           <div className="hint" style={{ fontSize: 12, margin: '2px 0 8px' }}>{p.authorName} · {when(p.createdAt)}</div>
           {p.items ? p.items.map((it) => (
             <div key={it.line} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
-              <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{withPhones(it.text)}</span>
+              <span style={{ flex: 1, overflowWrap: 'anywhere' }}>
+                {withPhones(it.text)}
+                {it.note && <span className="hint" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{it.note}</span>}
+              </span>
               {canDone && <button className="btn" style={{ padding: '5px 12px' }} onClick={() => act({ action: 'done', id: p.id, line: it.line })}>Done</button>}
             </div>
           )) : <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 }}>{withPhones(p.body)}</div>}
