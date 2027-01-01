@@ -85,7 +85,7 @@ export default async function Home() {
       ) : holiday ? (
         <HolidaySlides slides={holiday} endsLabel={holiday.some((x) => x.ends) ? dayLabel(holiday.find((x) => x.ends).ends) : ''} />
       ) : freezers ? (
-        <section className="hol"><div className="hol-view"><ColumnFreezerHero slide={freezers} level="h1" /></div></section>
+        <section className="hol"><div className="hol-view"><ColumnFreezerHero slide={freezers} /></div></section>
       ) : arrivals ? (
         <ArrivalsHero slides={arrivals} cta={promo.cta} />
       ) : promo ? (
@@ -93,7 +93,7 @@ export default async function Home() {
           {promo.video && <HeroVideo src={promo.video} />}
           <div className="hero-inner">
             <span className="hero-kicker">{promo.kicker}</span>
-            <h1>{promo.headline}</h1>
+            <h2 className="hero-title">{promo.headline}</h2>
             <p>{promo.sub}</p>
             {promo.code && (
               <p className="hero-code">
@@ -123,7 +123,7 @@ export default async function Home() {
       ) : (
         <section className="hero">
           <div className="hero-inner">
-            <h1>Name-brand appliances. <em>Liquidation prices.</em></h1>
+            <h2 className="hero-title">Name-brand appliances. <em>Liquidation prices.</em></h2>
             <p>
               Overstock, open-box, and lightly-used fridges, washers, ranges and more — every unit
               tested, working, and backed by a {WARRANTY_SUMMARY}. Pickup or delivery across Pickering,
@@ -136,6 +136,9 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* The page's one main heading: what we sell and where, whatever the hero is promoting. */}
+      <h1 className="home-h1">Discount appliances in Pickering &amp; Scarborough</h1>
 
       {/* Products come straight after the hero: on a phone they used to start four screens down. */}
       <div className="section-head">

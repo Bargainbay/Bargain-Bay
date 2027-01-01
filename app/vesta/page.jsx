@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   alternates: { canonical: '/vesta' },
+  robots: { index: false, follow: true },
   title: 'Vesta Kitchen — Range Hoods, Cooktops, Ranges & More',
   description:
     'The full Vesta Kitchen range at Bargain Bay: range hoods, cooktops, ranges, refrigerators, laundry and accessories, brand new. Delivery serving Pickering, Scarborough and the GTA.'

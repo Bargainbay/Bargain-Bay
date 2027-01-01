@@ -5,11 +5,10 @@ import { LOCAL_AREAS } from '../lib/local-areas';
 import { GUIDES } from '../lib/guides';
 import { getAll, getCatalogueHistory } from '../lib/inventory';
 import { SITE_URL } from '../lib/site';
-import { vestaUnits } from '../lib/vesta';
 
 export default async function sitemap() {
   const now = new Date();
-  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/vesta', '/giveaway', '/affiliate', '/resellers', '/contact', '/careers', '/track', '/policies/returns', '/policies/returns/fr', '/policies/privacy/fr', '/policies/shipping', '/policies/privacy', '/policies/terms', '/visit', '/brands'].map((p) => ({
+  const staticPages = ['', '/shop', '/deals', '/black-friday', '/bundles', '/clearance', '/like-new', '/new-arrivals', '/refurbished', '/premium', '/giveaway', '/affiliate', '/resellers', '/contact', '/careers', '/track', '/policies/returns', '/policies/returns/fr', '/policies/privacy/fr', '/policies/shipping', '/policies/privacy', '/policies/terms', '/visit', '/brands'].map((p) => ({
     url: `${SITE_URL}${p}`,
     lastModified: now,
     changeFrequency: p === '' || p === '/shop' ? 'daily' : 'monthly',
@@ -35,9 +34,8 @@ export default async function sitemap() {
     .filter((m) => stocked.has(m.slug) || specFor(m.units[0]))
     .map((m) => `/models/${m.slug}`);
   const lasting = [...brands, ...models].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 }));
-  // Vesta's pages are added to the product list only: they do not shape our brand, model or category pages.
-  const vesta = (await vestaUnits()).filter((u) => u.vestaImages.length).map((u) => ({ id: u.id, image: u.vestaImages[0] }));
-  const pages = new Map([...units, ...vesta].map((u) => [modelUrl(u), u]));
+  // Vesta's pages are noindex (they repeat Vesta's catalogue), so they are not listed.
+  const pages = new Map(units.map((u) => [modelUrl(u), u]));
   const products = [...pages].map(([path, u]) => ({
     url: `${SITE_URL}${path}`,
     lastModified: now,

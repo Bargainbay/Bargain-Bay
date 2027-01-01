@@ -21,6 +21,7 @@ import { loadZoneOverrides } from '../../../lib/delivery-fee';
 import ProductBuyPanel from '../../../components/ProductBuyPanel';
 import PedestalOffer from '../../../components/PedestalOffer';
 import PixelView from '../../../components/PixelView';
+import { productPageTitle } from '../../../lib/seo-title';
 import StockAlertForm from '../../../components/StockAlertForm';
 import { unitWidth } from '../../../lib/widths-server';
 import { collectionFilter } from '../../../lib/constants';
@@ -81,8 +82,7 @@ export async function generateMetadata({ params, searchParams }) {
   // The public price, as the page and the feed show it.
   const shown = await decorateOne(u, null);
   const name = productName(shown);
-  const withModel = name.toLowerCase().includes(String(u.model || '').toLowerCase()) ? name : `${name} ${u.model}`;
-  const title = `${withModel} (${u.condition}) | Bargain Bay`;
+  const title = productPageTitle({ name, make: u.make, category: u.category, model: u.model, condition: u.condition });
   const description = seoDescription(shown);
   const url = `${SITE_URL}${modelUrl(u)}`;
   return {
@@ -90,6 +90,8 @@ export async function generateMetadata({ params, searchParams }) {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
+    // Vesta's pages repeat Vesta's own catalogue, so they stay out of search. Links on them are still followed.
+    ...(u.vesta ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, url, siteName: 'Bargain Bay', type: 'website', images: [u.image] },
     twitter: { card: 'summary_large_image', title, description, images: [u.image] }
   };

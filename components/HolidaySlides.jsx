@@ -41,7 +41,7 @@ export default function HolidaySlides({ slides, endsLabel }) {
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }}>
-      <h1 className="hol-sr">Holiday season sale: Pre-Boxing Week, Boxing Day and Boxing Week</h1>
+      <h2 className="hol-sr">Holiday season sale: Pre-Boxing Week, Boxing Day and Boxing Week</h2>
       <div className="hol-view">
         <div className="hol-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (

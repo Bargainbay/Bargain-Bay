@@ -1,4 +1,4 @@
-// The Google feeds and sitemap carry the locked pair (as one set) and Vesta's range.
+// The Google feeds carry the locked pair (as one set) and Vesta's range.
 import assert from 'node:assert/strict';
 import { test } from './_harness.mjs';
 import { withTestDb } from './db.mjs';
@@ -35,7 +35,8 @@ test('set listing and orderable Vesta units reach Google; Vesta stays out of the
     assert.ok(!tsv.includes('VS-7'));
 
     const urls = (await sitemap()).map((e) => e.url);
-    assert.ok(urls.some((u) => u.endsWith('/VS-7')));
+    // Vesta's pages are noindex, so the sitemap leaves them out; the shopping feed above still carries them.
+    assert.ok(!urls.some((u) => u.endsWith('/VS-7') || u.endsWith('/vesta')));
   } finally {
     if (before === undefined) delete process.env.VESTA_ORDERING; else process.env.VESTA_ORDERING = before;
     done();

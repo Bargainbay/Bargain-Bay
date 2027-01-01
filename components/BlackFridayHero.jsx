@@ -23,7 +23,7 @@ export default async function BlackFridayHero({ promo, units }) {
       <div className="bfh-bar">
         <div className="bfh-bar-l">
           <span className="bfh-kicker">Last day · ends {dayLabel(promo.ends)}</span>
-          <h1 className="bfh-h1">Cyber <span className="bfh-gold">Monday</span>{top >= 30 && <span className="bfh-h1-off">Up to <b>{top}% off</b></span>}</h1>
+          <h2 className="bfh-h1">Cyber <span className="bfh-gold">Monday</span>{top >= 30 && <span className="bfh-h1-off">Up to <b>{top}% off</b></span>}</h2>
         </div>
         {endMs && (
           <div className="bfh-clock">

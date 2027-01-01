@@ -17,7 +17,7 @@ const serif = localFont({
 export default function ArrivalsHero({ slides, cta }) {
   return (
     <section className={`arr-hero ${heavy.variable} ${serif.variable}`} aria-label="New arrivals">
-      <h1 className="arr-sr">New scratch and dent appliances, just arrived</h1>
+      <h2 className="arr-sr">New scratch and dent appliances, just arrived</h2>
       <ArrivalsSlides slides={slides} href={cta.href} label={cta.label} />
     </section>
   );
