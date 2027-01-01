@@ -32,20 +32,21 @@ export default function RepTodoEditor({ rep, reps }) {
   }
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
+  // Folded, so their screen is what you see first. The site makes inputs full width, hence the explicit widths.
   return (
-    <div className="panel">
-      <h2 style={{ marginTop: 0, fontSize: 16 }}>Edit their to-do list{tasks ? ` (${tasks.length} open)` : ''}</h2>
-      <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <input value={f.title} onChange={set('title')} placeholder="What to do" aria-label="What to do" required style={{ flex: '2 1 220px' }} />
-        <input value={f.name} onChange={set('name')} placeholder="Who (name)" aria-label="Customer name" />
-        <input value={f.phone} onChange={set('phone')} placeholder="Phone" aria-label="Phone" type="tel" />
-        <input value={f.email} onChange={set('email')} placeholder="or email" aria-label="Email" type="email" />
-        <input value={f.dueOn} onChange={set('dueOn')} aria-label="Due date (blank is today)" type="date" />
+    <details className="panel">
+      <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700 }}>Edit their to-do list{tasks ? ` (${tasks.length} open)` : ''}</summary>
+      <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+        <input value={f.title} onChange={set('title')} placeholder="What to do" aria-label="What to do" required style={{ flex: '2 1 220px', width: 'auto' }} />
+        <input value={f.name} onChange={set('name')} placeholder="Who (name)" aria-label="Customer name" style={{ flex: '1 1 140px', width: 'auto' }} />
+        <input value={f.phone} onChange={set('phone')} placeholder="Phone" aria-label="Phone" type="tel" style={{ flex: '1 1 140px', width: 'auto' }} />
+        <input value={f.email} onChange={set('email')} placeholder="or email" aria-label="Email" type="email" style={{ flex: '1 1 140px', width: 'auto' }} />
+        <input value={f.dueOn} onChange={set('dueOn')} aria-label="Due date (blank is today)" type="date" style={{ width: 150 }} />
         <button className="btn" disabled={busy}>Add</button>
       </form>
       {err && <p role="alert" style={{ color: '#b3261e', fontSize: 13.5 }}>{err}</p>}
       {tasks && tasks.length === 0 && <p className="hint">Nothing on their list.</p>}
-      <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0' }}>
+      <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', maxHeight: 420, overflowY: 'auto' }}>
         {(tasks || []).map((t) => (
           <li key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '7px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
             <span style={{ flex: '1 1 260px' }}>
@@ -53,8 +54,8 @@ export default function RepTodoEditor({ rep, reps }) {
               {' — '}{t.title}
               {t.customer_phone && <span className="hint" style={{ marginLeft: 8 }}>{t.customer_phone}</span>}
             </span>
-            <input type="date" value={t.due || ''} disabled={busy} aria-label="Due date" onChange={(e) => send({ action: 'move', taskId: t.id, dueOn: e.target.value })} />
-            <select value="" disabled={busy} aria-label="Give to someone else" onChange={(e) => e.target.value && send({ action: 'move', taskId: t.id, rep: e.target.value })}>
+            <input type="date" value={t.due || ''} disabled={busy} aria-label="Due date" style={{ width: 150 }} onChange={(e) => send({ action: 'move', taskId: t.id, dueOn: e.target.value })} />
+            <select value="" disabled={busy} aria-label="Give to someone else" style={{ width: 130 }} onChange={(e) => e.target.value && send({ action: 'move', taskId: t.id, rep: e.target.value })}>
               <option value="">Move to…</option>
               {reps.filter((r) => r !== rep).map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
@@ -62,6 +63,6 @@ export default function RepTodoEditor({ rep, reps }) {
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
