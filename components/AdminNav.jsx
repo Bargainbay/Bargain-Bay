@@ -97,6 +97,8 @@ export default function AdminNav({ active, salesOnly = false, booksOnly = false,
     // a report is something you go looking for rather than work in all day.
     // Looked at every evening, so it gets its own tab rather than hiding in the hub.
     // The cost list that feeds it is one click from that page.
+    // The day's money: sales against target, and who to ring for it.
+    { key: 'command', label: 'Command board', href: '/admin/command' },
     { key: 'daily-pnl', label: 'Daily P&L', href: '/admin/daily-pnl' },
     { key: 'monthly-pnl', label: 'Monthly P&L', href: '/admin/monthly-pnl' },
     { key: 'cash-split', label: 'Where the money goes', href: '/admin/cash-split' },
