@@ -235,3 +235,14 @@ test('AN AUTOMATIC STOCK MATCH IS NOT WHAT THE PERSON DID', async () => {
     equal(await leadBrief('4165550100'), 'Dec 29: Left in their cart ($50.00): A fridge (A9). Call or personal email only');
   } finally { await done(); }
 });
+test('CLEARING AN AUTOMATIC MATCH IS NOT A CALL', async () => {
+  const { done } = await withTestDb();
+  try {
+    await sendMessage(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post', title: 'Phone leads not called yet', body: 'Vi - (416) 555-0100' });
+    const { query } = await import('../lib/db.js');
+    const { rows: [c] } = await query("INSERT INTO customers (name, phone, phone_key) VALUES ('Vi', '+14165550100', '+14165550100') RETURNING id");
+    await query("INSERT INTO customer_tasks (customer_id, title, created_by, done_at) VALUES ($1, 'New arrival for Vi: A1', 'phone receptionist', now() + interval '1 minute')", [c.id]);
+    const d = await listMessages(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post' });
+    equal(d.messages.length, 1);
+  } finally { await done(); }
+});
