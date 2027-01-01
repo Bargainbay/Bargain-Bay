@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { money } from '../lib/constants';
 
 // Sales answer offers too. `admin` adds the per-unit override and reactivating a lapsed offer (the API enforces it).
-export default function AdminOffers({ initial, admin = false }) {
+export default function AdminOffers({ initial, admin = false, reps = [] }) {
   const [status, setStatus] = useState('open');
   const [rows, setRows] = useState(initial);
   const [msg, setMsg] = useState('');
@@ -43,6 +43,21 @@ export default function AdminOffers({ initial, admin = false }) {
         setDone(action === 'close' ? `Removed: ${who} on ${o.sku}. No email was sent.` : `${action === 'reactivate' ? 'Reactivated' : decision === 'accept' ? 'Accepted' : 'Declined'}: ${who} on ${o.sku}. They have been emailed.`);
       }
       await fetchRows(status);
+    } catch {
+      say(false, 'Could not reach the server. Reload and check before pressing again.');
+    } finally { setBusy(null); }
+  }
+
+  const [pick, setPick] = useState({});
+  async function assign(o) {
+    const say = (ok, text) => setNote({ [o.id]: { ok, text } });
+    setMsg(''); setDone(''); setNote({}); setBusy(o.id);
+    try {
+      const r = await fetch('/api/admin/offers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, action: 'assign', rep: pick[o.id] }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { say(false, d.error || 'Could not assign.'); return; }
+      setRows((list) => list.map((x) => (x.id === o.id ? { ...x, assigned_to: d.assignedTo } : x)));
+      say(true, `Added to ${d.assignedTo}'s to-do list, due today${d.emailed ? ' and they have been emailed.' : '. The email did not go, so tell them.'}`);
     } catch {
       say(false, 'Could not reach the server. Reload and check before pressing again.');
     } finally { setBusy(null); }
@@ -124,6 +139,16 @@ export default function AdminOffers({ initial, admin = false }) {
                   {busy === o.id ? 'Saving…' : o.status === 'countered' ? 'Send new counter' : 'Counter'}</button>
                 <button className="btn" onClick={() => decide(o, 'decline')} disabled={busy === o.id}>Decline</button>
                 <button className="btn" onClick={() => { if (confirm('Remove this offer? The buyer is NOT emailed.')) decide(o, null, null, 'close'); }} disabled={busy === o.id}>Remove (no email)</button>
+              </div>
+            )}
+            {o.assigned_to && <div style={{ fontSize: 13.5, marginTop: 8 }}>Assigned to <b>{o.assigned_to}</b></div>}
+            {admin && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <select value={pick[o.id] || ''} onChange={(e) => setPick({ ...pick, [o.id]: e.target.value })} aria-label="Sales rep to contact them">
+                  <option value="">Pick a sales rep…</option>
+                  {reps.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+                <button className="btn" onClick={() => assign(o)} disabled={!pick[o.id] || busy === o.id}>{o.assigned_to ? 'Move task' : 'Add to their to-do'}</button>
               </div>
             )}
             {waiting && !o.verified_at && <div className="hint" style={{ marginTop: 6 }}>They haven&apos;t confirmed their email yet, so only Decline is possible.</div>}

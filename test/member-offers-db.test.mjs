@@ -8,8 +8,9 @@ import { decorateOne } from '../lib/pricing.js';
 import { getById } from '../lib/inventory.js';
 import {
   submitPublicOffer, confirmOffer, decideOffer, offerToken, offerScope, acceptedOfferMap, ownOfferSkus,
-  consumeOffers, closeOffer, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer
+  consumeOffers, closeOffer, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer, assignOffer
 } from '../lib/member-offers.js';
+import { myDay } from '../lib/crm.js';
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET || 'offers-test-secret';
 const realFetch = globalThis.fetch;
@@ -168,4 +169,27 @@ test('an unpaid order from an accepted offer is cancelled after 12 hours; a paid
     equal((await query(`SELECT count(*)::int AS n FROM reservations WHERE sku = 'S1'`)).rows[0].n, 0, 'the unit is freed');
     equal(await cancelUnpaidOfferOrders(), 0, 'running again changes nothing');
   } finally { t.done(); }
+});
+
+test('assigning an offer puts one to-do on the rep list, moves it on reassign, and emails the rep', async () => {
+  const t = await withTestDb();
+  arm();
+  try {
+    await query(`INSERT INTO products (sku, make, model, category, title, condition, price, cost, compare_at, active) VALUES
+      ('CHEAP-1','LG','M1','Dryer','LG Washer','Refurbished',800,400,1400,true)`);
+    const { id } = await submitPublicOffer(guest());
+    sent.length = 0;
+    const a = await assignOffer(id, 'Rep@x.ca', ADMIN);
+    equal(a.assignedTo, 'rep@x.ca');
+    assert(a.emailed, 'rep emailed');
+    equal(sent[0].to, 'rep@x.ca');
+    const mine = await myDay({ email: 'rep@x.ca' });
+    equal(mine.today.length, 1);
+    assert(mine.today[0].title.includes('416-555-0100'), 'phone is on the task');
+    const b = await assignOffer(id, 'other@x.ca', ADMIN);
+    equal(b.taskId, a.taskId, 'moved, not duplicated');
+    equal((await myDay({ email: 'rep@x.ca' })).today.length, 0);
+    equal((await myDay({ email: 'other@x.ca' })).today.length, 1);
+    await rejects(() => assignOffer(id, '', ADMIN), 'invalid');
+  } finally { restore(); await t.done(); __setTestCookies(null); }
 });

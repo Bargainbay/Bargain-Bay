@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSession, isAdmin, isStaff } from '../../../../lib/auth';
 import { hasDb } from '../../../../lib/db';
-import { listOffersAdmin, decideOffer, closeOffer, reactivateOffer, openOfferCount, offersForSales, getOfferModes, setOfferMode, OfferError } from '../../../../lib/member-offers';
+import { listOffersAdmin, decideOffer, closeOffer, reactivateOffer, assignOffer, openOfferCount, offersForSales, getOfferModes, setOfferMode, OfferError } from '../../../../lib/member-offers';
 
 export const dynamic = 'force-dynamic';
 
 // Staff read the queue and ANSWER offers (accept / counter / decline; the floor is enforced in decideOffer). Cost and margin are
-// stripped for sales. The per-unit override and reactivating a lapsed offer are ADMIN only.
+// stripped for sales. The per-unit override, reactivating a lapsed offer and giving an offer to a rep are ADMIN only.
 async function gate(allowed = isAdmin) {
   const session = await getSession();
   if (!session) return { res: NextResponse.json({ error: 'Not signed in' }, { status: 401 }) };
@@ -28,7 +28,7 @@ export async function GET(req) {
 export async function POST(req) {
   const g = await gate(isStaff); if (g.res) return g.res;
   let b; try { b = await req.json(); } catch { b = {}; }
-  if ((b.action === 'mode' || b.action === 'reactivate') && !isAdmin(g.session)) return NextResponse.json({ error: 'Only an admin can do that.' }, { status: 403 });
+  if ((b.action === 'mode' || b.action === 'reactivate' || b.action === 'assign') && !isAdmin(g.session)) return NextResponse.json({ error: 'Only an admin can do that.' }, { status: 403 });
   if (b.action === 'mode') {
     try { return NextResponse.json(await setOfferMode(b.sku, b.mode || null, g.session)); }
     catch (e) { return NextResponse.json({ error: e.message || 'Could not save.' }, { status: 400 }); }
@@ -37,6 +37,7 @@ export async function POST(req) {
   if (!Number.isInteger(id)) return NextResponse.json({ error: 'Which offer?' }, { status: 400 });
   try {
     if (b.action === 'reactivate') return NextResponse.json(await reactivateOffer(id, g.session));
+    if (b.action === 'assign') return NextResponse.json(await assignOffer(id, b.rep, g.session));
     if (b.action === 'close') return NextResponse.json(await closeOffer(id, g.session));
     return NextResponse.json(await decideOffer(id, b.decision, { price: b.price, note: b.note }, g.session));
   } catch (e) {
