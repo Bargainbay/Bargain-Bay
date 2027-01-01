@@ -1,6 +1,6 @@
 import { redirect, notFound } from 'next/navigation';
 import { getSession, isAdmin, isStaff } from '../../../../../lib/auth';
-import { hasDb } from '../../../../../lib/db';
+import { hasDb, query } from '../../../../../lib/db';
 import { getInvoiceByNumber, listLeadSenders } from '../../../../../lib/invoices';
 import { sellingCatalog } from '../../../../../lib/selling-catalog';
 import { stockForInvoicing } from '../../../../../lib/stock-reconcile';
@@ -50,9 +50,16 @@ export default async function EditInvoicePage({ params }) {
     inventory = await stockForInvoicing({ catalog: await sellingCatalog() });
   } catch { inventory = []; }
 
+  // What we paid, shown to an admin so a wrong cost can be corrected here.
+  let costs = new Map();
+  if (isAdmin(session)) {
+    const { rows } = await query('SELECT id, cost FROM invoice_items WHERE invoice_id = $1', [invoice.id]).catch(() => ({ rows: [] }));
+    costs = new Map(rows.map((r) => [r.id, r.cost]));
+  }
+
   const editorInvoice = {
     id: invoice.id, number: invoice.number, email: invoice.email,
-    hst: invoice.hst, memo: invoice.memo, items: invoice.items,
+    hst: invoice.hst, memo: invoice.memo, items: invoice.items.map((it) => ({ ...it, cost: costs.get(it.id) ?? null })),
     status: invoice.status,
     // Payment ledger, so the editor can say what changing the total will mean
     // (money still owing, or money that now needs handing back).

@@ -251,7 +251,7 @@ export default function InvoiceEditor({ invoice, inventory = [], senders = [], a
         </div>
       )}
 
-      <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
+      <InvoiceLines cardFeeBase={cardFeeBase} items={items} setItems={setItems} services={INVOICE_SERVICES} showCost={admin} stock={inventory} taxInclusive={taxMode === 'inclusive'} />
       {free.note && <div className="hint" style={{ color: 'var(--ok)', marginTop: 6, fontWeight: 600 }}>✓ {free.note}</div>}
 
       <PromoCode promo={promo} />

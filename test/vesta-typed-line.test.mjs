@@ -29,3 +29,22 @@ test('it asks for a cost, not for a unit, and the typed cost lands on the invoic
     equal((await checkSaleIntegrity({ fillCosts: false, since: '2000-01-01' })).problems.length, 0);
   } finally { db.done(); }
 });
+
+test('editing the sale without costs keeps them; an edit that sends one corrects it', async () => {
+  const db = await withTestDb();
+  try {
+    const { updateInvoice } = await import('../lib/invoices.js');
+    const { fromInvoice } = await import('../lib/invoice-lines.js');
+    equal(fromInvoice([{ description: 'x', amount: 5, kind: 'unit', cost: '539.99' }])[0].cost, '539.99');
+    await db.client.query('ALTER TABLE order_items ADD COLUMN IF NOT EXISTS cost numeric(10,2)');
+    const { rows: [i] } = await db.client.query(
+      "INSERT INTO invoices (number, email, status, subtotal, hst, total) VALUES ('INV-2', 'a@b.ca', 'open', 550, 71.5, 621.5) RETURNING id");
+    await db.client.query("INSERT INTO invoice_items (invoice_id, description, amount, kind, cost) VALUES ($1, 'Vesta Copenhagen 36BSS', 550, 'unit', 539.99)", [i.id]);
+    const cost = async () => Number((await db.client.query('SELECT cost FROM invoice_items WHERE invoice_id = $1', [i.id])).rows[0].cost);
+    const line = { description: 'Vesta Copenhagen 36BSS', amount: 550, kind: 'unit' };
+    await updateInvoice(i.id, { items: [line], addHst: true });
+    equal(await cost(), 539.99);
+    await updateInvoice(i.id, { items: [{ ...line, cost: '469.99' }], addHst: true });
+    equal(await cost(), 469.99);
+  } finally { db.done(); }
+});
