@@ -17,7 +17,7 @@ import GoalEditor from '../../../components/GoalEditor';
 import RepScorecard from '../../../components/RepScorecard';
 import MyQuota from '../../../components/MyQuota';
 import MyProfit from '../../../components/MyProfit';
-import TeamProfit from '../../../components/TeamProfit';
+import { withoutOldPlan } from '../../../lib/commission-rules';
 import FlatCommission from '../../../components/FlatCommission';
 import { flatCommission } from '../../../lib/flat-commission';
 import { listReps } from '../../../lib/reps';
@@ -73,8 +73,8 @@ export default async function SalesDashboardPage({ searchParams }) {
       revenueDashboard(period), getSetting('revenue_goal_monthly', 0),
       now ? null : leadReport(period).catch(() => null),
       repScorecard(period, who).catch((e) => { console.error('repScorecard failed', e.message); return null; }),
-      // The rep's own gross profit and commission. The whole-team table rides along for an admin only.
-      now ? repProfit(who, { all: !salesOnly }).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; }) : null,
+      // The company card. The old profit commission is retired: reps are paid on the flat sales plan.
+      now ? repProfit(who, { all: !salesOnly }).then(withoutOldPlan).then(withNet).catch((e) => { console.error('repProfit failed', e.message); return null; }) : null,
       now ? flatCommission(who, { all: !salesOnly }).catch((e) => { console.error('flatCommission failed', e.message); return null; }) : null,
       now && !salesOnly ? listReps().catch(() => []) : [],
       !now && !salesOnly ? profitStepsFor(period).catch((e) => { console.error('profitStepsFor failed', e.message); return null; }) : null
@@ -134,7 +134,6 @@ export default async function SalesDashboardPage({ searchParams }) {
       {!salesOnly && <DayMoney />}
       <MonthSales />
       {!salesOnly && flat && <FlatCommission initial={flat} admin repNames={repNames} />}
-      {!salesOnly && <TeamProfit data={profit} />}
 
       <div className="panel" style={{ marginTop: 18 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>

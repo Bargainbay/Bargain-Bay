@@ -3,10 +3,7 @@ import { getSession, isAdmin } from '../../../lib/auth';
 import { hasDb } from '../../../lib/db';
 import AdminNav from '../../../components/AdminNav';
 import SalesCommissionAdmin from '../../../components/SalesCommissionAdmin';
-import TeamProfit from '../../../components/TeamProfit';
 import RepAgreementAdmin from '../../../components/RepAgreementAdmin';
-import { repProfit } from '../../../lib/analytics';
-import { getPlans } from '../../../lib/sales-commission';
 import FlatCommission from '../../../components/FlatCommission';
 import { flatCommission } from '../../../lib/flat-commission';
 import { listReps } from '../../../lib/reps';
@@ -23,15 +20,9 @@ export default async function SalesCommissionPage() {
       <p style={{ fontSize: 14 }}>Commission is for the owner only.</p>
     </div></div>);
   }
-  // The reps on the OLDER plan (10% of the day's gross profit once a day reaches $3,000), e.g. Roushi.
-  // Anyone on the tiered plan below is left out of this table so nobody appears on two plans.
-  let older = null, flat = null, repNames = [];
+  // Commission is tracked for the reps on the flat plan only (owner, 2027-01-01).
+  let flat = null, repNames = [];
   if (hasDb()) {
-    try {
-      const [gp, plans] = await Promise.all([repProfit({ name: session.name, email: session.email }, { all: true }), getPlans()]);
-      const tiered = new Set(Object.values(plans).map((p) => String(p.name || '').trim().toLowerCase()).filter(Boolean));
-      if (gp?.team) older = { ...gp, team: gp.team.filter((r) => !tiered.has(String(r.name || '').trim().toLowerCase())) };
-    } catch { older = null; }
     [flat, repNames] = await Promise.all([
       flatCommission({ name: session.name, email: session.email }, { all: true }).catch(() => null),
       listReps().catch(() => [])
@@ -44,7 +35,6 @@ export default async function SalesCommissionPage() {
       {!hasDb() ? <div className="error-box">Database isn&apos;t configured.</div> : (
         <>
           {flat && <FlatCommission initial={flat} admin repNames={repNames} />}
-          {older && <TeamProfit data={older} />}
           <SalesCommissionAdmin />
           <RepAgreementAdmin />
         </>
