@@ -198,3 +198,15 @@ test('finds words in your own channels only, never removed ones, and takes % lit
     equal((await handleTeamRequest(driver, { method: 'GET', params: { search: 'bay' } })).json.messages.length, 1);
   } finally { await done(); }
 });
+
+suite('team board — a lead to call carries a number');
+test('AN OLD LINE WITHOUT A NUMBER GETS IT ADDED', async () => {
+  const { done } = await withTestDb();
+  try {
+    await sendMessage(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post', title: '1 lead not called after 4 hours', body: 'Trish Example - with nobody' });
+    const { query } = await import('../lib/db.js');
+    await query("INSERT INTO leads (contact_name, phone, phone_key, source) VALUES ('Trish Example', '4165550100', '+14165550100', 'website')");
+    const d = await listMessages(mk('s', 'S', ['staff']), { channel: 'sales', kind: 'post' });
+    equal(d.messages[0].items[0].text, 'Trish Example (416) 555-0100 - with nobody');
+  } finally { await done(); }
+});

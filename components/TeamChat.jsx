@@ -27,6 +27,18 @@ function postPhoto(fields, blob) {
   return api('/api/team', { method: 'POST', body: form });
 }
 
+// A number in a post can be tapped to call or text it.
+const PHONE = /(\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b)/;
+const withPhones = (text) => String(text || '').split(PHONE).map((part, i) => {
+  if (i % 2 === 0) return part;
+  const n = part.replace(/\D/g, '');
+  return (
+    <span key={i} style={{ whiteSpace: 'nowrap' }}>
+      <a href={`tel:+1${n}`}>{part}</a> <a href={`sms:+1${n}`} style={{ fontSize: 12 }}>Text</a>
+    </span>
+  );
+});
+
 export default function TeamChat({ initialChannel = 'general' }) {
   const [info, setInfo] = useState(null);
   const [channel, setChannel] = useState(initialChannel);
@@ -324,10 +336,10 @@ function Posts({ channel, me, rights, onChange, setError, target }) {
           <div className="hint" style={{ fontSize: 12, margin: '2px 0 8px' }}>{p.authorName} · {when(p.createdAt)}</div>
           {p.items ? p.items.map((it) => (
             <div key={it.line} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderTop: '1px solid var(--line, #eee)', fontSize: 14 }}>
-              <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{it.text}</span>
+              <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{withPhones(it.text)}</span>
               {canDone && <button className="btn" style={{ padding: '5px 12px' }} onClick={() => act({ action: 'done', id: p.id, line: it.line })}>Done</button>}
             </div>
-          )) : <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 }}>{p.body}</div>}
+          )) : <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 }}>{withPhones(p.body)}</div>}
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
             {!p.items && canDone && <button className="btn" onClick={() => act({ action: 'done', id: p.id })}>Done</button>}
             {rights?.moderate && <button className="btn-link" onClick={() => act({ action: 'pin', id: p.id, pinned: !p.pinned })}>{p.pinned ? 'Unpin' : 'Pin'}</button>}
