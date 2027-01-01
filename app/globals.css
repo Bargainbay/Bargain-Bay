@@ -1300,6 +1300,9 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
 .drv-tradein-unit { font-size: 16px; font-weight: 700; letter-spacing: 0; margin-top: 3px; }
 
 .drv-row { display: flex; gap: 8px; margin-top: 10px; }
+/* Four buttons do not fit a phone: "Not on the way" broke into one word a line, so it takes its own row. */
+.drv-row-main { flex-wrap: wrap; }
+.drv-row-main .drv-undo { order: 9; flex: 1 0 100%; }
 .drv-btn {
   flex: 1 1 0; min-height: 52px; border-radius: 12px; border: 1px solid var(--line);
   background: var(--card); color: var(--charcoal);
@@ -1723,6 +1726,8 @@ tr.is-warn td { background: color-mix(in srgb, var(--danger) 7%, transparent); }
    Portal and driver pages only. Big targets: it is used with gloves on,
    one-handed, and at arm's length while a unit is being carried.
    ============================================================ */
+/* The assistant button sat on top of \"Done\" on the sign-off form. */
+body:has(.drv-sheet) .asst-fab { display: none; }
 .asst-fab {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2147483000;
   width: 60px; height: 60px; border-radius: 50%;

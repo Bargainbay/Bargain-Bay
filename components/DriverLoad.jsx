@@ -1,10 +1,11 @@
 'use client';
+import { clockTime } from '../lib/constants';
 // The loading checklist: every item going on the van, with a picture of it,
 // ticked off one at a time. Written for somebody who does not know appliance
 // model numbers: the kind of machine and the picture come first, the numbers are
 // there to check against the sticker.
 
-const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' }) : '');
+const hhmm = (iso) => clockTime(iso) || '';
 const nameOf = (item) => {
   const u = item.unit;
   const kind = [u?.make, u?.category].filter(Boolean).join(' ');

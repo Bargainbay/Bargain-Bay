@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { queueOrSend, flush, queueState, newRef, pending, drop } from '../lib/driver-outbox';
 import { applyQueued } from '../lib/driver-queued';
 import { cashAtTheDoor } from '../lib/cash-at-the-door';
-import { formatPhone } from '../lib/constants';
+import { formatPhone, clockTime } from '../lib/constants';
 import { native, nativeApp } from '../lib/native-app';
 import { startSharing, stopSharing, markNow, geoSupported } from '../lib/driver-geo';
 import DriverFinish from './DriverFinish';
@@ -48,7 +48,7 @@ const PICKUP_FAIL_REASONS = {
   other: 'Other'
 };
 
-const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' }) : null);
+const hhmm = clockTime;
 const minsBetween = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 const asDuration = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`);
 
@@ -766,7 +766,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
               {stop.pickupPhone && <DriverText stop={stop} me={me} phone={stop.pickupPhone} end="pickup" label="💬 Text pickup" />}
             </div>
           )}
-          <div className="drv-row">
+          <div className="drv-row drv-row-main">
             {stop.status === 'scheduled' || stop.status === 'unscheduled' ? (
               <button type="button" className="drv-btn go" onClick={() => {
                 // Directions open from this tap only, so the client is always told.
@@ -780,7 +780,7 @@ function StopCard({ stop, n, done, preview, me, onView, onStart, onUndo, onArriv
               <button type="button" className="drv-btn go" onClick={onFinish}>✅ Finish stop</button>
             )}
             {stop.status === 'on_the_way' && onUndo && (
-              <button type="button" className="drv-btn" onClick={() => {
+              <button type="button" className="drv-btn drv-undo" onClick={() => {
                 if (window.confirm('Not heading to this stop? This puts it back to Scheduled.')) onUndo();
               }}>↩ Not on the way</button>
             )}

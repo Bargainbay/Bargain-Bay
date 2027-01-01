@@ -1,4 +1,5 @@
 'use client';
+import { clockTime } from '../lib/constants';
 import { useEffect, useState } from 'react';
 import { queueOrSend, newRef, flushShift, waitingShift, SHIFT_URL } from '../lib/driver-outbox';
 import { compress } from './photo-pick';
@@ -10,7 +11,7 @@ import AppLocation from './AppLocation';
 // Both go through the SAME offline queue as everything else on this screen. A
 // driver picks the van up in an underground loading bay and fills up at a
 // station with one bar of signal; neither moment is one to be told "try again".
-const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' }) : null);
+const hhmm = clockTime;
 // Every one of these used to be an unhandled rejection: the driver tapped, the
 // promise died inside IndexedDB, and the form just sat there looking untouched.
 // A driver who taps Save and sees NOTHING has no move left — not even a wrong
