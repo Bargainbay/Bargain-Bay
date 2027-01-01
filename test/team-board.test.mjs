@@ -222,3 +222,16 @@ test('EACH CALL-BACK LINE SAYS WHAT THE CALLER WANTED', async () => {
     equal(d.messages[0].items[0].note, 'a white dryer under $400 · Best time: after 5');
   } finally { await done(); }
 });
+test('AN AUTOMATIC STOCK MATCH IS NOT WHAT THE PERSON DID', async () => {
+  const { done } = await withTestDb();
+  try {
+    const { leadBrief } = await import('../lib/lead-brief.js');
+    const { query } = await import('../lib/db.js');
+    const { rows: [c] } = await query("INSERT INTO customers (name, phone, phone_key) VALUES ('Vi', '+14165550100', '+14165550100') RETURNING id");
+    await query("INSERT INTO customer_tasks (customer_id, title, created_by) VALUES ($1, 'New arrival for Vi: A1, A2', 'phone receptionist')", [c.id]);
+    const { rows: [l] } = await query("INSERT INTO leads (contact_name, phone, phone_key, source) VALUES ('Vi', '4165550100', '+14165550100', 'website') RETURNING id");
+    await query(`INSERT INTO lead_activities (lead_id, kind, notes, occurred_at) VALUES ($1,'inbound',
+      'Abandoned cart: 1 unit, $50.00. Left in their cart and did not check out: A fridge (A9). Reach out by phone', '2026-12-29T15:00:00Z')`, [l.id]);
+    equal(await leadBrief('4165550100'), 'Dec 29: Left in their cart ($50.00): A fridge (A9). Call or personal email only');
+  } finally { await done(); }
+});

@@ -191,6 +191,10 @@ suite('flow-sales: jobs and screen');
     await unit('A1', 'LG', 'Range', 900);
     await query(`INSERT INTO leads (side, contact_name, phone, phone_key, source, stage, wanted_category, created_at)
                  VALUES ('bb','Jo','416-555-0101','+14165550101','phone','new','dishwasher','2026-12-10')`);
+    await query("UPDATE leads SET wanted = 'a dishwasher under $900'");
+    // Only said the type, no price: nothing is close enough to ring them about.
+    await query(`INSERT INTO leads (side, contact_name, phone, phone_key, source, stage, wanted_category, wanted, created_at)
+                 VALUES ('bb','Vague','416-555-0103','+14165550103','phone','new','dishwasher','a dishwasher','2026-12-10')`);
     await cronTick({ now: MORNING });
     await unit('D1', 'Bosch', 'Dishwasher', 500);
     await cronTick({ now: new Date('2026-12-15T15:00:00Z') });
