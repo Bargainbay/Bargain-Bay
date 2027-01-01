@@ -4952,6 +4952,10 @@ not calculated anywhere here.
   makes an enrolled rep choose "My lead" or "Company lead". The panel (dashboard, /sales) refreshes every 15s and
   lists each sale as entered. Self-declared: check the live list.
 
+## The 10% discount limit (widened 2027-01-01)
+No sales login may sell an item more than 10% under the website price without the owner's OK (`lib/flat-discount.js`),
+whether or not they are on a commission plan. Admins are exempt. The rep gets an "Ask the owner" button.
+
 ## Affiliates (added 2026-10-26)
 `lib/affiliates.js`, migration `0037_affiliates`, `/affiliate` (public pitch + application +
 the affiliate's own dashboard), `/admin/affiliates` (ADMIN), `/api/affiliate`,

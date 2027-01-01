@@ -135,7 +135,7 @@ test('a rep on the flat plan gets no profit card; everyone else keeps theirs', a
 });
 
 suite('flat plan discount limit');
-test('over 10% off an item is refused for a rep on the plan only, and an unchanged edit passes', async () => {
+test('over 10% off an item is refused for any rep, on the plan or not, and an unchanged edit passes', async () => {
   const { client, done } = await fresh();
   try {
     await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U1','LG','X','Range','LG range','Refurbished',1000,true)`);
@@ -144,7 +144,8 @@ test('over 10% off an item is refused for a rep on the plan only, and an unchang
     const line = (amount) => [{ description: 'LG range', sku: 'U1', amount, kind: 'unit' }];
     equal(await discountProblem(line(900), rep), '');
     assert((await discountProblem(line(850), rep)).startsWith('Discount over 10%'));
-    equal(await discountProblem(line(850), { name: 'Roushi', email: 'r@x.ca' }), '');
+    assert(await discountProblem(line(850), { name: 'Roushi', email: 'r@x.ca' }), 'a rep on no plan is held to it too');
+    equal(await discountProblem(line(850), null), '');
     equal(await discountProblem(line(850), rep, { previous: line(850) }), '');
     assert(await discountProblem(line(800), rep, { previous: line(850) }), 'taking more off is checked again');
   } finally { done(); }
@@ -170,12 +171,17 @@ test('A PER-SALE-ONLY REP GETS THE PER-SALE AMOUNT AND NO DAILY FROM THIS PLAN, 
   } finally { done(); }
 });
 
-test('the discount limit does not apply before the start date', async () => {
+test('the discount limit applies before a plan starts, and never to the owner', async () => {
   const { client, done } = await fresh();
   try {
     await client.query(`INSERT INTO products (sku, make, model, category, title, condition, price, active) VALUES ('U2','LG','X','Range','LG range','Refurbished',1000,true)`);
     await enrolRep({ name: 'Asha', startDate: '2999-01-01' }, ADMIN.email);
-    equal(await discountProblem([{ description: 'LG range', sku: 'U2', amount: 500, kind: 'unit' }], { name: 'Asha', email: 'asha@x.ca' }), '');
+    const line = [{ description: 'LG range', sku: 'U2', amount: 500, kind: 'unit' }];
+    assert(await discountProblem(line, { name: 'Asha', email: 'asha@x.ca' }));
+    const before = process.env.ADMIN_EMAILS;
+    process.env.ADMIN_EMAILS = ADMIN.email;
+    try { equal(await discountProblem(line, ADMIN), ''); }
+    finally { if (before === undefined) delete process.env.ADMIN_EMAILS; else process.env.ADMIN_EMAILS = before; }
   } finally { done(); }
 });
 
