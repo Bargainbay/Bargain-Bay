@@ -110,6 +110,17 @@ export default async function SalesDashboardPage({ searchParams }) {
         <a className={'dash-filter' + (now ? '' : ' active')} aria-current={now ? undefined : 'page'} href="/admin/dashboard?view=performance">Performance: how it is going</a>
       </nav>
 
+      {/* The board is admin-only, so the way in is too. */}
+      {!salesOnly && (
+        <a href="/admin/command" className="panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', margin: '0 0 18px', background: '#15100d', border: '1px solid #ff7a1a', color: '#fff', textDecoration: 'none' }}>
+          <span>
+            <b style={{ display: 'block', fontSize: 18 }}>Command board</b>
+            <span style={{ fontSize: 13.5, opacity: 0.8 }}>Today&apos;s sales against target, who to chase, follow-ups and goals</span>
+          </span>
+          <b style={{ color: '#ff9a4d', whiteSpace: 'nowrap' }}>Open →</b>
+        </a>
+      )}
+
       {now ? (<>
       {/* Owed to somebody today comes first. */}
       <ApprovalRequests />
