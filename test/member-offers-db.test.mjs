@@ -8,7 +8,7 @@ import { decorateOne } from '../lib/pricing.js';
 import { getById } from '../lib/inventory.js';
 import {
   submitPublicOffer, confirmOffer, decideOffer, offerToken, offerScope, acceptedOfferMap, ownOfferSkus,
-  consumeOffers, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer
+  consumeOffers, closeOffer, listOffersAdmin, offersForSales, openToOffers, setOfferMode, offerByLink, withdrawOffer
 } from '../lib/member-offers.js';
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET || 'offers-test-secret';
@@ -130,6 +130,20 @@ test('counter, floor on the counter, decline, withdraw, and the per-unit overrid
 });
 
 import { cancelUnpaidOfferOrders } from '../lib/reservations.js';
+test('closing an offer takes it off the queue and emails nobody', async () => {
+  const t = await withTestDb();
+  arm();
+  try {
+    await listOffersAdmin();   // creates the table
+    const { rows: [o] } = await query(`INSERT INTO member_offers (kind, email, sku, list_price, amount) VALUES ('public','pat@example.com','S9',800,520) RETURNING id`);
+    const before = sent.length;
+    await closeOffer(o.id, ADMIN);
+    equal(sent.length, before, 'no email');
+    equal((await listOffersAdmin()).length, 0);
+    await rejects(() => closeOffer(o.id, ADMIN), 'notfound');
+  } finally { restore(); t.done(); }
+});
+
 suite('offers: pay within 12 hours');
 test('an unpaid order from an accepted offer is cancelled after 12 hours; a paid or younger one is not', async () => {
   const t = await withTestDb();

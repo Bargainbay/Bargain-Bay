@@ -40,7 +40,7 @@ export default function AdminOffers({ initial, admin = false }) {
         say(true, `Counter of ${money(Number(price))} sent to ${who} by email. They have 3 days to take it.`);
         setCounter((c) => ({ ...c, [o.id]: '' }));
       } else {
-        setDone(`${action === 'reactivate' ? 'Reactivated' : decision === 'accept' ? 'Accepted' : 'Declined'}: ${who} on ${o.sku}. They have been emailed.`);
+        setDone(action === 'close' ? `Removed: ${who} on ${o.sku}. No email was sent.` : `${action === 'reactivate' ? 'Reactivated' : decision === 'accept' ? 'Accepted' : 'Declined'}: ${who} on ${o.sku}. They have been emailed.`);
       }
       await fetchRows(status);
     } catch {
@@ -123,6 +123,7 @@ export default function AdminOffers({ initial, admin = false }) {
                 <button className="btn" onClick={() => decide(o, 'counter', counter[o.id])} disabled={busy === o.id || !o.verified_at}>
                   {busy === o.id ? 'Saving…' : o.status === 'countered' ? 'Send new counter' : 'Counter'}</button>
                 <button className="btn" onClick={() => decide(o, 'decline')} disabled={busy === o.id}>Decline</button>
+                <button className="btn" onClick={() => { if (confirm('Remove this offer? The buyer is NOT emailed.')) decide(o, null, null, 'close'); }} disabled={busy === o.id}>Remove (no email)</button>
               </div>
             )}
             {waiting && !o.verified_at && <div className="hint" style={{ marginTop: 6 }}>They haven&apos;t confirmed their email yet, so only Decline is possible.</div>}
