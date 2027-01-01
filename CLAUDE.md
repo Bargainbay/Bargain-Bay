@@ -6649,3 +6649,9 @@ The Neon plan is per installation, so never create a database with `--plan`: tha
 
 `lib/balance-watch.js` (`/api/cron/balance-watch`, every 3 h) warns by the same text and email when Twilio is under $10,
 ElevenLabs under 20,000 credits, or Claude refuses for billing. Once a day per problem.
+
+## Command board (added 2027-01-01)
+`/admin/command` (ADMIN), `lib/work-board.js` (+ `-math.js`), `/api/admin/command` (monthly target, setting `work_board_target`).
+An app-style screen (`components/WorkOS.jsx`: dock, command bar). Figures are read-only over real data; goals and to-dos are the
+setting `work_board_plan`; "Done" on a follow-up goes through `/api/admin/crm`. Sources: sales = `monthDays()` (same as the Sales dashboard), unpaid invoices, open unexpired quotes, CRM
+follow-ups. A source that cannot be read is named, never shown as zero. "Called" ticks live in the browser only.
