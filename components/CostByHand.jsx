@@ -23,7 +23,7 @@ export default function CostByHand() {
         body: JSON.stringify({ confirm: true, kind: 'hand', lineId: l.id, cost: vals[l.id] }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Failed');
-      setMsg(`${l.sku} on ${l.invoice} saved at ${money(d.cost)}.`);
+      setMsg(`${l.sku || l.description} on ${l.invoice} saved at ${money(d.cost)}.`);
       await load();
     } catch (e) { setErr(e.message); } finally { setBusy(null); }
   }
@@ -44,7 +44,7 @@ export default function CostByHand() {
           <tbody>{lines.map((l) => (
             <tr key={l.id}>
               <td>{l.day}</td><td>{l.invoice}</td><td>{l.customer}</td>
-              <td>{l.sku}<div className="hint">{String(l.description || '').slice(0, 50)}</div></td>
+              <td>{l.sku || 'Typed item'}<div className="hint">{String(l.description || '').slice(0, 50)}</div></td>
               <td style={{ textAlign: 'right' }}>{money(l.sold)}</td>
               <td><input type="number" min="0" step="0.01" inputMode="decimal" placeholder="cost" style={{ width: 100 }}
                 value={vals[l.id] ?? ''} onChange={(e) => setVals({ ...vals, [l.id]: e.target.value })} /></td>
